@@ -25,5 +25,5 @@ Addresses are virtual addresses in the game's executable (`default.xex`) or in a
 Paths like `godot/...` and `tools/...` refer to the remake's own code and tools, which are not part of this repository.
 
 ## License
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): use, share and adapt freely, including in your own projects, as long as you credit this repository.
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **Using our research? Link this repo as credit (https://github.com/godotvaniahd/CastlevaniaHD-Research). No other strings attached.**
 Castlevania and Harmony of Despair are trademarks of Konami. This is an unofficial fan project, not affiliated with or endorsed by Konami.

@@ -166,7 +166,7 @@ Chapter 1 enemy action -> cue table (call sites in the exe): `docs/enemies/SOUND
 - Test `jonathan_sounds_test`.
 
 ## Stage BGM (CONFIRMED, exe data)
-- **Music Settings override (2026-11-29, menus/sound-settings.md MN-sound-settings-7):** at stage start `0x82593438` uses the save jukebox slots (B+0x34d0 + chapter x 12 + slot x 4, FNV-1 hash of a cue name) for stage / boss / extra when non-zero, else the stage record strings.
+- **Music Settings override (2026-11-29, menus/sound-settings.md MN-sound-settings-7):** at stage start `0x82593438` uses the save jukebox slots (B+0x34d0 + chapter x 12 + slot x 4, FNV-1 hash of a cue name) for stage / boss / extra when non-zero, else the stage record strings. Built 2026-11-29: `StageBgm.cue_slot` (hash -> cue through `MusicList`).
 - Which cue a stage plays is NOT hard-coded in the stage files; it is in the stage table of `default.xex` (patched, `.rdata` from 0x821040f8, 0x98-byte records): `stageNN_MM[16]`, `mapNN_MM[16]`, 6 x u32, `bgm[32]` (stage cue), `bossBgm[32]` (boss-fight cue). Dumped by `tools/stagebgm.mjs` to `godot/assets/stage_bgm.json` (rebuild step 6); loop points of the used cues go to `godot/assets/audio/bgm.json`.
 - stage00_00 BGM_1_1 (boss BGM_1_B1), 00_01 BGM_1_2 (BGM_1_B1), 00_02 BGM_1_3 (BGM_1_B2), 00_05 BGM_2_3 (BGM_2_B2), 00_07 BGM_3_2 (BGM_3_B1), 00_08 BGM_3_3 (BGM_3_B2). Banks `BGM_001`..`BGM_012` are not in the base stage table (menus/lobby/other modes; use not traced).
 - Earlier builds played `BGM_001` for stage 00 (a guess, wrong). Godot: `godot/audio/stage_bgm.gd` (`StageBgm.cue/stream`), test `godot/tests/audio/stage_bgm_test.gd`.

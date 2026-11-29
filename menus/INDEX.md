@@ -33,9 +33,9 @@ Shared pieces used by many pages (book page flip and riffle, frame hint, markers
 | [Help & Options](help-options.md) | 0x34 | 12/12 (Opus read + build 2026-11-28) | 5 |
 | [How to Play (topic list + text pages)](how-to-play.md) | 0x35, 0x36 | 12/12 (Opus read + build 2026-11-28) | 5 |
 | [Controls ("Current Button Settings")](controls.md) | 0x37 | 12/12 (Opus read + build 2026-11-28) | 5 |
-| [Settings list](settings-list.md) | 0x38 | 12/12 (Opus read + build 2026-11-28; the four settings pages open, M3/08) | 5 |
-| [Sound Settings (+ Music Settings)](sound-settings.md) | 0x15 | partial (phase 1 built 2026-11-29; Opus read complete 2026-11-29, jukebox fix list MN-sound-settings-1..7 to build) | 5 |
-| [Window Settings](window-settings.md) | 0x16 | 0/12 | 5 |
+| [Settings list](settings-list.md) | 0x38 | 12/12 (Opus read + build 2026-11-28; Window / Screen pages open, M3/08) | 5 |
+| [Sound Settings (+ Music Settings)](sound-settings.md) | 0x15 | 10/12 (Opus read + Sonnet build 2026-11-29 incl. the jukebox MN-sound-settings-1..7; open: the leave music call, Play All SFX game effect) | 5 |
+| [Window Settings](window-settings.md) | 0x16 | 12/12 (Opus read + Sonnet build 2026-11-29, MN-window-settings-1..7; not seen in play) | 5 |
 | [Controller Settings](controller-settings.md) | 0x17 | 0/12 | 5 |
-| [Screen Settings + save prompts](screen-settings.md) | 0x39 | 0/12 | 5 |
-| [Camera Settings](camera-settings.md) | 0x3a | 1/12 (Opus read 2026-11-29, fix list MN-camera-settings-1..5 to build) | 5 |
+| [Screen Settings + save prompts](screen-settings.md) | 0x39 | 12/12 (Opus read + Sonnet build 2026-11-29, MN-screen-settings-1..4; the save prompts are the built save message; not seen in play) | 5 |
+| [Camera Settings](camera-settings.md) | 0x3a | 11/12 (Opus read + Sonnet build 2026-11-29, MN-camera-settings-1..5; A / B cells INFERRED) | 5 |

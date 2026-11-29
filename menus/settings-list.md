@@ -5,7 +5,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 |---|---|
 | Page id(s) | 0x38 |
 | Ctor / vtable (exe) | 0x82428b20 (vt 0x821e8fbc); layout 0x82429270, input 0x82428e28, draw-prep 0x82429070, cursor 0x82429460 |
-| Godot today | `HelpOptions` in SETTINGS mode (`godot/godot/ui/menus/help_options.gd`), its own page opened from Help & Options row 2; Controller Settings enabled, the other four greyed until their pages exist (M3/08) |
+| Godot today | `HelpOptions` in SETTINGS mode (`godot/godot/ui/menus/help_options.gd`), its own page opened from Help & Options row 2; Controller, Sound and Camera Settings enabled; Window / Screen greyed until their pages exist (M3/08) |
 | Test | tests/ui/control_remap_test.gd (entry points) |
 | M3 task file | M3/08 |
 | Built from guesswork | title x (MEASURED, as page 0x34) |
@@ -18,11 +18,11 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 5. Transitions and timings: page turns (shared book)
 - [x] 6. Sounds: A kind 4 (+ 6 after the turn), B kind 0 + 6
 - [x] 7. Data shown and source: static texts
-- [x] 8. Actions, popups and sub-pages: A -> Controller Settings 0x17 (built), Sound 0x15, Window 0x16, Screen 0x39, Camera 0x3a (not built: greyed, M3/08); B -> page 0x34 (backward turn)
+- [x] 8. Actions, popups and sub-pages: A -> Controller Settings 0x17 (built), Sound 0x15, Window 0x16, Screen 0x39, Camera 0x3a (built 2026-11-29; Window / Screen not built: greyed, M3/08); B -> page 0x34 (backward turn)
 - [x] 9. Online, co-op, DLC and trial variants: none
 - [x] 10. Glyphs and help bar: A / B cells + OK / Back; frame hint per row
 - [x] 11. Docs: this file, FACTS (Help & Options line)
 - [x] 12. Render + test: control_remap_test; render looked at 2026-11-28 (matches the menus_help_settings_01.jpg layout)
 
 ## Fix list
-(none: read and built 2026-11-28; open: the four settings pages, M3/08)
+(none: read and built 2026-11-28; Window / Screen Settings pages built 2026-11-29)
