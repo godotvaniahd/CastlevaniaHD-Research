@@ -1,0 +1,68 @@
+# Solo lobby (Single Player)
+Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVENTORY.md](PAGE_INVENTORY.md). Ticks are HONEST: [x] only if the Godot UI reproduces the step from exe data; [~] = identified or partly built (what is missing is written in the line); [ ] = not read or not built. **Opus RE pass 1: 2026-11-22** (exe 0.0.2.4; values CONFIRMED unless tagged).
+
+| Field | Value |
+|---|---|
+| Page id(s) | 0x28 (opened by main menu A on Single Player; factory case also sets frame `+0x384` fields 8 = 0x28, 0xc = 1) |
+| Class (exe) | ctor `0x8243cad0` (alloc 0xa0, base `0x823d9de8`), vtable `0x821e914c`; body object (100 bytes) at page `+0x9c` |
+| Godot today | `godot/ui/screens/solo_lobby.gd` (mode LOBBY; `_enter_lobby`, `_draw_lobby_left`), `widgets/lobby_cards.gd` |
+| Test | `godot/tests/ui/solo_lobby_layout_test.gd`, `lobby_unlock_test.gd`, `lobby_screen_test.gd` |
+| M3 task file | M3/03 |
+| Built from guesswork | row / left-page / legend positions and font sizes (by eye), Select a Chapter hint text, start row after Select a Chapter, Start the Game SE |
+
+## Routines (step 1)
+| Routine | Exe | What it does | Godot | Status |
+|---|---|---|---|---|
+| ctor + init | `0x8243cad0` | body object, widgets `0x8243d358`, pen `0x823dc9a0`, start row from the previous page, hint `0x8243d740`, player cards `0x82401300(1)` | `_enter(Mode.LOBBY)` | INFERRED (start row partly) |
+| widgets | `0x8243d358` | 17 text widgets (tables below); difficulty / chapter label / chapter title filled from the game state; trial greys 3 red copies | `_enter_lobby`, `_draw_lobby_left` | INFERRED (positions by eye) |
+| hint + pen | `0x8243d740(row)` | pen to (row x - 20, row y - 17); hint per row | `MenuFrame._on_moved`, `MenuList._place_pen` | INFERRED (one hint wrong) |
+| update (vt+0x10) | `0x8243cd00` | pen update; draw flag while no page turn (as main menu); popup update | `MenuList._process` | FAITHFUL |
+| draw (vt+0x18) | `0x8243cde8` | text widgets `0x823da700` + popup | `MenuList._draw`, `left.draw` | INFERRED |
+| input | `0x8243ce40` | waits while the player cards are busy (`0x82400cf0`); popup state 1; list (below) | `_on_confirm`, `_on_back` | INFERRED |
+| trial notice | `0x8243d868` | lobby popup 0x100122 "Not available in the trial." (type 3), SE kind 3 | none | OUT OF SCOPE (no trial, DECISIONS) |
+
+## Checklist
+- [x] 1. Page and class: ctor, vtable, body, all routines read (table above).
+- [x] 2. Layout: read (below); built 2026-11-22 (MN-solo-lobby-1: rows x 842.67, bottoms 297.33..439.33 + 534, left page centred 550.67; text bottom treated as the baseline; two-line title line step 35.47 INFERRED).
+- [x] 3. Texts and fonts: ids read; Select a Chapter hint fixed (MN-solo-lobby-2); glyph scales + tracking applied (every text at 38 px x scale).
+- [x] 4. Cursor and input: 5 rows, wrap 0..4, every row enabled; start row per previous page built (MN-solo-lobby-3; the 'input waits while the player cards are busy' rule is not built, our cards do not animate).
+- [~] 5. Transitions and timings: page graph read (below). Godot opens Select Character / Select a Chapter as modes of one frame and Grimoire / Shop as overlays (no book page turn; page-turn animation = shared frame, later batch); targets match.
+- [x] 6. Sounds: move kind 1, A kind 4 + kind 6 after the check, B kind 0 + 6, Start the Game kind 5 (`MenuList` row key `confirm_se`, MN-solo-lobby-4).
+- [x] 7. Data shown and source: difficulty = game state `+0xfc4` (0 Normal 0x100068 / 1 Hard 0x100067); chapter = game state `+0xfc3` (list index, clamped to the chapter count - 1), label = the chapter record's first field, title = record `+0xc` (chapter list `[0x8291d9c8]+0xcc`). Godot: `SaveData.sel_hard`, `sel_chapter`, `LevelRegistry.title_of` (same data).
+- [~] 8. Actions, popups and sub-pages: A targets read and built; our extra "This chapter is not available yet." popup on Start the Game is ours (only chapter 1 playable; remove when chapters 2..6 exist); trial popup out of scope.
+- [~] 9. Online, co-op, DLC and trial variants: solo page only (the online lobby is a different class, multiplayer-lobby.md); trial greys Change Characters / Select a Chapter / Shop and refuses them (out of scope).
+- [~] 10. Glyphs and help bar: legend "OK" / "Back" texts at (902.67 / 1062.67, 656.67), 25 px built; legend cells are real `ButtonPrompts` cells at text - (36, 24.67) INFERRED (2026-11-28, roadmap M3/14: Opus read of the cell position); the exe-read p_ui_select0 sprites of the lobby are separate.
+- [x] 11. Docs: this file, FACTS.md lines 2026-11-22.
+- [x] 12. Render + test: `solo_lobby_layout_test` (MN-solo-lobby-1..4, MN-solo-lobby-5) + `lobby_unlock_test` / `lobby_screen_test` green; no render image taken.
+
+## Exe data (CONFIRMED, 2026-11-22)
+### Widgets (`0x8243d358`; ids `0x821ca998`, style `0x821ca9f0` (all 0 = mlscv), x / y `0x828fdbf8`, scale `0x828fdc80`, align `0x821caa48`, tracking `0x821caa90`; 1080p, y = text bottom; x 2/3 for 720p)
+| # | Text | 1080p x, y | scale | align | tracking | 720p |
+|---|---|---|---|---|---|---|
+| 0 | hint (per row) | 960, 87 | 1.4 | centre | 0 | (640, 58) |
+| 1 | "Single Player" 0x1000ee | 826, 244 | 2.0 | centre | -100 | (550.67, 162.67), 50.67 px |
+| 2 | difficulty: Normal 0x100068 / Hard 0x100067 | 826, 492 | 1.2 | centre | -50 | (550.67, 328), 30.4 px |
+| 3 | chapter label (record field 0) | 826, 542 | 1.2 | centre | -100 | (550.67, 361.33) |
+| 4 | chapter title (record +0xc); y + 20 when it has more than one line | 826, 645 (665) | 1.2 x 1.4 | centre | -100 | (550.67, 430 / 443.33), 30.4 x 35.47 px |
+| 5..9 | Change Characters 0x100057, Select a Chapter 0x100200, Main Menu 0x100036, Shop 0x10019c, Start the Game 0x100114 | 1264; y 446, 517, 588, 659, **801** | 1.35 x 1.5 | left | -100 | x 842.67; y 297.33, 344.67, 392, 439.33, 534 |
+| 10..14 | red copies of 5..9 | (-1, -1) | same | | | (-0.67, -0.67) |
+| 15 | OK 0x10011f (legend A) | 1354, 985 | 1.0 | left | -100 | (902.67, 656.67) |
+| 16 | Back 0x100126 (legend B) | 1594, 985 | 1.0 | left | -100 | (1062.67, 656.67) |
+Colours: all black, red copies (255, 0, 0); trial: Change Characters / Select a Chapter / Shop copies grey (128, 128, 128). The line between Shop and Start the Game is page art (not a widget). Tracking px = v x 0.001 x 36 (1080p): -100 = -3.6, -50 = -1.8. Pen nib at (row x - 20, row y - 17) (`0x820f8cdc` 20, `0x821bd490` 17) = 720p (829.33, bottom - 11.33).
+
+### Hints (`0x8243d740`)
+Change Characters 0x100206 "Select a character to play as."; **Select a Chapter 0x100207 "Select a chapter to play."**; Main Menu 0x100209 "Change equipment and game options."; Shop 0x1001a1 "Purchase weapons, armor, and items."; Start the Game 0x10020e "Begin playing the selected chapter.".
+
+### Cursor, input, page graph (`0x8243ce40`)
+- Start row from the previous page id: 0x11 (Grimoire) -> 2; any other id below 0x20 (e.g. 0x1e / 0x1f Select Character) -> 0; 0x20 / 0x21 (chapter pages) -> 1; 0x3b (Shop) -> 3; anything else (0x27 main menu, 0x22 / 0x26 after a stage, ...) -> 0.
+- Up / down as the main menu (held + repeat), wrap 0 <-> 4; change -> SE kind 1 + hint / pen.
+- A: pen check (`0x823dca50(-1)`), then the next page: row 0 -> **0x1e** (Select Character), 1 -> **0x20** (Select a Chapter), 2 -> **0x11** (Grimoire), 3 -> **0x3b** (Shop), 4 -> **0x22** (Loading page, stage start); param 0. SE kind 4, **row 4 kind 5** (`SE_SYS_OK1`); kind 6 when the page turns.
+- B: at once (no pen check) next page **0x27** (main menu) param 1; SE kind 0 then kind 6.
+- Input waits while the player cards object is busy (`0x82400cf0`, e.g. a card animating in).
+
+## Fix list (BUILT 2026-11-22 by Sonnet: MN-solo-lobby-1..5, `solo_lobby_layout_test`; values above)
+- **MN-solo-lobby-1 (layout):** `solo_lobby.gd` `_enter_lobby` / `_draw_lobby_left`: rows x 842.67, text bottoms 297.33 / 344.67 / 392 / 439.33 / 534 (Start the Game, i.e. the "gap" row sits at 534), mlscv 0.9 x 1.0 of 38 px, tracking -2.4 px (720p), red cursor copy (-0.67, -0.67), pen nib (829.33, bottom - 11.33); left page centred at x 550.67: "Single Player" bottom 162.67 at 50.67 px (tracking -2.4), difficulty bottom 328 at 30.4 px (tracking -1.2), chapter label bottom 361.33 at 30.4 px, title bottom 430 (443.33 when two lines) at 30.4 x 35.47 px; legend texts OK at (902.67, 656.67), Back at (1062.67, 656.67), 25.33 px. Test `godot/tests/ui/solo_lobby_layout_test.gd`: label / row positions.
+- **MN-solo-lobby-2 (hint):** Select a Chapter row hint = "Select a chapter to play." (0x100207). Test: hint after one move down.
+- **MN-solo-lobby-3 (start row):** after returning from Select a Chapter (CHAPTERS mode, A or B) the cursor is on row 1; from Change Characters row 0; from Grimoire row 2, Shop row 3 (overlays already keep it: assert it); from the main menu row 0. Test: each return.
+- **MN-solo-lobby-4 (Start the Game SE):** A on Start the Game plays menu kind 5 (`SE_SYS_OK1` only) instead of kind 4 (`MenuList.sfx`: add a per-row `confirm_se` or a lobby override). Test: SE log for row 4 = [SE_SYS_OK1].
+- **MN-solo-lobby-5 (test):** extend `lobby_unlock_test.gd` or the new layout test with MN-solo-lobby-1..4.

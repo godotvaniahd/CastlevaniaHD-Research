@@ -1,0 +1,45 @@
+# How to Play (topic list + text pages)
+Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVENTORY.md](PAGE_INVENTORY.md). Ticks are HONEST (2026-11-22): [x] only if the Godot UI reproduces the step from exe data; [~] = identified or partly built (what is missing is written in the line); [ ] = not read or not built. Nothing here has had its Opus RE pass yet. Opus RE pass 1: 2026-11-28.
+
+| Field | Value |
+|---|---|
+| Page id(s) | 0x35, 0x36 |
+| Ctor / vtable (exe) | 0x82423868, 0x82422d00 |
+| Godot today | `godot/godot/ui/menus/how_to_play.gd` (`HowToPlay`, 0x35), `how_to_play_topic.gd` (`HowToPlayTopic`, 0x36), from Help & Options row 0 |
+| Test | tests/ui/help_options_test.gd (How to Play part), tests/tools/how_to_play_render.gd |
+| M3 task file | M3/08 |
+| Built from guesswork | see lines marked above (by eye / INFERRED / ours / not built) |
+
+## Checklist
+- [x] 1. Page and class: 0x35 ctor 0x82423868 (data 0x70: +0x4c pen, +0x5c cursor, +0x60 count 13, +0x64 top, +0x6a leaving), setup 0x82423ae0, layout 0x824240b8, input 0x82423c10, draw-prep 0x82423ef8, cursor 0x82424340, rows 0x82424438; 0x36 ctor 0x82422d00 (data 0x2c: +0x14 topic, +0x18 state, +0x1e / +0x1f prev / next exist, +0x20 / +0x24 LB / RB sprites), layout 0x82423500, input 0x824230b0, draw-prep 0x82423370, arrows 0x82422ff0
+- [x] 2. Layout: below, built; titles' x MEASURED (left page centre 816), topic body line pitch INFERRED
+- [x] 3. Texts and fonts: names / bodies 16/170..16/326 (tables below); rows and bodies arrab, titles mlscv
+- [x] 4. Cursor and input: 0x35: up / down with repeat, the wrap only on a fresh press; A / B. 0x36: LB / RB topic flip after 0.15 s open, B back
+- [x] 5. Transitions and timings: page turns (forward on A / RB, backward on B / LB); the 0.15 s flip guard
+- [x] 6. Sounds: 0x35: move kind 1, A kind 4 (+ 6 after the turn), B kind 0 + 6; 0x36: flip kind 6, B kind 0 + 6
+- [x] 7. Data shown and source: static texts; the cursor S+0xfca is kept while going 0x35 <-> 0x36 (reset when 0x35 is entered from elsewhere)
+- [x] 8. Actions, popups and sub-pages: 0x35 -> 0x36 per topic, 0x36 -> neighbours / back
+- [x] 9. Online, co-op, DLC and trial variants: none (13 fixed topics; the scroll window of 13 never moves)
+- [x] 10. Glyphs and help bar: 0x35 legend A OK / B Back cells; 0x36 B Back cell + LB / RB tabs (ui_guid00 frames 3 / 4); 0x36 shows no frame hint
+- [x] 11. Docs: this file, FACTS
+- [x] 12. Render + test: help_options_test, how_to_play_render.gd (list looked at against menus_howtoplay_01.jpg 2026-11-28; no capture of 0x36)
+
+## Fix list
+(none: read and built in one pass 2026-11-28)
+
+## Layout (Opus read 2026-11-28; CONFIRMED unless tagged; 1080p)
+Text widget anchor `+0x7c` (read here): 0 = top of the text at y, 1 = text centred on y, 3 (default) = text bottom at y.
+
+**Page 0x35** (widget table `0x821cc5d8` ids, `0x821cc628` style, `0x821cc6a8` align, `0x828fc218` positions, `0x828fc2b0` scales; tracking -100 for all = -3.6 px style 0 / -2.4 px style 1):
+- 0 hint 16/190 "Select an item to see more info."; 1 "How to Play" 16/434 style 0 scale 1.5 centred, x 0 / y 240 (drawn at the left page centre x 816, MEASURED on menus_howtoplay_01.jpg); 2..14 the topic rows (style 1 arrab, scale 1.5, x 560, bottoms 340 + 48 k; texts from `0x821cc6f4`); 15 the red (255, 0, 0) copy of the cursor row at (-1, -1); 16 the intro 16/169 (style 1, scale 1.5, x 1232, top-anchored so its first line ends at 292; line pitch 48 MEASURED); 17 / 18 OK / Back scale 1.0 at (654, 985) / (894, 985), cells at (600, 948) / (840, 948).
+- Pen at the cursor row - (20, 14) (`0x820f8cdc`, `0x821da734`). Pictures play2_L0 / play2_R0 (book +0x2b8 / +0x2bc).
+- Topics in order (list name, page name / body, left picture): The Grimoire 16/170 / 16/171, play3_L0; Double Jump 16/325 / 16/326, play15_L0; Treasure Chests 16/320 / 16/321, play13_L0; Skeleton Form 16/186 / 16/187, play11_L0; Reviving 16/188 / 16/189, play12_L0; Mastery 16/322 / 16/323, play14_L0; Soul 16/172 / 16/173, play4_L0; Dark Magic 16/174 / 16/175, play5_L0; Martial Arts 16/176 / 16/177, play6_L0; Bound Spells (list 16/621, page 16/178) / 16/179, play7_L0; Glyph 16/180 / 16/181, play8_L0; Magnes 16/182 / 16/183, play9_L0; Dual Crush 16/184 / 16/185, play10_L0.
+- Input `0x82423c10`: down at the last row wraps to 0 only on a fresh press (`0x823dc3f8`), up at row 0 to the last only on a fresh press; A: cursor -> S+0xfca, SE kind 4, page turn to 0x36; B: next page 0x34, SE kind 0 + 6. Setup: S+0xfca is reset to 0 unless the previous page was 0x36; top = clamp(cursor - 6, 0, count - 13).
+
+**Page 0x36** (`0x82423500`):
+- topic name (`0x821cc750`[t]): mlscv, scale 1.0 at 720p, centred, top-anchored at (352 + 464, 80 + 144) = (816, 224).
+- body (`0x821cc754`[t]): arrab, scale 1.0 at 720p, left, centred vertically on (1168 + 64, 448 + 144) = (1232, 592), tracking -1; line spacing -6 only when `0x82931b84` is set (unread runtime flag; we use the font default, pitch 48, INFERRED).
+- "Back" 11/5 (arrab, left, centred on (784, 976)), B cell ranktex_0 (48, 32)-(96, 80) at (736, 952).
+- pictures: left per topic (`0x821cc7b8`, list above), right play3_R0 (book +0x2c4) at (1168, 144).
+- LB / RB tabs: ui_guid00 frame 3 at (464, 144) while topic > 0, frame 4 at (1872, 144) (`0x829263b8`, the static init that gives the equipment pages 1872) while topic < 12; created when the page loads (state 2).
+- Input `0x824230b0` (state 2, nothing while a lobby popup is up): B -> page 0x35 (backward), SE kind 0 + 6; LB (button 7) / RB (8) fresh press, only when a neighbour exists and the page has been open 0.15 s (`0x821c448c`, page +0x90): topic -+ 1 -> S+0xfca, page 0x36 again (LB backward, RB forward), SE kind 6.

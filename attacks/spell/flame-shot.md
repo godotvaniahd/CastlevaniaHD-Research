@@ -1,0 +1,59 @@
+# Flame Shot (Charlotte spell 11)
+
+Kind: spell. Used by: [Charlotte](../../characters/charlotte.md).
+Migrated 2026-11-01 from `docs/CHARLOTTE.md`: facts copied verbatim, tags kept.
+
+## Table rows (from the character doc)
+| Local | Spell | MP | ATK o1c/o1e | Re-hit f | Wrapper -> object | Godot |
+|---|---|---|---|---|---|---|
+| 11 | Flame Shot | 15 | 16/96 | 15 | `0x8248cc58` -> `0x8248c068` | **built** (3c) |
+
+| Local | Spell | Object vtable(s) to log | Class facts (CONFIRMED from ctors) |
+|---|---|---|---|
+| 11 | Flame Shot | `821ebda0` | **built**, section 3c (the Fire Demon soul class) |
+
+| attack | exe routines | Godot | status |
+|---|---|---|---|
+| 11 Flame Shot | `0x824ca6a0`, start `0x824caa68`, fly `0x824cb050` | `CharlotteFlameShot` | F (art turn CONFIRMED 2026-11-19); cull CONFIRMED (60 s shot age, DS-C1), trails built (FS-T1) |
+
+## Facts (verbatim)
+- **Flame Shot** (`CharlotteFlameShot`, the Fire Demon soul class): wrappers `0x8248cc58` -> `0x8248c068`: `0x824ca6a0` at cast + (39 dir, -6), heading (dir, 0), damage (0, 0x27). `p_ub09.opd` parts anim 0 / 1. Fly `0x824cb050`: cue 0x39; scale 0 -> 1 in 0.3 s; v += heading x 600 dt, |v| <= 400; flame trails every 0.07 s (not built). Box half 15 x scale (`0x824cadb0`). A tile / guard / hurt-box contact (`0x824cace8`, `0x824cad10`) ends it: hit off, hidden, stopped, cue 0xab, removed after 1 s. Art turn (atan2 of the heading, CONFIRMED 2026-11-19, see below), frames placed by their pivot (shared draw `0x823d5008` subtracts the frame pivot, CONFIRMED, SPRITES.md "Frame pivot"), no 10 s cull (shared 60 s shot age, CONFIRMED, "Cull" below, DS-C1).
+
+- **Cull** (Opus 2026-11-18): (vtable `0x821ebda0`, update `0x824cacd0`): the class steps through the shared shot step `0x824823a0` (slot 7) and its update has no removal timer, so besides its contact ends the only cull is the shared **60 s shot age** (FACTS "Shots have no room / camera cull"); the 10 s Godot cull is not in the exe (DS-C1). Flags: the setup `0x824ca6a0` builds them from **soul 39 (Fire Demon)**, `0x82533088(0, 0x27)`: element 8, knock -300 -> 0x80020102, knock 300: the same as the learningset row (CH-F1 stands).
+
+## Exe read 2026-11-19 (Opus): flight trails (partial; CONFIRMED where stated)
+Fly `0x824cb050` runs two timers (`+0x188`, `+0x18c`), each firing every **0.07 s** (`0x821be5a4`):
+- **Smoke** (`0x824cb830`, CONFIRMED): a p_com00 smoke puff (`0x8222dd18`, EFFECTS.md: `ani_smoke02`) at the flame point + (frand(-15 s, 15 s), frand(-15 s, 15 s)) (s = the flame's current scale, `0x821c4528` = 15), life 0.3 s (`0x821c1240`), scale b = frand(0.8, 1.2) growing to 1.2 b, colour 0x999999ff (grey), **palette row 0xa1** (161; effect `+0x58` / sprite `+0x54`), angle = the heading angle (`0x825c0408(+0x178, +0x17c)` = atan2), layer 5.
+- **Sparks** (`0x824cbaa0`, CONFIRMED): a p_com00 fire spark (`0x8222d4d0`, type = {0, 1, 2}[rand % 3] = anims 0 / 1 / 2 `ani_fire00..02`) near the flame point (random offset +-15 s), **palette row 0xab** (171), **additive**, white alpha 0x80, angle = the heading angle, layer 5; plays once and is removed.
+- ~~**Not read** (named for the next pass)~~ (read 2026-11-21, section "Exe read 2026-11-21" below, built FS-B1 / FS-G1): the start burst `0x824cbd48` (a 0x84-byte effect `0x8224ff80` at the flame point, layer 5, fields 0.3 / 1 / 0.6 ...), and the 0x4c companion object made at the launch (vtable `0x821eb500`, draw `0x822348e8`, holds the flame part's sprite, flip copied, handle `+0x198`, moved each frame with a sine term at decompile line ~+237 of `0x824cb050`): probably a sprite echo of the flame.
+
+Fix item **FS-T1** (`godot/characters/charlotte/attacks/charlotte_flame_shot.gd`): every 0.07 s while flying one grey p_com00 `ani_smoke02` puff (palette row 161, 0.3 s, scale b -> 1.2 b, b = 0.8..1.2) and one additive `ani_fire00..02` spark (palette row 171, alpha 128), both within +-15 x scale px of the flame, turned to the heading.
+
+## Tick-box notes (source copy)
+
+## Hit flags (Opus 2026-11-17)
+Builder `0x82533088` for category 8 row 11 (FACTS "Attack-info builder"): o0c 8, o08 -300 -> **0x80020102**, knock |o08| = 300 (0x20000: negative o08). Caveat: the damage reads a soul row (charlotte.md 3b); whether the flags do too is not read (CH-F1 note). Godot sets no `hit_flags` / `knock_speed` meta on Charlotte objects yet: [charlotte.md](../../characters/charlotte.md) CH-F1. Rule 9: the shared host already runs every Charlotte region against breakable enemy shots (`CharacterSpells.hit_bones`); the exe gives a breakable shot the same contact reaction as an enemy (vt+0x80 / 0x84), Godot calls it only for Yoko / Shanoa: CH-R9.
+
+## Exe read 2026-11-21 (Opus): start ring, glow lens, end bursts (CONFIRMED code unless tagged)
+- **Start ring** `0x824cbd48` (fly `0x824cb050` state 0, once): a glow-disc object of class `0x8224ff80` (vtable `0x821e1118`, update `0x82250020`, draw `0x82235de0`; the class of the Alucard Sword sparkle, alucard-sword-sparkle.md) at the flame point, layer 5, depth id x 0.001, in the **ring** draw path (`+0x5c` = 1 -> `0x82235e68`). Ctor args: radius `+0x3c` = 1.0, outer colour `+0x40` = **0xFFFF00FF** (yellow), inner colour `+0x58` = **0xFF000000** (red, alpha 0) (listing `0x824cbdb4..0x824cbdf4`: r5 / r6, the same register order as the sparkle's rim / centre). Fields: x scale `+0x44` = **0.3**, y scale `+0x48` = **1.0** (the ring vertex helper `0x82235900` multiplies cos / sin by `+0x44` / `+0x48`: a flat upright ellipse), life `+0x74` = **0.6 s**, radius speed `+0x78` = **166.667 px/s** (`0x828ff914`), growth `+0x7c` = 0, alpha ends `+0x64` / `+0x68` = 1 / 0, inner-ratio ends `+0x6c` / `+0x70` = 0 / 1. Update: t += dt; f = 1 - t / 0.06 while t < 0.1 life, else t / 0.54, clamped 0..1; radius += 166.667 dt (1 -> 101 px); inner radius = `+0x54` x radius with `+0x54` = min(f, 1) (`0x82235d40`); alpha factor a = 1 - f on the outer edge (the inner edge's alpha byte is 0); removed at t >= 0.6. So: a yellow ring flashes in over 0.06 s, then thins from the inside out while it widens to 101 x 30 px, gone at 0.54 s. Draw: triangle strip, inner vertices `+0x58`, outer `+0x40` (listing `0x82235f4c` / `0x82235f98`), normal alpha (shared mesh packet).
+- **Glow lens** (launch, 0x4c-byte object of class `0x821eb500`, draw `0x822348e8`: the optcam copy also used by the Bone Pillar fireball and Dark Inferno): built around part 0's sprite (`+0x3c` = part 0 vt+0x98), layer **3** (vt+0x38(3)), blend `+0x48` = **0 (normal)**, anim `+0x44` = 0, flip `+0x46` = part 0's flip, restart `+0x47` = 0, scale 0 at the start; handle in `+0x198`. At the launch part 0's sprite power `+0x50` = 0.2 (`0x82103d38`); amount `+0x4c` stays at the sprite ctor's **1.0** (FACTS "OPD sprite pixel shader"). Every fly update: lens position = part 0's point, lens scale = age `+0x164` x **5.6667** (`0x821e0098`; age stops at 0.3 s -> **1.7**, the flame's own scale is age x 3.333 -> 1.0), timer `+0x190` += dt wrapping at 0.5 s, power = max(0, 0.2 + 0.1 sin(+0x190 x 2 pi x 2)) (`0x828ff8e0` 2 pi, `0x821d8f38` 2, `0x821037d8` 0.1): a heat lens 1.7x the flame, pulsing 0.1..0.3 with a 0.5 s period, behind the players (layer 3). Removed at the contact (`0x824cb6d8` -> `0x822329c8`).
+- **End bursts** (contact `0x824cb6d8`, after the hit-off / hide / stop): two burst emitters (EFFECTS.md "Burst emitter", base `0x8222b568`), layer 5: `0x824cbed8` = disc radius **15**, 0.3 s, **5** objects of `0x824cc150`: grey smoke `0x8222dd18` (p_com00 `ani_smoke02`) life **0.5 s**, scale s = frand(1.6, 2.0) growing to 1.2 s, colour **0xCCCCCCFF**, default palette; `0x824cc010` = disc radius **10**, 0.3 s, **5** objects of `0x824cc308`: fire spark `0x8222d4d0` type {0, 1, 2}[rand % 3] (`ani_fire00..02`), palette row **0xab**, **additive**, white alpha **0x80**, scale frand(1.6, 2.0). Both kinds: angle a = frand(-pi/4, pi/4) (`0x828ff8e4` pi/2 x -0.5 .. x 0.5), velocity = (sin a, -cos a) x frand(30, 70) px/s (`0x822d2870` = sin; an upward cone +-45 deg), turned by a. Then SE 0xab; the object is removed 1 s later (built).
+- Fix items FS-B1 / FS-G1 / FS-E1 (charlotte.md "Sonnet fix list (attacks, 2026-11-21)").
+
+- **Candle contact (2026-11-23, CONFIRMED)**: the flame **ends** (`0x821ebda0` `vt+0x80` `0x824cad08` -> `0x824cad10`). Godot: CC-CH-1; [shared/subweapon-shot.md](../shared/subweapon-shot.md) 3 "Candle contact, every player shot".
+
+## Player attack checklist
+Steps from METHOD.md; ticked only when read from the exe and replicated, the rest named with what was tried.
+
+- [x] 1. Routines table: every vtable routine of the attack's object / DLL state, each FAITHFUL / INFERRED / NOT BUILT with its Godot function.
+- [x] 2. Costs and gates: MP / hearts / soul cost, cooldown, level scaling, what blocks the cast (state, air, crouch, held button, other soul active).
+- [x] 3. Cast state: DLL state and animation ids, timings, movement during the cast, cancel and end rules.
+- [x] 4. Spawn: object class, spawn point (offset from feet), facing flag, count, params.
+- [x] 5. Object state machine: speed, accel, steering / homing, life, bounce, wall / slope / floor behaviour, re-hit timing.
+- [x] 6. Boxes (2026-11-21 audit): square half 15 x scale (`0x824cadb0`, `charlotte_flame_shot.gd` HALF), off after the contact; flags 0x80020102 knock 300 (soul 39 = row 11, CH-F1); breakable enemy shots are hit through `CharacterSpells.hit_bones` and end the spell like an enemy contact (CH-R9); the spell object is a player shot (not breakable).
+- [x] 7. Damage: formula inputs (ATK, soul level, equipment, element), per-target multiplier, enchant / passive side effects.
+- [x] 8. Effects and draw (built 2026-11-21: `StartRing`, `lens` optcam, `end_bursts`; render looked at: flat yellow ellipse at the launch, the flame + trails; the end bursts are checked numerically in `charlotte_test`, not seen in a render: the shot leaves the render room before it ends). Earlier audit: trails built (FS-T1); start ring `0x824cbd48`, glow lens `0x821eb500` and end bursts `0x824cbed8` / `0x824cc010` read 2026-11-21 (section "Exe read 2026-11-21"): FS-B1 / FS-G1 / FS-E1 to build (the end burst is a HitSpark stand-in).
+- [x] 9. Sounds (2026-11-21 audit): cue 0x39 at the launch, 0xab at the contact (`charlotte_flame_shot.gd`); cast voice `VX_CHA_WAZA22` (variant 0x1e + local, CH-V1, `charlotte_test` "CH-V1").
+- [x] 10. Edge cases (2026-11-21 audit): hurt / knock / death, floor loss and landing end the cast (`CharacterSpells._cast_step`); petrify ends it (`Player.begin_stone` -> `soul.cancel()`, state 0x1e Enter `0x830a8ea8`: no swing / cast; test ST-T1); MP stays paid when the shot is lost; after the push the object does not depend on the caster and is freed with it (`charlotte_spells_free_test`); co-op: each player's `CharacterSpells` keeps its own per-target re-hit list (= the victim list under that attacker's key, FACTS "Victim re-hit list"), her spells query enemy hurt boxes only (never partners).
+- [x] 11. Docs: values tagged and in FACTS.md; no INFERRED value without a roadmap line.
+- [x] 12. Render + test: a render, a test, effects free themselves when the owner is removed. Done 2026-11-19: (`godot/tests/tools/charlotte_spells_render.gd`, every spell both facings, 7 snapshots 0.1..3 s, leftover count after 8 s; looked at 2026-11-19) and `charlotte_spells_free_test` (cast at level 1 / 9, both facings, caster removed mid-flight, nothing left). Render: the shot flies and ends at the room edge. **Art turn read 2026-11-19 (Opus)**: start `0x824caa68` gives both parts the angle `0x825c0408(heading.x, heading.y)` = atan2(heading.x, heading.y) (`0x825c0408` is atan2(y = f1, x = f2)) and no mirror: Godot rotation = heading.angle() - pi/2 (as built); part 0 is additive (vt+0xb8(1)) with colour 0xFFFFFFDD (alpha 221), part 1 normal (built 2026-11-19). Render re-run: the flame tail trails on both facings.

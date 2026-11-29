@@ -1,0 +1,91 @@
+# diffusionFloor (level object): debris kicked up by players in floor zones
+
+Gimmick class `diffusionFloor` of the exe object factory (`0x82377770`, class table `0x821d7ac8`, exe 0.0.2.4): create fn `0x8238c548`, name fn `0x8238c538`. **RE (Opus, 2026-11-13): everything read except the slope-tile branch of the bouncing particles (Open)**; nothing built (fix list below). Purely cosmetic: no collision, no damage. Index row: [INDEX.md](INDEX.md).
+
+## Placement (set.json `objects[].name`, stage ids; counts per stage)
+- Normal sets: 00_05 (1), 00_08 (1). Hard sets: the same (identical). Survival sets: -.
+- One object per stage at (0, 0) whose params are **records of five words {kind, x1, y1, x2, y2}** (zone rect in world px): 00_05 object 75: 13 zones of kinds 2 / 3; 00_08 object 33: 34 zones, kind 0 (21, mostly floor strips) and kind 1 (13).
+
+## Godot
+Built 2026-11-13 (Sonnet, fix list 1-5): `godot/gimmicks/gimmick_diffusion_floor.gd` (`GimmickDiffusionFloor`), registered as `diffusionFloor`; zones, 140-sprite pools per group (layer 3 depth 5000: `DrawOrder.layer_depth(3, 5000)`), per-player records with the 0.5 s cooldown / 20 px re-arm, burst tables, kind 0 flat step, kinds 1..3 bounce step on `StageHit.ray_cast`, alpha 0x80 / fade. **Slope branch read from the listing 2026-11-14** (`0x8238e498`): the point is under the surface when ly (= 15 - y&15) <= the line at lx (= x&15); surface angles 135 (0x45) / 112.5 (0xa5, 0x85) / 101.25 (0xf5..0xc5) / 67.5 (0xa1, 0x81) / 78.75 (0xf1..0xc1) / 45 (0x41) from the constants `0x821dfcdc..ec`, `0x821d8028`; reflected direction = 2 x surface - reversed incoming, speed x 0.4. **The tests run in the exe order (listing `0x8238e930..0x8238eae8`: 0x45, 0xa5, 0x85, 0xf5, 0xe5, 0xd5, 0xc5, 0x41, 0xa1, 0x81, 0xf1...), so every tile with bits 0x41 / 0x45 is caught by the earlier test: the 101.25 (0xf5 / 0xe5 / 0xd5 / 0xc5) and 78.75 (0xf1..0xc1) branches are unreachable (as built).** Test `tests/gimmicks/diffusion_floor_test.gd`, render `tests/tools/diffusion_floor_render.gd`. **Player state mapping (pass 2, built 2026-11-14)**: `Player.exe_state` / `exe_prev_state` (`_track_exe_state`, every tick before the input step; vt+0x3c0 / vt+0x3c4): walk pressed from idle = 2 for the OPD 2 length (33 ticks, Soma's; other characters INFERRED the same), then 3; the walk out of a light landing 0x11 toward the facing = 0x15 for the OPD 98 length (38 ticks), then 3; air states 0xb / 0xe / 0xc / 0xf / 0x16 / 0x10 / 0xd from `Player.Air`; idle landing straight from 0xb gives state 1 with previous 0xb = strength 3 (`strength_of(s, prev)`); the floor reads these ids (a stand-in without them falls back to `exe_state()`). Walk stop (state 4, OPD 4) is not modelled: the exe has it between walk and idle, it never matters for the table except that a jump landing is read as state 1 directly. Gaps (INFERRED): the burst's raise-out-of-solid loop (1 px steps up to 16); integer random draws in the doc ranges. Not seen in play.
+
+## RE (Opus, 2026-11-13)
+CONFIRMED from `re/xe_decompiled.c`, `QF.py` decompiles of the functions without .pdata (`0x8238d460`, `0x8238d8b8`, `0x8238db80`, `0x8238deb0`, `0x8238e1d8`, `0x8238ee00`, `0x8238ee78`) and `default.pe` constants (exe 0.0.2.4).
+
+**Routines** (vtable `0x821e6090`, create `0x8238c548` -> ctor `0x8238c5a0` on the gimmick base): +0x00 dtor `0x8238c670`; +0x08 Load `0x8238cbf0` (six per-player records); +0x0c `0x8238cc70`; +0x1c Update `0x8238ccd8`; +0x24 Draw `0x8238d018`; +0x40 message handler `0x8238ccc0` (swallows 0x209, else base); +0x48 Init `0x8238c840`. Helpers: sprite loader `0x8238c970`, zone ctor `0x8238d0b0`, re-arm `0x8238d1e8`, burst `0x8238d460`, particle start `0x8238e1d8` with per-kind setup `0x8238d8b8` (kind 0) / `0x8238db80` (kinds 1, 2) / `0x8238deb0` (kind 3), particle steps `0x8238e2d0` (kind 0) / `0x8238e498` (kinds 1..3), particle draw `0x8238ecd0`, free-sprite pick `0x8238ee00`, random `0x8238ee78` (the shared RNG `0x825c09a8` vt+0x10).
+
+**Init `0x8238c840`**: one zone record per 20 bytes {kind (0 / 1 / 2 / >=3 -> 3), rect (x1, y1)..(x2, y2) as floats} into the zone list `+0xf4..+0xfc`; kind flags `+0xe9`: kind 0 -> bit 0, kind 1 -> bit 2, kinds 2 / 3 -> bit 1.
+
+**Sprite pools (`0x8238c970`, Update state 1)**: for each kind flag set, **140 OPD sprites** of `data/gimmick/` + table `0x821d6dc8`[group]: **group 0 `maobj0/p_maobj0.opd` (zone kind 0), group 1 `laaob/p_laaob0.opd` (kinds 2 / 3), group 2 `bijou0/p_bijou0.opd` (kind 1)**; each particle slot (0x4c B) holds its sprite, layer 3, **depth 5000 + i x 0.01** (`0x828f7778`, behind enemies and players). Then the Init slot vt+0x60, state 2.
+
+**Per-player records** (`+0x104..+0x118`, one per player slot 0..5: {slot, state, cooldown, x, y, ready = 1}).
+
+**Trigger (Update state 2, each player slot with a live player)**: when its record is ready and the player position (`0x82448998`) lies inside a zone rect, the player's DLL state s (vt+0x3c0) gives a **strength**: s 1 with vt+0x3c4 == 0xb -> 3; s 2 or 0x15 -> 1; s 3 or 5 -> 2; s 6, 10 or 0x11 -> 3; s 0x12 -> 4; s 0x13 or 0x14 -> 5; others 0 (no burst). Strength > 0: **burst** at the player position with the zone's kind, then the record: cooldown 0.5 s, ready 0, state = s, point = the player position.
+**Re-arm (`0x8238d1e8`, every update per record)**: cooldown -= dt (floor 0); the stored state is cleared when the player's state is no longer 2, 5, 0xb or 0x11..0x15 or has changed; while the cooldown runs it is zeroed when the player is more than 20 px from the stored x (the y part of that test compares against y - 15 on both sides, so it practically always passes); cooldown 0 and state cleared -> ready.
+So one burst per landing / dash / jump-type state entry, with at most one per 0.5 s while the player stays in the same state near the same spot. (The state numbers are the player DLL states; their names are not traced here.)
+
+**Burst (`0x8238d460`, (x, y), kind, strength)**: y is first raised to the first cell above that is not solid (tile & 3 == 0, up to 16 px). Particle count by kind and strength (random r):
+| kind (group) | s 1 | s 2 | s 3 | s 4 | s 5 | frame / anim id |
+|---|---|---|---|---|---|---|
+| 0 (maobj0) | 0..1 | 1..2 | 2..4 | 2..4 | 13..20 | r & 3, then +1 (mod 4) per particle (anim ids) |
+| 1 (bijou0) | 1..2 | 1..2 | 2..4 | 2..4 | 20..24 | r & 7, then +1 (mod 8) (frames) |
+| 2 (laaob) | 1..2 | 1..2 | 1..3 | 2..4 | 18..22 | table `0x821d6dd4` = frames 0x24..0x2a, cycling from r % 7 |
+| 3 (laaob) | 1..2 | 1..2 | 1..3 | 2..4 | 20..24 | table `0x821d6df0` = frames 0x13..0x1d, cycling from r % 11 |
+Each takes a free sprite of its group (none free -> the burst stops).
+
+**Particle start (`0x8238e1d8` + per-kind setup)**: origin (x, y - r % 5), age 0, t 0, scale 1, anim clock rand(0..0.999) s; launch **angle a in degrees and speed v**:
+- kind 0: life **0.8..1.5 s** ((r & 7) x 0.1 + 0.8); a = 20..160 (r % 141 + 20); v: s 1..3 -> 26..30, s 4 -> 36..39, s 5 -> a = 30..150, v = 36..54; time scale k = 4..12 when v > 36 and 45 <= a <= 135, else 4..8; no bounce, no spin.
+- kinds 1 / 2: life **0.7..1.3 s**; sprite rotation rand(0..359) deg, spin 0.1 - (r % 21) x 0.01 (per update, sign flips on bounces), **bounce factor 0.4**; a = 10..170; v: s 1..3 -> 19.0..19.5, s 4 -> 22.0..23.0, s 5 -> 29.0..39.0 (0.1 steps); k = 6..8 when v > 29 and 45 <= a <= 135, else 4..6.
+- kind 3: as kinds 1 / 2 but **bounce 0.6**; v: s 1..3 -> 21.0..21.5, s 4 -> 24.0..25.0, s 5 -> 31.0..51.0; k = 5..9 when v > 31 and 45 <= a <= 135, else 5..7.
+
+**Particle step** (age += dt; age >= life -> free): t += k dt; **y = y0 - (v sin a x t - 4.905 t^2)**, **x = x0 + v cos a x t x c** (c = 0.4 kind 0, 0.7 kinds 1..3), integer positions.
+- kind 0 (`0x8238e2d0`): once the particle starts to fall (new y below the old) k becomes 2 (it sinks slowly); no tile test; group-0 sprites advance their anim.
+- kinds 1..3 (`0x8238e498`): a line test (`0x823c37d0`, mode 3) from the old to the new point; on a hit with a non-slope tile (tile & 0xc0 == 0): v *= bounce, t = 0, origin = the hit point, a = the mirror of the incoming direction about the surface (tries both reflections against the tile flags, picks one at random when both are free), spin reversed when the new a crosses 90 / 270 deg; stops bouncing below v 5.
+
+**Draw (`0x8238d018` -> `0x8238ecd0` per live particle)**: colour white with alpha: first 0.2 s **0x80** (half), last 0.2 s fading 255 -> 0 ((life - age) x 1275), else opaque; group 0 drawn as an anim (`0x823d31c8`, anim id), groups 1 / 2 as a still frame (`0x823d2648`, frame id) rotated by the spin.
+
+**Collision / hit / sounds / save**: none (no region, no room object, no SE); not breakable (nothing to hit); nothing saved; no online slot (each console spawns its own particles from the players it sees).
+
+### Open (roadmap M4/09)
+- (Slope branch: read and built 2026-11-14, see Godot.)
+- (Player state names: read 2026-11-14, pass 2 below.)
+
+### RE pass 2 (Opus, 2026-11-14): player state mapping
+CONFIRMED from `re/dllSoma_decompiled.c` (state setter: every state change stores the old state at DLL `+0x240` and the new one at `+0x23c`, e.g. line ~3512 and the idle Enter `0x830aaae0`) and [soma.md](../characters/soma.md) "States": **vt+0x3c0 = current state (`+0x23c`), vt+0x3c4 = previous state (`+0x240`)** (the accessor itself is a one-line getter in the DLL vtable, INFERRED by the pairing; the setter is read). The trigger values are the shared ground states of every character DLL:
+| exe test | state(s) | name (soma.md) | strength |
+|---|---|---|---|
+| s 1 and previous 0xb | 1 after 0xb | idle entered straight from the jump state 0xb (a jump that ends on the ground without a landing state) | 3 |
+| s 2 or 0x15 | 2, 0x15 | walk start (anim 9 = OPD 2, until its end, then 3); walk out of a light landing with the direction toward the facing (anim 0xb = OPD 98) | 1 |
+| s 3 or 5 | 3, 5 | walk (loop); turn (26 ticks) | 2 |
+| s 6, 10 or 0x11 | 6, 0xa, 0x11 | back-dash; slide; landing 0x11 (anim 0x23 = OPD 19) | 3 |
+| s 0x12 | 0x12 | landing (anim 0x25 = OPD 12) | 4 |
+| s 0x13 or 0x14 | 0x13, 0x14 | heavy landings with brake 480 / 960 (anims 0x26 / 0x27) | 5 |
+Re-arm keeps the stored state while the player stays in 2, 5, 0xb or 0x11..0x15.
+
+**Godot gaps (Sonnet fix list 6-8; built 2026-11-14)**: `exe_state()` returned 3 for walk start and for the 0x15 walk and never reported state 1 with previous 0xb.
+6. `Player`: track `exe_state` and `exe_prev_state` on every change (`_set_exe_state(s)`: prev = old, cur = s) at the same points soma.md's state table uses: walk start 2 from idle / walk stop when a direction is pressed, 2 -> 3 at the end of the walk-start anim (OPD 2 length), 0x15 after a light landing (0x11) with the direction toward the facing, 1 when the jump state 0xb lands without a landing state; the other states map as `exe_state()` does today (land, slide, dash, turn).
+7. `GimmickDiffusionFloor.exe_state()` -> read `Player.exe_state` / `exe_prev_state` when present; `strength_of(s, prev)`: s 1 with prev 0xb -> 3, rest as the table.
+8. Test: a walk start in a zone gives strength 1 (0x15 too), a walk 2, idle right after a jump-state landing 3; re-arm keeps 0x15.
+
+### Godot fix list (Sonnet; new `godot/gimmicks/gimmick_diffusion_floor.gd`, effect-only)
+1. `StageObjects`: `diffusionFloor` -> zone list from the five-word records; load the needed OPD groups (maobj0 / laaob / bijou0).
+2. Per player: trigger by DLL state (map above; use the Godot player state ids that match the exe ones), 0.5 s cooldown, 20 px re-arm.
+3. Burst counts and frames by kind / strength; particles with the life / angle / speed / time-scale ranges, ballistic motion (4.905 t^2, x scale 0.4 / 0.7), kind 0 slow fall (k = 2), kinds 1..3 bounce on tiles (factor 0.4 / 0.6, spin flip, stop below 5).
+4. Draw: layer 3 band at depth 5000 + i x 0.01 (behind enemies), alpha 0x80 for 0.2 s, fade out over the last 0.2 s.
+5. Tests: a landing in a 00_08 zone spawns 0..4 maobj0 particles, strength 5 spawns 13..20; 0.5 s cooldown; particles free themselves after their life; no collision effect. Render: a burst of each kind.
+
+## Gimmick checklist
+Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M4/09): each step read from the exe, none guessed; ticked only as far as it was read, name what is still unread after the step.
+
+- [x] 1. Routines table (built: fix list 1-4)
+- [x] 2. Spawn and data (built: zones, pools)
+- [x] 3. State machine (built: trigger / re-arm / steps)
+- [x] 4. Collision (RE done: none)
+- [x] 5. Interaction (built; player state mapping with walk start 2 / 0x15 / idle-after-jump: pass 2 fix list 6-8)
+- [x] 6. Hit and break (RE done: nothing to hit; not breakable)
+- [x] 7. Effects (built, slope branch read)
+- [x] 8. Draw (built)
+- [x] 9. Sounds (RE done: none)
+- [x] 10. Save / persistence (RE done: none; local only)
+- [x] 11. Docs (this doc + FACTS line; open items on the roadmap)
+- [x] 12. Render + test (`diffusion_floor_test`, `diffusion_floor_render`)

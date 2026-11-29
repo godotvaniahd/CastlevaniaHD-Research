@@ -1,0 +1,62 @@
+# Hymn (Maria beast row 4)
+
+Kind: spell. Used by: [Maria](../../characters/maria.md).
+Migrated 2026-11-01 from `docs/MARIA.md`: facts copied verbatim, tags kept.
+
+## Table rows (from the character doc)
+| Row | Beast (global id) | MP o24 | ATK L1 o1c | Max o1e | Re-hit o28 (f) | o08 | o0a | o0c | o26 | Item id |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 4 | Hymn (143) | 10 | 8 | 64 | 1 | 50 | 20 | 66 | 5 | 2215 |
+
+## Facts (verbatim)
+- **Hymn (row 4)**: stand Enter plays **0xde -> OPD 37 `SING`** (frames 76, 77 alternating, 5 x 8 t + a **50 t** hold = **90 t, 1.5 s**, anim mode 2 = loop flag), pushes
+  `(4, type 8, 0, flag 1)` and sets the voice slot `obj+0x320 = 0x1e` (the singing voice; only when not busy, `0x8349b530`). **Hymn cannot be cast in the air**: the air Enter
+  `0x834917f8` with row 4 calls `vt+0x10` (state exit) instead of pushing. The DLL has no Hymn-specific update (no hold-to-sing loop): the song is the host object's.
+- **Hymn (CONFIRMED code; `0x82529510`, `0x82529718`, `0x82529978`, `0x82529c98`, `0x82529db8`, `0x82529df0`)**: the main object has no hit box. It follows the caster (cast point = **feet + (0, 5.5)**, MEASURED 3c, then 16 px up) and releases **seven notes**: the table at
+  `0x821c3320` (float time, int frame): **0, 0.358, 1.684, 1.977, 2.26, 2.655, 3.102 s** with the `es00` frames **8, 9, 8, 8, 7, 7, 8**; the first note on the first update, each next timer = the difference of the times, notes spawn at the caster's
+  current position. A note drifts **60 px/s** along the cast facing and waves: vy = sin(angle) x speed, angle +pi per second from 0, speed 30 + 5 per second. A touched tile, a solid object **or an enemy** ends it (hit off, speed 0,
+  alpha -2 per second, removed at 0). Lifetime cap 60 s; **no off-screen cull** (CONFIRMED, see "No off-screen cull" below and subweapon-shot.md 2: the map border reads as a wall; the old Godot 1000 px cull was removed, HY-C1; a logged note flew 492 px, 3c). Damage category 7 id 4, re-hit 1 f (a note hits once because it vanishes). The DLL's Hymn
+  **state lasts 4.727 s (MEASURED: `maria_hymn` main-object timer +0x174 reaches 4.729 s on the last frame of player state 0x17, 283 frames)** (`0x83482150`, update `0x834915d0`: ends when the state time reaches it unless a state change request is pending, which also cancels the voice): she keeps singing after the last note (3.1 s). There is **no heal or
+  buff in the object code**; the singing is notes that hurt.
+- **Hymn notes (7 notes)**: **angle = pi x life and speed = 30 + 5 x life exactly** (+0x178 / +0x188), vx = -60 (facing left; 60 x dir), vy = sin(angle) x speed (to 0.1 px/s). Spawn x = the caster's x, **y = feet - 10.6**. The cast state starts at tick 74.1; the notes come out at 75.0 / 97.2 / 177.4 / 195.4 / 212.8 / 236.8 / 263.5:
+  the gaps 22.2 / 80.2 / 18.0 / 17.4 / 24.0 / 26.7 t equal the table differences (21.5 / 79.4 / 17.6 / 17.0 / 23.7 / 26.8) plus about half a tick each (an overshooting timer is not carried), so the **table 0 / 0.358 / 1.684 / 1.977 / 2.26 / 2.655 / 3.102 s is MEASURED**, first note 1 tick after the state starts.
+  The state ended at tick 358.9 (4.747 s; 4.727 s decoded). **Wall**: two notes hit the same wall: the position stays on the unclamped step (x 279.7 -> 278.649, no push-out) in the tick the probe 7 px ahead enters the wall tile (wall edge x 272), velocity 0,
+  then **alpha -2 / s (1.0 -> 0.6 in 12 ticks) and scale +0.5 / s (1.0 -> 1.1 in 12 ticks)**, the object is freed 30 ticks (0.5 s) after the hit. The other five notes lived to the end of the log (up to 8.7 s): **no enemy hit and no off-screen cull was seen**; one note flew 492 px (the old 480 / 1000 px cull guesses were wrong: there is no cull, CONFIRMED below).
+
+## Routines table (checklist step 1, Opus 2026-11-15)
+Singer object `0x82529510` (vtable `0x821ef030`, no hit box: pre-step `0x82529718`, update `0x825298f8`), note class vtable `0x821ef0c8` (category 7 id 4).
+| Slot | Address | Role | Status | Godot |
+|---|---|---|---|---|
+| DLL Hymn Enter / Update | `0x834914d8` (row 4) / `0x834915d0` | anim 0xde 90 t loop, push `(4, type 8, 0, 1)`, voice 0x1e `VX_MAR_WAZA11`, refused in the air, state ends at 4.727 s | FAITHFUL | `MariaSpells` |
+| singer update | `0x825298f8` | note table `0x821c3320` (times 0 / 0.358 / 1.684 / 1.977 / 2.26 / 2.655 / 3.102 s, es00 frames 8 9 8 8 7 7 8) | FAITHFUL (MEASURED) | `MariaHymn` |
+| note +0x08 / +0x60 | `0x82529b60` / `0x82529c00` | sprite / activation | FAITHFUL | `MariaHymnNote._start` |
+| note +0x14 | `0x82529c50` | **60 s cap** | FAITHFUL | - |
+| note +0x68 | `0x82529c98` | 60 px/s along the facing, vy = sin(pi t) x (30 + 5 t) | FAITHFUL (MEASURED) | `_update` |
+| note +0x6c tile | `0x82529db8` | probe 7 px ahead (MEASURED): stop, alpha -2 / s, scale +0.5 / s, freed after 0.5 s | FAITHFUL | `_on_tile` |
+| note +0x90 = +0x94 | `0x82529df0` | **the same stop on a guard region, an enemy and a breakable shot** | FAITHFUL | `_on_enemy` |
+
+- **No off-screen cull (closes the 2026-10-29 question)**: shots have no room / camera cull (shared subweapon doc 2: `0x824823a0` read whole) and the tile read is solid outside the map, so a note ends at the first wall or the map border, else at the 60 s cap. Godot's former 1000 px cull goes (HY-C1).
+
+**Hit flags (shared builder `0x82533088`, read 2026-11-15)**: element word and knock value per damage category: category 0 (souls) element `+0x12`, knock `+0x10`; category 1 (subweapons) element u32 `+4`, knock `+8`; categories 2..9 (Charlotte / Yoko / Maria / Shanoa ... records) element u16 `+0x0c` (o0c), knock `+8` (o08); category 10 (weapon table) element u32 `rec+8`, knock `rec+0x0c`. Element bits 0..7 -> 0x20 << i, 9 / 10 / 11 / 12 -> 0x2000 / 0x4000 / 0x8000 / 0x800000; a negative knock ORs 0x20000 and |knock| goes to the shot `+0x18`; owner part 0x80000002 for a player. **Hymn notes (category 7 row 4)**: o0c 66 = bits 1 + 6 -> **0x40 | 0x800**, o08 +50: flags **0x80000842**. Godot: no flags (M-F1).
+
+- **Candle contact (2026-11-23, CONFIRMED)**: a note **ends** (`0x821ef0c8` `+0x94` `0x82529df0` -> `vt+0x6c(0)` `0x82529db8`); the main object has no box. Godot: CC-MA-1; [shared/subweapon-shot.md](../shared/subweapon-shot.md) 3 "Candle contact, every player shot".
+
+## Player attack checklist
+Steps from METHOD.md; ticked only when read from the exe and replicated, the rest named with what was tried.
+
+- [x] 1. Routines table: above (2026-11-15).
+- [x] 2. Costs and gates: MP 10 at the press, refused in the air (no MP paid); built.
+- [x] 3. Cast state: 0xde 90 t, 4.727 s state, voice 0x1e; built.
+- [x] 4. Spawn: notes at the caster's current position, y feet - 10.6 (MEASURED); built.
+- [x] 5. Object state machine: drift / wave / stop rules; no cull (2026-11-15). Built (closing pass 2026-11-21): HY-C1 cull removed (`maria_fix_test` "HY-C1 no 1000 px cull").
+- [x] 6. Boxes: es00 frame boxes (pivot (0, 0): M-P1 does not apply); one hit (stops on enemies, guards and breakable shots); flags 0x80000842. Built (closing pass 2026-11-21): M-F1 (`maria_fix_test`), breakable shots through `CharacterSpells.hit_bones` (BelmontShot -> `_on_enemy` = the note's stop), guard -> `MariaHymnNote._on_solid`.
+- [x] 7. Damage: formula as the beasts, re-hit 1 f; built.
+- [x] 8. Effects and draw: note fade / scale after a stop (MEASURED); built.
+- [x] 9. Sounds: the singing voice 0x1e; no note SE; built.
+- [x] 10. Edge cases: a state change request ends the song and cancels the voice; notes outlive it.
+- [x] 11. Docs: FACTS Hymn line updated 2026-11-15.
+- [x] 12. Render + test (Sonnet 2026-11-19): `godot/tests/tools/maria_yoko_attacks_render.gd -- maria` (Doves, the four beasts, Hymn, Xuan Wu: level 5, both facings, a hit dummy, snapshots 0.1 s .. 3 s, leftover nodes after 8 s = 0, looked at) + `maria_yoko_attacks_free_test.gd` (level 1 / 9 / air, both facings, caster removed mid-flight: nothing left; Xuan Wu = state, no object; its half damage / no flinch stay in `maria_fix_test`). Fixes: Zhu Que afterimage trail never freed (now stops with the bird and frees itself), Hymn notes called a freed spell host after the caster was removed (bound method).
+
+## Sonnet fix list (Hymn)
+1. [x] **HY-C1** remove the 1000 px cull from `MariaHymnNote` (exe: map border = wall, 60 s cap).
+2. [x] M-F1 flags 0x80000842; breakable shots end a note (`_on_enemy`).

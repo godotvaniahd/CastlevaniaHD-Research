@@ -1,0 +1,51 @@
+# Controls ("Current Button Settings")
+Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVENTORY.md](PAGE_INVENTORY.md). Ticks are HONEST (2026-11-22): [x] only if the Godot UI reproduces the step from exe data; [~] = identified or partly built (what is missing is written in the line); [ ] = not read or not built. Opus RE pass 1: 2026-11-28.
+
+| Field | Value |
+|---|---|
+| Page id(s) | 0x37 (page id listed by Help & Options; the row itself spawns the overlay object below) |
+| Ctor / vtable (exe) | overlay object 0x825a8570 (vt 0x821f4414: init 0x825a8738, release 0x825a8850, update 0x825a8938, draw 0x825a9348, button lookup 0x825a9260); page 0x37 vt 0x821e8f68 / 0x824269c0 unread |
+| Godot today | `godot/godot/ui/menus/controls_overlay.gd` (`ControlsOverlay`), from Help & Options row 1 |
+| Test | tests/ui/help_options_test.gd (Controls part), tests/tools/controls_overlay_render.gd |
+| M3 task file | M3/08 |
+| Built from guesswork | the B cell's y (centred on the Back line) |
+
+## Checklist
+- [x] 1. Page and class: overlay object, not a book page (Help & Options 0x82427100 row 1 builds it, size 0x350, handle +0x4c)
+- [x] 2. Layout: below; the B cell's y INFERRED
+- [x] 3. Texts and fonts: 15 texts below, font 1 (arrab) scale 1.5, title 2.25
+- [x] 4. Cursor and input: no cursor; B (the page sets +0x28c) starts the fade out
+- [x] 5. Transitions and timings: alpha 0 -> 255 at 1328.125 / s (0.19 s), the same back on B
+- [x] 6. Sounds: SE kind 4 on open (the Help & Options row), none on close
+- [x] 7. Data shown and source: the save button map S+0x1018..0x1020 (Controller Settings) decides which action text each button label shows
+- [x] 8. Actions, popups and sub-pages: none
+- [x] 9. Online, co-op, DLC and trial variants: none
+- [x] 10. Glyphs and help bar: B cell of err_card0 + Back; the frame hint stays "View the game's controls."
+- [x] 11. Docs: this file, FACTS
+- [x] 12. Render + test: help_options_test, controls_overlay_render.gd (looked at against menus_help_controls_01.jpg 2026-11-28)
+
+## Layout and behaviour (Opus read 2026-11-28; CONFIRMED unless tagged)
+- Picture `data/menu/controller00.dds` (976 x 656: parchment panel, pad drawing and the leader lines in one picture), scale 1.5 about its centre at (1180, 610) (`0x821f96a0`) = top-left (448, 118), size 1464 x 984 (1080p). Picture and texts share the alpha `+0x244`.
+- Labels (`0x825a8938`): screen = picture pixel x 1.5 + (448, 118) (`0x821c67c8`, `0x82103894`, `0x821dfd94`), the y is the text bottom; font 1, scale 1.5 (title 2.25, `0x821da874`); alignment 0 left, 1 centred (x - w / 2), 2 right (x - w).
+
+| # | picture (x, y) | align | text |
+|---|---|---|---|
+| 0 | (236, 332) | right | Move 16/206 |
+| 1 | (376, 459) | right | Open menu 16/232 |
+| 2 | (461, 492) | centre | Adjust camera 12/23 |
+| 3 | (662, 347) | left | action on B |
+| 4 | (640, 283) | left | action on X |
+| 5 | (641, 238) | left | action on Y |
+| 6 | (349, 126) | right | action on Back |
+| 7 | (461, 536) | centre | Press to change screen size 16/363 |
+| 8 | (326, 169) | right | action on LT |
+| 9 | (310, 217) | right | action on LB |
+| 10 | (658, 435) | left | action on A |
+| 11 | (459, 54) | centre, scale 2.25 | Controls 16/237 |
+| 12 | (604, 170) | left | action on RB |
+| 13 | (596, 123) | left | action on RT |
+| 14 | (675, 590) | left | Back 16/294 |
+
+- "Action on button n" (`0x825a9260`): the save byte S+0x1018 + row that holds n names the text: rows Attack 1 16/28, Attack 2 16/40, Personal Skill 16/224, Hunter Skills 16/226, Jump 16/215, Use item 16/360, Back-dash 16/225, Confirm action 16/361, Phrases 16/362 (no match: "Move"). With the default map the labels read as the capture.
+- B cell: err_card0 u 48..96 (`0x821dff08` / `0x821dff30`), x 1410.5..1458.5 (`0x821f9690` (1970.5, 853) - 560 / - 512), left of "Back"; the quad's y from `0x824739e8` is unread, drawn centred on the Back line (INFERRED).
+- States `+0x1c`: 0 wait for the textures, 1 alpha += 1328.125 dt (`0x821039ec`) to 255 (`0x821ddf30`), 2 shown until `+0x28c` (Help & Options sets it on B), 3 alpha back to 0, then `+0x28b` / `+0x28a` end the object and the page list takes input again.

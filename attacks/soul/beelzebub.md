@@ -1,0 +1,34 @@
+# Beelzebub (soulset DLC package 3 row 5, local 0x3b)
+
+Kind: soul (bullet, DLC). Used by: [Soma](../../characters/soma.md). Data row: `assets/json/soulset_dlc_named.json` package 3 id 5: MP o2a 15, ATK o22 8 .. o24 48, cap o34 9, re-hit o2e 12 f, element o12 1, knock o10 +100. Game text: "Summon flies from hell.". **Opus pass 2026-11-21 (souls batch 2, Part B)**: CONFIRMED from the exe / DLL unless tagged. Build item: soma.md "Sonnet fix list (souls batch 2, 2026-11-21)" **SO-B2-11**.
+
+## Source: `dllshotPsBeelSoul` (registry (0, 0x3b))
+
+**CORRECTION 2026-11-21 (souls batch 2 Part B, Opus; CONFIRMED)**: the shell Init `0x8248ec38` pushes the shell's own values into the DLL **before** the DLL Init (sync phase 9) and again every shell update (phase 1): the DLL rank byte `+0x204` = the shell's type byte = **soul level - 1**, and `vt+0x1c4 / 0x1cc / 0x1d0` return the **soul row** flags / power / re-hit (DLC_ENEMIES.md "Shell <-> DLL sync phases"). Every "rank 0 from a cast" and "registry values" statement in this doc is superseded: **flies per cast = count[level - 1] = 1, 2, 2, 3, 3, 4, 4, 4, 5** (one every 0.21 s, offsets (0, 0), (0, -8), (0, 8), (0, -16), (0, 16), child index n + 1 so each fly spirals from its own angle c); each fly hits with the soul row: flags **0x80000022**, power 8 .. 48 (soul formula by level), re-hit 12 f: **it hurts enemies** (not co-op partners; roadmap Questions for V 4 no longer needs the Beelzebub part). Build item SO-B2-11 is superseded by soma.md SO-B2-11b.
+No dispatcher case -> registry `0x82486ab0(0, 0x3b)` = `dllshotPsBeelSoul` (base `0x85500000`, decompile `re/dllshotPsBeelSoul_decompiled.c`, vtable `0x85501db8`; descriptor flags **0x40000042**, f0c **10.0**, f10 **3.0**), sprite list `data/enemy/DLL_PsBeel/P_BEL.OPD` (the boss sheet). The boss itself never spawns it ([DLL_PsBeel.md](../../enemies/DLL_PsBeel.md)). Host shell `0x8248e1c8`: for a player owner the **shell** takes the soul row (flags 0x80000022, power 8 .. 48, re-hit 12 f) but passes the **registry** values to the DLL (vt+0x164 flags -> DLL `+0x1f8`, vt+0x168 / 0x16c -> `+0x1fc` / `+0x200`), which the DLL's children inherit (DLC_ENEMIES.md "Shot DLL registry", r-fireball.md "Which flags hit").
+
+## Two roles in one class (child index `+0x284`)
+- **Index 0 = the spawner** (the cast object). Init `0x85511ab8`: dir = +1 when the facing flag `+0x21c` is 0, else -1; x += **15 dir** (`0x85501cfc`); `+0x328` = 0; state `+0x318` = 3; **hit off** (vt+0x19c(0)), no part, velocity 0. Update (vt+0x24 `0x85511c20` -> `0x85511f98` for index 0): state 3: timer += dt; every **0.21 s** (`0x85501d18`, timer -= 0.21) one child spec {position = spawner + offset[n] (table `0x85501d40`: (0, 0), (0, -8), (0, 8), (0, -16), (0, 16)), id (0, 0x3b), child index n + 1, owner facing, power vt+0x1cc (10.0), flags vt+0x1c4 (**0x40000042**), re-hit vt+0x1d0 (3.0), spec byte `+0x30` = 0 (DLL child shell), depth `0x855314ec` = 25000, layer 5} through vt+0x4b4, n += 1; when n >= count[rank] (table `0x85501d1c` = **1, 2, 2, 3, 3, 4, 4, 4, 5** by the rank byte `+0x204`) -> state 4 -> removed (vt+0x158). The rank byte is written only through the shell's attacker-contact sync, and the spawner never has a region, so **rank = 0: one fly per cast at every level**, 0.21 s after the cast.
+- **Index >= 1 = a fly** (Init: part = P_BEL **anim 4** (vt+0x2cc(4, 1, 0)), shown, flip 2 when dir <= 0, layer 5, depth 25000, colour 0xffffff00 (alpha 0), **palette row 1 for a player owner** (`+0x5c` = 1), `+0x328` = 1, state 0, **hit on**, velocity 0). Update `0x85511c38`:
+  - Life `+0x320` += dt; at > **2.0 s** (`0x85501d6c`) in state 1 (once, `+0x32a`): end flag `+0x329`, hit off.
+  - **State 0 (appear, 0.25 s)**: k = clamp(4 t, 0, 1); alpha = 255 k; scale = 1.5 (1 - k) + 0.5 k (1.5 -> **0.5**); part offset = ((1 - k) x 48 x cos(c) x dir, (1 - k) x 48 x sin(c)) with c = (index) x **2 pi / 5** (`0x855314f8`) + pi k + **pi / 2** (`0x855314f4`) (static initialiser values): the fly spirals in from 48 px. At 0.25 s: alpha 255, scale 0.5, offset 0, part anim **2** (looped), **v = (300 dir, 0)** (`0x85501d68`), state 1.
+  - **State 1 (fly)**: straight at 300 px/s until the 2 s life or a tile (vt+0x38 `0x85512180`: state 1 only, once -> end flag, hit off).
+  - End flag -> timer 0, **state 2**: hit off; vx -= dir x 300 x dt (brakes to 0, not past it); alpha = 255 (1 - min(4 t, 1)) (fades in 0.25 s); at 0.5 s part hidden, state 4 -> removed.
+- **Regions**: the shell's frame-box walk over the fly's part (P_BEL anim 2 / 4 frame boxes) while hit on, with the shell flags = the **spec (registry) values**: flags **0x40000042**, power **10**, re-hit **3.0 s**. Flags 0x40000042 are enemy-side (t = 2): by the same host partner query as the Charlotte DLC children (r-deathscythe.md "co-op partners", CONFIRMED there), the fly **hurts every co-op partner and never the caster or enemies**, as compiled. Question for V (roadmap Questions 4, extended).
+- **Rule 9**: no HP / hurt record on the fly (the DLL adds no hurt box): it cannot be broken.
+
+## Player attack checklist
+Steps from METHOD.md; ticked only when read from the exe and replicated, the rest named with what was tried.
+
+- [x] 1. Routines table: registry (0, 0x3b) -> shell `0x8248e1c8` + DLL Init `0x85511ab8`, Update `0x85511c20` (spawner `0x85511f98` / fly `0x85511c38`), tile `0x85512180`, getters vt+0x164 / 0x1c4 / 0x1cc / 0x1d0 (built 2026-11-21: SO-B2-11, soma_souls_b2b_test).
+- [x] 2. Costs and gates: MP 15; bullet slots; shared soul cast gates; level 1..9 (DLC package 3).
+- [x] 3. Cast state: shared bullet-soul cast; no cast voice (local 0x3b not in the vt+0x45c table).
+- [x] 4. Spawn: spawner at cast point + (15 dir, 0); one fly after 0.21 s (rank 0).
+- [x] 5. Object state machine: appear 0.25 s spiral, fly 300 px/s, end at 2 s or a tile, brake + 0.25 s fade, removed at 0.5 s.
+- [x] 6. Boxes: P_BEL frame boxes with the registry flags 0x40000042, power 10, re-hit 3 s (hits co-op partners only).
+- [x] 7. Damage: registry values (power 10 flat); the soul row (8 .. 48, 0x80000022) stays on the spawner shell, which has no region.
+- [x] 8. Effects and draw: P_BEL anim 4 -> 2, palette row 1, scale 1.5 -> 0.5, alpha fade in / out, flip 2 facing left, layer 5 depth 25000.
+- [x] 9. Sounds: none (no vt+0x404 SE push in the class).
+- [x] 10. Edge cases: independent of Soma after the push; rank never > 0 from a cast; co-op partners take the hits.
+- [x] 11. Docs: FACTS "Beelzebub soul" line (2026-11-21); build item SO-B2-11; roadmap Questions for V 4 extended.
+- [x] 12. Render + test: built 2026-11-21 (SO-B2-11 / 11b): test `godot/tests/characters/soma_souls_b2b_test.gd`, free test `soma_souls_b2b_free_test.gd`, render `godot/tests/tools/soma_souls_b2b_render.gd` (scene `beelzebub`, both facings, level 1 / 9, looked at). Gaps: soma.md "Built notes SO-B2-11b .. 25".

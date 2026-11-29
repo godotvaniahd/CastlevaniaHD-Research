@@ -1,0 +1,53 @@
+# rotateNeedle (rotating spike arms)
+
+Class index 33, create `0x823a3948`, vtable `0x821e7320` (exe 0.0.2.4). Init `0x823a3af0`, load `0x823a3c88` (`data/gimmick/rotatd/...opd`, path `0x821e72e8`), unload `0x823a3c98`, hit registration `0x823a3cd0`, update `0x823a3db8`, arm geometry `0x823a4050`, draw `0x823a3ed8`. CONFIRMED unless tagged.
+
+## set.dat params
+- p0 = start angle in degrees (x pi/180, +0xf4).
+- p1 = period in seconds (float); angular speed = 2 pi / p1 (+0xf8); 0 = no rotation.
+- p2.. (up to 4 values) = one entry per arm slot: the OPD frame drawn for that slot; **value 3 = slot without a hitbox** (drawn, no damage polygon). Slots are spaced evenly: 2 pi / number of slots.
+- Chapter 1: (1904,1688) p0 0, p1 8.0, arms [0,1,2,3] (3 dangerous arms + one slot 3); (2400,1688) p0 0, p1 8.0, arms [1,0] (2 arms opposite each other).
+
+## Behaviour
+- Angle += rate x dt (wrapped 2 pi) every frame once active. On screen the arms turn **counter-clockwise** (V-OBSERVED 2026-10-24): the exe's growing angle is y-up maths, so Godot draws and hits at -angle (`screen_angle`).
+- For every arm with value != 3, a 4-point polygon (arm shape rotated by the arm angle, `0x823a4050`; corners (16, -4), (16, 4), (60, 4), (60, -4) from `0x821f89f0` / `0x821f8d50` / `0x821f8ae0` / `0x821f89a0`, CONFIRMED 2026-10-24: only the rod 16..60 px from the hub, 8 px thick, hurts; not the hub or the spike tips) is rebuilt each frame and registered as an **attack** (`0x823c4c40`, flags 0x30081, power value 10, float 0.5; meaning of the float = knockback/hit time per ATTACK_AND_CANDLES.md, INFERRED) in its room. So touching an arm hurts the player; the hub has no collider.
+- Draw: each arm frame at the hub, rotation = arm angle, layer 5 (FRONT), depth + 1.31 per arm ("Checklist audit").
+- No sound, no messages, no solid collision.
+
+## Co-op
+- Deterministic rotation from stage time (INFERRED).
+- V: confirm contact damage (code value 10) and knockback.
+
+## Checklist audit (Opus, 2026-11-14, run 1)
+Routines (vtable `0x821e7320`, slot by slot) against `godot/gimmicks/gimmick_rotate_needle.gd`:
+| slot | routine | Godot | status |
+|---|---|---|---|
+| +0x00 | dtor `0x823a39f8` | node free | FAITHFUL |
+| +0x08 | load `0x823a3c88` | `build` | FAITHFUL |
+| +0x0c | unload `0x823a3c98` | node free | FAITHFUL |
+| +0x10 | hit registration `0x823a3cd0` (arm polygons, 0x30081, 10 %, 0.5 s) | `hits_rect` / `stage.bones` | FAITHFUL |
+| +0x1c | update `0x823a3db8`: state 0 load, OPD **layer 5 (FRONT)**, geometry, region slot on; 1 wait; 2 angle += rate x dt (rate 0: frozen) + geometry | `_physics_process` | INFERRED (layer, fix 1) |
+| +0x24 | draw `0x823a3ed8`: per slot i the slot's frame at the hub, rotation start + i x 2 pi / n (wrapped), depth `+0x10c` + i x 65.536 x 0.02 (`0x828f7d38` x `0x821c2cb4`) | sprites | INFERRED (layer / depth order, fix 1) |
+| +0x48 | init `0x823a3af0` | `add_to` | FAITHFUL |
+| +0x74 | stub (no online slot) | - | FAITHFUL |
+- Not breakable; no solid; no SE; no messages; no effects; nothing saved (deterministic from the stage start).
+
+### Godot fix list (Sonnet; `godot/gimmicks/gimmick_rotate_needle.gd`) - applied 2026-11-14 (every arm in FRONT, slot order = tree order; `rotate_needle_test`, `rotate_needle_render.gd`)
+1. Draw the arms in FRONT (layer 5), slot i one small depth step (1.31) in front of slot i - 1.
+2. Test the rotation step / rate 0 freeze and add a render (`tests/tools/rotate_needle_render.gd`): both chapter 1 placements at 0 / 45 / 90 deg.
+
+## Gimmick checklist
+Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M4/09): each step read from the exe, none guessed; ticked only as far as it was read, name what is still unread after the step.
+
+- [x] 1. Routines table (2026-11-14: complete, "Checklist audit")
+- [x] 2. Spawn and data (start angle, period, arm frames, slot 3: built)
+- [x] 3. State machine (load, wait, rotate: built; screen direction V-OBSERVED)
+- [x] 4. Collision (no solid; arm rod polygons 0x30081: built)
+- [x] 5. Interaction (passive hazard)
+- [x] 6. Hit and break (not breakable)
+- [x] 7. Effects (none)
+- [x] 8. Draw (layer 5 FRONT, slot i one 1.31 step in front of slot i - 1)
+- [x] 9. Sounds (none)
+- [x] 10. Save / persistence (nothing saved, no online slot)
+- [x] 11. Docs (this doc + FACTS line)
+- [x] 12. Render + test (`rotate_needle_test`: rotation step, rate 0 freeze, slot 3, rod only, draw order; `rotate_needle_render.gd`)
