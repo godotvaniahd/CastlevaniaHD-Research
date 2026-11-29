@@ -121,6 +121,10 @@ Big-endian, magic `FSGX`, format 42. Header: `u16 nCats@0x13, nVars@0x15, nRpc@0
   So in Godot: `ogg.loop = true; ogg.loop_offset = oggLoopStart / rate` (no more code). `godot/main/main.gd` previously used the header value 181632 (8 ms too late) and played the tail: fixed to 181248.
 - Not verified by ear/waveform: a continuity score test of the sample junction was inconclusive; trust vgmstream (widely used) for the 384 shift. libvorbis priming (~0 with ffmpeg 9, decoded length = samples + pad) is not checked in-engine.
 
+## Web playback (2026-11-29, V: stage music restarts in the web build)
+- Godot's web default is "Sample" playback (`audio/general/default_playback_type.web` = 1) and `AudioStreamOggVorbis` qualifies. The 4.7.2 web sample player stores `loopBegin` / `loopEnd` but never sets them on the audio source: its `ended` handler calls `restart()`, which starts the buffer again at the start offset (0). So every loop replayed the intro (read in the exported `index.js`).
+- Players whose stream loops with a loop point therefore set `playback_type = PLAYBACK_TYPE_STREAM` (`BgmPlayer.create`, `SePlayer.play_loop_cue`); desktop already plays as a stream. One-shot sounds stay on the web default. Any new looping player with a `loop_offset` must do the same.
+
 ## Open / gaps
 - Type-4 event volume/filter range fields, event flag 0x0d meaning, XGS point types and the in-game source of the CameraMode variables are not confirmed.
 - Q6 Vorbis is lossy-on-lossy (XMA2 already lossy); pure waveform SNR is poor on noise-like SFX but perceptually fine.
