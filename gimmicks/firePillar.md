@@ -32,7 +32,7 @@ States: 0 load, 1 set up, 2 ready (one frame each), 3 ON, 4 OFF, 5 switching on,
 - Draw: pedestal (OPD frame 0, 32x16, anim a004; INFERRED) at the object position; each visible particle's OPD frame (48x64, origin bottom centre) at origin + dir x pos + perp x jitter, alpha = value x 255, scale (+0xc).
 
 ## Damage
-- Each frame while `ready` the class registers an attack (`0x823c4c40`, power 10, float 0.5, flags **0x30101**) with the polygon at +0x12c when `hi > lo`: `hi` (+0x124) = max over visible particles of pos + scale x 64, clamped to length; `lo` (+0x128) = 0 while ON, else the smallest visible particle pos; `lo` is raised to at least 10 px (`0x82103b00`). Polygon = box from lo to hi along the direction, half width 28 px (the vector builder multiplies the perpendicular by a splat of 28.0 at `0x821f9140`; the corner order was not traced, INFERRED a plain rectangle).
+- Each frame while `ready` the class registers an attack (`0x823c4c40`, power 10, float 0.5 = victim re-hit time (`player_rehit`, built 2026-11-30), flags **0x30101**) with the polygon at +0x12c when `hi > lo`: `hi` (+0x124) = max over visible particles of pos + scale x 64, clamped to length; `lo` (+0x128) = 0 while ON, else the smallest visible particle pos; `lo` is raised to at least 10 px (`0x82103b00`). Polygon = box from lo to hi along the direction, half width 28 px (the vector builder multiplies the perpendicular by a splat of 28.0 at `0x821f9140`; the corner order was not traced, INFERRED a plain rectangle).
 - Flag bit 0x10000 = percent attack (COMBAT.md): a touch costs 10 % of max HP (same path as rotateNeedle with 0x30081; bit 0x100 vs 0x80 meaning unknown).
 
 ## Placed in chapter 1 and later

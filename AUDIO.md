@@ -124,6 +124,7 @@ Big-endian, magic `FSGX`, format 42. Header: `u16 nCats@0x13, nVars@0x15, nRpc@0
 ## Web playback (2026-11-29, V: stage music restarts in the web build)
 - Godot's web default is "Sample" playback (`audio/general/default_playback_type.web` = 1) and `AudioStreamOggVorbis` qualifies. The 4.7.2 web sample player stores `loopBegin` / `loopEnd` but never sets them on the audio source: its `ended` handler calls `restart()`, which starts the buffer again at the start offset (0). So every loop replayed the intro (read in the exported `index.js`).
 - Players whose stream loops with a loop point therefore set `playback_type = PLAYBACK_TYPE_STREAM` (`BgmPlayer.create`, `SePlayer.play_loop_cue`); desktop already plays as a stream. One-shot sounds stay on the web default. Any new looping player with a `loop_offset` must do the same.
+- Threaded web build from 2026-11-30 (M6/01): audio is mixed on its own thread (AudioWorklet + SharedArrayBuffer), so slow game frames no longer starve the audio buffer (the reported crackle of the single-thread build). Needs the COOP / COEP headers on the server (tools/nginx_hd.vhascometo.online.conf).
 
 ## Open / gaps
 - Type-4 event volume/filter range fields, event flag 0x0d meaning, XGS point types and the in-game source of the CameraMode variables are not confirmed.
