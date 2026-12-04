@@ -15,6 +15,7 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `Origins/dll/enemy/DLL_
 - [x] 10. Docs: this file, DLC_ENEMIES.md, FACTS.md; INFERRED items have lines in ENEMY_ROUTINES.md
 - [x] 11. Render looked at (`dll_fcwhitedra_render.gd`: wall nudge, extension, mirrored neck, breath, death) + effects-free test
 - [x] 12. Tests pass (`dll_fcwhitedra_test.gd`; `dll_*_test`)
+- [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; no lists, no gravity call; Godot: no lists (its `set_gravity(false)` has no effect); nothing to change)
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; px, seconds)
 Fields: `+0x44c0` state, `+0x44c4` previous state, `+0x44c8` timer, `+0x44cc` dir, `+0x44d0` entered, `+0x44d1` done, `+0x44d2` damaged, `+0x44d3` death, `+0x44d4` nudge done, `+0x44e0 / +0x44e4` head offset, `+0x44e8` head moving, `+0x44f4 / +0x44f8 / +0x44fc` (+ 20 k) segment x / y / pulled flag, `+0x4564` bob target, `+0x4568` mouth-open flag, `+0x456c` breath counter, `+0x4570` lost timer. Parts (0x84 B each): 0 head, 1 head flame, then body k = 2 + 2k, flame k = 3 + 2k.

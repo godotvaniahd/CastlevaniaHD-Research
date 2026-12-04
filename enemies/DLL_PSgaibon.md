@@ -15,6 +15,7 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `Lord_of_Flies/dll/enem
 - [x] 10. Docs: this file, FACTS.md; INFERRED / unread items have lines in ENEMY_ROUTINES.md
 - [x] 11. Render looked at (`dll_psgaibon_render.gd`: both facings, approach, shoot, red enrage, death + puffs, nothing left after 5 s); effects-free test
 - [x] 12. Tests pass (`dll_psgaibon_test.gd`)
+- [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; no lists, gravity Load 0 (no effect); Godot: no lists; nothing to change)
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; units px, seconds, f1 = dt)
 - **Load `0x88d916f8`**: `+0x44fa` (enraged) = 0, `+0x44fb` (seen) = 0, lock `+0x44c8` = -1; idle wait 1.0 (Hard 0.5), speed cap 77.922 (Hard 89.91); part 0 = anim 0 looped, flag `+0x2a`, layer 5; gravity off. **Init `0x88d91830`**: face(`+0xbc`) (`0x88d91a08`: < 0 -> dir -1 flip 0, else dir +1 flip 2 = mirrored; art faces left).

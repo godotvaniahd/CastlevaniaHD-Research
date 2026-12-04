@@ -91,6 +91,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 10. Docs: values tagged in this doc and FACTS.md, every INFERRED value has a roadmap line
 - [x] 11. Render looked at (all anims, both facings, shots, death + 5 s) + effects-free-themselves test (`frdm_render.gd` 2026-11-01: 12 anims both facings, appear smoke, fireball both ways, kick, husk burn, nothing left 6.7 s after; `fire_demon_test` "free themselves")
 - [x] 12. Tests pass (`fire_demon_test` 2026-11-01)
+- [x] 13. Terrain and base hooks (backfill 2026-12-04): no base terrain in the exe: none of `0x82243ac0` / `0x82243a78` / `0x82243b90` / `0x82243b08` is called (see "Terrain" section)
 
 ## Routines (coverage, 2026-11-01)
 From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe frdm` (vtable `0x821e4188`: 13 own slots, 24 class-private functions, 2 host box classes) plus the fireball class `0x821ebda0` and the p_com00 effect class `0x821e08c8`. Status: **FAITHFUL** = read + replicated + tested; **INFERRED** = built, the named part guessed; **NOT BUILT** = why. Godot = `enemy_fire_demon.gd` unless named.

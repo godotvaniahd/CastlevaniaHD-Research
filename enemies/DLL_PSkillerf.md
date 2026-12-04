@@ -15,6 +15,7 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `The_One_Who_is_Many/dl
 - [x] 10. Docs: this file, FACTS.md; INFERRED / unread items have lines in ENEMY_ROUTINES.md
 - [x] 11. Render looked at (`dll_pskillerf_render.gd`: both facings, idle, swim, brake, turn, death skeleton + puffs, nothing left after 5 s); effects-free test
 - [x] 12. Tests pass (`dll_pskillerf_test.gd` 15 checks)
+- [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; no lists, gravity Load 0 (no effect), wall slots only; Godot: no lists; nothing to change)
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; units px, seconds, f1 = dt)
 Max speed 59.94 (Hard 89.91), acceleration 71.85606 (Hard 0.03 x 3592.803 = 107.78409), wait 2 (Hard 1) (Load `0x88711638`). Position = the frame pivot (28, 16).

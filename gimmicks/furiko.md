@@ -32,7 +32,7 @@ Routines (vtable `0x821e7080`, slot by slot) against `godot/gimmicks/gimmick_pen
 | slot | routine | Godot | status |
 |---|---|---|---|
 | +0x08 | load `0x8239fe10` | `build` | FAITHFUL |
-| +0x10 | collider setup `0x8239fe60` (0x20000003 solid, room of the pivot) | `StageMover` | INFERRED (room scope: shared mover item) |
+| +0x10 | collider setup `0x8239fe60` (0x20000003 solid, room of the pivot) | `StageMover` | FAITHFUL on the shipped data (room scope equivalent, moveFloor.md "Room scope check") |
 | +0x14 | move `0x8239ff40` (phase, angle, bob, riders 0x205) | `step` / `update` | FAITHFUL |
 | +0x1c | update `0x823a0138` (load; type 4 SE) | `step` | FAITHFUL (SE 0x103 built 2026-11-14) |
 | +0x24 | draw `0x823a0208` | rod + bob sprites | FAITHFUL (depths below) |
@@ -54,8 +54,8 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 1. Routines table (2026-11-14: complete, "Checklist audit")
 - [x] 2. Spawn and data (type table, length, amplitude, period, phase: built)
 - [x] 3. State machine (sine swing, bob position: built)
-- [ ] 4. Collision (open: M4/09 "Mover colliders: room scope") (solid square bob built; room scope of the collider not modelled (shared mover item))
-- [ ] 5. Interaction (open: M4/09 "Mover colliders: room scope") (riders by 0x204: 0x204 senders read 2026-11-15, [STAGES.md](../STAGES.md) "Room-object contact 0x204": standing local players only, weight 1, FAITHFUL; waits on the mover room scope)
+- [x] 4. Collision (solid square bob built; room scope decided 2026-12-04: the global mover list is equivalent on all shipped furiko placements, [moveFloor.md](moveFloor.md) "Room scope check")
+- [x] 5. Interaction (riders by 0x204: 0x204 senders read 2026-11-15, [STAGES.md](../STAGES.md) "Room-object contact 0x204": standing local players only, weight 1, FAITHFUL)
 - [x] 6. Hit and break (not breakable, no damage)
 - [x] 7. Effects (none)
 - [x] 8. Draw (rod behind bob built; depths read 2026-11-16: bob 20000 + type term, rod 5000 - type term; set in Godot with the DrawOrder helper, built 2026-11-16)

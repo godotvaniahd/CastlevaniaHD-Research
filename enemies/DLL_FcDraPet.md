@@ -15,6 +15,7 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `Origins/dll/enemy/DLL_
 - [x] 10. Docs: this file, DLC_ENEMIES.md, FACTS.md; INFERRED items have lines in ENEMY_ROUTINES.md
 - [x] 11. Render: nothing to look at (no part, no effect object): the test asserts the sprite stays hidden, no boxes, no leftover nodes
 - [x] 12. Tests pass (`dll_fcdrapet_test.gd`, `stage_dlc_dll_load_test`)
+- [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; no lists, no gravity call; Godot: no lists; nothing to change)
 
 ## Behaviour (CONFIRMED from the listing)
 - **Load `0x88c11520`**: `+0x44a0 = 0` (event 4), `+0x44a4 = 2` (event 0), `+0x44a8 = +0x44ac = +0x44b0 = 0` (events 1, 2, 3). Nothing else: no parts, no flags, no power, no gravity.

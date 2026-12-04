@@ -25,3 +25,4 @@ None (nothing to break).
 - [x] 10. Docs: this file, FACTS.md; open items in ENEMY_ROUTINES.md
 - [x] 11. Render looked at (`dll_fcredskl_render.gd`: pile, revive, hops both facings, death anim, Reset revive)
 - [x] 12. Tests pass (`dll_fcredskl_test.gd`)
+- [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; Init snap frame 0 (`+0x2af`), gravity Load 1; Godot `register_snap_frame` matches; nothing to change)

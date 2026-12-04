@@ -1,28 +1,171 @@
-# Multiplayer lobby (host / client waiting + Preparations)
-Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVENTORY.md](PAGE_INVENTORY.md). Ticks are HONEST (2026-11-22): [x] only if the Godot UI reproduces the step from exe data; [~] = identified or partly built (what is missing is written in the line); [ ] = not read or not built. Nothing here has had its Opus RE pass yet.
+# Multiplayer lobby (host / client waiting + Preparations; pages 0xc, 0xd, 0xe, 0xf, 0x10)
+Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVENTORY.md](PAGE_INVENTORY.md). Ticks are HONEST: [x] only if the Godot UI reproduces the step from exe data (step 1 / 10 / 11: read and written, nothing else to build); [~] = read from the exe but not (fully) built (what is missing is written in the line); [ ] = not read. **Opus RE pass 1: 2026-12-03 (batch 7)** (exe 0.0.2.4; values CONFIRMED unless tagged). 1080p values are the exe's; 720p = x 2/3. Shared pieces: [shared-widgets.md](shared-widgets.md) (book, frame hint §2, hold repeat §7b, menu music §9, widget tables as data §11, row text anchor §12), lobby popup and member-left box: [save-popups-notices.md](save-popups-notices.md), reason table: [network-error.md](network-error.md), player cards: MENU_REFERENCE.md "Player cards". Older summary: MENU_REFERENCE.md "Multiplayer lobby from the exe" (its corrections are listed in "Corrections" below).
 
 | Field | Value |
 |---|---|
-| Page id(s) | 0xc, 0xd, 0xe, 0xf, 0x10 |
-| Ctor / vtable (exe) | 0x82407260 / 0x824073a0 (vt 0x821e85ec), 0x824057e0 / 0x82405928 (vt 0x821e85d0), 0x8240b2a0, 0x82409dd0, 0x10 vt 0x821e8704 |
-| Godot today | godot/ui/screens/lobby_screen.gd, widgets/lobby_cards.gd |
-| Test | tests/ui/lobby_screen_test.gd |
-| M3 task file | M5/22 |
-| Built from guesswork | see lines marked above (by eye / INFERRED / ours / not built) |
+| Page id(s) | **0xe** host waiting, **0xf** client waiting, **0xc** host Preparations, **0xd** client Preparations, **0x10** leave page (read in batch 5: [network-error.md](network-error.md); riffle back to the main menu) |
+| Ctor / vtable (exe) | 0xc: factory selects menu music group 1 (BGM_003), session `+0xe6` = 1, alloc 0xa0, page base `0x823d9de8`, vtable `0x821e85ec`, page object 0x90 B (ctor `0x82407260`, init `0x824073a0`); 0xd: music group 1, session `+0xe6` = 0, vtable `0x821e85d0`, object 0x90 B (ctor `0x824057e0`, init `0x82405928`); 0xe: session `+0xe6` = 1, ctor `0x8240b2a0` (vtable `0x821e8640`, object 0x88 B, ctor `0x8240b550`); 0xf: session `+0xe6` = 0, ctor `0x82409dd0` (vtable `0x821e8624`, object 0x6c B, ctor `0x8240a058`) |
+| Callers | 0xe: create page 0xb, host Preparations X "Search for more members" (backward); 0xf: join page 0xa (team-search-select.md); 0xc: host waiting Finalize Team, back from Change Characters 0x1e / Select a Chapter 0x20 / Grimoire 0x11 / Shop 0x3b, Results Next online; 0xd: client waiting when the host finalizes, back from the same sub-pages; 0x10: Online Play B |
+| Godot today | `godot/godot/ui/screens/lobby_screen.gd` (`LobbyScreen` = `SoloLobby` with a LOBBY mode), layout from the exe tables `ui/widgets/lobby_layout.gd` (`LobbyLayout`, `assets/json/menus/lobby_*.json`), `ui/widgets/lobby_cards.gd`, protocol and team chapter rule `net/net_session.gd` "LOBBY" (**built 2026-12-03**, MN-multiplayer-lobby-1..7, -9; -8 / Q11..Q13 stubs) |
+| Test | `godot/godot/tests/ui/lobby_screen_test.gd` (96 checks); render `godot/godot/tests/tools/lobby_pages_render.gd` (four pages x states, looked at 2026-12-03) |
+| M3 task file | M3/14 (build: MN-multiplayer-lobby-1..9); online build tasks M5/20..23, M5/32, M5/33 |
+| Built from guesswork | (fixed 2026-12-03: row positions, Finalize in Survival, Survival row filter, client waiting picture, Select a Chapter hint, blink period) **left: the right page of the waiting pages (ours: address / invite code, one "Invite a Friend" row at our own place, Q11)**, no Gamer Card (Q12), no voice icon (Q13), the page turns of the in-place page changes use the shared book link (the exe makes a new page object) |
+
+## Routines (step 1)
+| Routine | Exe | What it does | Godot | Status |
+|---|---|---|---|---|
+| 0xc ctor | `0x82407260` | page object (below); start focus / rows from session `+0` (the page we came from): 0xc -> focus left, row 0; 0x1e -> right, row 0; 0x20 / 0x21 -> right, row 1; 0x11 -> right, row 2; 0x3b -> right, row 3; other pages (0xe, 0x26 ...) keep focus left row 0; session `+0` = 0xc; rich presence `0x82224210(7, 0)` | `_enter_lobby`, `_right_index` | partly |
+| 0xc init | `0x824073a0` | render slot, draw key; widgets `0x82408748`; two pens (`0x823dc9a0`: left `+0x4c`, right `+0x50`); left hint / pen `0x82408a90`, right `0x82408c50` + left pen check shown (`0x823dcab8`) when focus right; ready off `0x82408f58(0)`; **team chapter check**: AND of every other member's unlocked-chapter mask (record `+0x10`, u64: Normal low 32 / Hard high 32) into the team table, then the chapter / difficulty fallback (step 7); writes session `+200` (stage index), `+0xd0` (Hard), save `+0xfc3` / `+0x4714`, host save `+0xfc4`; on any change sends the own member record `0x8247d6c8(1, -1)`; banner `0x82408dc0(stage)`; cards mode 1 (`0x82401300(1)`), card input on (`+0x35` = 1) | `_enter_lobby` | partly |
+| 0xc vtable | `0x821e85ec` | dtor `0x824070f8`, vt+4 `0x823d9f48`, vt+8 `0x823d8b20`, vt+0xc `0x824071e0` -> input `0x824077b8`, vt+0x10 `0x824071e8` -> `0x82408208`, vt+0x14 `0x824071f0` -> draw-prep `0x824083e8`, vt+0x18 `0x824071f8` (widgets `0x823da700` while drawn, popup draw `0x823dcd28`, member-left box `0x823ddde0`) | `MenuFrame` | FAITHFUL (frame) |
+| 0xc input | `0x824077b8` | table "Input" below | `_left_confirm`, `_lobby_confirm`, `_on_back`, `_on_lobby_button` | partly |
+| 0xc update | `0x82408208` | pens, draw flag (page current, no leaf between 0.2 and 0.8, not leaving), **team lost** (`+0x72` and the session object gone): page 7 (Create a Team) **backward**, SE kind 6, member list cleared (`0x82402278`); popup update; member-left box (1.5 s) | `_on_disbanded` | partly (no backward turn) |
+| 0xc draw-prep | `0x824083e8` | widget visibility (all = page drawn; right red copy only while focus right or popup), pictures, legend cells, legend widget visibility, X legend colour, pens | `_set_art`, `set_buttons` | partly |
+| 0xc widgets | `0x82408748` | 19 widgets from the data table; widget 0 frame hint; right rows + right red copy through the row anchor `0x823dc628`; colours black, Start the Game (0x80, 0x80, 0x80), red copies red; mode line from `0x821d13bc` | rows by code | INFERRED positions |
+| 0xc hints / pens | `0x82408a90(row)`, `0x82408c50(row)` | pen at the black row - (20, 19) (`0x820f8cdc`, `0x821bfb94`); red copy = row text at the row - (1, 1) (engine units - 2/3); hint widget 0 per row (texts below) | `MenuList` pen | pen offset INFERRED |
+| 0xc ready / colours | `0x82408f58(on)`, `0x82408fd0` | ready on: cursor = Start the Game (2); off: cursor 2 -> 1 (Ready); card input `+0x35` = !ready; colours below; hint 16/526 / 16/560 on Start | `_update_rows` | partly |
+| 0xc focus | `0x824089d0(f)` | 0 left (left pen placed), 1 right (right pen placed; left pen check = check mark), 2 popup (left pen check unless the kick popup) | `_focus` | partly |
+| 0xc banner | `0x82408dc0(stage)` | sets the chapter flag `+0x70` = 1; widget 3 difficulty ("Normal" / "Hard" by save `+0xfc4`), widget 4 "Chapter %d" (`0x823dc200`, chapter number `0x82592710(stage)`), widget 5 chapter name (stage record `+0xc`) at (826, 645), y + 20 with 2+ lines | `_draw_lobby_left` | partly |
+| 0xc / 0xd popup | `0x824091d8` / `0x82406f40(text, type)` | lobby popup `0x823ddba0` (save-popups-notices.md) with the text and type (2 Yes / No, 3 OK) | `_ask`, `MenuPopup` | built (lobby popup) |
+| member-left box | `0x82409268` / `0x82406fd0` / `0x8240cab0` / `0x8240b1e8` | pops the session queue `+0xa6c` (`0x824026b8`), `mesframe` box `0x823de260` at (1216, 808), "%s has left the team." (`0x823de2e8`), 1.5 s (`0x821c67c8`), one at a time | `_on_member_left` | FAITHFUL |
+| 0xd ctor / init | `0x824057e0`, `0x82405928` | object as 0xc; clears session `+0xeb` (game started); start focus / rows as 0xc; session `+0` = 0xd; presence (7, 0); widgets `0x82406670`; pens; ready off `0x82406e28(0)`; when session `+200` >= 0: `+0x6c` = 1, banner `0x82406c80(save +0xfc3)`; cards mode 1 | `_enter_lobby` | partly |
+| 0xd vtable | `0x821e85d0` | dtor `0x82405668`, vt+0xc `0x82405750` -> input `0x82405ad0` only while not leaving (`+0x6e` == 0), vt+0x10 `0x82405768` -> `0x824061e0`, vt+0x14 `0x82405770` -> `0x82406478`, vt+0x18 `0x82405778` | `MenuFrame` | FAITHFUL (frame) |
+| 0xd input | `0x82405ad0` | table "Input" below; session gone (`[0x82903534]` == 0) -> leave the Xbox session (`0x826147c8`), team lost; **this console became host** (local member vt+0x28) -> leave, lost with "The team has been disbanded."; session state (vt+0x68) 4..6 = the host started: page 0x22 forward, SE 6, widgets hidden, popup hidden, requests cleared (`0x82402560`) | `_on_disbanded`, `net.start` | partly |
+| 0xd update | `0x824061e0` | "Seeking additional members…" blink timer (0.5 s, `0x82103838`), pens, draw flag; **lost state machine** `+0x74`: 0 -> OK popup (type 3) "The team has been disbanded." (16/556) when `+0x6f`, else the reason text `0x82442670()` when the error `[0x829036a4]` != 0, else no popup; then waits for OK; 4 -> page 3 (Match Setup) **backward**, SE 6, member list cleared; member-left box | `_on_disbanded` | partly |
+| 0xd draw-prep | `0x82406478` | visibility (`0x824068c8`: status line 3 shown only while the blink is on and the team has free slots, i.e. filled public + private < max public + private from session properties 3 / 4 / 1 / 2, `0x82442020`), pictures, legend, pens, banner refresh `0x82406c80(save +0xfc3)` every frame | `_draw_lobby_left` | partly |
+| 0xd widgets / hints / ready | `0x82406670`, `0x824069a8`, `0x82406b10`, `0x82406e28(on)`, `0x82406c80` | as 0xc with the client table; ready on: cursor = Redo Preparations (2), rows 0 / 1 / 3 grey `0x606060ff`, Redo black; off: Redo grey, cursor 2 -> 1; banner: "Chapter %d" empty and difficulty empty while the chapter number is 0 | `_update_rows` | partly |
+| 0xe ctor | `0x8240b2a0`, `0x8240b550` | object 0x88 B; **team table built from this save** (step 7); save `+0xfc4` = 0, `+0xfc3` = 0; presence (6, 0); widgets `0x8240c2b8`; pens; left hint / pen `0x8240c728(0)`; cards mode 1, card input on | `_enter_lobby` | partly |
+| 0xe vtable | `0x821e8640` | dtor `0x8240b3d8`, vt+0xc -> input `0x8240b700`, vt+0x10 -> `0x8240be68`, vt+0x14 -> draw-prep `0x8240c088`, vt+0x18 `0x8240b4e8` | `MenuFrame` | FAITHFUL (frame) |
+| 0xe input | `0x8240b700` | table "Input" below; leaving (`+0x62`) waits for the left pen check, then (after Finalize) the team chapter check `0x8240cb68` + fallback (as 0xc init), session `+200`, save `+0xfc3` / `+0x4714` / host `+0xfc4`, member record sent, page turns, SE 6 | `_left_confirm` | partly |
+| 0xe update | `0x8240be68` | pens; **SE kind 9 (NET_LOGON) whenever the member count rises**; draw flag; team lost -> page 7 backward, SE 6 (as 0xc); popup; member-left box | `_on_roster` | partly (SE built) |
+| 0xe draw-prep / widgets / hints | `0x8240c088`, `0x8240c2b8`, `0x8240c728`, `0x8240c8b0`, `0x8240c668(f)`, `0x8240ca08` (Yes / No popup) | banner from the **session** (difficulty `+0x931` == 2 -> "Hard", chapter `+0x934` (1 in Survival), name of that chapter) | `_draw_lobby_left` | partly |
+| 0xf ctor | `0x82409dd0`, `0x8240a058` | object 0x6c B; team table from this save (as 0xe, without the save `+0xfc3` / `+0xfc4` reset); presence (6, 0); widgets `0x8240ac50`; pens; hint `0x8240aea8(0)`; cards mode 1 | `_enter_lobby` | partly |
+| 0xf vtable | `0x821e8624` | dtor `0x82409ee0`, vt+0xc -> input `0x8240a1f0`, vt+0x10 -> `0x8240a758`, vt+0x14 -> draw-prep `0x8240aa30`, vt+0x18 `0x82409ff0` | `MenuFrame` | FAITHFUL (frame) |
+| 0xf input | `0x8240a1f0` | table "Input" below; **finalized** = session property 8 (`vt+0x74(8)`) != 1 or no session object (sets `[0x829036ac]` = 1): page 0xd forward, SE 6, popup hidden; lost / became host as 0xd | `net.state_changed` | partly |
+| 0xf update | `0x8240a758` | SE kind 9 on a rising member count; lost state machine as 0xd, at its end also resets the card manager (mode 0, cursor -1, card input off, `+0x34` = 1, `+0x20` = 1) | `_on_disbanded` | partly |
+| 0xf draw-prep / widgets / hints | `0x8240aa30`, `0x8240ac50`, `0x8240aea8`, `0x8240b000`, `0x8240b158` | as 0xe without the banner | `_draw_lobby_left` | partly |
+| card selection | `0x82400cf0` (card manager) | runs first on every lobby page while focus != popup: Back (action 5) -> Gamer Card mode (needs card flag `+0x34` and save `+0xfc6` == 0), Y (0x10) -> Remove a Member (needs card input `+0x35` and 2+ members), SE kind 8 on entering; returns 2 when a member to remove is picked (page then asks 16/531) | `card_mode`, `_unhandled_input` | partly (Gamer Card not built) |
+| team chapter check | `0x8240cb68` | AND every other member's unlocked-chapter mask into the team table (32 chapters x Normal / Hard) | `NetSession` | INFERRED (ours: settings check) |
+
+## Page objects (CONFIRMED)
+- **0xc / 0xd** (0x90 B): `+0..+0x48` 19 widget pointers, `+0x4c` left pen, `+0x50` right pen, `+0x54` render slot, `+0x58` draw key, `+0x5c` left row, `+0x60` right row, `+0x64` focus (0 left, 1 right, 2 popup), 0xc: `+0x68` focus saved under the kick popup, `+0x6c` page current, `+0x6d` drawn, `+0x6e` leaving, `+0x6f` leaving through the left pen (Start) / right pen (sub-page), `+0x70` chapter set, `+0x71` ready, `+0x72` team lost, `+0x78` lost handled, `+0x79` member id to remove, `+0x7c` popup, `+0x80` popup kind (0 disband / no chapter, 1 remove a member), `+0x84` page, `+0x88` member-left box, `+0x8c` its timer. 0xd: `+0x68` current, `+0x69` drawn, `+0x6a` leaving, `+0x6b` leaving through the left pen, `+0x6c` chapter known, `+0x6d` ready, `+0x6e` lost, `+0x6f` lost as "disbanded", `+0x74` lost state, `+0x78` popup, `+0x7c` page, `+0x80` member-left box, `+0x84` its timer, `+0x88` blink timer, `+0x8c` blink on.
+- **0xe** (0x88 B): `+0..+0x3c` 16 widgets, `+0x40` / `+0x44` pens, `+0x48` slot, `+0x4c` key, `+0x50` left row, `+0x54` right row, `+0x58` focus, `+0x5c` saved focus, `+0x60` current, `+0x61` drawn, `+0x62` leaving, `+0x64` finalize pending, `+0x65` lost, `+0x6c` lost handled, `+0x6d` member id to remove, `+0x70` popup, `+0x74` member-left box, `+0x78` timer, `+0x7c` popup kind, `+0x80` last member count, `+0x84` page.
+- **0xf** (0x6c B): `+0..+0x28` 11 widgets, `+0x2c` / `+0x30` pens, `+0x34` slot, `+0x38` key, `+0x3c` left row, `+0x40` right row, `+0x44` focus, `+0x48` current, `+0x49` drawn, `+0x4a` leaving, `+0x4b` left pen, `+0x4c` lost, `+0x4d` lost as "disbanded", `+0x54` lost state, `+0x58` popup, `+0x5c` last member count, `+0x60` page, `+0x64` member-left box, `+0x68` timer.
+
+## Input (CONFIRMED; SE kinds: 0 cancel, 1 move, 2 cursor, 3 not allowed, 4 OK (also plays kind 1), 5 start (SE_SYS_OK1), 6 page, 8 card mode, 9 NET_LOGON; table `0x823dc270`)
+Up = pad 1 / stick 0x11 (held, then press + repeat), down = 2 / 0x12; A = 0xd, B = 0xe, X = 0xf, Y = 0x10, Back = 5 (fresh presses). Every list wraps. Repeat: press, 0.5 s, then every 100 ms (shared-widgets.md §7b). The card selection (row "card selection" above) runs before the page input on every lobby page.
+
+| Page / state | Up / Down | A | B | X |
+|---|---|---|---|---|
+| 0xe host waiting, left (Invite to Team / Finalize Team / Disband This Team) | rows 0..2, SE 1 | 0 -> focus right, SE 4; 1 Finalize: Co-op always, Survival only with 2+ members (else SE 3): close the session to joiners (`0x82614990`), left pen check, next page 0xc forward, SE 4, the page turns when the check ends (SE 6) after the team chapter check; 2 -> "Break up this team?" (16/83, Yes / No), left pen check, focus popup, SE 4 | nothing | nothing |
+| 0xe right (Xbox LIVE Party / Invite a Friend) | rows 0..1, SE 1 | 0 = Xbox LIVE Party invite UI (`0x827548b8`), 1 = Xbox friend invite UI (`0x826564d8`); no SE, no page change | focus left, SE 0 | nothing |
+| 0xe disband popup | - | Yes: leave the Xbox session (`0x826147c8`), message handlers off (`0x82479758`), lost -> page 7 backward + SE 6 | No: popup closed, focus left (no SE of the page) | - |
+| 0xf client waiting, left (Invite to Team / Leave This Team) | rows 0..1, SE 1 | 0 -> focus right, SE 4; 1 -> "Leave this team?" (16/530, Yes / No), left pen check, focus popup, **SE 4 twice** (same frame) | nothing | nothing |
+| 0xf right | as 0xe right | as 0xe right | focus left, SE 0 | nothing |
+| 0xf leave popup | - | Yes: leave the session, handlers off, SE 4, lost state -> page 3 backward + SE 6, cards reset | No: focus left, SE 0 | - |
+| 0xc host Preparations, left, not ready (Preparations / Ready / Start the Game / Disband This Team) | rows 0..3, **Start the Game skipped** (down 1 -> 3, up 3 -> 1), SE 1 | 0 -> focus right (left pen check = check mark), SE 4; 1 Ready: chapter set -> ready on (`0x82441ed0(1)`), cursor to Start, SE 4; chapter not set -> OK popup "No chapter has been selected." (16/97), SE 3 (**never happens**: the init always sets the chapter flag); 3 -> "Break up this team?" Yes / No, left pen check, SE 4 | nothing | host and the team not full: **Search for more members** = re-open the session with the current settings (difficulty from `+0xd0`, chapter `+0x934` (1 in Survival), country, own country `0x82442568`; `0x82442168`, `0x82614aa0`), next page **0xe backward at once**, SE 6; full: SE 3 |
+| 0xc left, ready | no move | Start the Game: Survival with 1 member -> SE 3; all members ready (session vt+0x50) -> start: seed = time (`0x825fcf60`), start message type 4 (0x15 B: seed, 16-byte id `0x82656638`) to all (`0x82441518`), random seeded (`0x825c07c8`), leave with the left pen check to page **0x22** forward, session seed `0x82401e90`, `+0xeb` = 1, the id to session `+0x108`, all widgets hidden, requests cleared, **SE kind 5**; not all ready -> SE 3 | un-ready (`0x82441ed0(0)`), `+0xeb` = 0, cursor back to Ready, SE 0 | nothing |
+| 0xc right (Change Characters / Select a Chapter / Main Menu / Shop) | rows 0..3, SE 1 | right pen check, then page 0x1e / 0x20 / 0x11 / 0x3b forward (SE 4 now, SE 6 at the turn); Main Menu and Shop also set session `+0` = 0x11 / 0x3b (no mode test: the rows are the same in Survival) | focus left, SE 0 | nothing |
+| 0xc disband popup | - | Yes: leave, handlers off, lost -> page 7 backward + SE 6 | No: focus left | - |
+| 0xc / 0xe remove popup (Y on the cards, "Remove this member from the team?" 16/531) | - | Yes: the member is still there -> remove it (member vt+0x50); focus back | No / member gone: focus back | - |
+| 0xd client Preparations, left, not ready (Preparations / Ready / Redo Preparations / Leave This Team) | rows 0..3, **Redo skipped**, SE 1 | 0 -> focus right (left pen check), SE 4; 1 -> ready on, cursor to Redo (2), SE 4; 3 -> "Leave this team?" Yes / No, left pen check, **SE 4 twice** | nothing | nothing |
+| 0xd left, ready | no move | un-ready, SE 4 | un-ready, SE 0 | nothing |
+| 0xd right (Change Characters / Request a Chapter / Main Menu / Shop) | rows 0..3, SE 1 | as 0xc right (Request a Chapter = page 0x20) | focus left, SE 0 | nothing |
+| 0xd leave popup | - | Yes: leave, handlers off, SE 4, lost state -> page 3 backward + SE 6 | No: focus left, SE 0 | - |
+
+## Exe data (CONFIRMED 2026-12-03)
+
+### Widget tables (data arrays; style 0 = mlscv, tracking x 36 for style 0; static initializers set x of the left-page titles to `(1168 + 464) / 2` = **816**)
+| page | ids | style | align | tracking | x / y | scale | n | static init (x = 816) |
+|---|---|---|---|---|---|---|---|---|
+| 0xc | `0x821d1280` | `0x821d12d0` | `0x821d1320` | `0x821d1370` | `0x828fb168` | `0x828fb200` | 19 | `0x8280a4b0` widgets 1, 2 (`[0x8292590c]` from `0x82809fd0`) |
+| 0xd | `0x821d1418` | `0x821d1468` | `0x821d14b8` | `0x821d1508` | `0x828fafc8` | `0x828fb060` | 19 | `0x82809cf8` widgets 1, 2, 3 (`[0x82925838]` from `0x82809818`) |
+| 0xe | `0x821d0f40` | `0x821d0f80` | `0x821d0fc0` | `0x821d1000` | `0x828fb528` | `0x828fb5a8` | 16 | `0x8280b7c8` widgets 1, 2, 3 (`[0x82925b18]` from `0x8280b2e8`) |
+| 0xf | `0x821d108c` | `0x821d10b8` | `0x821d10e4` | `0x821d1110` | `0x828fb408` | `0x828fb460` | 11 | `0x8280b010` widgets 1, 2 (`[0x82925a44]` from `0x8280ab3c`) |
+
+Row maps: 0xc left `0x821d13cc` [6, 7, 8, 9], right `0x821d13dc` [0xb..0xe]; 0xd left `0x821d1564` [7..0xa], right `0x821d1574` [0xc..0xf]; 0xe left `0x821d0f34` [7, 8, 9], right `0x821d1050` [0xb, 0xc]; 0xf left `0x821d1144` [3, 4], right `0x821d114c` [6, 7]. Mode line ids (Co-op 16/133, Survival 16/138 by session `+4`): `0x821d13bc` / `0x821d1554` / `0x821d1040` / `0x821d113c`. Difficulty ids (Normal 16/104, Hard 16/103): `0x821d13c4` / `0x821d155c` / `0x821d1048`.
+
+**0xc host Preparations** (all black unless noted; y = text bottom):
+| # | Text | style / align / tracking | 1080p x, y | scale |
+|---|---|---|---|---|
+| 0 | hint (frame hint, row hint) | 0 / centre / 0 | (960, 87) | 1.4 |
+| 1 | "Multiplayer" 16/239 | 0 / centre / -100 | (816, 240) | 2.0 |
+| 2 | mode line | 0 / centre / -100 | (816, 318) | 1.7 |
+| 3 | difficulty (save `+0xfc4`) | 0 / centre / **-50** | (826, 492) | 1.2 |
+| 4 | "Chapter %d" | 0 / centre / -100 | (826, 542) | 1.2 |
+| 5 | chapter name (+20 y with 2+ lines) | 0 / centre / -100 | (826, 645) | 1.2 x 1.4 |
+| 6..9 | "Preparations" 16/148, "Ready" 16/149, "Start the Game" 16/276, "Disband This Team" 16/153 | 0 / left / -100 | (576, 784 / 854 / 924 / 994) | 1.35 x 1.5 |
+| 10 | left red copy (cursor row text) | 0 / left / -100 | row - (1, 1) | 1.35 x 1.5, red |
+| 11..14 | "Change Characters" 16/87, "Select a Chapter" 16/512, "Main Menu" 16/54, "Shop" 16/412 | 0 / left / -100 | (1264, 446 / 517 / 588 / 659) | 1.35 x 1.5 |
+| 15 | right red copy | 0 / left / -100 | row - (1, 1) (table (1263, 232)) | red; shown while focus right or popup |
+| 16 | "OK" 16/287 | 0 / left / -100 | (1354, **937**) | 1.0 |
+| 17 | "Back" 16/294 | 0 / left / -100 | (1354, 985) | 1.0 |
+| 18 | "Search for more members" 16/643 | 0 / left / -100 | (1354, 985) | 1.0 (grey `0x606060ff` when the team is full) |
+
+Hints: left 16/82 "Make preparations before you go.", 16/544 "Choose this when you're ready to begin.", 16/526 "Begin playing the selected chapter." (16/560 "All members are not ready to begin." while not everyone is ready), 16/525 "Disband this team."; right 16/518 "Select a character to play as.", **16/519 "Select a chapter to play."**, 16/521 "Change equipment and game options.", 16/417 "Purchase weapons, armor, and items.".
+
+Row colours (`0x82408fd0`): not ready: Preparations / Ready / Disband black, Start grey `0x606060ff`, red copy red; ready and everyone ready: the three grey, **Start black**, red copy red; ready, not everyone ready: all four grey and the **red copy black** (the cursor row on Start shows black); while starting (leaving through the left pen) as not ready. The init colour of Start is (0x80, 0x80, 0x80), replaced at once.
+
+**0xd client Preparations**: same layout with widget 3 = "Seeking additional members…" 16/644 (816, 370) scale 1.0 inserted (indices of the rest + 1): difficulty (826, 492) -50, "Chapter %d" (826, 542), name (826, 645), rows "Preparations" / "Ready" / **"Redo Preparations" 16/131** / **"Leave This Team" 16/152** at (576, 784..994), red copy 11, right rows "Change Characters" / **"Request a Chapter" 16/612** / "Main Menu" / "Shop" at (1264, 446..659), red copy 16, "OK" (1354, 937), "Back" (1354, 985). Hints: left 16/82, 16/544, **15/0 (empty)**, **16/524 "Leave this team."**; right 16/518, **16/92 "Display your preferred chapter."**, 16/521, 16/417. Ready colours (`0x82406e28`): ready: rows 0 / 1 / 3 grey, Redo black; not ready: Redo grey.
+
+**0xe host waiting**: 0 hint, 1 "Multiplayer" (816, 240) 2.0, 2 mode line (816, 318) 1.7, 3 "Looking for members..." 16/303 (816, 383) 1.0, 4 difficulty (826, 492) 1.2 -50 (session `+0x931`), 5 "Chapter %d" (826, 542) (session `+0x934`, 1 in Survival), 6 chapter name (826, 645) 1.2 x 1.4 (+20 with 2+ lines), 7..9 "Invite to Team" 16/639, "Finalize Team" 16/640, "Disband This Team" 16/153 at (576, 784 / 854 / 924) 1.35 x 1.5, 10 left red copy, 11 / 12 "Xbox LIVE Party" 16/144 (1264, 446), "Invite a Friend" 16/155 (1264, **588**), 13 right red copy (shown only while focus right), 14 "OK" (1354, 985), 15 "Back" (1594, 985). Hints: left 16/642 "Invite to Team", 16/641 "Proceed with these team members.", 16/525; right 16/583 "Invite Xbox LIVE Party members to join this team.", 16/154 "Invite a Friend.".
+
+**0xf client waiting**: 0 hint, 1 "Multiplayer", 2 mode line, 3 / 4 "Invite to Team" (576, 854), "Leave This Team" (576, 924), 5 left red copy, 6 / 7 "Xbox LIVE Party" (1264, 446), "Invite a Friend" (1264, 588), 8 right red copy, 9 "OK" (1354, 985), 10 "Back" (1594, 985). No status line, no banner. Hints: left 16/642, 16/524; right 16/583, 16/154.
+
+The row widgets and the right red copy go through the row text anchor `0x823dc628` (shared-widgets.md §12; no visible change for one-line rows).
+
+### Pictures, legend, pens
+| page | left (464, 144) | right (1168, 144) | legend cells (`ranktex_0`, own size, top-left = text - (54, 37)) |
+|---|---|---|---|
+| 0xc | `robby_host_L0` (`+0x1fc`) | `robby_host_R0` (`+0x200`) | A (0,32)-(48,80) at (1300, 900) unless a popup is up; B (48,32)-(96,80) at (1300, 948) while ready or focus right; X (96,32)-(144,80) at (1300, 948) while host, not ready, focus left (cells `0x828fb298`) |
+| 0xd | `robby_child_L0` (`+0x204`) | `robby_child_R0` (`+0x208`) | A at (1300, 900) unless a popup; B at (1300, 948) while ready or focus right (cells `0x828fb0f8`) |
+| 0xe | `robby_host_L0` | **`create1_r0`** (`+0x1f8`) | A at (1300, 948) unless a popup; B at (1540, 948) while focus right (cells `0x828fb628` / `0x828fb638`) |
+| 0xf | **`mach_ed_L0`** (`+0x1f4`) | `create1_r0` | as 0xe (cells `0x828fb4b8` / `0x828fb4c8`) |
+The legend widgets follow the same visibility. Pens `p_pen2` at the black row - (20, 19) on all four pages; the other list's pen stays as a check mark while focus is right. Member-left box at (1216, 808) on all four pages (`0x828fb2c8`, `0x828fb118`, `0x828fb648`, `0x828fb4d8`).
+
+## Data shown and rules (step 7, CONFIRMED)
+- **Team table** (session `+0x48`: 32 pointers to byte pairs {Normal, Hard}) built on 0xe / 0xf from this save: chapter c <= 6: {save `+0x46d4 + 2 (c - 1)`, `+0x46d5 + 2 (c - 1)`} = chapter c cleared on Normal / Hard; DLC chapter c >= 7 (present in the stage list): {1, chapter 6 Normal cleared}; absent chapters {0, 0}. A chapter is open when (`0x82225238` rule on this table): chapter 1 Normal always; chapter 1 Hard = chapter 6 cleared on Normal; chapter 2..6 = chapter c - 1 cleared on that difficulty; DLC = its own pair. At Finalize (0xe) and on every 0xc init the other members' masks are AND-ed in (`0x8240cb68`).
+- **Fallback** (0xe Finalize, 0xc init): Survival: Hard falls to Normal when the team's chapter-6 Normal byte is 0. Co-op: from the chosen chapter (0 = 1) walk down to the first chapter open for the whole team on the chosen difficulty; reaching chapter 1 on Hard without the team's chapter-6 Normal clear switches to Normal and restarts the walk at chapter 6. Then session `+0x934` / `+0x931` / `+0xd0` / `+200`, save `+0xfc3`, `+0x4714` (chapter id), host save `+0xfc4` (Hard); any change -> own member record sent (`0x8247d6c8`). (FACTS "Team chapter = intersection" line.)
+- Banner: 0xc from save `+0xfc4` / session `+200`; 0xd from save `+0xfc4` / `+0xfc3` (refreshed every frame: the host's pick arrives through the member records); 0xe from session `+0x931` / `+0x934`.
+- Ready / start: ready = own member flag (`0x82441ed0`); "all ready" = session vt+0x50; the cards draw each member's state (MENU_REFERENCE "Player cards").
+- "Seeking additional members…" (0xd): blinks **0.5 s on / 0.5 s off** while filled public + private slots < max public + private; hidden when full.
+- X "Search for more members" (0xc): same "full" test; legend black / grey.
+- Member join SE kind 9 only on the waiting pages 0xe / 0xf (not on Preparations).
+
+## Corrections to MENU_REFERENCE "Multiplayer lobby from the exe" (fixed there 2026-12-03)
+- "Seeking additional members…" blinks 0.5 s on / 0.5 s off (not 1 s).
+- Client waiting left picture is `mach_ed_L0` (not "create1_r0 only").
+- Ready on 0xc never shows "No chapter has been selected.": the init `0x824073a0` always calls the banner `0x82408dc0`, which sets the chapter flag.
+- X "Search for more members" turns the page **backward** to 0xe at once (no pen check), SE 6.
+- Host Select a Chapter hint is 16/519 "Select a chapter to play." (the solo lobby text differs).
+- Finalize in Survival with one member: row stays black, A plays SE 3.
 
 ## Checklist
-- [~] 1. Page and class: 0x10 INFERRED (no texts; back / leave)
-- [~] 2. Layout: texts, hints, rows and greying follow the exe table (MENU_REFERENCE "Multiplayer lobby from the exe"); cards are empty crests
-- [~] 3. Texts and fonts
-- [ ] 4. Cursor and input
-- [ ] 5. Transitions and timings
-- [ ] 6. Sounds
-- [ ] 7. Data shown and source
-- [ ] 8. Actions, popups and sub-pages
-- [ ] 9. Online, co-op, DLC and trial variants: right page shows host address / port instead of the friend list (ours)
-- [~] 10. Glyphs and help bar: legend cells are real `ButtonPrompts` cells at text - (36, 24.67) INFERRED (2026-11-28, roadmap M3/14: Opus read of the position)
-- [ ] 11. Docs
-- [ ] 12. Render + test
+- [x] 1. Page and class: four pages, vtables, page objects, ctors, start focus / rows by the previous page, callers (tables above); 0x10 in network-error.md.
+- [x] 2. Layout: built 2026-12-03 from `lobby_*.json` (rows at x 576 / 1264, titles 816, banner at 826 with the two-line title shift, status lines, legend cells / labels, pictures incl. `mach_ed_L0`, pens - (20, 19), red copies); exception: the waiting pages' right list (Q11 stub).
+- [x] 3. Texts and fonts: row labels, status lines, legend labels, banner and mode line through the table / GameText; hints per row (host Select a Chapter = 16/519); exception: the stub right row text.
+- [~] 4. Cursor and input: built: skipped Start / Redo, ready flow, B (silent before Ready, kind 0 when ready / on the right list), Finalize refuse in Survival, Start refuse, X turn, colours; missing: Back = Gamer Card (Q12), the Xbox invite UIs (Q11), Remove-popup details as before.
+- [x] 5. Transitions and timings: Finalize = pen check, team chapter rule, forward turn to 0xc; X = backward turn to 0xe at once (kind 6); client follows the host (forward / backward turn, kind 6); lost / disband / leave = backward to Create a Team / Match Setup (`SceneFlow._team_left`, `back`); sub-pages set session `+0` (`OnlineState.session_last`) and the start row of a new page object (`_start_focus`).
+- [x] 6. Sounds: SE kinds per input above (test: Ready kind 4 only, B silent, Start kind 5, join kind 9 on waiting pages only, Leave kind 4 twice, X kind 6, NG kind 3); menu music group 1 on 0xc / 0xd.
+- [x] 7. Data shown and source: team chapter rule in `NetSession.apply_team_chapter` (AND of the members' masks, Survival keeps chapter 1 and only drops Hard, Co-op walk; at Finalize and every Preparations entry), banner from the settings, blink 0.5 s, full test. Gap: the DLC chapter pair rule ({1, chapter 6 Normal}) rides on `LevelRegistry.open_numbers` (our masks), not the exe table.
+- [~] 8. Actions, popups and sub-pages: Disband / Leave / Remove popups, start, sub-pages built; the "No chapter" popup removed (never shows in the exe); Xbox invite UIs and gamer cards not built (Q11, Q12).
+- [~] 9. Online, co-op, DLC and trial variants: host / client page pairs, Survival rules (Finalize / Start need 2+), DLC chapters in the team table, became-host = disbanded, kicked / lost reasons (network-error.md); voice speaker icon on the cards (Q13).
+- [x] 10. Glyphs and help bar: hint per row and state, legend cells A / B / X at text - (54, 37) with the exe's visibility per state, labels from the table (X grey when the team is full).
+- [x] 11. Docs: this file; FACTS.md lines; MENU_REFERENCE corrected.
+- [x] 12. Render + test: `lobby_screen_test` (96 checks) and `lobby_pages_render.gd` (host / client, waiting / Preparations, ready, all ready, Survival) looked at 2026-12-03.
 
-## Fix list
-(none yet: the Opus RE pass writes `MN-multiplayer-lobby-n` lines here for Sonnet; see roadmap/M3/14-Menu-RE.md)
+## Fix list (Sonnet; values above)
+- **MN-multiplayer-lobby-1 (tables as data):** [built 2026-12-03] ask the builder of `tools/menu_tables.mjs` for `lobby_host_prep` (0xc), `lobby_client_prep` (0xd), `lobby_host_wait` (0xe), `lobby_client_wait` (0xf) with the addresses and counts of "Widget tables" and the x = 816 patches; draw the four pages through `MenuWidgetTable` (rows 1.35 x 1.5 at x 576 / 1264, banner 826 / 492 / 542 / 645 with scale 1.2 (name 1.2 x 1.4, +20 for two lines), titles at 816, status lines, legend texts, red copies at the cursor row - (1, 1)). Use hint 16/519 for the host Select a Chapter row.
+- **MN-multiplayer-lobby-2 (pictures, legend, pens):** [built 2026-12-03] pictures per page as in the table (client waiting left `mach_ed_L0`); legend cells A / B / X at text - (54, 37) with the visibility rules; pens at the black row - (20, 19), the other list's pen kept as the check mark while the right list is active.
+- **MN-multiplayer-lobby-3 (input and SE):** [built 2026-12-03] per the input table: Start the Game / Redo Preparations are skipped by up / down while not ready (not just greyed); B on the left lists does nothing (host waiting / Preparations not ready); ready host: no up / down, A = start or SE 3, B = un-ready SE 0; ready client: A un-ready SE 4, B SE 0; Finalize: Co-op always, Survival with 1 member SE 3 (row stays black); Leave This Team popup plays SE 4 twice; Start plays SE kind 5; SE 9 on a rising member count only on the waiting pages.
+- **MN-multiplayer-lobby-4 (colours):** [built 2026-12-03] row colours of `0x82408fd0` / `0x82406e28` (incl. the black red copy on Start while not everyone is ready); X legend grey when full.
+- **MN-multiplayer-lobby-5 (page flow):** [built 2026-12-03] Finalize: pen check, then the team chapter fallback, then a forward turn to the Preparations page; X Search for more members: backward turn to the waiting page at once (SE 6); host lost / disband -> Create a Team backward; client lost / leave -> OK popup (reason) -> Match Setup backward; sub-pages set the return row (0x1e -> right 0, 0x20 -> right 1, 0x11 -> right 2, 0x3b -> right 3); Survival keeps the Select / Request a Chapter row (remove the `survival` row filter).
+- **MN-multiplayer-lobby-6 (team chapter rule):** [built 2026-12-03] `NetSession`: team table = AND of every member's per-chapter Normal / Hard clear flags with the open rule of step 7 (chapter c open when c - 1 cleared; chapter 1 Hard / DLC Hard = chapter 6 Normal clear); fallback walk on Finalize and on every Preparations entry as in step 7.
+- **MN-multiplayer-lobby-7 (blink + full test):** [built 2026-12-03] "Seeking additional members…" blinks 0.5 s on / off and hides when the team is full (members == Player Max); same test greys the X legend.
+- **MN-multiplayer-lobby-8 (right page of the waiting pages, needs Q11):** [open: stub, Q11] the exe lists Xbox LIVE Party (y 446) and Invite a Friend (y 588), both open console UIs; ours shows the address / invite code. Keep ours until main answers.
+- **MN-multiplayer-lobby-9 (test + render):** [built 2026-12-03] `lobby_screen_test`: skipped rows, ready colours, Finalize in Survival, SE log (1 / 4 / 3 / 5 / 9 / 4 x 2), X backward turn, client blink; render the four pages (host / client, ready / not ready) with `tests/tools/lobby_pages_render.gd`.
+
+## Questions for main (Xbox LIVE features without a direct equivalent; not decided here; numbering continues batch 6's Q1..Q10)
+- **Q11** Invite to Team right page (0xe / 0xf): Xbox LIVE Party invite and Invite a Friend open console UIs. Ours: address / invite code (A copies). Keep ours, or add a friend-invite equivalent?
+- **Q12** Gamer Card mode (Back on the lobby cards, 16/146): opens the Xbox gamer card of the picked member. Ours: none. Skip, or show something of ours (name, character)?
+- **Q13** Voice: the cards draw a speaker icon while a member talks (Xbox voice chat). Ours: no voice. Skip?
+- Rich presence on these pages (`0x82224210(7, 0)` / `(6, 0)` / `(3, 0)`): same decision as Q2.

@@ -17,8 +17,9 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 10. Docs: values tagged in this doc and FACTS.md, every INFERRED value has a roadmap line (2026-11-02)
 - [x] 11. Render looked at (all anims, both facings, accelerate / fast / brake, wall sparks, death + 5 s) + effects-free-themselves test (2026-11-02; `buer_render.gd` looked at)
 - [x] 12. Tests pass (2026-11-02)
+- [x] 13. Terrain and base hooks (backfill 2026-12-04): on the shared base path (ENEMY_AI "Base terrain per class": done): Init `0x822c97d8` foot / wall / inline head probes, `EnemyTerrain` base collision `0x82243ea8`
 
-Result: **12/12** (2026-11-15: step 3 closed, slope block + base collision). Earlier: 10 ticked + 2 partial (steps 3, 7). Open lines: ENEMY_ROUTINES.md "Buer".
+Result: **13/13** (2026-11-15: step 3 closed, slope block + base collision). Earlier: 10 ticked + 2 partial (steps 3, 7). Open lines: ENEMY_ROUTINES.md "Buer".
 
 ## Class (CONFIRMED)
 - Factory `0x822c9678` (0xf468 bytes), ctor `0x822c93b8`, vtable `0x821e2e70` (8 slots differ from the enemy base). EnemyParam row 29 (HP 23; name CONFIRMED, text 16: "A beast with many legs."). OPD `p_buer.opd`: 23 frames, 4 anims: **0 `fire`** (frames 4..13, 2 ticks each, 16 x 24, origin (-8, -20)), 1 `fire` (same frames from 8; unused by the exe), **2 `hibana`** (frames 14, 15, 17, 16: 1 / 2 / 2 / 1 ticks), **3 `die`** (frames 0..3: 11 / 7 / 13 / 28 ticks). Frame 0 = the ball (48 x 48, origin (-24, -24), **box (-18, -18, 36, 36)**, the only box of the OPD); frames 1..3 = `buer die`; 18..21 = `hinoko` (embers, unused by the code read). The object position = the ball centre.

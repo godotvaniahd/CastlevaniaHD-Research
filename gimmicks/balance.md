@@ -31,7 +31,7 @@ Routines (vtable `0x821e5968`, slot by slot) against `godot/stage/stage_balance.
 | +0x24 | draw `0x8237e1b8` (beam, chains, pans; layer 3 per STAGES.md) | - | NOT BUILT (fix 3) |
 | +0x40 | message `0x8237ea78`: 0x204 queues {sender, contact point x / y, **weight word `+0x1c`**} | players weigh 1 | CONFIRMED 2026-11-15 (player 0x204 weight `+0x1c` = 1, STAGES.md "Room-object contact 0x204") |
 | +0x48 | init `0x8237d8b0` | `add_to` | FAITHFUL |
-| +0x74 | online receive `0x8237eb20` | - | NOT BUILT (open) |
+| +0x74 | online receive `0x8237eb20` | `net_recv` (kinds 4 / 5) | BUILT 2026-12-03 (fix 5; layout INFERRED) |
 - **Weigh `0x8237ed70` (read 2026-11-14)**: offline, every queued contact adds its weight word with a sign by side (contact x vs the balance x, left positive) and is re-queued per pan; online, a host / slot branch (`0x82441b00`, `0x82441f48`) uses replicated values (not read further).
 - Not breakable, no damage, no effects, nothing saved.
 
@@ -65,7 +65,7 @@ Fields: `X` = `+0xec` (float x), `Y` = `+0xf0` (float y), `half` = `p0 / 2` (`+0
 - **Online host** (`0x82441b00` and `0x82441f48` both true): sum over the queued contacts of the signed weights, **except that a contact of a remote player (handle's object has flag bit 1 set) counts only when its handle is the local player's** (`0x8245cce8`); remote players' weights come from the received list instead: `+0x1d0` = sum of the signed 16-bit weights of the list `+0x1c4` (entries {weight low 16, slot high 16}); result = local sum + `+0x1d0`. When the result differs from the last sent `+0x19c` the host sends message **0x20d {total}** to the peers (`0x82377978`) and stores it.
 - **Online client**: only the local player's contact weight counts (a contact whose handle = the local handle; its signed weight = `v`, else 0); when it differs from the last sent `+0x1d0` the client sends message **0x20e {weight, host flag}** and stores it; the result returned is the host's last total `+0x19c` (so the pans on a client follow the host's number, not the local contacts).
 - **Receive `0x8237eb20` (vt+0x74)**: packet kind **4** (from 0x20d): `+0x19c` = the total (packet `+0x10`); kind **5** (from 0x20e): list `+0x1c4` entry = weight (`+0x10`, low 16) | slot (`+0x14`, low 16) << 16, replacing the entry of the same slot or appended (`0x824b96f8`). Nothing else is received.
-- Fix 5 (M5 online): Godot's balance weighs offline only; for co-op: host sums local + the per-slot list, clients return the host total; messages 0x20d (total on change) and 0x20e (own weight on change). One local player weight 1 per standing player (STAGES.md 0x204).
+- **Fix 5 BUILT 2026-12-03** (`GimmickBalance._weigh_online` / `net_recv`, `gimmick_relay_test`; Godot sign: left heavy positive; layout INFERRED, M5/30). Original plan: Godot's balance weighs offline only; for co-op: host sums local + the per-slot list, clients return the host total; messages 0x20d (total on change) and 0x20e (own weight on change). One local player weight 1 per standing player (STAGES.md 0x204).
 
 ## Gimmick checklist
 Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M4/09): each step read from the exe, none guessed; ticked only as far as it was read, name what is still unread after the step.

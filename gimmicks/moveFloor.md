@@ -18,7 +18,7 @@ Type table: 0 = anim 0, stopped frame 3, 32x16; 1 = anim 1, (no stopped frame), 
 12 objects (all p1 0 ping-pong, p2 1, p4 0): type 0 speed 90 path (2232,1326)->(2088,1326)->(2088,1206); type 0, 40, (1184,2200)<->(1184,2304); type 3 horizontals at (2864..2992, 1136) 50, (2992..2864, 816) 60, (3632..3760, 576/512/448/384) 50/60/40/30; type 4 verticals (2864, 1072..896) 50, (3696, 768..640) 40, (3696, 320..224) 45; one type 3 at (1136,1112) speed 45 with no path (static).
 
 ## Godot
-Built: `GimmickMoveFloor` (`godot/gimmicks/gimmick_move_floor.gd`, a `StageMover`), registered in `StageObjects` for `moveFloor` and `moveFloor2`; test `tests/gimmicks/move_floor_test.gd` (loop wrap by moving, reverse starts, 0x209 / 0x20a, layer 3 z); render `tests/tools/move_floor_render.gd`. Fix list 1, 2, 4, 5 applied 2026-11-14 (Sonnet); fix 3 (collider room scope) is the one gap: `StageHit.movers` are not room-scoped.
+Built: `GimmickMoveFloor` (`godot/gimmicks/gimmick_move_floor.gd`, a `StageMover`), registered in `StageObjects` for `moveFloor` and `moveFloor2`; test `tests/gimmicks/move_floor_test.gd` (loop wrap by moving, reverse starts, 0x209 / 0x20a, layer 3 z); render `tests/tools/move_floor_render.gd`. Fix list 1, 2, 4, 5 applied 2026-11-14 (Sonnet); fix 3 (collider room scope) decided 2026-12-04: `StageHit.movers` stay global, equivalent on all shipped data ("Room scope check").
 
 ## RE (Opus, 2026-11-14, checklist run 1)
 CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` listings (exe 0.0.2.4) unless tagged.
@@ -29,14 +29,14 @@ CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` listings (exe 0.0.2.4) unless 
 | +0x00 | dtor `0x8239bd98` | free | node free | FAITHFUL |
 | +0x08 | Load `0x8239c0e0` (listing) | base OPD load `data/gimmick/movef00/p_movef00.opd` | `setup` | FAITHFUL |
 | +0x0c | Unload `0x8239c0f0` (listing) | frees the path points, base unload | node free | FAITHFUL |
-| +0x10 | region slot `0x8239c178` | once: collider registered (`0x82372cf8`), kind **0x20000001 (one-way) when p2 != 0, else 0x20000003 (solid)**, in the room at its position when vt+0x78 returns 1 (**moveFloor**: `0x82220020` = 1) or room 0 (**moveFloor2**: `0x825f4168` = 0); then the box | `StageMover` + `StageHit.movers` | room scope NOT BUILT (fix 3, gap) |
+| +0x10 | region slot `0x8239c178` | once: collider registered (`0x82372cf8`), kind **0x20000001 (one-way) when p2 != 0, else 0x20000003 (solid)**, in the room at its position when vt+0x78 returns 1 (**moveFloor**: `0x82220020` = 1) or room 0 (**moveFloor2**: `0x825f4168` = 0); then the box | `StageMover` + `StageHit.movers` | FAITHFUL on the shipped data (room scope not built: equivalent, "Room scope check") |
 | +0x14 | move step `0x8239c2d0` (dt) | path motion, riders, box (below) | `step`, `StageMover.update` | FAITHFUL (wrap by moving) |
 | +0x1c | Update `0x8239c708` | state 0 load: OPD **layer 3**, depth `[0x82922ae8]`; 1 -> 2 when the anim is ready, flag `+0xc` bit 1 on (the step runs); every frame the rider queue `+0x110` is cleared (`0x8238afb8`) | `setup` | FAITHFUL (layer 3 band; depth global value open) |
 | +0x24 | Draw `0x8239c7e8` | stopped and the type has a stopped frame -> that still frame; else the type's anim (play flag = vt+0x50 == 0); no flip | `_draw_state` | FAITHFUL |
 | +0x40 | message handler `0x8239c918` | 0x204 rider queue; 0x209 toggles moving; 0x20a moving = (byte != 0); else base | `message` | FAITHFUL |
 | +0x48 | Init `0x8239beb8` | params (table above), start point, first target | `add_to`, `setup` | FAITHFUL (loop + reverse start) |
 | +0x74 | stub | no online slot | - | FAITHFUL |
-| +0x78 | `0x82220020` (moveFloor) / `0x825f4168` (moveFloor2) | room scope of the collider (1 / 0) | - | NOT BUILT (fix 3) |
+| +0x78 | `0x82220020` (moveFloor) / `0x825f4168` (moveFloor2) | room scope of the collider (1 / 0) | - | not built: equivalent (fix 3 decided) |
 Helpers: next target `0x8239ca60`, carry riders `0x8239c9a0`, box `0x8239cb00`, rider queue add `0x82393c08`. **moveFloor2** (create `0x8239cd78`, vtable `0x821e6b00`) is moveFloor with only slot +0x78 changed (compared slot by slot): its collider is registered in room 0 instead of its own room.
 
 ### Spawn and data (Init `0x8239beb8`)
@@ -65,7 +65,10 @@ Box (x - w/2, y) .. (x + w/2, y + h) from the type table (w, h), rewritten after
 ### Godot fix list (Sonnet; `godot/gimmicks/gimmick_move_floor.gd`): 1, 2, 4, 5 APPLIED 2026-11-14; 3 open (gap)
 1. Loop wrap: after the last point head for point 0 by moving (backward: point 0 -> the last point); no teleport.
 2. Start: reverse and not loop -> the last point, going backward; reverse loop -> point 0 heading for the last point.
-3. Collider room scope: moveFloor only in the room at its position (moveFloor2: room 0 = everywhere), if `StageHit` gets room-scoped movers; else note it as the one gap.
+3. **DECIDED 2026-12-04, not built (data check, see below)**: collider room scope: moveFloor only in the room at its position (moveFloor2: room 0 = everywhere); Godot keeps the global `StageHit.movers`.
+
+### Room scope check (Sonnet, 2026-12-04; `node tools/mover_room_scope.mjs`)
+The exe registers the collider in one room R (moveFloor: the room at its position; moveFloor2: room 0) and a query in room Q sees R only when R is Q, in Q's `.hit2` list or 0 (`StageHit.hit_rooms`). Godot's global list differs only when a body in a room Q that does not see R touches the box. For every moveFloor / moveFloor2 / furiko / gearobj + gear0 (radius types) / bossDoor of stages 00_00..00_11 (normal / Hard share the positions) and the Survival sets (they use the 00_00 layout; 52 of 56 movers identical) the tool takes the swept box (whole path, furiko swing at full amplitude, gear circle, door extent), pads it 24 px sideways / 40 px up and down for a body, lists the rooms of the covered cells and tests that each sees R (also when R were the room of any cell along the path). Result, 143 stage movers + 56 survival movers: **no mover is seen differently by any body in a room**, with three bossDoor edges reported and all harmless: 00_08 doors 28 / 29 (outside cells = room 0 = solid terrain, no body there) and 00_07 door 114 (room 19 begins at the solid floor row below the door's lower end, y 640). Two rooms' movers overlapping in world space cannot matter either: a mover is only tested by bodies standing in cells it covers, all of which see its room. So the global list is equivalent; the only behavioural gap would be a mover reaching a room that does not see its own, which no data has. Stage 00_06 has no set data. Re-run the tool if stage data changes.
 4. Draw in layer 3 (the ORTHO2D band of `DrawOrder`, with the other layer-3 gimmicks), not the default z.
 5. Tests: 00_10 loop wrap moves back to point 0 at 120 px/s, 00_03 reverse start, 0x209 / 0x20a toggles, carry-over at a corner. Render (`tests/tools/move_floor_render.gd`): each type moving / stopped frame.
 
@@ -78,8 +81,8 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 1. Routines table (2026-11-14: complete; INFERRED / NOT BUILT rows = fix list)
 - [x] 2. Spawn and data (reverse-loop start and reverse ping-pong start built, tested on the 00_03 / 00_10 data shapes)
 - [x] 3. State machine (the loop wrap is a move; carry-over; 0x209 / 0x20a tested)
-- [ ] 4. Collision (open: M4/09 "Mover colliders: room scope") (box and kinds built; the room scope of the collider is not modelled: StageHit movers are not room-scoped, fix 3)
-- [ ] 5. Interaction (open: M4/09 "Mover colliders: room scope" (riders wait on nothing else)) (0x209 / 0x20a built; riders = 0x204 senders = standing players only, FAITHFUL, read 2026-11-15)
+- [x] 4. Collision (box and kinds built; room scope: DECIDED 2026-12-04, global `StageHit.movers` is equivalent on all shipped data, see "Room scope check" below; DECISIONS row)
+- [x] 5. Interaction (0x209 / 0x20a built; riders = 0x204 senders = standing players only, FAITHFUL, read 2026-11-15)
 - [x] 6. Hit and break (not breakable, no damage)
 - [x] 7. Effects (none)
 - [x] 8. Draw (anim / stopped frame, layer 3 depth 5065.536 built 2026-11-16: behind enemies and players; looked at in move_floor_render)

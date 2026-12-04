@@ -56,7 +56,7 @@ Widget 23 is visible only when "a film exists" = not trial (`save+0x4b50`), not 
 
 ### Draw-prep (`0x8241eaf8`)
 - Page pictures (read 2026-11-27, CONFIRMED, [shared-widgets.md](shared-widgets.md) §6; book texture group 1): book `+0x244` = **`result_l0`** at (464, 144) and `+0x248` = **`result_r0`** (online) / `+0x24c` = **`s_result_r0`** (solo) at (1168, 144) (`0x823da0c8`); solo (save `+0xfc6`) also the selected character's art: book `+0x314` = handle `+0x308`, loaded by the book's per-character loader (decompile line ~307843, `0x8245cdd8` kind 4) from the character record string `+0x1c5` = **`data/menu/chara_SEL%02d.dds`** (format `0x821e9338`, NN = character id - 1; DLC characters: their package path prefix), drawn by `0x823da0c8` with **top-left (1161, 334)** (`0x821e00b0` / `0x821e00b4`) at **the texture's own size** (f4 = f5 = -1 -> width / height of the texture, 704 x 896, so it runs off the bottom of the screen), colour white; the 1.1 passed in f1 is the draw-packet value (`0x82471558` `+0x19c`), not a scale (grimoire-top.md "Pictures"). 720p: top-left (774, 222.67), 469.33 x 597.33 (CONFIRMED 2026-11-27).
-- Glyphs from the book's glyph texture `+0x1ac` (`0x823da2d0`; the 1.2 in f1 is not a scale, the 48 px cell is drawn at its own size), each at its label's (x - 54, y - 37): X cell (u 96..144, v 32..80) at (1232, 912) next to "Save Film" (only when a film exists); A cell (u 0..48, v 32..80) at (1617, 912) with a film, else at **(1458, 912)** next to the single "Next". 720p: A at (972, 608), 32 x 32 (corrected 2026-11-27; was read as 38.4 px). The cells are the pause legend's `ranktex_0` cells (pause.md); that `+0x1ac` is that texture is INFERRED.
+- Glyphs from the book's glyph texture `+0x1ac` (`0x823da2d0`; the 1.2 in f1 is not a scale, the 48 px cell is drawn at its own size), each at its label's (x - 54, y - 37): X cell (u 96..144, v 32..80) at (1232, 912) next to "Save Film" (only when a film exists); A cell (u 0..48, v 32..80) at (1617, 912) with a film, else at **(1458, 912)** next to the single "Next". 720p: A at (972, 608), 32 x 32 (corrected 2026-11-27; was read as 38.4 px). The cells are the pause legend's `ranktex_0` cells (pause.md); book `+0x1ac` = `ranktex_0` CONFIRMED 2026-12-03 (texture name table `0x821d03e8` index 9).
 - Team names (online only, for each member i): drawn letter by letter (`0x823db130`) with the book font `+0x1b0` from x 1344, baseline y 517 + 64 i (720p (896, 344.67 + 42.67 i)).
 
 ### Values (`0x8241ef18`)
@@ -73,7 +73,7 @@ Widget 23 is visible only when "a film exists" = not trial (`save+0x4b50`), not 
 | 3 | waits until the helper's busy byte `+0x10` clears (the save job) -> state 7 |
 | 4 / 5 | A -> save job `0x8259e7b8(1, 3)` / then `(2, 0)` + "Saving…" popup; no writer of 4 or 5 found in this class (dead) |
 | 6 | film: `+0x178` = 1, next page **0x2e** param 0 (the film save page, PAGE_INVENTORY 0x2d..0x2f), SE kind 6 |
-| 7 | next page: replay -> **0x27** main menu; solo -> **0x28** solo lobby, or **0x3e** (save `+0xfb0` = 0) when stage `+0x10` == 6 and `+0x4c` == 1 (chapter 6 cleared: the ending, INFERRED from the page name); online -> **0xc** on the host (`0x82441b00` && `0x82441f48`), **0xd** on a client; param 0; book `+0x99` = 1 (leaving), SE kind 6 |
+| 7 | next page: replay -> **0x27** main menu; solo -> **0x28** solo lobby, or **0x3e** (save `+0xfb0` = 0) when stage `+0x10` == 6 and `+0x4c` == 1 (chapter 6 cleared: the staff roll, CONFIRMED 2026-12-03, [ending.md](ending.md)); online -> **0xc** on the host (`0x82441b00` && `0x82441f48`), **0xd** on a client; param 0; book `+0x99` = 1 (leaving), SE kind 6 |
 Buttons: pad ids 0xd A, 0xe B, 0xf X, 0x10 Y (the phrase-button table `0x821d4740`). B does nothing on this page.
 
 ## Fix list (Sonnet; values above)
@@ -91,3 +91,5 @@ Buttons: pad ids 0xd A, 0xe B, 0xf X, 0x10 Y (the phrase-button table `0x821d474
 - Clear time: `ResultsScreen.create` applies min(elapsed, limit) (limit <= 0 -> 5999) before the truncating format; `session_test` expects "12:34.25" for 754.256 s.
 - `ResultsScreen` keeps the `others` field (other players, slot order) and adds `members` (online, local included); the old `labels` dictionary is replaced by `texts` / `text_of(key)` / `widget(key)`.
 - Online is detected from the roster (`player_names` / `other_scores`); chapter 6 = `stage_id == "00_08"` cleared (result 1).
+
+- **Widget table switch-over (2026-12-04):** `ResultsScreen` reads the widget table `results` (static init x 816 of widget 1 patched in `tools/menu_tables.mjs`); the team names (book font, x 896) stay code constants. `results_page_test` passes.

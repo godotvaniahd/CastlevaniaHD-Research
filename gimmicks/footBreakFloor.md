@@ -20,7 +20,7 @@ CONFIRMED from `re/xe_decompiled.c` and the listing (exe 0.0.2.4).
 | +0x24 | Draw `0x82392080` | before the break: anim 0 at the centre; after: the piece emitter draw `0x82379828` | `spr` / `_pieces` | FAITHFUL (fix 2, 3 done) |
 | +0x40 | message `0x82392140` | 0x204 -> `+0x100` += 1 | `_riding` count | FAITHFUL (standing players only, STAGES.md "Room-object contact 0x204") |
 | +0x48 | Init `0x82391ad0` | x, y -> `+0xec / +0xf0`; p0 -> `+0xfc` only when p0 < 3 | `add_to` | FAITHFUL (fix 1 done) |
-| net | break notify `0x82392168` | kind 6: break on the other consoles | - | NOT BUILT (M5) |
+| net | break notify `0x82392168` | kind 6: break on the other consoles | `net_recv` | FAITHFUL behaviour; layout INFERRED (BUILT 2026-12-03) |
 | +0x30 / other | stub | no hit region: attacks do nothing | - | n/a |
 
 - **Crumble** (state 2, CONFIRMED as described above): n = min(`+0x100`, 4), anim speed n x 0.25, SE 0xfd at (centre) on every frame change; anim end -> flag `+0x104`, **pieces**: the shared piece emitter (`+0x108`, ctor `0x82378de0` with the landing callback `0x82392350`) bursts the **last anim frame** ("break", its cells) at the centre with the **zero vector** (`0x82931880`), so the default direction **(0, 1) in y-up = straight up** (`0x825c1030` / `0x821f8ab0`), rotated by frand(-30, 30) deg, speed 80..200 (the emitter defaults; Rock overrides them to 120..400), spin 2 pi..3 pi rad/s, gravity 250, fade from 3.0 s over 0.5 s, removed on a solid tile, 5 s cap (Rock.md "Break pieces"); collider removed, SE 0xfe, state 3.
@@ -31,7 +31,7 @@ CONFIRMED from `re/xe_decompiled.c` and the listing (exe 0.0.2.4).
 1. p0 >= 3: no sprite and no collider (exe), not sprite 0.
 2. Draw in layer 3 at depth 5065.536 (`DrawOrder.layer_depth`): behind the players.
 3. Break pieces: on the anim end burst the last anim frame's cells with the shared piece emitter defaults (speed 80..200, straight up +- 30 deg, spin 2 pi..3 pi, gravity 250, fade 3.0 + 0.5 s, tile kill) + the landing smoke above; reuse `RockPieces` (generalised) or `FxPieces`; the object frees itself when the pieces are gone.
-4. Online (M5): 0x20f on the break, kind-6 receive breaks it.
+4. **BUILT 2026-12-03** Online: 0x20f on the break (`StageObjects.net_send`; the break waits for the host's broadcast), kind-6 receive (`net_recv`) breaks it; `gimmick_relay_test`. Layout INFERRED (M5/30).
 5. Test + render: p0 3 invisible / not solid, pieces spawn and free themselves, depth behind a player.
 
 ### Landing smoke resolved (Opus batch 3, 2026-11-16; `0x82392350`, ctor `0x8222dd18`, `0x822338e0`, `0x82233bd8`; CONFIRMED)
@@ -51,6 +51,6 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 7. Effects (read 2026-11-15; pieces + landing smoke built, fix 3; smoke colour and "mode 5" resolved 2026-11-16, see "Landing smoke resolved"; was: the smoke colour word 0xff8000f0 read as RGBA INFERRED, mode 5 not modelled): every emitter / particle / palette effect with the exe values; each frees itself
 - [x] 8. Draw (read 2026-11-15; layer 3 depth 5065.536 built, fix 2): parts, pivots, z order, animation ids, both facings
 - [x] 9. Sounds (2026-11-15: 0xfd per frame change, 0xfe at the break; built): every SE with its trigger
-- [~] 10. Save / persistence (online relay = M4/09 "Gimmick online relays (M5)") (read 2026-11-15; missing: the 0x20f / kind-6 relay is online M5 = fix 4, not built): what survives a room change, death or restart; what is synced online
+- [x] 10. Save / persistence (online 0x20f + kind-6 receive built 2026-12-03, fix 4; packet layout INFERRED, M5/30): what survives a room change, death or restart; what is synced online
 - [x] 11. Docs (2026-11-15): values tagged and in FACTS.md; no INFERRED value without a roadmap line
 - [x] 12. Render + test (fix 5; `tests/gimmicks/foot_break_floor_test.gd`, `tests/tools/foot_break_floor_render.gd`; the pieces free themselves): a render of every state, a test per rule, effects free themselves when the object is removed

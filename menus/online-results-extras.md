@@ -1,28 +1,69 @@
-# Between-stage wait, leaderboard upload
-Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVENTORY.md](PAGE_INVENTORY.md). Ticks are HONEST (2026-11-22): [x] only if the Godot UI reproduces the step from exe data; [~] = identified or partly built (what is missing is written in the line); [ ] = not read or not built. Nothing here has had its Opus RE pass yet.
+# Chapter page after Loading (0x24), stage-end wait / leaderboard upload (0x25)
+Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVENTORY.md](PAGE_INVENTORY.md). Ticks are HONEST: [x] only if the Godot UI reproduces the step from exe data; [~] = read in the exe, not built (what is missing is in the line); [ ] = not read. Opus RE pass 2026-12-03 (batch 6).
 
 | Field | Value |
 |---|---|
-| Page id(s) | 0x24, 0x25 |
-| Ctor / vtable (exe) | 0x82421e78, 0x8241f778 |
-| Godot today | none (not built) |
+| Page id(s) | 0x24 chapter page (after Loading), 0x25 stage-end riffle with the leaderboard / film upload and the online wait |
+| Ctor / vtable (exe) | 0x24: `0x82421e78` / `0x821e8ec8`; 0x25: `0x8241f778` / `0x821e8ea8` |
+| Caller | 0x24: the Loading page 0x22 / 0x23 riffle's next page ([loading.md](loading.md)); 0x25: the session task `0x8247ee40` case 5 sets the book start page 0x25 ([results.md](results.md)) |
+| Godot today | none: Loading goes straight to the stage; the stage end goes straight to Results |
 | Test | none |
-| M3 task file | M3/09 |
-| Built from guesswork | unchecked: the build has not been audited against exe data |
+| M3 task file | M3/14 |
+| Built from guesswork | nothing built |
+
+## Routines
+| Part | Exe | What it does | Confidence |
+|---|---|---|---|
+| 0x24 ctor | `0x82421e78` | plain page (`0x823d9de8`); body 0x44 B at page `+0x9c`: map object `+0xc` (vt `0x821e9e2c`), stage id `+0x28` = ctor param, `0x82470c18(stage)`, `+0x2c` = `0x82619bf0()`; widgets `0x82422420`; chapter = save `+0xfc3`, chapter record = `[[0x8291d9c8]+0xcc][chapter]`: map picture name record `+0x14` loaded with `0x824760c0` (name + ".dds"), marker offset shorts `+0x18` / `+0x1a` to body `+0x1c` / `+0x20`; `ui_guid00.opd` widget at `+0x24`, its `+0x78` = 10 | CONFIRMED |
+| 0x24 widgets | `0x82422420` | table below; difficulty text from save `+0xfc4`; chapter label `0x823dc200(0x82592710(+0xfc3 clamped to the chapter count))`; title = chapter record `+0xc`, y + 20 when it has 2 lines | CONFIRMED |
+| 0x24 input / timer | `0x824220c0` | timer `+0x34` += dt; at **2.0 s** the page leaves: page 1 with back flag 2 = the book closes and the stage starts | CONFIRMED |
+| 0x24 update | `0x82422150` | widget flags; online (save `+0xfc6` == 0) with a non-empty session leave queue (`+0xa6c`): the member-left notice `0x82422730` for **1.5 s** | CONFIRMED |
+| 0x24 draw-prep | `0x824222a8` | the 3 widgets' visible flag = body `+0x30`; when visible: book pictures `+0x224` map2_l at (464, 144) and `+0x228` map2_r at (1168, 144) (f1 1.0), chapter map at **(1264, 400)** (f1 1.1, as Select a Chapter), boss marker `ui_guid00` (`0x823dad28`, f1 1.2) at (1264 + marker x, 400 + marker y) | CONFIRMED |
+| 0x24 vt+0x18 | `0x82422128` | draws the member-left notice: box `0x823de260` at (1216, 808), text `0x823de2e8` 16/372 "%s has left the team." (gamertag; `mesframe` box) | CONFIRMED |
+| 0x25 ctor | `0x8241f778` | riffle page `0x823db4c0` with next page **0x26 Results**; texture group 1 (`0x82419f88(1)`); helper 0xc0 B at page `+0xa0` (`0x8241fcf8`); save `+0x40` (network trigger silent) = 1, except online with a player count 0 | CONFIRMED |
+| 0x25 dtor | `0x8241f8b0` | clears save `+0x40`, frees the leaderboard object `0x8291d960` | CONFIRMED |
+| 0x25 helper init | `0x8241fcf8` | leaderboard object `0x8291d960` (0x1490 B, `0x824444a8`) reset; **score** `+0x14` = Kill + Gold + Item + Time Bonus + No Damage Bonus (`0x82223f00` + `0x82223ff8` + `0x822240f0` + save `+0x4bc8` + `+0x4bc4`) = the Results Total; online: own status to the session record (`0x82402090(session, own id, score, ended flag)`); signed in `+0x1c` = `0x824420f0()`; upload state `+8`: **9 (nothing)** unless stage-end kind `+0xfbc` == 2 (clear / You Win) and not a replay (`+0xfc8` == 0); online: state 4 (write at once); offline: state 0 (read first) with up to 3 boards in the read list `+0x58` (0x18 B each); clear + not a replay + not signed in: popup 16/626 type 0 and the 1.0 s hold `+0x25` | CONFIRMED |
+| 0x25 upload states | `0x8241ffc0` | trial (`+0x4b50`): done at once. `+0x25` hold: timer `+0x20` += dt, done at **1.0 s** (`0x82102fdc`). 0 start `0x8243f1a8`; 1 wait `0x8243f248`, when `0x8243f0a0()+0x18` is set (own XUID on the banned-players list): state 9 (no upload); 2 read own ranks `0x82444318(n, list)`; 3 wait; keep the read rows (`+0x6f8` count, rows `+0x700`); 4 write the views (`0x82420590`) and start the write (object `+0x418` vt+8); 5 wait: write error -> popup **16/630 "Failed to overwrite ranking."** type 0, state 8; offline with a recorded film (`0x82476868`): every written board whose read rank (`0x82420b10`) is 1..10 gets the film: popup **16/605 "Transmitting...\nPlease wait."** type 4 (progress bar), state 6; else 9. 6 start the film upload for board i (film data `[0x8291d9c0]+0x20` or `+0x1c`, size `+0xc` + 0x6000; object `+0x770`); 7 progress = (i + part) / n x 100 into the popup; error -> popup **16/631 "Upload failed."** type 0, state 8; next board -> 6; last -> popup closed, state 9. 8 / 9: online: send own status (`0x82420c18`); done after 1000 ms in the state | CONFIRMED (flow; 2026-12-03 batch 7: `0x8243f1a8` / `0x8243f248` / `0x8243f0a0` = the banned-players list `*BLH`, leaderboards.md "Routines") |
+| 0x25 views | `0x82420590`, `0x82420700` | boards: the chapter board `0x824443e0(mode, 0, hard, chapter)` + two fixed boards per play mode `+0xfb8`: solo 0x23 / 0x24, Co-op 0x45 / 0x46, Survival 0x48 / 0x49; properties: 0x20000007 score, 0x10000008 character `+0xfc1`, 0x20000002 Time Bonus `+0x4bc8` (not Survival), 0x20000009 a per-character save counter (`+0x1018 + (char + 0x91d) x 4`), solo 0x10008011 film size (rank 1..10 and a film), Co-op 0x1000000c player count; fixed boards also 0x1000000b chapter and 0x10000005 hard | CONFIRMED (ids); INFERRED (meaning of 0x20000009) |
+| 0x25 status send | `0x82420c18` | status bits = done `+0x1d` (bit 0) \| session ended `0x82441fb0()` (bit 1) into the own session member entry (`0x82402090`); every **500 ms** also as net message 8 (`0x82441518(8, session +0x130, 5 B)`: score + bits) | CONFIRMED |
+| 0x25 update | `0x8241f9d0` | runs the upload states; when they report done: helper `+0x1d` = 1; offline or trial: the riffle may go on. Online: waits until the session's done count `+0x12c` == player count - 1; then while the Xbox session is still running (`0x82441fb0()` false) ends it every **1.0 s** (`0x82441a38(0)`); then waits until every member entry has bit 1 set and a score (+8 >= 0); while waiting, after **30 s** (when `0x82441b00()` != 0 and `0x82441f48()`) every player with no member entry is dropped (net object vt+0x7c, player vt+0x50); ready **and texture group 1 loaded** (`0x8241a2a8(.., 1)`: every texture of the group list (`0x821deae8[group]` -> jump table `0x8241a2f8`; group 1 list `0x821d0564`, 3 entries) has no handle or a resource state 0 / 5 / 7, `0x824197a8`) -> helper `+0x24` = 0 (the riffle may turn to 0x26) | CONFIRMED (flow); INFERRED (who is "dropped": `0x82441b00` = own id) |
+| 0x25 draw | `0x8241fca8` | riffle leaves (`0x823db7a0`) + the helper's lobby popup (`0x823dcd28`) when `+0x24` | CONFIRMED |
+
+### 0x24 widget table (`0x82422420`; n 3, no static-init patch)
+ids `0x821cc820`, style `0x821cc82c`, align `0x821cc838`, tracking `0x821cc844` (.rdata), xy `0x828fc154`, scale `0x828fc16c` (.data). All black.
+
+| # | Text | Pos | Scale | Tracking |
+|---|---|---|---|---|
+| 0 | difficulty 16/104 "Normal" / 16/103 "Hard" (save `+0xfc4`) | (826, 492) | 1.2 | -50 |
+| 1 | "Chapter N" (`0x823dc200`) | (826, 542) | 1.2 | table |
+| 2 | chapter title (record `+0xc`); y + 20 with 2 lines | (826, 645) | 1.2 x 1.4 | table |
 
 ## Checklist
-- [ ] 1. Page and class: 0x24 purpose unread (online between-stage wait?)
-- [ ] 2. Layout
-- [ ] 3. Texts and fonts
-- [ ] 4. Cursor and input
-- [ ] 5. Transitions and timings
-- [ ] 6. Sounds
-- [ ] 7. Data shown and source
-- [ ] 8. Actions, popups and sub-pages: leaderboard upload texts known ("Transmitting...", "Upload failed.", "Failed to overwrite ranking."); no leaderboards online
-- [ ] 9. Online, co-op, DLC and trial variants
-- [ ] 10. Glyphs and help bar
-- [ ] 11. Docs
-- [ ] 12. Render + test
+- [x] 1. Page and class: 0x24 = `ChapterPage` (2.0 s then the stage, scene `chapter` after Loading); 0x25 = the riffle page between the stage and Results (`StageSession._open_stage_end_page`); online wait / upload stubbed (Q9, Q10).
+- [x] 2. Layout: 0x24 pictures, map, marker and the widget table (`chapter_page.json`) built; two-line title pitch INFERRED.
+- [x] 3. Texts and fonts: 0x24 three black widgets, "%s has left the team." box; upload notices not built (Q9).
+- [~] 4. Cursor and input: none on either page (0x24 timer only; 0x25 popups have no buttons, type 0 / 4). Not built.
+- [x] 5. Transitions and timings: 0x24 2.0 s then the stage; member-left notice 1.5 s each; 0x25 riffle >= 0.75 s then Results. Not built: sign-in note 1.0 s, state 8 / 9 hold, 500 ms status, 30 s drop (Q9, Q10).
+- [~] 6. Sounds: 0x24 none; 0x25 the riffle (SE kind 6 per leaf, riffle base). Not built.
+- [~] 7. Data shown and source: 0x24 difficulty `+0xfc4`, chapter `+0xfc3`, chapter record title / map / marker; 0x25 score = Results Total. Not built.
+- [~] 8. Actions, popups and sub-pages: 0x25 popups and states above. Leaderboards / films cut (DECISIONS); Q9.
+- [~] 9. Online, co-op, DLC and trial variants: online wait and drop (Q10); trial: no upload. Not built.
+- [~] 10. Glyphs and help bar: none on either page.
+- [x] 11. Docs: this file, FACTS.md lines 2026-12-03, PAGE_INVENTORY 0x24 / 0x25.
+- [x] 12. Render + test: `tests/ui/chapter_page_test.gd`; render `tests/tools/online_pages_render.gd` (`online_06_chapter_page.png`).
 
-## Fix list
-(none yet: the Opus RE pass writes `MN-online-results-extras-n` lines here for Sonnet; see roadmap/M3/14-Menu-RE.md)
+## Fix list (for Sonnet)
+- **MN-online-results-extras-1 (0x24 page):** after Loading (solo and online) show the chapter page for **2.0 s**, then close the book and start the stage: book pictures map2_l (464, 144) / map2_r (1168, 144), the chapter map at (1264, 400) and the boss marker at (1264 + marker x, 400 + marker y), the same draw code as Select a Chapter (reuse its map / boss_icon parts); widgets from the table above (difficulty, "Chapter N", title +20 px y with 2 lines), black. Test: page shows 2.0 s, texts and positions, then the stage request.
+- **MN-online-results-extras-2 (0x24 member left):** online, when a member leaves during the page: the notice box at (1216, 808) with "%s has left the team." (gamertag) for 1.5 s (`0x823de260` / `0x823de2e8`, as the lobby notice). Test: a leave event shows it for 1.5 s.
+- **MN-online-results-extras-3 (0x25 page):** at the stage end open page 0x25 (riffle, SE kind 6 per leaf) and riffle into Results 0x26 instead of jumping; offline it goes on as soon as the riffle base allows (no upload, DECISIONS). Test: stage end -> 0x25 -> 0x26.
+- **MN-online-results-extras-4 (0x25 online wait):** online, each peer sends {score = Results Total, done bit, ended bit} every 500 ms; the page turns to Results only when every member has sent done and ended; after 30 s a peer that never reported is dropped. Our transport is WebRTC (M5/33): no Xbox session end, so the "ended" bit = our own end-of-stage message; the drop = our peer kick. See Q10.
+- **MN-online-results-extras-1..3 built 2026-12-03** (`ChapterPage`, scene `chapter`, `StageSession._open_stage_end_page`); **-4 stub, waits for Q10** (no online wait: each member goes to Results on its own).
+- **MN-online-results-extras-5 (0x25 popups):** only if Q9 keeps any upload: popups 16/626 (type 0, 1.0 s), 16/605 (type 4 progress), 16/630, 16/631 (type 0). Otherwise leave them out and note it in DECISIONS. **Stub, waits for Q9** (leaderboards / films cut).
+
+## Questions for main (do not decide here)
+- **Q9 (leaderboards / films):** 0x25 writes 3 Xbox LIVE leaderboards per clear (chapter board + two per play mode) and uploads the film for every top-10 rank. DECISIONS cuts Leaderboards and Replays, so our build has no equivalent: confirm 0x25 keeps only the riffle (and the online wait) and the 4 upload notices are never shown.
+- **Q10 (online stage-end sync):** the exe ends the Xbox LIVE session (stats flush) and waits for every member's ended bit, dropping silent players after 30 s. Our WebRTC build has no session end: is "every peer sent its stage-end status, 30 s timeout then drop" the wanted equivalent?
+
+## Unread
+- ~~The riffle base gate `0x8241a2a8`~~ read 2026-12-03 (batch 7, listing): it is the "texture group loaded" test, see the 0x25 update row.
+- ~~`0x8243f1a8` / `0x8243f248` / `0x8243f0a0`~~ read 2026-12-03 (batch 7): banned-players list, leaderboards.md.

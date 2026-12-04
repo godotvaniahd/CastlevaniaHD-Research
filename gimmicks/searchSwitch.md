@@ -30,7 +30,7 @@ Routines (vtable `0x821e73a8`, slot by slot) against `godot/gimmicks/gimmick_sea
 | +0x1c | Update `0x823a4d58` (states 0..2) | `update` | INFERRED (online relay, fix 1) |
 | +0x24 | stub (no draw) | - | FAITHFUL |
 | +0x48 | Init `0x823a4a08` | `add_to` | FAITHFUL |
-| +0x74 | online receive `0x823a4e80` (listing): kind 1 while untriggered -> `+0xfe` = 1 (no re-relay), `+0xfd` = 1 (triggered) | - | NOT BUILT (fix 1) |
+| +0x74 | online receive `0x823a4e80` (listing): kind 1 while untriggered -> `+0xfe` = 1 (no re-relay), `+0xfd` = 1 (triggered) | `net_trigger` via the world event `trigger` | BUILT 2026-11-14 (fix 1) |
 - **Correction (2026-11-14)**: the 0x209 sent when online (`0x8243f6d0`) with p3 != 0 goes through `0x82377978(.., 1)`, the network relay, **not to the parent**: the other consoles' copies receive it (vt+0x74 kind 1) and trigger as well (children 0x209, their own item spawn). With p3 = 0 every console's copy only reacts to the players it sees itself. Placed: 00_08 #30 (the lightning child) has p3 set.
 - **Mode 3** = the look-up state 0x21 (Up held in idle; FACTS "Look-up state 0x21"): settled, no longer INFERRED.
 - Not breakable, no collision (the box is only the sensor), no draw, no SE (the item's collect SE belongs to the pickup).

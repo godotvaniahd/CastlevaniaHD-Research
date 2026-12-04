@@ -9,10 +9,10 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 | Sell class (0x3d) | vtable `0x821e9130`: dtor `0x824383a8`, input `0x82438468` -> `0x82438a78`, update `0x824384c0` (-> `0x824392d8`), draw-prep `0x824384c8`, draw `0x824384d0`; init `0x824386e8`, widgets `0x8243a258` (same table as Buy except widget 2), list `0x8243b5a0` (rule `0x8243b540`), info box `0x8243a600`, quantity popup `0x8243c8f0`, sort `0x8243c278` / `0x8243c440` |
 | Shared shop state | book `+0x384` object: `+0x10` = catalog category (0..7), `+0x14` = Hunter Skills buyable (`0x82437dc8`), `+0x15` = Hunter Skills sellable (`0x824380b8`), `+0x16` = something was traded this visit |
 | Caller | solo lobby row Shop -> 0x3b (solo-lobby.md); 0x3b A -> 0x3c / 0x3d; their B -> 0x3b param 1 |
-| Godot today | `godot/ui/menus/shop.gd` (`Shop`, one `MenuFrame` with modes MAIN / CATALOG / LIST; exe widget tables, built 2026-11-22 by MN-shop-1..8) |
+| Godot today | `godot/ui/menus/shop.gd` (`Shop`, one `MenuFrame` with modes MAIN / CATALOG / LIST; exe widget tables, built 2026-11-22 by MN-shop-1..8; since 2026-12-03 every widget reads `assets/json/menus/shop_top` / `shop_buy` / `shop_sell.json` (`tools/menu_tables.mjs`, 19 / 81 / 81 widgets) through `MenuWidgetTable`; the page code only sets text, colours and the catalog / description row y) |
 | Test | `godot/tests/ui/shop_test.gd` (rules + exe layout / input / SE / colour checks), render `godot/tests/tools/shop_render.gd` |
 | M3 task file | M3/07 |
-| Built from guesswork (after the 2026-11-22 build) | quantity popup look, sort chooser look, marker / X glyph art, item icon lanes (not drawn), page pictures of the frame |
+| Built from guesswork (after the 2026-11-22 build) | quantity popup look, sort chooser look, marker art, page pictures of the frame |
 
 ## Routines (step 1)
 | Routine | Exe | What it does | Godot | Status |
@@ -31,7 +31,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 
 ## Checklist
 - [x] 1. Page and class: the three page classes, shared state, every vtable slot, the mode / state switches and list rules read (table above).
-- [~] 2. Layout: every widget of the top / Buy / Sell tables, pens, catalog icons (frames 26 / 161 / 20 / 21 / 22 / 23 / 165 / 163), resist icons from `ui_guid00`, LB / RB `ui_guid00` frames 3 / 4, legend cells built from the exe values (MN-shop-1, -3, `shop_test`); missing: the item's own icon (position lanes of `0x82434ca8` unread), up / down marker art (triangles), widgets 35 / 77 unread, page pictures of the shared frame (`shop1_*` / `shop2_*` stand-in).
+- [~] 2. Layout: every widget of the top / Buy / Sell tables, pens, catalog icons (frames 26 / 161 / 20 / 21 / 22 / 23 / 165 / 163), resist icons from `ui_guid00`, LB / RB `ui_guid00` frames 3 / 4, legend cells built from the exe values (MN-shop-1, -3, `shop_test`); item icon (520, 795) and sort label widget 77 built 2026-12-03 (MN-shop-11); missing: up / down marker art (triangles), page pictures of the shared frame (`shop1_*` / `shop2_*` stand-in).
 - [x] 3. Texts and fonts: exe hints per row, "Hunter Skills" 0x1000e2, Cost / Items / Sort, mlscv style 0 / arrab style 1 at the exe scale + tracking (MN-shop-1, -2, -3).
 - [x] 4. Cursor and input: wrap at the list ends only on a fresh press, LT / RT = 11 rows with the scroll window (index >= top + 8 / <= top + 3), LB / RB over 8 categories skipping Hunter Skills while empty, per-category cursor, X = Sort chooser (Alphabetical / By Strength / By Value / By Type), A refusals (MN-shop-4); the sort chooser's look is a stand-in.
 - [~] 5. Transitions and timings: Buy / Sell / top are modes of one MenuFrame (B from the list = catalog on the same category, exit saves only after a trade); missing: the book page-flip art / animation between 0x3b and 0x3c / 0x3d (SE kind 6 plays), the online exit page (0xc / 0xd) (MN-shop-5).
@@ -39,7 +39,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [~] 7. Data shown and source: tabs 0..7, list colours (cursor red + black copy, equipped green, others black), Stock red at 9, Gold red when below the price, 0.2 s gold count-up, use-item HP / MP line (MN-shop-2, -7); missing: preview kind 1 ("LV. %d" / "MP %d") and the kind mapping of 2 / 3 / 4 is INFERRED from o10 / o14, Hunter Skills only prices kind 5 (subweapons: o1a / o1c / o42; other skill kinds' price / shop columns unread, so none is sold), stat arrow glyphs dropped.
 - [~] 8. Actions, popups and sub-pages: buy / sell popups with the exe ranges and the total, sort chooser, Exit Shop saves only after a trade; missing: the number picker's own look / input (unread); the "Create save data now?" box is built through `SaveMessage` (2026-11-28).
 - [~] 9. Online, co-op, DLC and trial variants: read: online exit goes to 0xc (host) / 0xd (client) param 1; DLC items enter through tab 7 and the DLC item ranges; nothing else differs. Godot's online lobby exit not checked (MN-shop-5).
-- [~] 10. Glyphs and help bar: A / B `ranktex_0` cells at the exe positions with "OK" / "Back" (built 32 px = own size, MN-shop-9 built 2026-11-27); LB / RB from `ui_guid00`; X cell next to "Sort" now a real `ButtonPrompts` cell at (844, 616.67) = text - (36, 24.67) INFERRED (2026-11-28, M3/14); missing: marker art.
+- [~] 10. Glyphs and help bar: A / B `ranktex_0` cells at the exe positions with "OK" / "Back" (built 32 px = own size, MN-shop-9 built 2026-11-27); LB / RB from `ui_guid00`; X cell next to "Sort" a real `ButtonPrompts` cell at (844, 616.67) = text - (36, 24.67), CONFIRMED 2026-12-03 (`0x824334f8`: three cells A / B / X at label - (54, 37) from widgets 78 / 79 / 80 = (602, 973), (842, 973), (1266, 925); X only while `+0x1c1` = sort key count >= 2); missing: marker art.
 - [x] 11. Docs: this file; FACTS.md lines 2026-11-22; DATA_TABLES 8 / M3/07 INFERRED notes superseded here (sell list rule, sell popup).
 - [~] 12. Render + test: `shop_test` (rules, widget positions, colours, wrap / LT / RT / tabs, SEs, count-up, sort, Hunter Skills gate) 0 fails; `tests/tools/shop_render.gd` looked at (top, catalog, Buy Weapons); not compared with a Xenia capture.
 
@@ -84,7 +84,7 @@ Tracking -120 for all: style 0 = -120 x 0.001 x 36 = -4.32 px at 1080p (-2.88 at
 | 3..9 | ATK, DEF, STR, CON, INT, MND, LCK (0x100008, 0x10000a, 0x100012, 0x100009, 0x10000d, 0x10000f, 0x10000e) | 1 | 808, 250 + 40 k | left | -50 |
 | 10..16 / 17..23 | current / new stat values | 1 | 975 / 1078, 250 + 40 k | right | -50 |
 | 24..34 | resist grid values | 1 | 620 / 764 / 908 / 1052 x 538 / 586 / 634 (11 cells) | right | -50 |
-| 35 | (info) | 1 | 710, 670 | left | -100 |
+| 35 | (empty: id 0xf0000, no write in the Buy / Sell routines `0x824320e0..0x8243c8f0`; draws nothing) | 1 | 710, 670 | left | -100 |
 | 36 | item name | 1 | 576, 830 | left | -100 |
 | 37 | description (line gap = floor(42 / 1.5 - lines + 0.5), y shifted up by lines x 1.5 from 876; `0x824340d8` tail) | 1 | 504, 876 | left | -100 |
 | 38..45 | use-item line (below) | 1 | y 960, x 536 / 806 (kind 1), 536 / 626 / 806 / 896 (kind 2), 536 / 806 (kinds 3 / 4) | left | -50 |
@@ -94,7 +94,7 @@ Tracking -120 for all: style 0 = -120 x 0.001 x 36 = -4.32 px at 1080p (-2.88 at
 | 62..73 | prices (`%d`; Sell shows price >> 2 per DATA_TABLES) | 1 | 1766, 362 + 48 k | right | -50 |
 | 74 | category title (white) from `0x821e90d4` = Item, Weapons, Head, Chest, Legs, Back, Accessories, Hunter Skills | 1 | 1230, 255 | left | -100 |
 | 75 / 76 | "Items" 0x100250 / "Cost" 0x1001a0 | 1 | 1300, 314 / 1670, 314 | left | -100 |
-| 77 | (white, unread text) | 1 | 1580, 978 | left | -100 |
+| 77 | sort label, white (`0x8243c050`: the category's sort key at body `+(category + 0x73) x 4`: 0 Alphabetical 0x1001ab, 1 By Strength 0xc0063, 2 By Value 0x1001ac, 3..0x14 "By Type" 0x1001ad, 0x16 default = record order with an empty label; cleared while `+0x1b8` = 0) | 1 | 1580, 978 | left | -100 |
 | 78 / 79 / 80 | "OK" / "Back" / "Sort" 0xc0084 | 1 | 656, 1010 / 896, 1010 / 1320, 962 | left | -100 |
 720p: names x 837.33, bottoms 241.33 + 32 k; prices right edge 1177.33; stats x 538.67, values 650 / 718.67, bottoms 166.67 + 26.67 k.
 
@@ -103,7 +103,7 @@ Tracking -120 for all: style 0 = -120 x 0.001 x 36 = -4.32 px at 1080p (-2.88 at
 - Pen at (1230, row y - 14) (`0x821dfa6c`, `0x821da734`) = 720p (820, bottom - 9.33).
 - Up / down markers (`0x823db980(1)`, shared): (1500, 280) and (1500, 920) (x = (1872 + 1168) / 2 - 20, static init `0x828151b8`); a scroll pulses them (0.5). Art / pulse: [shared-widgets.md](shared-widgets.md) §3 (ui_obj00 up / down anims, palette row 2 flashes).
 - Info box (`0x82434480`): name (36), description (37), stock (48, **red when >= 9**), gold (49, **red when gold < price**); use items (`0x823e4ab0` kind 1..4): 1 = "LV. %d" / "MP %d" (`%s %d`), 2 = "HP" + value and "MP" + value with the value coloured blue (0, 64, 255) when > 0, red when <= 0 (`%d` of |v|), 3 = "HP%+d" / "MP%+d", 4 = "HP%+d/TIME" / "MP%+d/TIME" (0x100262 HP, 0x100263 MP, 0x100269 LV., 0x100274 /TIME).
-- Icons (`0x82434ca8`): resist grid icons = `ui_guid00` frames {15, 18, 21, 23, 16, 19, 24, 22, 17, 20, 25} (`0x821cb4e8`) at (500 + 144 (k & 3), 496 + 48 (k >> 2)); category tab strip = `p_ui_equip0` category frames (codes as the top page) at (1264 + 64 k, 160), dimmed except the current one (`0x823e0500`), tab 7 only when Hunter Skills is enabled; the item's own icon (`0x82595a68`) drawn with `0x823da2d0` scale 1.2 (position lanes unread).
+- Icons (`0x82434ca8`): resist grid icons = `ui_guid00` frames {15, 18, 21, 23, 16, 19, 24, 22, 17, 20, 25} (`0x821cb4e8`) at (500 + 144 (k & 3), 496 + 48 (k >> 2)); category tab strip = `p_ui_equip0` category frames (codes as the top page) at (1264 + 64 k, 160), dimmed except the current one (`0x823e0500`), tab 7 only when Hunter Skills is enabled; the item's own icon: when the list is not empty, texture `0x82595a68(id)`, cell n = `0x823c9448(id)` = 16 x 16 source at (16 (n % 16), 16 (n / 16)), drawn by `0x823da2d0` (f1 1.2 = draw-packet value) at **(520, 795)** (`0x821e0324` / `0x821e0328`), 48 x 48 = 720p (346.67, 530) 32 px (CONFIRMED 2026-12-03, listing `0x82434dd8..`; the same lane as the equipment info box and the Item Compendium).
 
 ### Input (`0x82432928` Buy / `0x82438a78` Sell)
 - Up: repeat; at row 0 only a fresh press wraps to the last row (scroll = count - 12). Down: repeat; at the last row only a fresh press (`0x823dc3f8`) wraps to 0. Scroll: down when index >= top + 8 (count > 12, top < count - 12) -> top + 1; up when index <= top + 3 and top > 0 -> top - 1. SE kind 1 on any change.
@@ -125,3 +125,4 @@ Tracking -120 for all: style 0 = -120 x 0.001 x 36 = -4.32 px at 1080p (-2.88 at
 - **MN-shop-8 (test):** extend `shop_test.gd` with MN-shop-1..7 (Hunter Skills gate, wrap / page rules, colours, SEs, page flow).
 - **MN-shop-9 (glyph size, 2026-11-27; BUILT 2026-11-27, `Shop.GLYPH_PX`, `shop_test`):** the legend glyph cells are drawn 32 x 32 at 720p, not 35.2 (f1 of `0x823da2d0` is not a scale): `shop.gd` legend rects at (401.33, 648.67) / (561.33, 648.67) size 32. Test: glyph rect size 32.
 - **MN-shop-10 (quantity popup + markers, BUILT 2026-11-28 with MN-shared-6 / -8; the marker pulses on LT / RT and on a scroll since the second pass, shop_test):** replace the quantity popup with the shared `NumberPicker` (MN-shared-8): A text "Buy" / "Sell", item name at +(80, 109), total right-aligned at +(600, 109) + "G" at +(607, 109) (offsets from (1136, 432) at 1080p), up / down +-1, Left = 1, Right = max, SE kind 2 per change, A = value, B = cancel; markers = `MenuMarker` (MN-shared-6) at (1000, 186.67) / (1000, 613.33) 720p. Test: Buy picker max, Left / Right jumps, SE kind 2 count, total text.
+- [x] **MN-shop-11 (item icon, sort label) BUILT 2026-12-03 (`Shop.item_icon_rect`, widget `sort_label`, `shop_test`):** draw the cursor item's icon 32 x 32 at (346.67, 530) (cell `0x823c9448`, sheet by kind as the Item Compendium) when the list is not empty; draw widget 77 white arrab 32 px at (1053.33, 652) left, tracking -100, with the sort label of the current category ("" for the default record order, "By Type" for every weapon-type key). Test: icon rect, label text per mode.

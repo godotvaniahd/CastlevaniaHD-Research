@@ -15,6 +15,7 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `The_Legend_of_Fuma/dll
 - [x] 10. Docs: this file, FACTS.md; INFERRED / unread items have lines in ENEMY_ROUTINES.md
 - [x] 11. Render looked at (`dll_fuhbsr_render.gd`: orientation 0 / 1 / 2 / 3, flame rise, full, hidden, death, nothing left after 5 s); no effect objects to free
 - [x] 12. Tests pass (`dll_fuhbsr_test.gd` 21 checks, `stage_dlc_dll_load_test`, `stage_empty_stages_load_test`)
+- [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; Init rect (-2, -2, 2, 2), gravity 0 in Load / Init / vt+0x14, clear requests `0x89311888` / `0x8931195c`; Godot `register_rect` + `terrain.clear` match; nothing to change)
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; units px, seconds, f1 = dt)
 - **set.dat param** (`0x89311558`): `+0x44cc` mode = p & 0xf, `+0x44d0` orientation = (p >> 4) & 0xf, `+0x44d4` wait = ((p >> 8) & 0xff) x 0.1, `+0x44d8` start delay = ((p >> 16) & 0xff) x 0.1. Order: the spawner calls the param first (`0x8224c478`, wrapper `+0x4c`), the wrapper Load later (`0x822510c8` calls DLL `vt+0x8` after the sync), so Load sees the param. Placed params: 0 / 1 / 2 / 3 (modes, orientation 0, default wait) and 1315 = 0x523 (mode 3, orientation 2, wait 0.5 s), 197923 = 0x30523 (same + start delay 0.3 s).

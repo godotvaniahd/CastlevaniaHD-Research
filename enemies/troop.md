@@ -13,7 +13,7 @@ Its pick weights (15 / 15 / 30 / 20 / 20 %) and timers differ from the exe's ran
 ## Spawn (checklist 2)
 - No set.dat param (vt+0x4c stub), Init vt+0x68 stub. Load `0x82364030`: facing `+0xf3b8` = +1 when the set.dat facing x (`+0x78`) >= 0, else -1; skeleton at the integer set.dat point, mirrored (`+0x28`) when facing >= 0 (the art faces left); depth = id x `0x821de404` + `0x82921344`; play anim 0 (0x62); `+0xf378` = 1 (the class keeps its own self point); state `0x82364c60`. No sound group.
 - **No first-frame drop:** the base update `0x82240cb0` drops only when the probe count `+0x1b0` != 0 on the first update, and the troop registers its probes in Think (`0x82367848`), after that. The set.dat y is the floor surface for 11 of the 13 placements (gap 0..2 px); 00_05 x 1116 / 1416 y 1342 stand 34 px above the floor (no gimmick there): the base collision (below) lets them fall. Godot: no snap (`_init_state`), `_floor`.
-- Base collision `0x82243ea8` runs after Think when probes are registered (`+0x125`, `0x822417e0`): `0x82367848` registers every Think 3 floor probes at the anchor foot (`0x823cf748`) - 1 px, x 0 / +8 / -8 (relative to the position), and while |vel.x| > 1e-5 (`0x8210378c`) 5 wall probes (8, -16), (8, -32), (8, -48), (8, -64), (8, -72) (`0x821d8270`). The collision response itself is not read (shared with the Axe Knight): Godot falls by the base fall step (`EnemyBase.fall_step`) until a floor probe stands, and refuses a root-motion step whose wall probe (8 px toward the step) is solid (INFERRED).
+- Base collision `0x82243ea8` runs after Think when probes are registered (`+0x125`, `0x822417e0`): `0x82367848` registers every Think 3 floor probes at the anchor foot (`0x823cf748`) - 1 px, x 0 / +8 / -8 (relative to the position), and while |vel.x| > 1e-5 (`0x8210378c`) 5 wall probes (8, -16), (8, -32), (8, -48), (8, -64), (8, -72) (`0x821d8270`). The collision response itself is not read (shared with the Axe Knight): Godot (BT-6, built 2026-12-04): `_register_probes` registers them on `exe_terrain` every Think (raw wall x 8: the base step mirrors it as (x + 1) x s) and `EnemyBase._terrain_frame` runs the base collision after Think: fall, landing (1..2 px into the floor row), wall push-out; no own floor / wall code.
 
 ## Think (`0x823643d8`, checklist 3)
 - Order per update: skeleton moved by (position - skeleton point) (`0x823cef60`), near flag (`0x82367100`), state function, skeleton update (`0x823ceea0`: play request, tick, root motion `0x823d0e48`), then **position = skeleton point unless the pose anchor joint changed since the last update** (`0x823cf6f8` vs `+0xf3bc`: that update's root motion is undone), probes, dead hand. Base Move (vt+0x74 `0x82241f10`) adds vel x dt every update: the states set vel = (+-1, 0) px/s.
@@ -64,7 +64,7 @@ Its pick weights (15 / 15 / 30 / 20 / 20 %) and timers differ from the exe's ran
 | piece lands (piece) | 0xab | SE_EN_FIRE_OUT |
 
 ## Open
-- Not read: the base collision `0x82243ea8` (floor / wall probe response; Godot falls by the base fall step, a wall probe refuses the root step), the broad rect's lane layout and the enemy-side region queries behind "near" (Godot always near), the base death gating of the body regions, the guard-region clash (no Godot query). Listed in ENEMY_ROUTINES.md.
+- Not read: the broad rect's lane layout and the enemy-side region queries behind "near" (Godot always near), the base death gating of the body regions, the guard-region clash (no Godot query). Listed in ENEMY_ROUTINES.md.
 
 ## Enemy checklist
 Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse engineered from the exe, ticked only when read and replicated; name what is still unread after the step.
@@ -81,6 +81,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 10. Docs: values tagged in this doc and FACTS.md, every INFERRED value has a roadmap line (2026-11-01: FACTS troop line, ENEMY_ROUTINES open items)
 - [x] 11. Render looked at (all anims, both facings, shots, death + 5 s) + effects-free-themselves test (2026-11-01: `troop_render.gd`: anims 0..6 both facings, hand up, boomerang + wall bounce spark, slash, death with the hand hanging, fire pieces, dead hand fall / fade, nothing left 5 s after; `gurkha_master_test` "effects free themselves")
 - [x] 12. Tests pass (2026-11-01: `gurkha_master_test`, `chapter2_sprites_test`, `stage_00_05_load_test`)
+- [x] 13. Terrain and base hooks: **BUILT 2026-12-04 (BT-6)**: `exe_terrain` (exe point = the position = the ground contact), 3 feet (0 / +-8, -1) + 5 walls (8, -16..-72) while moving registered at the end of every Think, base fall / landing / walls, own `_floor` / wall refusal and `fall_on` removed; tests `enemy_bt6b_troop_test`, `gurkha_master_test` (now on a StageHit floor); render `troop_render.gd`
 
 ## Routines (coverage, 2026-11-01)
 From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe troop` (vtable `0x821e5368`: 11 own slots, 28 class-private functions, 2 host region vtables, the piece class). **FAITHFUL** = read + replicated + tested; **INFERRED** = built, the named part guessed; **NOT BUILT** = why. Godot = `enemy_gurkha_master.gd` unless named.
@@ -112,7 +113,7 @@ From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe troop` (vtable `
 | `0x823679b8` | piece update: hold, fly, any-type tile, landing effect + SE 0xab, fade 0.3 s | `_pieces_think` | FAITHFUL |
 | `0x82366fa8` | path probe: 64 px, type 3 / floor 12 px lower | `_path_ok`, `_type` | FAITHFUL |
 | `0x82367100` | near flag (region queries) | - | NOT BUILT (always near) |
-| `0x82367848` | probes: 3 floor at the anchor foot - 1 (0 / +-8), 5 wall (8, -16..-72) while moving | `_floor`, `_root_move` | probe points FAITHFUL; response INFERRED (base collision `0x82243ea8` not read) |
+| `0x82367848` | probes: 3 floor at the anchor foot - 1 (0 / +-8), 5 wall (8, -16..-72) while moving | `_register_probes` + `EnemyTerrain.resolve` | FAITHFUL (BT-6 built 2026-12-04) |
 | `0x823cf568` / `0x823cf638` | joint detach / re-attach (children follow) | `JntPlayer.detached` | FAITHFUL |
 | `0x82367e00` | 2D vector add in place | `_fly_hand`, `_pieces_think` | FAITHFUL |
 | `0x821e10ac`, `0x821e10c0` | host region classes | - | n/a |

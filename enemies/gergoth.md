@@ -289,6 +289,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11); each step is ticked 
 - [x] 10. Docs: FACTS.md lines, roadmap items for every open value
 - [x] 11. Render (`tests/tools/gergoth_states_render.gd`, 2026-11-03: both facings through walk, turn (idle / OPD / done), jump, roar, state 6 beam, laser, angled laser, vacuum + bite, lash, slide, sleep, death + 5 s; looked at) + the effects-free test (`gergoth_exe_test`)
 - [x] 12. Tests: `gergoth_exe_test`, `gergoth_test`, `gergoth_calibration_test`, `gergoth_fx_test`, `gergoth_fight_test`, `gergoth_beam_test`, `gergoth_arena_test` pass
+- [x] 13. Terrain and base hooks (backfill 2026-12-04): on the shared base path (fafni, ENEMY_AI table: done): body probes `0x82299a80` + base collision `0x82243ea8` through `EnemyTerrain` (built 2026-11-05); vt+0xa4 is the base stub
 
 ## Routines (coverage, 2026-11-03)
 From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe fafni` (vtable `0x821e2658`). Godot = `enemy_gergoth.gd` unless named.

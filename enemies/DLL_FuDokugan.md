@@ -15,6 +15,7 @@ DLC enemy class (`DLL_*`), built 2026-11-07 from the DLL `The_Legend_of_Fuma/dll
 - [x] 10. Docs: this file, FACTS.md; INFERRED / unread items have lines in ENEMY_ROUTINES.md
 - [x] 11. Render looked at (`dll_fudokugan_render.gd`: both facings, hover + weave, souls arrived as two floating heads, death effects, nothing left after 5 s); effects-free test
 - [x] 12. Tests pass (`dll_fudokugan_test.gd` 32 checks)
+- [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; no lists, gravity Load 0 (no effect); Godot: no lists; nothing to change)
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; units px, seconds)
 Position = anchor (0, weave y) + offset (`+0x44e8 / ec`, starts as the set.dat point); Update `0x89191b68` writes `+0xa4 / +0xa8` from them after the state function, then runs the souls.

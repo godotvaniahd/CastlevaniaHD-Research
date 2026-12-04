@@ -77,6 +77,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 10. Docs: values tagged in this doc and FACTS.md, every INFERRED value has a roadmap line
 - [x] 11. Render looked at (all anims, both facings, shots, death + 5 s) + effects-free-themselves test (`mino_render.gd` 2026-10-31: dormant, guard, dig rocks, breath, thrust, leap trail, burning death, nothing left 5.8 s after; `minotaur_test` "free themselves")
 - [x] 12. Tests pass (`minotaur_test`, `walker_wall_test`, `enemy_flip_test`, `chapter1_spawn_drop_test`, `chapter2_spawn_drop_test` 2026-10-31)
+- [x] 13. Terrain and base hooks (backfill 2026-12-04): BT-2, built 2026-12-04: Init `0x82336fb8` (box 0 moved 3 px down -> `0x82243b90`) on `exe_terrain`, `+0x11d` = 1 in vt+0x6c / Think; `enemy_bt2_terrain_test`
 ## Routines (coverage, 2026-10-31)
 From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe minoHD` (vtable `0x821e4800`: 11 own slots, 16 class-private functions, 4 child vtables) plus the rock vtable `0x821ecca0` and the spray emitter `0x8249a4c8` (made through a shared ctor the tool lists as a helper). Status: **FAITHFUL** = read + replicated + tested; **INFERRED** = built, the named part guessed; **NOT BUILT** = why. Godot = `enemy_minotaur.gd` unless named.
 

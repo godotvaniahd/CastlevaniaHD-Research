@@ -41,7 +41,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 
 - [x] 1. Routines table (all slots listed in Behaviour): all slots read and listed in "Behaviour"; no generated table
 - [x] 2. Spawn and data: param[0] (floor drop + trap), param[1] (boss-room flag), mode 1 co-op maidens, Init
-- [x] 3. State machine: states 0..7, 0.27 / 0.3 / 0.6 s and the 0.35 release fraction (corrected 2026-11-16 from 1.675; fix 3), state 5 ends at the door anim end (read 2026-11-16), events 0x206 / 0x211 / 0x212 / 0x213 built; online net messages not built (M5)
+- [x] 3. State machine: states 0..7, 0.27 / 0.3 / 0.6 s and the 0.35 release fraction (corrected 2026-11-16 from 1.675; fix 3), state 5 ends at the door anim end (read 2026-11-16), events 0x206 / 0x211 / 0x212 / 0x213 built; online net messages built 2026-12-03 (fix 1)
 - [x] 4. Collision: nothing solid; only the trigger rect (16 x 32 at the base)
 - [x] 5. Interaction: standing player in the rect, boss event 0x211, sealed by a PushBox; co-op net messages READ 2026-11-16 (kind 0xb, receive, handler; build = M5, fix list below)
 - [x] 6. Hit and break: not breakable (the class registers no hurt box; rule 9: no)
@@ -50,9 +50,9 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 9. Sounds: 0xf9 closing, 0x154 release, 0xfa empty reopen
 - [x] 10. Save / persistence: nothing saved; online sync read 2026-11-16 (0x211 -> packet 0xb, receive 0x823950e0); build = M5
 - [x] 11. Docs: this doc and a FACTS line; INFERRED parts named here
-- [~] 12. Render + test (missing: a render, roadmap M4/09 "ironMaiden render"): `iron_maiden_test` (trap, crouch, Hard damage, seal, boss request, freed on removal); no render yet
+- [x] 12. Render + test: `iron_maiden_test` (trap, crouch, Hard damage, seal, boss request, freed on removal); `tests/tools/iron_maiden_render.gd` (2026-12-04: two rows, player facing right / left, five maidens each: trap with the player pulled in, closed with the player hidden, release with blood, crouching player not taken (the render's stand-in pose stays standing), crate seal; checked by eye; the maiden itself has no facing)
 
 ### Godot fix list (Sonnet, from the 2026-11-16 read)
-1. **NOT BUILT (M5, needs the net layer; roadmap)** Co-op: on a local walk-in send {player slot, flag 1}; on a boss request {slot, flag 0}; the receiver (and the 0x211 handler) only accepts when it has no request and no player (first writer wins), sets the player and the request kind (walk-in vs boss request). Until the net layer exists the existing local path is the same code with no packet.
+1. **BUILT 2026-12-03** (`GimmickIronMaiden._walk_in` / `net_recv` through `StageObjects.net_send`, the boss call stays the world event `boss`; `gimmick_relay_test`; layout INFERRED, M5/30) Co-op: on a local walk-in send {player slot, flag 1}; on a boss request {slot, flag 0}; the receiver (and the 0x211 handler) only accepts when it has no request and no player (first writer wins), sets the player and the request kind (walk-in vs boss request). Until the net layer exists the existing local path is the same code with no packet.
 2. **BUILT 2026-11-16 (GimmickIronMaiden.push_box_at, iron_maiden_test)**: PushBox now exists ([PushBox.md](PushBox.md)): wire `box_on_top` to a `PushBox` at x - 22 / x / x + 22, y - 16 (the exe's `0x82395468`) so the maiden is sealed again, with a test.
 3. **State 5 (Opus batch 4, 2026-11-16)**: `RELEASE_K` = 0.35 (the exe constant is a double, `lfd` at `0x823945d4`); end state 5 when `door_t >= ln` (door part at its end), drop the `maxf(ln, RELEASE_K * ln + dt)`; `_anim_len` = (ticks - 1) / 59.94 (`0x823d3460`, part `+0xa8` taken as 0, INFERRED) instead of ticks / 60. Test: caught player released (SE 0x154, damage) at about 0.40 s into the open anim, state 6 at about 1.13 s; empty reopen SE 0xfa at the same 0.40 s.

@@ -7,7 +7,7 @@ Gimmick class `enemySwitch` of the exe object factory (`0x82377770`, class table
 - All p0 = 1, no parent, children = `bossDoor`s (1..3 each). Each sits exactly on (or within 32 px of) a DLC guardian of its room: 00_10 #67 / #69 DLL_FCmummy, #74 DLL_FCmedusa, #77 DLL_FCfranc, #82 DLL_FCdeath; 00_11 #35 DLL_FuKyokotsu, #41 DLL_FuDokugan (8 px), #47 DLL_FuRyukibi (32 px), #51 DLL_Ryukotsu.
 
 ## Godot
-Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_enemy_switch.gd` (invisible watcher: first look (index % 100) x 0.01 s, once per second, nearest live enemy of the same room, gives up after the 11th try, done -> 0x209 / 0x20a to the `+` children, then removes itself), registered in `stage_objects.gd`, children linked in `_link_children`; test `tests/gimmicks/enemy_switch_test.gd` (real 00_10 / 00_11 links, #74 finds Medusa, synthetic search / give-up / modes). INFERRED: the handle in the first-look delay is the set.dat object index; online guests get `done` through the gimmick var resync (`net_vars_applied`) instead of the exe relay (fix list 4, M5). No render (invisible). Not seen in play.
+Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_enemy_switch.gd` (invisible watcher: first look (index % 100) x 0.01 s, once per second, nearest live enemy of the same room, gives up after the 11th try, done -> 0x209 / 0x20a to the `+` children, then removes itself), registered in `stage_objects.gd`, children linked in `_link_children`; test `tests/gimmicks/enemy_switch_test.gd` (real 00_10 / 00_11 links, #74 finds Medusa, synthetic search / give-up / modes). INFERRED: the handle in the first-look delay is the set.dat object index; online guests get `done` through the gimmick var resync (`net_vars_applied`) (fix list 4: the exe relay is built since 2026-12-03). No render (invisible). Not seen in play.
 
 ## RE (Opus, 2026-11-13)
 CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` listings (exe 0.0.2.4).
@@ -54,6 +54,6 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 7. Effects (RE done: none)
 - [x] 8. Draw (RE done: invisible)
 - [x] 9. Sounds (RE done: none)
-- [~] 10. Save / persistence (online relay = M4/09 "Gimmick online relays (M5)") (built 2026-11-14, partial: the online relay is the gimmick var resync, not the exe packet kind 1)
+- [x] 10. Save / persistence (online: the host relays `done` once, guests' `net_recv` sets done = packet kind 1; built 2026-12-03, `gimmick_relay_test`; layout INFERRED, M5/30; the generic var resync still backs it up)
 - [x] 11. Docs (this doc + FACTS line)
 - [x] 12. Render + test (built 2026-11-14: test green; invisible object, no render)

@@ -15,6 +15,7 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `Origins/dll/enemy/DLL_
 - [x] 10. Docs: this file, DLC_ENEMIES.md, FACTS.md; INFERRED items have lines in ENEMY_ROUTINES.md
 - [x] 11. Render looked at (`dll_fcpanther_render.gd`: both facings, run, low leap at a ledge, Hard high leap, death flame; nothing left after 5 s) + effects-free test
 - [x] 12. Tests pass (`dll_fcpanther_test.gd` 29 checks; `dll_*_test`, `enemy_terrain_test`)
+- [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; Init rect, gravity Load 1 / Update death 0; Godot matches; nothing to change)
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; px, seconds)
 Fields: `+0x44c0` state, `+0x44c4` previous state, `+0x44cc` dir, `+0x44d0` entered, `+0x44d1` done, `+0x44d2` spawn drop done, `+0x44d3` damaged, `+0x44d4` death, `+0x44d5` "reversed after a leap" (set once, never cleared), `+0x44d8` lost timer; `+0x4418..+0x4444` are written by Load (`+0x4434` = 1, `+0x442c` = -1, host `+0x1ec` / `+0x1e8` copies) and never read by the class (online sync fields, unread).

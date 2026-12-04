@@ -15,6 +15,7 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `The_Legend_of_Fuma/dll
 - [x] 10. Docs: this file, FACTS.md; INFERRED / unread items have lines in ENEMY_ROUTINES.md
 - [x] 11. Render looked at (`dll_fuhisyouka_render.gd`: both facings, crouch, stretched jump, death explosion, nothing left after 5 s); effects-free test
 - [x] 12. Tests pass (`dll_fuhisyouka_test.gd` 22 checks, `stage_dlc_dll_load_test`)
+- [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; Init rect, gravity Load 1, Init 1, `0x88f919e8` / `0x88f91ad0` 1, `0x88f91bd0` / `0x88f91df8` 0; Godot `_enter_pose` matches; nothing to change)
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; units px, seconds)
 - **Load `0x88f91588`**: wall probes (-10, -12) / (10, -12), ceiling probe (0, -35), floor probe (0, 1), event masks `+0x44a0 = 0x24012`, `+0x44a4 = 0x4002`, gravity on (host walker gravity).

@@ -77,6 +77,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 10. Docs: values tagged in this doc and FACTS.md, every INFERRED value has a roadmap line
 - [x] 11. Render looked at (all anims, both facings, shots, death + 5 s) + effects-free-themselves test (`spittle_bone_render.gd` 2026-10-31; `spittle_bone_test` "owner freed")
 - [x] 12. Tests pass (`spittle_bone_test`, `chapter2_spawn_drop_test` 2026-10-31)
+- [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) base terrain table: no base probes (no helper call, no count store); Load vt+0x08 `0x822f70c0` writes `+0x11d` = 0 (no effect without probes); it crawls on its own `StageHit` queries (Think `0x822f7968`, attach `0x822fa258`, slopes `0x822fba48` / `0x822fc0a0`, probes `0x822fc718..0x822fcbe0`), ported 1:1 in `enemy_spittle_bone.gd`; vt+0xa4 = base stub (death pieces only bounce): nothing to change)
 ## Routines (coverage, 2026-10-31)
 From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe boosk` (vtable `0x821e3bd0`: 10 own slots, 23 class-private functions) plus the spray emitter `0x8249a4c8` (vtable `0x821ea3a0`, made through a shared ctor). Status: **FAITHFUL** = read + replicated + tested; **INFERRED** = built, the named part guessed; **NOT BUILT** = why. Godot = `enemy_spittle_bone.gd` / `enemy_spray.gd`.
 

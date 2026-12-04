@@ -56,6 +56,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 10. Docs: values tagged in this doc and FACTS.md, every INFERRED value has a roadmap line (2026-11-02)
 - [x] 11. Render looked at (all anims, both facings, shots, death + 5 s) + effects-free-themselves test (2026-11-02: `tests/tools/cyupa_render.gd`: spark with ball + rings, lash, spin with the aimed tongue, turn + hop, death puffs, 5 s later nothing left; looked at; none seen in play)
 - [x] 12. Tests pass (2026-11-02: cave_troll_test, chapter1 / chapter2 spawn drop, enemy_flip, first_frame_place, all_enemy_sprites)
+- [x] 13. Terrain and base hooks (backfill 2026-12-04): on the shared base path (ENEMY_AI table: done): Init `0x82243b08(0)` -> `0x82243b90`, `EnemyTerrain` mover + resolve; no own vt+0xa4
 
 Result: **12 ticked** (2026-11-07). Open line: ENEMY_ROUTINES.md "Cave Troll". Behaviour changes 2026-11-07: the spin tongue follows the exe's transposed aim, movement runs through EnemyTerrain, the death knock / facing use the strict compare.
 ## Routines (coverage, 2026-10-31)

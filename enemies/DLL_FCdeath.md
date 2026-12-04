@@ -19,6 +19,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 10. Docs: values tagged in this doc and FACTS.md, every INFERRED value has a roadmap line (ENEMY_ROUTINES.md "DLC bosses")
 - [x] 11. Render looked at (`godot/tests/tools/dll_fcdeath_render.gd`: blink-in, live, jumps, scythes, pop, death flame, 5 s after; both facings seen) + the popped scythe frees itself (test); scythes outlive the boss by design (own 10 s life, as the original objects)
 - [x] 12. Tests pass (`godot/tests/enemies/dll_fcdeath_test.gd`, 0 fails, 2026-11-08)
+- [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; no lists, no gravity call (no effect); Godot: no lists; nothing to change)
 
 ## RE pass (2026-11-08, Sonnet 5.5; CONFIRMED from the DLL unless tagged)
 Source `Origins/dll/enemy/DLL_FCdeath.dll`, base `0x88380000`, PE `_scratch/dllpe/boss/DLL_FCdeath.pe`, annotated `_scratch/dllpe/boss/FCdeath.c`, vtable `0x88381de8`, object 0x44ec+ bytes (factory `0x88391668`'s class string at `+0x38`, ctor `0x883914a0`). Shots: `_scratch/dllpe/boss/shotSoulFCdeath.{pe,c}` (base `0x84400000`, vtable `0x84401db0`), `shotLearningFCdeath.{pe,c}` (base `0x84500000`, vtable `0x84501db8`). The Hard flag is `vt+0x40` (as DLL_FCmedusa).

@@ -15,6 +15,7 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `The_Legend_of_Fuma/dll
 - [x] 10. Docs: this file, FACTS.md; INFERRED / unread items have lines in ENEMY_ROUTINES.md
 - [x] 11. Render looked at (`dll_fuhannya_render.gd`: both facings, param 0 / 2, patrol, dive, death explosion, nothing left after 5 s); effects-free test
 - [x] 12. Tests pass (`dll_fuhannya_test.gd` 20 checks, `stage_empty_stages_load_test`)
+- [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; no lists, gravity 0 only (no effect); Godot: no lists; nothing to change)
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; units px, seconds, f1 = dt)
 Speed s = 120 (Hard 160; `0x89001cd4` / `0x89001cd8`). Position = the frame pivot. "Room" = the stage room id (`0x823c3150`, DLL callback `+0x48`) of a point; `room(self)` is `+0x221`, `room(target)` `+0x220`.

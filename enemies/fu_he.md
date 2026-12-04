@@ -59,6 +59,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 10. Docs (2026-11-02): this doc, FACTS.md, roadmap line for the open partials in ENEMY_ROUTINES.md
 - [x] 11. Render `godot/tests/tools/ectoplasm_render.gd` (wander, both set.dat facings, wobble, spiral + dash, death + 5 s; nothing left) looked at 2026-11-02; effects-free test in `ectoplasm_test`
 - [x] 12. Tests pass (`ectoplasm_test`, `chapter2_spawn_drop_test`, `enemy_flip_test`, `enemy_first_frame_place_test`, `all_enemy_sprites_test`)
+- [x] 13. Terrain and base hooks (backfill 2026-12-04): no base terrain in the exe: Init `0x822cfc88` never calls `0x82243b90` / `0x82243b08` (no probes)
 
 ## Routines (checked 2026-11-02)
 From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe fu_he --doc <this doc> --godot godot/enemies/<dir>` (2026-10-31, citations taken before this section was added). Every row has its status (checklist step 1, 2026-11-02): FAITHFUL (read + replicated + tested) / INFERRED / NOT BUILT, with the Godot function. She builds no child class of her own (spark `0x8222d4d0`, flame blob `0x824970a0` and emitter `0x82228780` are shared effects, EFFECTS.md).

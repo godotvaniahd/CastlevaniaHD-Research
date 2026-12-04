@@ -17,6 +17,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 10. Docs: values tagged in this doc and FACTS.md, every INFERRED value has a roadmap line (2026-11-02)
 - [x] 11. Render looked at (all anims, both facings, lunge, death + 5 s) + effects-free-themselves test (2026-11-02; `halfh_render.gd` looked at)
 - [x] 12. Tests pass (2026-11-02)
+- [x] 13. Terrain and base hooks (BT-3, 2026-12-04): Init `0x82243b08(this, 0)` probes on `EnemyTerrain`, `+0x11d` = 1, base fall / landing / walls, own +5 airborne tail kept (`enemy_bt2_terrain_test`, `dead_warrior_test`, `base_terrain_render.gd dead_warrior`)|
 
 Result: **11 ticked + 1 partial (step 4)**. Open lines: ENEMY_ROUTINES.md "Dead Warrior".
 
@@ -37,7 +38,7 @@ Result: **11 ticked + 1 partial (step 4)**. Open lines: ENEMY_ROUTINES.md "Dead 
 - **3 lunge**: sub 0 (latches cleared): timer += dt, vel = (dir.x x **200**, 0) (`0x821f8c40`); timer > **0.2** (`0x82103d38`) -> sub 1. Sub 1: **vel.y = -300** (`0x821d82c0`), **SE 0x61**, timer 0, sub 2. Sub 2: body anim part hidden, **frame part 0 shown**; timer += dt; frame **14** (<= 0.1 s), **15** (<= 0.2 s), **16** (> 0.2 s); on the ground (`0x82240348(this, 1, 0)` false) with vy >= 0 -> body shown, frame part hidden, dir.y = 0, state 1, sub 0 (timer not reset).
 - **Think tail** (`0x82324498`): not on the ground -> **vel.y += 5 per update**, on top of the base fall (`g = +0xe8` = 1, `vy += 600 dt + pi T^2`, ENEMY_AI.md). Godot scales the 5 by dt x 60.
 - **5 death** (below), **6**: invisible, `vt+0x44(this, 0)` (removed). No state 4.
-- INFERRED: the base wall / floor response (Godot: front probes 16 px ahead at +28 / -10 / -30, landing sweep on the feet row), as for the other walkers.
+- Base wall / floor response: Init `0x82243b08(this, 0)` registers the frame-0 box probes, `+0x11d` stays 1, so the base collision `0x82243ea8` does fall, landing and walls (BT-3 built 2026-12-04: `EnemyBase.exe_terrain`, `register_frame_box(0)`); the Think tail `vy += 5` per update while airborne is kept; death sets `+0x120` = 0 and vel 0.
 
 ## Draw (step 4)
 - Body anim part and the frame part share the pivot (75, 67); both mirrored about it for facing left (Godot: `SpriteFlip` about 0, `art_dir = 1`). Frame 14..16 are drawn in place of the body during the lunge only. Depth: base enemy layer.

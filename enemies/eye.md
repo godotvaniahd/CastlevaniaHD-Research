@@ -17,6 +17,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 10. Docs: values tagged in this doc and FACTS.md, every INFERRED value has a roadmap line
 - [x] 11. Render looked at (all anims, both facings, shots, death + 5 s) + effects-free-themselves test (`eye_render.gd`: dormant / wake / chase / death; `eye_test`)
 - [x] 12. Tests pass (`eye_test`, `enemy_sounds_test`, shared enemy tests)
+- [x] 13. Terrain and base hooks (BT-5, 2026-12-04): Init rect (-7, -7, 7, 7) -> `EnemyTerrain.register_rect` unless param 2 (`+0x11d` stays 1: a dormant param 0 eye falls to its floor and keeps its probes while it chases: only the param 1 dormant sub 0 and state 2 sub 0 clear); the param 1 dormant sub 0 clears `+0x125`, `+0x11d` and the counts (`enemy_bt5_terrain_test`, `base_terrain_render.gd eye`)
 
 Result: **12 ticked** (2026-11-07). Behaviour changes 2026-11-07: tail drawn by the exe chain (hangs down, swings +-60 degrees, tip flicks), no tail boxes (the tail no longer takes hits or does contact damage), the blink plays once per roll instead of looping, wander steering from the listing (weaker pull-back, sin speed term), the param-1 eye wakes when its floor is gone (was: never, without a stage hook).
 ## Class and data (CONFIRMED)
@@ -28,7 +29,7 @@ Result: **12 ticked** (2026-11-07). Behaviour changes 2026-11-07: tail drawn by 
 ## Spawn (steps 2)
 - Param (vt+0x4c): set.dat param 0 -> 0, 1 -> 1, else 2. Chapter 1: 3 x param 0, 2 x param 2 (x 3232 / 3408, y 1500).
 - Load: frame parts (`0x82242c88`) 0xe, 0xd, 0xc, 0xc, 0xb, 0xb (tail, tip -> base), 0xf (ball), 0x10 (pupil); all hidden; body box region (centre `+0xf410` +-5, `0x821f8a10`) registered as box 0; `+0x15 = 1`, state 0.
-- Init: parts depth `i x step + id x 0.001`, layer 5; the body list in front of the last part; the floor probe `0x82243b90(this, rect (-7, -7, 7, 7))` only when param != 2 (no `+0x11d` write -> the generic first-frame drop, probe = box bottom 7; no ground within 100 px: y += 93). Param 2 (wandering) keeps the set.dat point and shows all parts at once.
+- Init: parts depth `i x step + id x 0.001`, layer 5; the body list in front of the last part; the floor probe `0x82243b90(this, rect (-7, -7, 7, 7))` only when param != 2 (no `+0x11d` write -> the generic first-frame drop, probe = box bottom 7 (since BT-5 the probes are on `EnemyTerrain`, so a spawn above a floor keeps falling under the base gravity); no ground within 100 px: y += 93). Param 2 (wandering) keeps the set.dat point and shows all parts at once.
 - State 0 (`0x822cd528`): tail phase `+0xf43c = frand(0, pi)`, rate `+0xf45c = frand(1.5, 3.5)` deg per update, dir = (cos, sin)(frand(0, pi)) (0x82755460 = cos, 0x82755380 = sin; component order now CONFIRMED by the Harpy note), centre = part 0; param 0 -> state 1; param 1 -> state 1 + flag `+0xf430`; param 2 -> state 2 + body anim 4.
 
 ## State machine (Think `0x822cc4a8`)

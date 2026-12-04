@@ -17,8 +17,9 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 10. Docs: values tagged in this doc and FACTS.md, every INFERRED value has a roadmap line (2026-11-02)
 - [x] 11. Render looked at (all anims, both facings, death + 5 s) + effects-free-themselves test (2026-11-02; `zombi_render.gd` ran clean, `zombi_exe_test`; the visual look is deferred — this session's model cannot view images)
 - [x] 12. Tests pass (2026-11-02; `zombi_exe_test`, `zombie_test`, `zombie_wall_test`, enemy_flip, enemy_first_frame_place, all_enemy_sprites, chapter2_spawn_drop)
+- [x] 13. Terrain and base hooks (backfill 2026-12-04): BT-2 built 2026-12-04 (Init `0x8236e790` probes on `exe_terrain`); PH-3b built 2026-12-04: the vt+0xa4 `0x823700a0` p_com00 puff (godot `20191e3`)
 
-Result: **12/12 (2026-11-15)**; was 11 ticked + 1 partial (step 7). Open line: ENEMY_ROUTINES.md (shared death-scatter matrix). Not seen in play by V since the audit.
+Result: **12/13 (2026-11-15)**; was 11 ticked + 1 partial (step 7). Open line: ENEMY_ROUTINES.md (shared death-scatter matrix). Not seen in play by V since the audit.
 
 ## Class (CONFIRMED)
 - EnemyParam row 0: HP **8**, ATK 8 (`o0e`), name CONFIRMED ("Zombie", "An animated corpse."). `p_zombi.opd`: 16 frames, 3 anims: **0 `deru`** (rise, frames 0..7), **1 `aruki`** (walk, 8..15), **2 `kaeru`** (sink, 7..0 reversed). Frame pivot (0, 0) on every frame: the object point is the feet; the body box (one per frame) grows as it rises (11 x 11 at frame 4 -> 11 x 40 at frame 8..15), at x -6..-8, y -11..-42. The art faces LEFT, flip 2 = faces right, mirror axis x = 0.
@@ -47,6 +48,17 @@ Result: **12/12 (2026-11-15)**; was 11 ticked + 1 partial (step 7). Open line: E
 ## Effects (step 7)
 - Death: no particles, only the body-part scatter — the shared `0x82247d00` flings each of frame 16 `sini`'s 7 parts at a random angle / speed (50 % mirrored) with the base gravity and per-part fade (Godot `EnemyBase.scatter`). Open: the exe adds a random 2 x 2 matrix `0x8222ada8` -> `0x8236e4f8` to each part's start position; Godot starts the parts at the art centre (shared with the Skeleton, ENEMY_ROUTINES.md).
 
+- **Part-contact puff** (hook vt+0xa4 `0x823700a0` -> spawner `0x82370490`, listing read 2026-12-04, CONFIRMED): parts 3 / 5 / 6 do nothing; any other part, only while its contact count (slot `+0x30`) < 2: slot alpha `+0x34` = 0, `+0xf3c0 + 4 x index` = 0, then one effect `0x82233840` (0x8c B, vtable `0x821e08c8`, sprite `0x821e0b7c` = p_com00):
+  - depth = index x 0.01 (`0x821c8af0`) + `[0x82921440]` (ctor f1 -> effect `+0x4`, sprite `+0x60`);
+  - vt+0x38(5) `0x822337c0` = **render layer 5** (effect `+0x30`, sprite `+0x78`);
+  - `+0x58` = 5 (u16, mirrored to sprite `+0x54`) = **palette row 5** of p_com00 (the same field as DRA3's circle "kind", FACTS "Sprite palette row");
+  - `+0x66` = 8 = **anim 8 `ani_fire08`** (frames 73, 75 x 4 ticks, 77..85 x 2 ticks = 26 ticks = 0.433 s); play mode `+0x60` = 1 (advance, class ctor), keep flag `+0x68` = 1 (not removed when the anim ends);
+  - `+0x5b` = 1 -> sprite `+0x8c` = 1 = **additive** blend;
+  - colour `+0x54` = 0xffffffff (white, alpha 255);
+  - `0x822338e0(0.1, mode 1, delay 1)`: life `+0x80` = 0.1, elapsed `+0x84` = 0, alpha factor `+0x6c` = 1, delay flag `+0x6a` = 1. The update `0x822339d8` holds the fade while `+0x6a` is set and clears it once anim length (`0x823d3460`) - anim time (sprite `+0x68`) < 0.1 (mode 1 branch); then elapsed += dt, alpha = (0.1 - elapsed) / 0.1, removed at elapsed >= 0.1. So: **full alpha for 0.333 s, linear fade over the last 0.1 s, gone at 0.433 s**;
+  - vt+0x28(1.0) `0x82233720` = scale (1, 1); vt+0x18 = position = the contact slot point (`slot + 0x18`); no velocity; registered (`0x822328e8`), deleted at once when the register is full (handle -1).
+  - Godot: built 2026-12-04 (PH-3b, `FxSprite.contact_puff`, godot `20191e3`; the slot point = the part sprite position, INFERRED).
+
 ## Hit and death (step 8)
 - vt+0x84 not overridden (no flinch). **OnDeath `0x8236f458`** (decompile + listing, 2026-11-15): state 5, base OnDeath / rewards `0x82247990`, vel 0, `+0x120` = 0, body part hidden, frame part 16 "sini" (7 parts) shown; `+0xf354` = 400 (part gravity), `+0x24c` = 1, `+0xf410` = 1.0; **SE `SE_EN_ZOMBI_OUT`**; voice **`VX_ZONBIE_OUT`** when rand(0, 10) > 4 (50 %) unless the rise voice handle `+0xf3bc` still plays (Godot: the 50 % only). Every part: alpha 255, registered by `0x82247d00` with restitution **0.1** and the body's flip. Inputs from the hit routine `0x82246df0`: `+0x1b4` = unit hit direction u, `+0x1cc` = the attack's knock speed, **`+0x1bc / +0x1c0` = the hit contact point** (`0x823c70a8`). **Mode: LOW when position.y - 20 < contact y** (4-lane compare with `0x821f8b00` = -20), else HIGH. Velocity v(lo) = u turned by frand(0.26, 0.52) x k (negated when u.x > 0, k 0.5 when u.y > 0) times `+0x1cc` x frand(lo, 1.2); with `+0x1cc` == 0: turn frand(0.26, 0.52) / frand(-0.52, 0.26) (u.x > 0, no k), speed frand(25, 50). Flung spin = frand(0.314, 4 pi), negative (exe) when v.x > 0; flung fade step rand(2, 5) = 2..4. **LOW**: parts 0, 1, 2, 4 flung with v(0.5); parts 3, 5, 6 spin +-pi (sign rand(0, 10) < 5 -> -), no velocity, integrator delay `+0x298` = 1.0 s, fade step 2. **HIGH**: parts 3, 5, 6 (and the others when u.y < 0) flung with v(0.8); parts 0, 1, 2, 4 with u.y >= 0 spin +-frand(pi / 2, 3 pi / 2), no velocity (they fall in place), fade step 2. **Think state 5** (`0x8236e9e0`): the part integrator (`0x82247fd0`, gravity 400, bounce 0.1) moves the parts; part 3 waits while `+0xf410` runs down (decremented only on part 3's own turn, so 1.0 s), parts 5 / 6 and the others fade at once: alpha -= step per update; an update where no part faded -> state 6 (removed). Godot: `receive_hit` (inputs; contact point = the midpoint of the attacker and hurt-box centres, the exe weights it by the two regions' half diagonals), `_on_death`, `_fling_v`, `_integrate_parts`, `_dying`.
 
@@ -67,7 +79,7 @@ Generated by `tools/enemy_routines.mjs zombi`: class `zombi`, factory 0x8236e708
 | +0x78 | Reset / respawn | 0x8236ff88 | 0x118 |  | |
 | +0x88 | OnDeath | 0x8236f458 | 0xb2c |  | |
 | +0x9c | Register boxes | 0x823700f0 | 0x3a0 |  | |
-| +0xa4 | slot a4 | 0x823700a0 | ~0x50 |  | |
+| +0xa4 | part-contact hook | 0x823700a0 | ~0x50 |  | built 2026-12-04 (PH-3, `EnemyZombie._on_part_contact`): parts other than 3 / 5 / 6 vanish at their first contact; the additive p_com00 puff (anim 8, palette row 5, layer 5, 0.433 s, read 2026-12-04, Effects) built 2026-12-04 (PH-3b, `FxSprite.contact_puff`) |
 
 Class-private functions reached from the slots (8; each must be read):
 
@@ -79,7 +91,7 @@ Class-private functions reached from the slots (8; each must be read):
 | 0x8236e9e0 | 0xa74 | +0x70 |  |  |
 | 0x8236f458 | 0xb2c | +0x88 |  |  |
 | 0x8236ff88 | 0x118 | +0x78 |  |  |
-| 0x823700a0 | ~0x50 | +0xa4 |  |  |
+| 0x823700a0 | ~0x50 | +0xa4 |  | built 2026-12-04 (part-contact hook, PH-3; puff built 2026-12-04, PH-3b) |
 | 0x823700f0 | 0x3a0 | +0x9c |  |  |
 
 Child objects (vtables stored = constructed here, or referenced) and their own slots (in no other vtable):

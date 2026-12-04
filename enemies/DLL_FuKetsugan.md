@@ -15,6 +15,7 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `The_Legend_of_Fuma/dll
 - [x] 10. Docs: this file, FACTS.md; INFERRED / unread items have lines in ENEMY_ROUTINES.md
 - [x] 11. Render looked at (`dll_fuketsugan_render.gd`: idle weave, chase, tail out, death explosion, nothing left after 5 s); effects-free test
 - [x] 12. Tests pass (`dll_fuketsugan_test.gd` 22 checks, `stage_dlc_dll_load_test`)
+- [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; no lists, gravity 0 only (no effect); Godot: no lists; nothing to change)
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; units px, seconds)
 Speed 50 (Hard 80). A flier: the DLL writes the velocity, the host integrates it (no terrain probes, no gravity). The target is the player chosen through the DLL multi-player list (`+0x448c`, id `+0x44d8`); built as the single nearest player (INFERRED for co-op, as FCcrow).

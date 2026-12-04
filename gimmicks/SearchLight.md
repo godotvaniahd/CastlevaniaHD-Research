@@ -79,6 +79,6 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [~] 7. Effects (palette INFERRED = README M8 "Gimmick INFERRED sweep") (RE done, built + tested; effect palette INFERRED): every emitter / particle / palette effect with the exe values; each frees itself
 - [x] 8. Draw (built + tested 2026-11-13): parts, pivots, z order, animation ids, both facings
 - [x] 9. Sounds (none, CONFIRMED by absence: built + tested 2026-11-13): every SE with its trigger
-- [~] 10. Save (online sync 0x219 = M4/09 "Gimmick online relays (M5)") (none; online sync 0x219 read) / persistence: what survives a room change, death or restart; what is synced online
+- [x] 10. Save (online sync 0x219 built 2026-12-03: the host sends {index} on each step, peers `net_recv`, a guest ignores 0x20a; `gimmick_relay_test`; layout INFERRED, M5/30) (none) / persistence: what survives a room change, death or restart; what is synced online
 - [x] 11. Docs (checked 2026-11-16: FACTS line "SearchLight (00_07 ..." present, the INFERRED effect palette has its roadmap line "SearchLight build pass 2")
 - [x] 12. Render + test: a render of every state, a test per rule, effects free themselves when the object is removed (built: `search_light_test.gd`, `tests/tools/search_light_render.gd`)

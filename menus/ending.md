@@ -1,28 +1,88 @@
-# Ending / staff roll (after chapter 6 clear)
-Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVENTORY.md](PAGE_INVENTORY.md). Ticks are HONEST (2026-11-22): [x] only if the Godot UI reproduces the step from exe data; [~] = identified or partly built (what is missing is written in the line); [ ] = not read or not built. Nothing here has had its Opus RE pass yet.
+# Ending / staff roll (after a chapter 6 clear; pages 0x3e, 0x3f)
+Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVENTORY.md](PAGE_INVENTORY.md). Ticks are HONEST: [x] only if the Godot UI reproduces the step from exe data (step 1 / 10 / 11: read and written, nothing else to build); [~] = read from the exe but not (fully) built (what is missing is written in the line); [ ] = not read. **Opus RE pass 1: 2026-12-03** (exe 0.0.2.4; values CONFIRMED unless tagged). 1080p values are the exe's; 720p = x 2/3. Shared pieces (book, page flip, riffle, fonts, tracking rule, menu music, default page pictures): [shared-widgets.md](shared-widgets.md).
+
+The "ending" is a **staff roll in the book**: 0x3e is a riffle page that loads the credit list and starts the ending music, 0x3f shows one credit entry per book spread (picture on the left page, role on the left, names on the right) and turns to the next entry; after the last entry (or Start) 0x3e comes back once more to fade out and leave. There is no movie and no story text.
 
 | Field | Value |
 |---|---|
-| Page id(s) | 0x3e, 0x3f |
-| Ctor / vtable (exe) | vt 0x821e8e30, 0x8241d208; 0x8241c560 |
-| Godot today | none (not built) |
-| Test | none |
-| M3 task file | M3/10 |
-| Built from guesswork | see lines marked above (by eye / INFERRED / ours / not built) |
+| Page id(s) | **0x3e** loader / closer (riffle), **0x3f** one credit entry (repeated) |
+| Ctor / vtable (exe) | 0x3e: factory case alloc 0xa4, riffle base `0x823db4c0(page, next 0x3f)`, vtable `0x821e8e30`, state object (0x10 B) `0x8241d208` at `+0xa0`; 0x3f: `0x8241c560`, vtable `0x821e8e14`, roll object (0x48 B) `0x8241c938` at `+0x9c` |
+| Callers | Results 0x26 Next (`0x8241e600` state 7): solo, stage chapter (`+0x10`) 6 cleared (`+0x4c` == 1) -> save `+0xfb0` = 0, page 0x3e ([results.md](results.md)). 0x3f -> 0x3f (next entry) / 0x3e (end); 0x3e -> 0x3f (start) / title or 0x28 (end) |
+| Godot today | built 2026-12-03: `EndingRoll` (scene "ending", `ui/screens/ending_roll.gd`), `CreditPage` (0x3f), `CreditList`, `RifflePage` (0x3e), BGM_007 via `MenuMusic`; Results `ending` -> `StageSession.ending` -> `Main._stage_ending` -> `SceneFlow.go("ending")` |
+| Test | `tests/ui/ending_test.gd`, render `tests/tools/ending_render.gd` |
+| M3 task file | M3/14 (build: MN-ending-1..6 below) |
+| Built from guesswork | vertical centring of the text block (INFERRED), merge when a run has fewer entries than pages (INFERRED), BGM_007 loop (no loop point in the bank: plays once through 243 s) |
+
+## Routines (step 1)
+| Routine | Exe | What it does | Godot | Status |
+|---|---|---|---|---|
+| factory case 0x3e | `0x82417e48` | book music request `+0x520` = 2 (stop), `+0x538` = 1000 ms (**menu music fades out over 1.0 s**), `+0x524` = {5, 0x1683} (none); riffle with next page 0x3f; state object `0x8241d208` | none | NOT BUILT |
+| 0x3e vtable | `0x821e8e30` | dtor `0x8241d180`, vt+4 `0x8240f438`, vt+8 `0x823db670`, vt+0xc `0x82422b88`, vt+0x10 `0x823db6a0` (riffle leaves), vt+0x14 none, vt+0x18 `0x8241d200` -> `0x823db7a0` (riffle leaves draw), **vt+0x1c ready `0x8241d1f8` -> `0x8241d310`(state object)** | none | NOT BUILT |
+| 0x3e state object ctor | `0x8241d208` | {`+0` state, `+4` timer 0.0, `+8` mode, `+0xc` page}. Mode by save `+0xfb0` (entry index) and the credit list count (`[0x8291d958]`, records 0xb8 B): `+0xfb0` == 0 -> **mode 0 (start)**, state 0; `+0xfb0` == count -> **mode 2 (end)**, state 0, riffle SE off (`+0x3d8` = 0), and when not trial (`+0x4b50` == 0) the Xbox job `0x8259eae8(0x82931eb8, 0xe)` (INFERRED gamer-picture award, signature of XUserAwardGamerPicture; Xbox only); else **mode 1**, state 5 | none | NOT BUILT |
+| 0x3e ready (state machine) | `0x8241d310` | below ("0x3e states") | none | NOT BUILT |
+| credit list | `0x8241a598` ctor, `0x8241a798` DLC file requests, `0x8241a9f8` build, `0x8241b3c0` merge, `0x8241b060` picture names, `0x8241a680` free; entry `0x8241aeb8` / copy `0x8241afc0`, sort compare `0x8241a998`, lines `0x8241b198`, split `0x8241b230` | below ("Credit data") | none | NOT BUILT |
+| 0x3f ctor | `0x8241c560` | page base, roll object `0x8241c938`, render slot, texts `0x8241cc48`, picture handles + preload `0x8241cef0`, player cards hidden `0x82401300(0)` | none | NOT BUILT |
+| 0x3f roll object | `0x8241c938` | `+0` role text, `+4` names text, `+8` left picture, `+0xc` right picture, `+0x10` third picture (no writer found: unused), `+0x20` render slot, `+0x28` current, `+0x29` draw flag, `+0x2c` timer, `+0x30` duration, `+0x38` count (default 35 = 0x23), `+0x3c` index = save `+0xfb0`, `+0x40` page, `+0x44` keep-list flag; duration = **239.0 / count** (`0x821dfc58`), **+ 2.0 s** (`0x821d8f38`) on the last entry; Xbox rich presence context 10 (`0x82224210(10, 0)`, Xbox only) | none | NOT BUILT |
+| 0x3f vtable | `0x821e8e14` | dtor `0x8241c618` -> `0x8241c670` (frees texts, unloads the entry's pictures `0x8241d078`, frees the credit list unless `+0x44`), vt+4 `0x823d9f48`, vt+8 `0x823d8b20`, vt+0xc `0x8241c798` (input / timer), vt+0x10 `0x8241c898` (flags), vt+0x14 `0x8241c930` -> `0x8241caf8` (draw-prep), vt+0x18 none (`0x825f4170`) | none | NOT BUILT |
+| 0x3f texts | `0x8241cc48` | role + names widgets (layout below) | none | NOT BUILT |
+| 0x3f pictures | `0x8241cef0` / `0x8241caf8` / `0x8241d078` | handles of this entry's left (`+0x64` name) and right (`+0x9c`) pictures; starts loading the next entry's two files (`+0x48`, `+0x80` paths); draws them; unloads | none | NOT BUILT |
+| 0x3f flags | `0x8241c898` (listing; no .pdata entry) | `+0x29` = page current (`+0x98`) && not leaving (`+0x99`) && not (left leaf dir 0 && t >= 0.2) && not (right leaf dir 1 && t <= 0.8); `+0x28` = page current. The draw-prep uses `+0x28` only | none | NOT BUILT |
+| 0x3f input / timer | `0x8241c798` | below ("0x3f flow") | none | NOT BUILT |
 
 ## Checklist
-- [ ] 1. Page and class: both INFERRED (RESULTS.md); Yes / No / OK texts only on 0x3f
-- [ ] 2. Layout
-- [ ] 3. Texts and fonts
-- [ ] 4. Cursor and input
-- [ ] 5. Transitions and timings
-- [ ] 6. Sounds
-- [ ] 7. Data shown and source
-- [ ] 8. Actions, popups and sub-pages
-- [ ] 9. Online, co-op, DLC and trial variants
-- [ ] 10. Glyphs and help bar
-- [ ] 11. Docs
-- [ ] 12. Render + test
+- [x] 1. Page and class: both pages, every vtable slot, the state / roll objects, callers (table above). The old "INFERRED ending, Yes / No / OK texts on 0x3f" is wrong: 0x3f has no Yes / No / OK texts, it is the staff roll entry page.
+- [x] 2. Layout: both pictures (own size x 2/3, right only when the file exists), role / names widgets at the exe centres, default page pictures under them; built 2026-12-03 (`CreditPage`, MN-ending-4).
+- [~] 3. Texts and fonts: role / names from credits.json (extracted from the exe records), mlscv, scales 1.5 / 1.3, tracking -50, line gap 10, black, built; the vertical centring of the block is INFERRED (the exe centres on y with flag `+0x7c`); line metric read 2026-12-04 = 43 (Godot uses 38: MN-ending-7).
+- [x] 4. Cursor and input: only Start (the "pause" action, fresh press) = skip to the end; no cursor; built 2026-12-03.
+- [x] 5. Transitions and timings: 0x3e start states (music stop, list build, 2.0 s timer, picture preload), 239 s / count per entry (+2.0 s last), forward page turns, 0x3e end (4.0 s music fade, 3.0 s fade to black on the first clear, 3.0 s wait), targets; built 2026-12-03 (`EndingRoll`, `ending_test`).
+- [x] 6. Sounds: menu music fade 1.0 s at 0x3e, BGM_007 (menu music group 3) after the 2.0 s minimum, riffle SE 6 per period at the start (none at the end), no SE on the entry turns, 4.0 s fade at the end; built 2026-12-03 (`MenuMusic`, BGM_002 / 003 / 004 / 007 extracted).
+- [x] 7. Data shown and source: credits.json (35 base records + DLC creditNN_def.dat, extracted by `tools/menu_tables.mjs`), sort / merge / split rules, picture names by record id; built 2026-12-03 (`CreditList`).
+- [x] 8. Actions, popups and sub-pages: no popup; the end target depends on the first-clear flag (title vs solo lobby); built 2026-12-03 (`ResultsScreen.first_clear` read before the record is written).
+- [x] 9. Online, co-op, DLC and trial variants: only reached solo; DLC credit entries merge in (package 06 adds "Tetsu Inada" to the second Japanese Cast page, tested); no Xbox award / rich presence (no Xbox LIVE, DECISIONS).
+- [x] 10. Glyphs and help bar: none on either page (no hint text, no glyph cells; the Start skip has no prompt). Nothing to build.
+- [x] 11. Docs: this file (2026-12-03); FACTS.md lines 2026-12-03; PAGE_INVENTORY 0x3e / 0x3f settled; RESULTS.md / results.md "INFERRED ending" now CONFIRMED by this page.
+- [x] 12. Render + test: `ending_test` (list order / merge / pictures / durations / start / skip / end targets), `ending_render.gd` (entries 0, 1, 21, 23, 34, end fade; looked at 2026-12-03).
 
-## Fix list
-(none yet: the Opus RE pass writes `MN-ending-n` lines here for Sonnet; see roadmap/M3/14-Menu-RE.md)
+## Exe data (CONFIRMED 2026-12-03)
+
+### Credit data (`0x8241a9f8`)
+- **Base records**: a data array in the exe, **`0x821ccc98`, 35 records x 0x18c bytes** (PE file offset = address - 0x82000000 in `_scratch/rebuild/default.pe`): `+0` u32 id, `+4` u32 order key, `+8` f32 sub key, `+0xc` char[0x80] role, `+0x8c` char[0x100] names (NUL-terminated, lines split by `\n`). Base ids 1..35, keys 1000..35000, sub key 0. Record 0 = id 1, role "", names "Staff"; record 34 = id 35, role "", names "" (the closing page). Strings are plain ASCII (record 30 holds `"BIG PHIL"`); no other language table was looked for (INFERRED: one table for every language, the names are romanised).
+- **DLC records**: for every installed package with content flag 0x400 (package list `[0x8291d9d4]`, 0x24-B records; `+0` mount name, `+0x20` package number), the file `<mount>:data/credit/credit%02d_def.dat` (`0x8241a798`, strings `0x821e8df0` / `0x821e8de8` / `0x821e8e04`) is loaded; it holds N records of the same 0x18c layout (N = file size / 0x18c). In our files only `dlcpk/06/data/credit/credit11_def.dat` exists: one record {id -1, key 24000, sub 100.0, "Japanese Cast", "Tetsu Inada"}. The list waits until every requested file has loaded or failed (`0x8241d310` state 3).
+- **Entry** (0xb8 B, `0x8241aeb8`): `+0` package number (0 base), `+4` id, `+8` key, `+0xc` sub key, `+0x10` role, `+0x2c` names, `+0x48` left picture path, `+0x64` left texture name, `+0x80` right picture path, `+0x9c` right texture name.
+- **Sort** (`0x8241bd50` with compare `0x8241a998`): key ascending (unsigned), then sub key ascending, then package number, then id.
+- **Merge** (`0x8241b3c0`): every run of consecutive entries with the same key (run length > 1): L = total name lines of the run (`0x8241b198`: 1 + count of `\n`), P = ceil(L / 11) pages; the run's names are joined with `\n` and dealt to the first P entries of the run, entry k getting floor(L / P) lines (+1 for the first L mod P entries); the remaining entries of the run get key 0 and are removed (each keeps its own role, so the run's first entry's role shows). A single entry is never split, even above 11 lines. Base data has no equal keys, so only DLC records merge: the DLC 06 record joins record 23 ("Kiyoyuki Yanada .. Norio Wakamoto" + "Tetsu Inada" = 6 lines, one page).
+- **Pictures** (`0x8241b060`, `0x8241acf8`, `0x8241add8`): left = id 1 -> `data/menu/title_m_e.dds` (Japanese: `title_m_j.dds`, `[0x82931b80]` = 0); id -1 (DLC) -> `data/menu/credits_dummy_l%02d.dds` with a counter that starts at 0 and steps 0..3 (mod 4) after each id -1 entry; else `data/menu/credits%02d_l0.dds`. Right = `data/menu/credits%02d_r0.dds` for every id (only `credits35_r0` exists; a missing file loads nothing and draws nothing). Every left file is 704 x 896 (one page); `credits35_r0` 704 x 896.
+- Count = entries after the merge (35 with the base data, 35 with DLC 06). The roll object defaults to 35 when the list is not built.
+
+### 0x3e states (`0x8241d310`, the riffle's ready test; returns 1 = ready)
+- **Mode 0 (start)**: 0: stop the music on sound slot 1 (`0x82591b58`) -> 1: wait while slot 1 plays (`0x82591cb8(1)`) -> 2: create the credit list object if none (`0x8241a598`) and request the DLC credit files (`0x8241a798`) -> 3: wait for every requested file; build the list if not built (`0x8241a9f8`) -> 4: start loading entry 0's two pictures (`0x8241d660`) -> 5: timer += dt until **2.0 s**, then wait while either picture is still loading (`0x8241d728`), then **menu music group 3 (`0x82419f08(3)` = BGM_007)** -> 6: ready. The riffle (factor 0.8: a leaf every 0.1 s, SE kind 6 each) runs until then and opens 0x3f (forward) at its next period end.
+- **Mode 1** (index between 0 and count, not reached by the normal flow): state 5 waits 1.0 s, ready.
+- **Mode 2 (end)**: 0: book music request stop with **4.0 s** fade (`+0x538` = 4000); if save `+0xfc9` < 2 (first clear, below) fade the screen to black over **3.0 s** (`0x825a2398(3.0)`) -> 5: timer += dt until > **3.0 s**; then save `+0xfb0` = 0, `+0xfb4` = -1, leave: `+0xfc9` < 2 -> **page 1, back flag 2 (close the book, back to the title)**, else -> **page 0x28 (solo lobby), forward** -> 6: free the credit list. The riffle runs silently (SE off) for these 3 s; the ready test never returns 1 before the page leaves.
+- Save `+0xfc9` (`0x82479998`, stage end of chapter 6 when `+0xfc8` == 0): 1 when the chapter 6 Normal clear flag (S `+0x46de` = B `+0x36c6`) is still 0, else 2; 0 otherwise. So the first Normal clear of chapter 6 ends on the title, every later clear (and every Hard clear) in the solo lobby. **CONFIRMED 2026-12-04** (stage-end state 12, result 1 = clear: `+0xfc9` stored at `0x8247afd4`, the clear byte after it): when `+0xfc8` == 0 the `+0xfc9` write for chapter 6 comes first, then (not in the trial `+0x4b50`) the clear byte B + (chapter + 0x1b5d) x 2 + Hard (`+0xfc4`) is set, so the test reads the Normal flag before this clear sets it. A Hard clear reads the Normal flag too (gives 2 once Normal chapter 6 was cleared).
+
+### 0x3f flow (`0x8241c798`, every frame while not leaving)
+- Start (button 5) pressed (`0x82445228(5, local pad)`) -> save `+0xfb0` = count -> page **0x3e** (forward; mode 2).
+- Else timer += dt; at timer >= duration: `+0xfb0` += 1; < count -> page **0x3f** (forward; next entry), else page **0x3e** (mode 2). `+0x44` = 1 (the list survives the page change).
+- No SE on these page changes (the page change only flips the book: shared leaf, 0.8 s).
+- Duration = 239.0 / count s; the last entry (index count - 1) + 2.0 s. With 35 entries: 6.829 s each, the last 8.829 s; the whole roll ~241 s plus the 0x3e start (>= 2.0 s).
+
+### 0x3f layout (`0x8241cc48`, `0x8241caf8`)
+| what | where (1080p) | look | 720p |
+|---|---|---|---|
+| left picture (`credits%02d_l0` / `title_m_*` / dummy) | top-left (464, 144), own size (704 x 896) | `0x823da0c8(f1 1.1, x, y, -1, -1)`, drawn while `+0x28` and index < count | (309.33, 96), 469.33 x 597.33 |
+| right picture (`credits%02d_r0`) | top-left (1168, 144), own size | same | (778.67, 96) |
+| role text (entry `+0x10`) | centred on **(816, 336)** (x = (1168 + 464) / 2 and y 336 from the static inits `0x8280eba0` / `0x8280ec88`) | font 3 = **mlscv** in every language (`0x82370628(s, 3, 1)`), scale **1.5 x 1.5**, `+0x78` = 1 (centred), `+0x7c` = 1 (centred on y), tracking **-50** (x 36 = -1.8 px), `+0x48` = 10 (extra line gap, pitch = (line height + 10) x scale, line height = the font's line metric = font vt+0x14 `0x82632f80` = kbf byte 0x0c = **43 for mlscv** (CONFIRMED 2026-12-04; not the 38 px cell height of byte 0x0f), so the pitch is (43 + 10) x scale = 79.5 px at 1.5, 68.9 px at 1.3 (1080p); MN-ending-7), colour **black (0, 0, 0, 255)** | (544, 224), 38 px, tracking -1.2 px |
+| names text (entry `+0x2c`) | centred on **(1520, 632)** (x = (1872 + 1168) / 2 from `0x8280ebd0`, y = ((1040 - 64) + 288) / 2 from `0x8280ecc8` / `0x8280ece8`) | mlscv, scale **1.3 x 1.3**, centred both ways, tracking -50, line gap 10, black | (1013.33, 421.33), 32.93 px |
+| third picture slot `+0x10` | (496, 592) | no writer found (unused) | |
+| page pictures | the book's default random pages (shared-widgets.md §10) under the entry pictures | | |
+
+- Widget table: **none as data**; both widgets are built by ctor code with constants (`0x828fbe20` / `0x828fbe2c` scales in .data, positions from static initializers into BSS `0x8292614c` / `0x82926160`). The credit text itself is data (records above).
+
+## Fix list (Sonnet; values above)
+- [x] **MN-ending-1 (extraction):** BUILT 2026-12-03. `tools/rebuild_assets.mjs`: read the 35 base credit records from the patched exe PE (`0x821ccc98`, 0x18c each: u32 id, u32 key, f32 sub, char[0x80] role, char[0x100] names) and every DLC `data/credit/credit%02d_def.dat` (same records; package number from the file name) into `assets/json/credits.json` (`{records: [{pkg, id, key, sub, role, names}]}`); convert BGM_007 (and the other menu music banks BGM_002 / 003 / 004, MN-shared-12) into `godot/godot/assets/audio` with loop points in `bgm.json`. The credit pictures (`credits%02d_l0`, `credits35_r0`, `credits_dummy_l00..03`, `title_m_e` / `_j`) are already in `godot/godot/assets/ui/menu`.
+- [x] **MN-ending-2 (credit list):** BUILT 2026-12-03. a `CreditList` builder from credits.json: sort (key, sub, pkg, id), merge equal keys into pages of <= 11 lines (even split, remainder to the first pages, extra entries dropped), pictures by id (1 -> title_m_e / title_m_j by language, -1 -> credits_dummy_l00..03 cycling, else credits%02d_l0; right credits%02d_r0 when the file exists). Test: base list = 35 entries in key order; with the DLC 06 record entry 23 has 6 name lines incl. "Tetsu Inada" and the count stays 35; a synthetic run of 25 lines gives 3 pages of 9 / 8 / 8.
+- [x] **MN-ending-3 (page 0x3e start):** BUILT 2026-12-03. Results (solo, chapter 6 cleared) -> a riffle page (`PageRiffle`, factor 0.8, SE kind 6 per period): menu music fade-out 1.0 s; when the music has stopped, the list is built, the first pictures are loaded and page time >= 2.0 s: start BGM_007 (loop) and turn forward to entry 0. Save index (`+0xfb0` equivalent, not persisted) = 0.
+- [x] **MN-ending-4 (page 0x3f):** BUILT 2026-12-03. one book page per entry: left picture top-left (309.33, 96) own size x 2/3, right picture at (778.67, 96) when present, role mlscv 38 px centred on (544, 224), names mlscv 32.93 px centred on (1013.33, 421.33), both black, tracking -1.2 px, line pitch (line height + 10) x scale x 2/3; shown only while the page is current; duration 239 / count s (+2.0 s last); then a forward page turn (no SE) to the next entry, after the last to the end page; Start (fresh press) skips to the end page.
+- [x] **MN-ending-5 (page 0x3e end):** BUILT 2026-12-03. silent riffle; music fade-out 4.0 s; on the first Normal clear of chapter 6 (clear flag not set before this stage end) a 3.0 s fade to black and after 3.0 s close the book to the title (as main menu "Return to the title screen?" Yes), otherwise after 3.0 s turn forward to the solo lobby. No rich presence / gamer-picture award (Xbox only).
+- [x] **MN-ending-6 (tests + render):** BUILT 2026-12-03. `godot/godot/tests/ui/ending_test.gd`: list order / merge, per-entry duration 6.829 s and 8.829 s for 35 entries, Start skip, first-clear vs later target, BGM_007 started only after the 2.0 s minimum; `tests/tools/ending_render.gd`: entries 0 (title_m_e + "Staff"), 21 (Musician, 8 lines), 23 (with DLC), 34 (credits35_l0 / _r0) and the end fade.
+- [x] **MN-ending-7 (line pitch, read 2026-12-04):** **BUILT 2026-12-04 (Sonnet).** `CreditPage.LINE_METRIC` = 43. Test: `ending_test` (pitch 53 px). `credit_page.gd`: line pitch = (43 + 10) x scale (mlscv line metric = kbf byte 0x0c = font vt+0x14), not (38 + 10); keep the glyph size (38 px cell) for drawing. Test: a two-line role block's line distance = 53 x 1.5 x 2/3 = 53 px at 720p.

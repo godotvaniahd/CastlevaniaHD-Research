@@ -109,3 +109,5 @@ The arrows are absolute screen directions (the page does not mirror them). The J
 - **MN-martial-arts-4 (input) BUILT 2026-11-27:** wrap at both ends, SE kind 1 only on a change, A silent, B = kind 0 then close with kind 6 (page-flip stand-in).
 - **MN-martial-arts-5 (test + render) BUILT 2026-11-27:** `martial_arts_page_test.gd` updated to the exe values; `martial_arts_render.gd` unchanged (works with the new page). Maria (1 art) not rendered separately.
 - [x] **MN-martial-arts-6 (page pictures, BUILT 2026-11-28: pictures via MN-shared-9, defensive icons dropped):** draw `marshall_L0.png` top-left (309.33, 96) and `marshall_R0.png` top-left (778.67, 96) (720p, own size x 2/3) as the page pictures and drop the code-drawn icons for the 7 defensive slots (they are in marshall_R0). Test: both textures present at those corners, no code-drawn defensive icons.
+
+- **Widget table switch-over (2026-12-04):** `MartialArtsPage` reads `martial_arts` (title, names 2..6, commands 12..16, description, MP, equipped names 25..39, Back); pen offset stays a code constant. Look unchanged.

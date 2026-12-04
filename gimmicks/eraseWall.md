@@ -19,7 +19,7 @@ CONFIRMED from `re/xe_decompiled.c` and the listing (exe 0.0.2.4).
 | +0x24 | Draw `0x8238f858` | one textured quad, centre (x + w/2, y + h/2) (half-texel UV inset), colour white with alpha byte = alpha x 255, **layer 5 (FRONT), depth 20655.36** (`[0x8292232c]` = 65.536 x 10 + 20000, initialiser `0x827ec290`) | `spr` (z FRONT) | FAITHFUL (fix 2 done) |
 | +0x40 | message `0x8238fcc8` | 0x209 while `+0x115` == 0 -> armed `+0x114` = 1; else base | `message` | FAITHFUL |
 | +0x48 | Init `0x8238f6a8` | x, y -> `+0xec / +0xf0`; p0, p1 -> `+0xf4 / +0xf8` | `add_to` | FAITHFUL |
-| +0x74 (net) | receive `0x8238fcf8` | packet kind 6 while not armed: `+0x114` = `+0x115` = 1 (armed, no relay) | - | NOT BUILT (M5, fix 3) |
+| +0x74 (net) | receive `0x8238fcf8` | packet kind 6 while not armed: `+0x114` = `+0x115` = 1 (armed, no relay) | `net_recv` | FAITHFUL behaviour; layout INFERRED (BUILT 2026-12-03) |
 | other | stub | no collider, no hit reaction, no SE | - | n/a |
 
 - **Position** (was INFERRED): x, y = the picture's top-left corner (the quad is centred on x + w/2, y + h/2): CONFIRMED.
@@ -30,7 +30,7 @@ CONFIRMED from `re/xe_decompiled.c` and the listing (exe 0.0.2.4).
 ### Godot fix list (Sonnet; `godot/gimmicks/gimmick_erase_wall.gd`, `tools/rebuild_assets.mjs`) — DONE 2026-11-15 (1, 2, 4); 3 stays M5
 1. Extract the DLC `ewall03_00..02` and `ewall07_00..01` textures (dlcpk 01 / 03) into `godot/assets/gimmicks/ewall/` in `rebuild_assets.mjs`; load them by the same name pattern.
 2. Draw in layer 5 at depth 20655.36 (`DrawOrder.layer_depth(5, 20655.36)`): in front of the players and the fg walls.
-3. Online (M5): relay 0x20f on arming, accept the kind-6 packet (armed, no relay).
+3. **BUILT 2026-12-03** Online: relay 0x20f on arming (once, `sent` = +0x115), accept the kind-6 packet (`net_recv`: armed, no relay); `gimmick_relay_test`. Layout INFERRED (M5/30).
 4. Test + render: the five DLC pictures load, z order over a player, fade 3 s.
 
 ## Gimmick checklist
@@ -45,6 +45,6 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 7. Effects (2026-11-15: none): every emitter / particle / palette effect with the exe values; each frees itself
 - [x] 8. Draw (read 2026-11-15; layer 5 depth 20655.36 built, fix 2): parts, pivots, z order, animation ids, both facings
 - [x] 9. Sounds (2026-11-15: none): every SE with its trigger
-- [~] 10. Save / persistence (online relay = M4/09 "Gimmick online relays (M5)") (read 2026-11-15; missing: the 0x20f relay / kind-6 receive is online M5 = fix 3, not built): what survives a room change, death or restart; what is synced online
+- [x] 10. Save / persistence (online 0x20f relay + kind-6 receive built 2026-12-03, fix 3; layout INFERRED, M5/30): what survives a room change, death or restart; what is synced online
 - [x] 11. Docs (2026-11-15): values tagged and in FACTS.md; no INFERRED value without a roadmap line
 - [x] 12. Render + test (fix 4; `tests/gimmicks/erase_wall_test.gd`, `tests/tools/erase_wall_render.gd`): a render of every state, a test per rule, effects free themselves when the object is removed

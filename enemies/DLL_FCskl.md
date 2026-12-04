@@ -24,3 +24,4 @@ Built 2026-11-06 on `EnemyDllBase` (walker) + the shot object `DllShotBone`; sou
 - [x] 10. Docs: this file, FACTS.md; open items in ENEMY_ROUTINES.md
 - [x] 11. Render looked at (`dll_fcskl_render.gd`: both facings, throws, spin, death flame, nothing left after 5 s)
 - [x] 12. Tests pass (`dll_fcskl_test.gd`, 30 checks)
+- [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; Init rect (`+0x2b0`), gravity Load 1 / death 0; Godot `register_body_from_frame` + `set_gravity` match; nothing to change)

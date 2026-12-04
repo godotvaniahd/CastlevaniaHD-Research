@@ -19,8 +19,9 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 10. Docs: values tagged in this doc and FACTS.md, every INFERRED value has a roadmap line (2026-11-07)
 - [x] 11. Render looked at (all anims, both facings, shots, death + 5 s) + effects-free-themselves test (2026-11-07; `specter_render.gd`: lantern + glow trail on both, death: body gone at once, lanterns fall and burst into fire on the floor, "left: 0"; `specter_exe_test` checks every child frees itself)
 - [x] 12. Tests pass (2026-11-07; `specter_exe_test`, `specter_spawn_test`, enemy_flip, enemy_first_frame_place, all_enemy_sprites, chapter2_spawn_drop)
+- [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) base terrain table: no probe registration, no flag store, no terrain query in the class (`0x822e5fb8..0x822e7c28` + OnDeath `0x822e98a0`; the queries and the `+0x11d` store between them are majo's); base mover / Tick, vt+0xa4 stub; the lantern's tile break is the shot shell (step 6): nothing to change)
 
-Result: **12/12 ticked** (2026-11-08). Open line: ENEMY_ROUTINES.md "Specter". Not seen in play.
+Result: **12/13 ticked** (2026-11-08). Open line: ENEMY_ROUTINES.md "Specter". Not seen in play.
 
 ## Class (CONFIRMED)
 - EnemyParam row 42: HP **13**, name "Specter", ATK 15 (`o0e`). `p_spec00.opd`: 35 frames, 5 anims: **0** (frames 7..12, the death pose), **1** (13..20, the lantern fire), **2** (21..25, embers), **3** (26..31, smoke), **4** (32, 0, 33, 34, the body 40 x 56). Frames 1..6 (no anim): lantern and glow sprites (frame 6 = the held lantern, 12 x 18, pivot (12, 11)). Body frame pivot (0, 0); the body box (0) is **14 x 19 at (-5, -11)** (frames 0, 32..34). Frames 13..20 carry boxes but their object never registers them for an enemy owner (Effects, fire). The art faces LEFT, flip 2 = faces right, mirror axis x = 0.

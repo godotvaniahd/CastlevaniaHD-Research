@@ -17,6 +17,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 10. Docs: values tagged in this doc and FACTS.md, every INFERRED value has a roadmap line (2026-11-02)
 - [x] 11. Render looked at (idle, walk, throw cycle, disc, death + 5 s) + effects-free-themselves test (2026-11-02; `disk00_render.gd` throw / disc / death frames looked at)
 - [x] 12. Tests pass (2026-11-02; `disk00_exe_test`, `disk00_spawn_test`, chapter2_spawn_drop, enemy_flip, enemy_first_frame_place, all_enemy_sprites)
+- [x] 13. Terrain and base hooks (BT-3, 2026-12-04): Init head (0, -59) / foot (0, 0) probes on `EnemyTerrain`, `+0x11d` = 1 (state entry), base fall / landing, own wall / ledge probe `0x822dc6a8` kept (`enemy_bt2_terrain_test`, `base_terrain_render.gd disc_armor`)|
 
 Result: **12/12** (2026-11-15: step 6 closed; the disc is not breakable). Earlier: 10 ticked + 2 partial (steps 6, 7). Open lines: ENEMY_ROUTINES.md "Disc Armor". Not seen in play.
 
@@ -38,7 +39,7 @@ Result: **12/12** (2026-11-15: step 6 closed; the disc is not breakable). Earlie
 - **Probe `0x822dc6a8`**: the body box 0 edge ahead (left edge when moving left: facing left in state 1, facing right in state 2), `0x823c2468` / `0x823c2720` at (x + edge, y - 40) != 0 -> blocked; else the tile at the object x, y + 7 / 14 / 21 (`0x823c31d8`): none solid -> blocked (a ledge only counts when it is already under the armour).
 - **3 throw `0x822db568`**: sub 0 waits for the frame of anim 2 to be **21** (tick 43 of 69) -> sub 1, spawn; sub 1 waits until the disc is gone or its `+0x194` (returned) is set, frees it, SE **0xc5**, anim 3 once, sub 2; sub 2 at the end of anim 3: (no param) next 2 when rand(-10, 10) <= 0 (11 of 20), else 0; param: 0. A disc knocked away (mode 3) never sets `returned`: the armour keeps the throw pose until the disc object ends (20 s after the throw).
 - **6 death**: see Hit and death. Driver `0x822dad18`: a stoned armour frees the disc.
-- Godot: `_think`, `_enter`, `_sense`, `_idle`, `_walk`, `_blocked`, `_throw`, `_dying`; body fall + floor probe (0, 0) in `_move`, slope step-up INFERRED (base slope response not read). Test `disk00_exe_test`.
+- Godot: `_think`, `_enter`, `_sense`, `_idle`, `_walk`, `_blocked`, `_throw`, `_dying`; the body fall / landing is the base terrain step (BT-3 built 2026-12-04: `EnemyBase.exe_terrain`, head (0, -59) + foot (0, 0), `+0x11d` = 1; the class has no wall response of its own beyond the `_blocked` edge probes). Test `disk00_exe_test`, `enemy_bt2_terrain_test`.
 
 ## Draw and boxes (steps 4, 5)
 - Alive: base sprite draw. Draw `0x822dbcf8`: state 7 nothing, state 6 each part record that has not landed (`0x823d5008`: the part of the frame at the record position, int), else base. Part centres `0x823d5918` = ((ox + w/2) - pivotX, (oy + h/2) - pivotY), x negated for flip 2 (Godot: baked `frames/NNN_pK.png`, `tools/enemies2godot.mjs` PART_PNGS).

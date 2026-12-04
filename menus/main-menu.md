@@ -67,3 +67,5 @@ Single Player 0x1001a6 "Play solo."; Multiplayer 0x1001c5 "Play with other peopl
 - **MN-main-menu-4 (B):** B opens a Yes / No `MenuPopup` "Return to the title screen?" (SE kind 7 on open, cursor on Yes); Yes -> `SceneFlow.go("title")`; No / B -> SE kind 0, popup closes, list active again. Remove the `back -> exit_game` link. Test: B -> popup text, Yes -> title, No -> still main menu.
 - **MN-main-menu-5 (Exit Game confirm):** Exit Game row -> Yes / No popup "Any unsaved data will be lost.\nAre you sure?" (ours draws the system box in-game, DECISIONS) -> Yes quits. Test: confirm row -> popup, Yes -> `exit_game`.
 - **MN-main-menu-6 (test):** update `title_flow_test.gd` main menu asserts (B no longer exits) and add `main_menu_test.gd` with MN-main-menu-1..5.
+
+- **Widget table switch-over (2026-12-04):** `MainMenu` reads the widget table `main_menu` (assets/json/menus, `MenuWidgetTable`): row x / pitch / scale / tracking / red copy / legend cells from widgets 1, 2, 10, 19, 20; the pen offset (20) stays a code constant. Look unchanged (render compared).

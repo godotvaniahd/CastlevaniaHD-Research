@@ -67,7 +67,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 1. Routines table (2026-11-14: complete; INFERRED rows = fix list)
 - [x] 2. Spawn and data (type / hold / snap built; room check belongs to step 4)
 - [x] 3. State machine (states 2 / 3 / 4, 2 per s, hold p1: built; SE in step 9)
-- [x] 4. Collision (tile cells + the smooth solid box built; the collider's room scope is not modelled (shared mover room-scope line in roadmap M4/09))
+- [x] 4. Collision (tile cells + the smooth solid box built; the collider's room scope is not modelled, equivalent on all shipped doors: [moveFloor.md](moveFloor.md) "Room scope check", 2026-12-04; a door whose far end is in another room gets room 0 = global anyway)
 - [x] 5. Interaction (0x20a built; forced open after the boss (flag 0x80) built and tested)
 - [x] 6. Hit and break (not breakable)
 - [x] 7. Effects (none)

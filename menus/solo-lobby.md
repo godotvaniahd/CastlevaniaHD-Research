@@ -66,3 +66,5 @@ Change Characters 0x100206 "Select a character to play as."; **Select a Chapter 
 - **MN-solo-lobby-3 (start row):** after returning from Select a Chapter (CHAPTERS mode, A or B) the cursor is on row 1; from Change Characters row 0; from Grimoire row 2, Shop row 3 (overlays already keep it: assert it); from the main menu row 0. Test: each return.
 - **MN-solo-lobby-4 (Start the Game SE):** A on Start the Game plays menu kind 5 (`SE_SYS_OK1` only) instead of kind 4 (`MenuList.sfx`: add a per-row `confirm_se` or a lobby override). Test: SE log for row 4 = [SE_SYS_OK1].
 - **MN-solo-lobby-5 (test):** extend `lobby_unlock_test.gd` or the new layout test with MN-solo-lobby-1..4.
+
+- **Widget table switch-over (2026-12-04):** `SoloLobby` lobby mode reads `solo_lobby` (rows 5..9, left page 1..4, legend 15 / 16); the hand-typed constants are gone. Look unchanged (render compared).

@@ -30,8 +30,9 @@ Folders with no class found: `bijou0`, `cell0`, `icon` (item icons, used by menu
 Big-endian. One `.kbf` per font plus `<name>.0.dds` atlas (DXT1, white glyphs on black, no alpha; R = coverage).
 ```
 0x00  "kbf\0" "00"           magic/version
-0x0c  u8 size?  u8 pitchX  u8 ?  u8 lineH = pitchY   (mlscv 43,43,43,38; heiseigothic 25,25,25,26; garricob 29,26,26,26; convsym 27,52,52,28; arrab 38,38,38,32)
-0x10  u8 ? u8 ? u8 ? u8 0     (17,17,9 / 10,11,4 ...: unknown)
+0x0c  u8 lineMetric  u8 pitchX  u8 ?  u8 lineH = pitchY   (mlscv 43,43,43,38; heiseigothic 25,25,25,26; garricob 29,26,26,26; convsym 27,52,52,28; arrab 38,38,38,32)
+      byte 0x0c = the text engine's line metric (font class vtable 0x821f6ff0: vt+0x14 0x82632f80 returns it, vt+0x18 byte 0x0d; CONFIRMED 2026-12-04)
+0x10  u8 ascent? u8 descent? u8 ? u8 0     (mlscv 17,17,9; arrab 15,15,8; heiseigothic 10,11,4): font vt+0x1c / +0x20 / +0x24 return bytes 0x10 / 0x11 / 0x12; 0x10 + 0x11 is the row lift of 0x82371880 (names INFERRED)
 0x14  u32 glyphCount
 0x18  u32 end of glyph table (=0x20 + 16*count)
 0x1c  u32 ? (table end rounded up / data size)

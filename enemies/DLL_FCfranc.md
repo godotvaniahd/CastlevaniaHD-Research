@@ -1,6 +1,6 @@
 # DLL_FCfranc (Origins Frankenstein boss) (`DLL_FCfranc`)
 
-**Boss class** (marked boss in M4/07, M7 boss queue in roadmap/README.md). First RE pass 2026-11-08 (Opus, session boss-dll-decompile); built 2026-11-08 (Sonnet); RE pass 2 2026-11-13 (Opus); closing pass 2026-11-14 (Opus, built): **12/12**. Framework: [DLC_ENEMIES.md](../DLC_ENEMIES.md) (host protocol, field map, wrapper draw / boxes / removal).
+**Boss class** (marked boss in M4/07, M7 boss queue in roadmap/README.md). First RE pass 2026-11-08 (Opus, session boss-dll-decompile); built 2026-11-08 (Sonnet); RE pass 2 2026-11-13 (Opus); closing pass 2026-11-14 (Opus, built): **12/13**. Framework: [DLC_ENEMIES.md](../DLC_ENEMIES.md) (host protocol, field map, wrapper draw / boxes / removal).
 
 Source: `Origins/dll/enemy/DLL_FCfranc.dll` (`_scratch/dlcx/x/Origins/dll/enemy/`), base `0x88a00000`, PE `_scratch/dllpe/boss/DLL_FCfranc.pe`, decompile `re/dllFCfranc_decompiled.c`, annotated `_scratch/dllpe/boss/FCfranc.c` (`tools/dll_annot.mjs`). Object 0x4554 B. The class is small (own code `0x88a113e8..0x88a12b90`, the rest is the shared DLL base) and is a near copy of DLL_FCmummy (same state layout: decide / walk / lunge / death / pause-turn; same re-hit floor and pause times).
 
@@ -23,6 +23,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): ticked when read fro
 - [x] 10. Docs: this file, FACTS.md, DLC_ENEMIES.md; every value CONFIRMED from the DLL; RE pass 2 (depth statics, FCnomi link fields); online path read 2026-11-14 (below): its replication belongs to M5, where the generic host enemy stream (COOP.md "Enemies") already stands in for the DLL's own messages
 - [x] 11. Render looked at (`godot/tests/tools/dll_fcfranc_render.gd`: two bosses facing left / right, wait, pause, walk, lunge, death flame, 5 s after: nothing left; no shots, nothing else to free)
 - [x] 12. Tests pass (`godot/tests/enemies/dll_fcfranc_test.gd`, 0 fails, 2026-11-08)
+- [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; Init rect, gravity Update 0; Godot `register_rect` matches; nothing to change)
 
 ## Routines
 | slot / role | address | what it does | status |

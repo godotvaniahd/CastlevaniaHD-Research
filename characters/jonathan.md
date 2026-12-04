@@ -323,7 +323,7 @@ Class vtable `0x83122e18`, the slots that differ from Soma's `0x83092e50` (every
 - All movement states (1..0x16) reach Soma's values (routines table; the init sets walk 90 / gravity 580): every ground and air value is the Soma audit (PLAYER_PHYSICS.md: jump -290, cut 630, damp 12, double jump -203, landings 200 / 400, fall 480; CHARACTER_PHYSICS.md: back-dash 270 px/s 0.4 s, slide 270 / -540 0.6 s, dive kick 260 / 450, bounce -300; PLAYER_AUDIT.md rows). Godot runs Jonathan through the same `Player` code.
 - Boxes: standing -4,-43,4,-1 and low posture -4,-16,4,-1 from the feet (vt+0x290) = `Rect2(-4, -43, 8, 42)` / `Rect2(-4, -16, 8, 15)`. Slide box: shared, not read.
 - Anims: double jump 0x20 = OPD 10, back-dash 0x2a = OPD 14, slide 0x18 = OPD 15 throughout, landings 0x23 / 0x25 / 0x26 / 0x27 = OPD 31 / 12 / 13 / 26, dive kick 0x2d / 0x2e = OPD 30 / 29 (animmap.json "Jonathan").
-- Jonathan's own movement rules are attacks: the air lash locks the facing (V-OBSERVED, `air_swing_locks_facing`), the Guard roots him (guard.md), the arts move him (art/ docs); the Forward Roll is his only forward dash and needs the art.
+- Jonathan's own movement rules are attacks: the air lash locks the facing (facing lock, PLAYER_PHYSICS.md), the Guard roots him (guard.md), the arts move him (art/ docs); the Forward Roll is his only forward dash and needs the art.
 - Gaps inherited from the shared core (roadmap M2/23 "Shared"): slide hurt box, analog dive-kick scaling, half-rate integrator drift, `obj+0x254`, PLAYER_AUDIT.md INFERRED-UNVERIFIED rows.
 
 ## Body, death, interactions, draw, sound, HUD, co-op (checklist steps 5..11, 2026-11-01)

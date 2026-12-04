@@ -15,6 +15,7 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `Lord_of_Flies/dll/enem
 - [x] 10. Docs: this file, FACTS.md; INFERRED / unread items have lines in ENEMY_ROUTINES.md
 - [x] 11. Render looked at (`dll_psanfauglir_render.gd`: both facings, idle, chase, attack, death + puffs, nothing left after 5 s); effects-free test
 - [x] 12. Tests pass (`dll_psanfauglir_test.gd` 26 checks)
+- [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; Init snap frame 0, no gravity call (stays 1); Godot matches; nothing to change)
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; units px, seconds, f1 = dt)
 Walk speed 29.97 (Hard 35.964), `0x88e310a4` / `a8`. Position = the frame pivot (60, 128) = the feet centre. "Room" = the stage room id (`0x823c3150`, `+0x48`) of a point; `room(self)` `+0x221`, `room(target)` `+0x220`.

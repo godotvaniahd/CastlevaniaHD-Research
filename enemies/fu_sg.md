@@ -19,6 +19,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 10. Docs: values tagged in this doc and FACTS.md, every INFERRED value has a roadmap line
 - [x] 11. Render looked at (all anims, both facings, shots, death + 5 s) + effects-free-themselves test (`skeleton_gunman_render.gd`, `skeleton_gunman_exe_test`)
 - [x] 12. Tests pass (`skeleton_gunman_exe_test`, `skeleton_gunman_spawn_test`, `kick_hit_test`, shared enemy tests)
+- [x] 13. Terrain and base hooks (BT-3, 2026-12-04): Init foot probe (0, box bottom - 1 - pivot = 15) on `EnemyTerrain`, `+0x11d` = 1 (ctor), base fall / landing; no head / wall probes in the exe (`enemy_bt2_terrain_test`, `base_terrain_render.gd skeleton_gunman`)|
 
 ## Class and data (CONFIRMED)
 - Factory `0x822e2498` (0xf3e8 bytes), ctor `0x8223fbb0`, vtable `0x821e35a8` (44 slots). Own slots: +0x00 destructor `0x822e2440`, +0x08 Load = base (`0x82347750` -> `0x82240b88`: sprite load only), +0x4c set.dat param `0x822e2198`, +0x68 Init `0x822e2538`, +0x6c shot request `0x822e2768`, +0x70 Think `0x822e2838` -> `0x822e2840`, +0x88 OnDeath `0x822e3180`. No override of +0x30 / +0x58 / +0x84 / +0x9c (all base).
@@ -40,7 +41,7 @@ Active modes 0 / 1 / 2 run the mode functions; watch states 3 / 4 / 5 run the si
 - **Mode 1 reload** (`0x822e2e30`): sub 4: reload clock `+0xf3b4`: **SE 0x6e at 0.567 s** (`0x821dfb68`), **SE 0x6f at 1.667 s** (`0x821df980`), once each (cue bits); at **3.667 s** (`0x821db768`) -> sub 5, anim 2. Sub 5: at **0.667 s** (`0x821db770`) -> sub 6, anim 3, **vx = 24 x `+0x78`** (forward: no -1 factor in the listing). Sub 6: at 1.0 s (`0x82102fdc`) -> mode 2 entry.
 - **Mode 2 guard** (`0x822e3018`): sub 7: `+0x4c = 0` (paused on the pose it ended in), at 3.667 s -> sub 8, anim 3, `+0x4c = 1`, vx = 24 x `+0x78`. Sub 8: at 1.0 s -> sub 9, anim 4, vx 0. Sub 9: at 0.667 s -> shoot mode entry.
 - **The walk direction is the set.dat facing `+0x78`, never the sprite facing** (the sprite turns to the player at each mode entry; the body keeps walking along `+0x78`). Net per cycle: -48 + 24 + 24 = 0 px. Param 1 starts in the reload mode, param 2 in the guard mode, so a squad fires in turn.
-- Move = base `0x82241f10` (pos += vel dt): **no wall or floor probe in the class** (Godot: plain `position += vel dt`, no `land_sweep`).
+- Move = base `0x82241f10` (pos += vel dt) then the base collision `0x82243ea8` (+0x125 set by the one Init foot probe): **gravity and landing only, no wall probe** (BT-3 built 2026-12-04: `EnemyBase.exe_terrain` with one foot (0, 15), `exe_pt` (0, -16); no own fall code).
 - INFERRED: the anim step counter `+0x58` is the step index of the playing anim (= Godot `spr.frame`; the OPD steps carry no event ids and Gergoth's doc uses the same counter as a step index); step 6 of anim 0 is the frame-2 recoil step. Godot `_mode_shoot`, `_mode_reload`, `_mode_stand`, `_enter`, `_sees`.
 
 ## Draw (checklist 4)

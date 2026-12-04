@@ -15,6 +15,7 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `Origins/dll/enemy/DLL_
 - [x] 10. Docs: this file, DLC_ENEMIES.md, FACTS.md; INFERRED items have lines in ENEMY_ROUTINES.md
 - [x] 11. Render looked at (`dll_fclance_render.gd`: both facings, patrol, chase, death flame; nothing left after 5 s) + effects-free test
 - [x] 12. Tests pass (`dll_fclance_test.gd`; `dll_*_test`)
+- [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; Init rect, gravity Load 1 / Update death 0; Godot matches; nothing to change)
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; px, seconds)
 Fields: `+0x44c0` state, `+0x44c4` timer, `+0x44c8` dir (walk direction and facing), `+0x44cc` entered, `+0x44cd` done, `+0x44cf` damaged, `+0x44d0` death, `+0x44d4` next patrol turn time, `+0x44d8` lost timer.

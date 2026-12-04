@@ -19,6 +19,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 10. Docs: values tagged here, FACTS.md, every INFERRED has a roadmap line (ENEMY_ROUTINES.md "Nova Skeleton")
 - [x] 11. Render looked at (`nova_skeleton_render.gd` 2026-11-09: both facings asleep, wake, the cast with the kind-3 glyph, the Nitesco beam left and right, death with 60 damage (pieces on the floor) and 5 s later: nothing left) + effects-free test (owner removal frees the pieces; the glyph and beam free themselves)
 - [x] 12. Tests pass (`nova_skeleton_exe_test`)
+- [x] 13. Terrain and base hooks (backfill 2026-12-04): on the shared base path (ENEMY_AI table: done; SK7-1..6 built 2026-11-22): Init `0x82243b08(0)`, `EnemyTerrain`; vt+0xa4 is the base stub (pieces only bounce)
 
 ## Class (CONFIRMED)
 - EnemyParam row 40: HP **36**, ATK **17** (`o0e`), name "Nova Skeleton". `p_ya_sk7.opd`: 5 anims: **0 `A_SK7_WALK`** (frames 0..5, 30 ticks), **1 `A_SK7_AT1`** (the cast, 93 ticks), **2 `A_SK7_AT2`** (after the beam, 84), **3 `A_SK7_JUMP`** (74), **4 `A_SK7_TAIKI`** (the idle, 36: frames 0, 26, 27, 26, 0; not an appear / vanish). Body frames have one box **8 x 37 at (64, 59)**, pivot (69, 77) = 19 px above the feet. Art faces LEFT, mode 0 = left / 2 = right. Frame 23 `SKEL7_17` (5 parts) is the death frame (Load `0x82242c88(this, 0x17)`).
