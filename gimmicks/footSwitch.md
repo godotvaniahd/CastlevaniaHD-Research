@@ -58,7 +58,7 @@ SE 0xe8 `SE_GM_SWITCH_PUSH` on the press and on the release (state 1 -> 2, 3 -> 
 Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M4/09): each step read from the exe, none guessed; ticked only as far as it was read, name what is still unread after the step.
 
 - [x] 1. Routines table (2026-11-14: complete; NOT BUILT / INFERRED rows = fix list)
-- [x] 2. Spawn and data (read 2026-11-14; fix 3 built 2026-11-16: the shared snap helper replaces `snap_floor_top`, 00_07 #113 lands on the same row)
+- [~] 2. Spawn and data (open: snap: fix 3 shared snap helper unbuilt, see roadmap M4/09) (read 2026-11-14; fix 3 built 2026-11-16: the shared snap helper replaces `snap_floor_top`, 00_07 #113 lands on the same row)
 - [x] 3. State machine (states / timings / 0x20a / press-only 0x209 signal built and tested)
 - [x] 4. Collision (fix 2 built 2026-11-16) (read: solid 32 x 16 box; Godot tests a footprint, fix 2)
 - [x] 5. Interaction (fix list built 2026-11-16) (0x204 senders read 2026-11-15, [STAGES.md](../STAGES.md) "Room-object contact 0x204": standing local players only, weight 1, FAITHFUL)

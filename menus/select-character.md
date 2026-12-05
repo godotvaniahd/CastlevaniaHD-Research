@@ -35,7 +35,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 7. Data shown and source: name = record `+0x29c`, Kills = per-character counter (game state `+0x1018 + (id + 0x92d) x 4`), Play Time seconds (`+ (id + 0x91d) x 4`) as `%d:%02d:%02d`; list = the character record list `[0x8291d968]` (0x328 bytes each) in its order, count `+0x3c`. Godot `save.kills(id)`, `save.play_time(id)`, `format_play_time` reproduce it.
 - [x] 8. Actions, popups and sub-pages: colour popup built (8 palettes, 1.0 s wait, chosen sprite plays +0x292 once, frame / arrows / glyphs from `p_ui_select0`, store colour + start equipment); store set matches (`+0xfc0` list index, `+0xfc1` id, `+0xfc2` colour, last character, colour per character, character init `0x82224dd0`); biography page built (`SoloLobby` mode BIO; Fuma / Simon biography text lives in a DLC text package that is not extracted: those two show the name only, open). Gap: select anim numbers `aNNN` of the non-Soma sprite sets are used by name and fall back to a000 when the set has no such animation (numbering not verified).
 - [~] 9. Online, co-op, DLC and trial variants: online: colour A asks the team (state 2, resend after 1000 ms), "Already taken." (0x100120) when the colour is used, B returns to the lobby page stored in `[+0x4b1c]`; the online lobby is M5 (multiplayer-lobby.md). DLC characters come from the record list (order / unlock: roadmap "Questions for V", not read here).
-- [~] 10. Glyphs and help bar: legend OK / Back / Next texts at the exe positions (25 px), legend cells are real `ButtonPrompts` cells (2026-11-28) at text - (36, 24.67) INFERRED (roadmap M3/14: Opus read of the cell position)); popup A / B glyphs are the real `p_ui_select0` anims 0 / 1; popup A / B glyphs unchanged.
+- [x] 10. Glyphs and help bar: legend OK / Back texts at the exe positions (25 px), legend cells are real `ButtonPrompts` cells (2026-11-28) at text - (36, 24.67): **CONFIRMED 2026-12-04** for A / B (`0x824125f0`, "Glyph cells" below); the Next text and its Y cell sit at x 1468 (1080p) = 978.67 / 942.67 at 720p, not the guessed 950, and the legend (texts + cells) shows only in the list state (MN-select-character-8, built 2026-12-04); popup A / B glyphs are the real `p_ui_select0` anims 0 / 1.
 - [x] 11. Docs: this file, FACTS.md lines 2026-11-22, PAGE_INVENTORY 0x1f settled.
 - [x] 12. Render + test: `select_character_test` (MN-select-character-1..5, MN-select-character-6) + lobby tests green; no render image taken.
 
@@ -44,15 +44,24 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 | # | Text | style | 1080p x, y | scale | align | 720p |
 |---|---|---|---|---|---|---|
 | 0 | hint 0x10016d "Select a character to play as." | 0 | 960, 87 | 1.4 | centre | (640, 58) |
-| 1 | "Select Character" 0x10016e | 0 | x set at run time (not read), 243 | 1.5 | centre | bottom 162, 38 px |
+| 1 | "Select Character" 0x10016e | 0 | **816** (static init `0x8280ceb8`: `[0x82925e00]` = (1168 + 464) / 2, read 2026-12-04), 243 | 1.5 | centre | (544, 162), 38 px |
 | 2 / 7 / 12 | row name (record `+0x29c`) | 0 mlscv | 544, 391 / 571 / 751 | 1.2 | left | x 362.67, bottoms 260.67 / 380.67 / 500.67 (pitch 120), 30.4 px |
 | 3 / 8 / 13 | "Kills" 0x100251 | 1 arrab | 576, 440 / 620 / 800 | 1.5 | left | x 384, bottoms 293.33 / 413.33 / 533.33, arrab 32 px |
 | 4 / 9 / 14 | kills `%d` | 1 | 1056, same | 1.5 | right | right edge 704 |
 | 5 / 10 / 15 | "Play Time" 0x10025e | 1 | 576, 488 / 668 / 848 | 1.5 | left | bottoms 325.33 / 445.33 / 565.33 |
 | 6 / 11 / 16 | play time `%d:%02d:%02d` | 1 | 1056, same | 1.5 | right | right edge 704 |
 | 17 | red cursor copy of the name | 0 | name (-1, -1) | 1.2 | left | (-0.67, -0.67), colour (255, 0, 0) |
-| 18 / 19 / 20 | OK 0x10011f / Back 0x100126 / Next 0xc00b1 | 0 | 654 / 894 / (x at run time), 988 | 1.0 | left | (436, 658.67), (596, 658.67), Next bottom 658.67 |
+| 18 / 19 / 20 | OK 0x10011f / Back 0x100126 / Next 0xc00b1 | 0 | 654 / 894 / **1468** (Next x: same static init `0x8280ceb8` = 1168 + 300, read 2026-12-04), 988 | 1.0 | left | (436, 658.67), (596, 658.67), (978.67, 658.67) |
 Tracking: names -100, stats -50 (x 0.001 x 24 for arrab = -1.2 px at 1080p). Colours black. Pen nib (535, name bottom - 15) = 720p (356.67, bottom - 10). Up / down markers (`0x823db980(1)`, pulse 0.5 on a move): (785, 293) and (785, 893) = 720p (523.33, 195.33) / (523.33, 595.33). Scrollbar `0x823dfc60`: x 1077, y 320, length 576 = 720p (718, 213.33), 384 long. Right page: the character's select art (per-character arc, Godot `chara_SELnn`).
+
+### Glyph cells of 0x1e (`0x824125f0`, page draw, read from the listing 2026-12-04, CONFIRMED)
+Three `0x823da2d0` cells from the book's `ranktex_0` sheet (slot `+0x1ac`), white, f1 = 1.1 (draw order), own size (size vector `0x8291e210` = 0), top-left = widget - (54, 37) (`0x821da240` / `0x821da28c`); source rects table `0x828fba28`:
+| cell | source rect | top-left 1080p | 720p top-left (32 x 32) |
+|---|---|---|---|
+| A (OK, widget 18) | (0, 32)-(48, 80) | (600, 951) | (400, 634) |
+| B (Back, widget 19) | (48, 32)-(96, 80) | (840, 951) | (560, 634) |
+| Y (Next, widget 20) | (144, 32)-(192, 80) | (1414, 951) | (942.67, 634) |
+Visibility: cells and widgets 18 / 19 / 20 are drawn only while the input state `+0x15c` is 0 (the list); in the colour popup and the confirm / wait states (1..5) the legend is hidden. Everything also hides while the page is not shown (`+0x14d`). The same draw places the page pictures (`+0x210` at (464, 144), `+0x214` and the cursor character's art `+0x94 + 4 k` top-left (1168, 244)).
 
 ### Input of 0x1e (`0x82411980`; pad ids: A 13, B 14, Y 16, LT 9, RT 10)
 - Waits while the player cards object is busy (`0x82400cf0`) or the page is leaving.
@@ -86,4 +95,5 @@ Tracking: names -100, stats -50 (x 0.001 x 24 for arrab = -1.2 px at 1080p). Col
 - **MN-select-character-6 (test):** `select_character_test.gd` covering MN-select-character-1..5.
 - **MN-select-character-7 (biography art + markers, BUILT 2026-11-28: art with MN-shared-9 / -10, markers = MenuMarker with LT / RT pulse, select_character_test):** build page 0x1f's pictures and art from [shared-widgets.md](shared-widgets.md) §7 (= MN-shared-10): `ui_charaF_L0` at (309.33, 96), `ui_charaF_R0` and the character art top-left (778.67, 162.67) at 720p, art above the picture. Test: art position and draw order.
 
-- **Widget table switch-over (2026-12-04):** `SoloLobby` CHARS mode reads `select_character` (names 2 / 7 / 12, Kills / Play Time rows, legend 18..20; x of widgets 1 and 20 is set at run time: 550 / 950 kept). Table-proven fix: the title "Select Character" has tracking -100 (the old draw used 0, so it was a little wider).
+- **MN-select-character-8 (run-time x + legend, 2026-12-04, for Sonnet):** (a) patch the two x values the static init `0x8280ceb8` writes: widget 1 "Select Character" x **816** (720p centre 544; Godot kept 550) and widget 20 "Next" x **1468** (720p 978.67; Godot kept 950); best in `tools/menu_tables.mjs` `select_character: { ..., patch: { 1: 816, 20: 1468 } }` + rebuild, then drop the hand-set constants in `solo_lobby.gd` `_chars_buttons` / title. (b) The Y cell goes to (942.67, 634) = Next - (36, 24.67), 32 px, i.e. `ct.pos(20) - LEGEND_CELL` like OK / Back. (c) Hide the legend (OK / Back / Next texts and the three cells) while the colour popup or the confirm wait is up (exe input state != 0); show it again on return to the list. (d) Change the INFERRED notes on the A / B cells to CONFIRMED `0x824125f0`. Test `select_character_test`: title centre x 544, Next text x 978.67, Y cell rect (942.67, 634, 32, 32), legend hidden in the popup. **BUILT 2026-12-04 (Sonnet)**: table patch, `select_character_test`, render looked at ((c) already held: the popup clears the legend).
+- **Widget table switch-over (2026-12-04):** `SoloLobby` CHARS mode reads `select_character` (names 2 / 7 / 12, Kills / Play Time rows, legend 18..20; x of widgets 1 and 20 is set at run time: 550 / 950 kept). Table-proven fix: the title "Select Character" has tracking -100 (the old draw used 0, so it was a little wider). Superseded the same day by MN-select-character-8: both x come from the table.

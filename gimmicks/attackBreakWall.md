@@ -26,9 +26,9 @@ CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` listings (exe 0.0.2.4) unless 
 | +0x00 | dtor `0x8237b650` | free | node free | FAITHFUL |
 | +0x08 | Load `0x8237b980` | texture `bwall%02d_%02d.dds` (`0x8237c700`) | `add_to` | FAITHFUL |
 | +0x0c | Unload `0x8237b9d8` | base unload | - | FAITHFUL |
-| +0x10 | region slot `0x8237ba10` | collision cells (below), reveal flag (Peeping Eye), item spawn in state 3 | `add_to` / `step` / `_spawn_item` | INFERRED (cells, fix 1) |
-| +0x1c | Update `0x8237bc68` | states 0..5 (below) | `take_hit` | INFERRED (fix 2-4) |
-| +0x24 | Draw `0x8237c278` | wall quad + debris draw `0x8237abc0` | `Sprite2D` | INFERRED (layer / depth, fix 5) |
+| +0x10 | region slot `0x8237ba10` | collision cells (below), reveal flag (Peeping Eye), item spawn in state 3 | `add_to` / `step` / `_spawn_item` | FAITHFUL (fix 1 built 2026-11-14; 2026-12-05 re-read: x snap = fix 13) |
+| +0x1c | Update `0x8237bc68` | states 0..5 (below) | `take_hit` | FAITHFUL (fix 2-4, 7-11 built) except the dust puff layout (fix 12) |
+| +0x24 | Draw `0x8237c278` | wall quad + debris draw `0x8237abc0` | `Sprite2D` | FAITHFUL layer / depth (fix 5 built); quad origin with a p3..p6 rect = fix 14 |
 | +0x40 | base message handler | - | - | n/a |
 | +0x48 | Init `0x8237b750` | params (table above) | `add_to` | FAITHFUL (p7 / p8 unused: fix 5) |
 | +0x74 | online receive `0x8237c6c8` (listing) | kind 6 while unbroken and unsent: broken `+0x124` = 1, sent `+0x125` = 1 (the next update breaks it) | world events "hit" | FAITHFUL (host relay) |
@@ -50,12 +50,12 @@ Helpers: setup `0x8237c820`, dust `0x8237cc78`, break notify `0x8237c9b0`, revea
 On a request (`+0x1ac` 1 or 2) every 16 px cell of the rect is written into the stage collision grid by `0x823c21a8` with **tile type 3 (solid) for 1, 0 (empty) for 2** (listing `0x8237ba94..0x8237bac4`), then the request is cleared. So the wall is part of the tile grid (blocks players, enemies and anything that tests the grid) until it breaks.
 
 ### Effects
-- Dust on a non-breaking hit (earlier notes, CONFIRMED values; puff spread over the rect INFERRED).
+- **Dust on a non-breaking hit** (`0x8237cc78`, decompile + listing, CONFIRMED 2026-12-05): two calls of the shared puff line `0x82372ef0(along 0.2, across 0.8, A, B, 4)` (f1 = `0x82103d38` 0.2, f2 = `0x821c497c` 0.8; line rule in [ceilingGuillotine.md](ceilingGuillotine.md) "Dust") over the **picture box** = position `+0xe8 / +0xec` (snapped) and the **texture size** `+0xfc / +0x100` (setup `0x8237c820` always writes the texture size there, also when p3..p6 give a rect). With (x, y, w, h) that box: line 1 from (x + 0.2 w, y + 0.2 h) to (x + 0.8 w, y + 0.8 h), line 2 from (x + 0.2 w, y + 0.8 h) to (x + 0.8 w, y + 0.2 h): an **X of 8 puffs**, 4 per diagonal, spacing s = |B - A| / 3, each moved rand(-0.2, 0.2) x s along its diagonal and rand(-0.8, 0.8) x s across it. Each puff `0x82372d80`: p_com00 anim 0x21 via `0x8222dd18`, life frand(0.5, 1.5), start scale frand(0.5, 0.8), end scale start + frand(0.2, 1.0), rise frand(2, 16) px/s, colour 0xccccccff, depth 65535 (`0x821df724`), layer 5 (values as built; only the positions differ: fix 12).
 - **Grid debris** (`0x82379c78`, partly read): a (cols + 1) x (rows + 1) vertex grid over the rect; inner vertices are jittered by frand(-0.4, 0.4) x the cell size (`0x821dfbd0` / `0x821c06c4`), each with its texture UV; direction from the push vector (zero -> a default vector). The piece shapes / motion / life in the rest of `0x82379c78` and the step `0x8237a8f8` are **not read** (open).
 - Reveal markers (Peeping Eye equipped, earlier notes): marker objects `0x82234c70`, the centre one built with 14 (`0x821da734`) and depth + 200, the three rings with 12 (`0x821c0328`) and depth + 100 (`0x821c4464`); base depth = `[0x82921998]`, or the wall's depth when the wall is in layer 5 and that is larger. Centre: size = 14 + 2 sin(phase) (`0x821d8f38` = 2; Godot uses 0.5), alpha 192 + 48 sin(phase + pi / 4), second colour alpha 64 + 48 sin(phase + pi / 4); 1.2 s cycle, rings staggered -0.4 s. Marker sprite sheet (class `0x82234c70`, anim 5) not traced.
 
 ### Draw (`0x8237c278`)
-While unbroken: one quad of the wall texture over the rect, **layer `+0x1b4` (default 5 FRONT), depth `+0x1b8`**, blend word `0x82931b4c` with `|= 0x1c0` (alpha test / Z off, EFFECTS.md "Blend modes"); then the debris draw every frame.
+While unbroken: one quad of the wall texture at the snapped position `+0xe8 / +0xec` with the **texture size** (`+0x8` / `+0xa` of the texture record; the p3..p6 rect does not move or resize the picture, re-read 2026-12-05), **layer `+0x1b4` (default 5 FRONT), depth `+0x1b8`**, blend word `0x82931b4c` with `|= 0x1c0` (alpha test / Z off, EFFECTS.md "Blend modes"); then the debris draw every frame.
 
 ### Sounds
 0xfd `SE_GM_KUZUREYUKA_START` on each non-breaking hit, 0x102 `SE_GM_KABE_KOWARERU` at the break (both at the wall point).
@@ -89,6 +89,12 @@ CONFIRMED from `re/xe_decompiled.c` + listings (exe 0.0.2.4) unless tagged. Emit
 10. Marker discs: vertex-colour gradient, centre yellow (255, 255, 0) with alpha (192 + 48 sin(phase + pi/4)) / 255, rim white with alpha (64 + 48 sin(phase + pi/4)) / 255 (replaces the white discs).
 11. Debris puff: p_com00 anim 0x21 at the dying piece's centre, scale 0.5 growing to 1.5 while fading out over 0.5 s, modulate grey 0xcccccc, rising 4 px/s, layer 5 (replaces the stage-dust stand-in).
 
+**Godot fix 12-15 (BUILT 2026-12-05, godot 922f146, break_wall_test; Opus INFERRED reads 2026-12-05; Sonnet; `godot/godot/gimmicks/gimmick_break_wall.gd`)**:
+12. `dust()`: now 8 puffs at uniform random points of `rect()`. Exe `0x8237cc78`: picture box (x, y) = snapped placed position, (w, h) = picture size (not the p3..p6 rect); 4 puffs on each diagonal, A1 = (x + 0.2 w, y + 0.2 h) -> B1 = (x + 0.8 w, y + 0.8 h), A2 = (x + 0.2 w, y + 0.8 h) -> B2 = (x + 0.8 w, y + 0.2 h); puff i (0..3) at A + d (i s + rand(-0.2, 0.2) s) + n rand(-0.8, 0.8) s, d = unit(B - A), n = its normal, s = |B - A| / 3. Keep the puff life / scale / rise / colour. A shared helper for the `0x82372ef0` puff line would also serve ceilingGuillotine fix 3. Test: with randf seeded, every puff lies within 0.8 s of one of the two diagonals, 4 per diagonal.
+13. `add_to`: x is not snapped (`int(o.x)`); Init `0x8237b750` snaps x and y alike (toward zero, then x 16; set.dat x are multiples of 16 so far, low). Test: a wall placed at x 1240 sits at 1232.
+14. `add_to`: with a p3..p6 rect the picture sprite moves with the rect (`b.position += (x0, y0)`). Exe draw `0x8237c278`: the picture stays at the snapped position with the texture size; only the collision cells, the hit box and the wall point (+0x104 / +0x108 = position + rect centre) use the rect. Keep the node at the rect and offset the sprite by (-x0, -y0) (or keep the node at the position and give `rect()` the offset). Test: a wall with rect (16, 0, 48, 64) draws its picture at the placed position, cells from x + 16.
+15. Header comment lines 13-14 are stale ("wall point taken as the rect centre" INFERRED: CONFIRMED by Init; "marker drawn as a white ring": discs since fix 10). Comment only.
+
 ### Godot fix list (Sonnet; `godot/gimmicks/gimmick_break_wall.gd`) - applied 2026-11-14 (fix 4: stand-in motion, INFERRED)
 1. Collision: write tile type 3 into the stage grid cells of the rect at load and 0 at the break (enemies and shots then collide too), instead of (or besides) the `StageMover`.
 2. Cool-down = the hitting attack's re-hit time (0.5 s only when it has none); accept power-0 hits.
@@ -101,13 +107,13 @@ CONFIRMED from `re/xe_decompiled.c` + listings (exe 0.0.2.4) unless tagged. Emit
 Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M4/09): each step read from the exe, none guessed; ticked only as far as it was read, name what is still unread after the step.
 
 - [x] 1. Routines table (2026-11-14: complete; INFERRED rows = fix list)
-- [x] 2. Spawn and data (position, texture, rect, item built; p7 / p8 are draw values: step 8)
+- [x] 2. Spawn and data (x and y snapped, fix 13 built 2026-12-05) (position, texture, rect, item built; p7 / p8 are draw values: step 8)
 - [x] 3. State machine (cool-down = the attack's re-hit time, debris on the break; piece motion / life read 2026-11-16, fix 7-8)
 - [x] 4. Collision (tile type 3 cells written into the stage grid, 0 at the break; no mover)
 - [x] 5. Interaction (power-0 hits count; cool-down from the attack's re-hit time, 0.5 s without)
 - [x] 6. Hit and break (3 hits, item at the wall point, 0x209 to children: built)
-- [x] 7. Effects (dust built; grid debris piece motion / life / fade / terrain death + puff / default direction built 2026-11-16 (fix 7-8); markers drawn as filled discs (fix 9), disc colours + puff READ 2026-11-16 (batch 5): build = fix 10-11, test `break_wall_test`)
-- [x] 8. Draw (layer / depth from p7 / p8, default FRONT; marker size 14 + 2 sin)
+- [x] 7. Effects (dust = 2 x 4 puffs on the picture diagonals, fix 12 built 2026-12-05) (dust built; grid debris piece motion / life / fade / terrain death + puff / default direction built 2026-11-16 (fix 7-8); markers drawn as filled discs (fix 9), disc colours + puff READ 2026-11-16 (batch 5): build = fix 10-11, test `break_wall_test`)
+- [x] 8. Draw (picture at the placed position, rect only for cells / box / wall point: fix 14-15 built 2026-12-05) (layer / depth from p7 / p8, default FRONT; marker size 14 + 2 sin)
 - [x] 9. Sounds (0xfd per hit, 0x102 at the break: built)
 - [x] 10. Save / persistence (0x20f break sync, item per console: built as world events)
 - [x] 11. Docs (this doc + FACTS lines; open items in roadmap M4/09)

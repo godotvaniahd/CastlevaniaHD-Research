@@ -72,12 +72,12 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 
 - [x] 1. Routines table (2026-11-15): every vtable routine of the class and its child objects, each FAITHFUL / INFERRED / NOT BUILT with its Godot function
 - [x] 2. Spawn and data (2026-11-15: no params, hinge literal, starts raised; built): set.dat fields (type, p1..p3, pairs / links), Init, facing, mode filter (N / H / S), what each param value does
-- [x] 3. State machine (read 2026-11-15; built, fix 2, 3): every state, timings, speeds, triggers, messages sent and received (switch -> gate links)
+- [~] 3. State machine (open: 10 px end term, see roadmap M4/09) (read 2026-11-15; built, fix 2, 3): every state, timings, speeds, triggers, messages sent and received (switch -> gate links)
 - [x] 4. Collision (read 2026-11-15; corners read 2026-11-16 (+122 / -10 along the axis, +8 / -4 across); built, fix 6): solid / one-way / mover boxes, flags, room registration, what it blocks and for whom (players, enemies, shots)
 - [x] 5. Interaction (read 2026-11-15: lever only, no rider carry; lock built, fix 3): what activates it (stand, attack, kick, item, enemy, message), re-trigger and reset rules, N-player / co-op behaviour
 - [x] 6. Hit and break (2026-11-15: not breakable; nothing to build): breakable yes / no (CLAUDE.md rule 9), HP, break states, drops, reaction to each attack type
 - [x] 7. Effects (2026-11-15: none): every emitter / particle / palette effect with the exe values; each frees itself
-- [x] 8. Draw (read 2026-11-15; built, fix 4; chain walk read 2026-11-16: link at the start included CONFIRMED, segment 2 starts at the overshoot point, whole-pixel link points: built, fix 7): parts, pivots, z order, animation ids, both facings
+- [~] 8. Draw (open: chain link walk, see roadmap M4/09) (read 2026-11-15; built, fix 4; chain walk read 2026-11-16: link at the start included CONFIRMED, segment 2 starts at the overshoot point, whole-pixel link points: built, fix 7): parts, pivots, z order, animation ids, both facings
 - [x] 9. Sounds (read 2026-11-15; built, fix 3): every SE with its trigger
 - [x] 10. Save / persistence (2026-11-15: none, no online slot): what survives a room change, death or restart; what is synced online
 - [x] 11. Docs (2026-11-15: RE section, FACTS line, roadmap build line): values tagged and in FACTS.md; no INFERRED value without a roadmap line

@@ -81,7 +81,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 1. Routines table (2026-11-14: complete; INFERRED / NOT BUILT rows = fix list)
 - [x] 2. Spawn and data (reverse-loop start and reverse ping-pong start built, tested on the 00_03 / 00_10 data shapes)
 - [x] 3. State machine (the loop wrap is a move; carry-over; 0x209 / 0x20a tested)
-- [x] 4. Collision (box and kinds built; room scope: DECIDED 2026-12-04, global `StageHit.movers` is equivalent on all shipped data, see "Room scope check" below; DECISIONS row)
+- [~] 4. Collision (open: fix 3: collider room scope decided, not built (Godot keeps global StageHit.movers), see roadmap M4/09) (box and kinds built; room scope: DECIDED 2026-12-04, global `StageHit.movers` is equivalent on all shipped data, see "Room scope check" below; DECISIONS row)
 - [x] 5. Interaction (0x209 / 0x20a built; riders = 0x204 senders = standing players only, FAITHFUL, read 2026-11-15)
 - [x] 6. Hit and break (not breakable, no damage)
 - [x] 7. Effects (none)

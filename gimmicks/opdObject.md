@@ -50,7 +50,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 5. Interaction (none)
 - [x] 6. Hit and break (not breakable; test)
 - [x] 7. Effects (RE done: none)
-- [x] 8. Draw (built 2026-11-14; closed 2026-11-16 (Opus batch 3): every one of the 31 placements has p6 flip = 0, p7 scale = 1.0, p8 angle = 0 (header "Params"), so the flip code bits and the angle unit never occur in game data; the depth is p4 raw on layer 2 / 0 / 5 (draw 0x8239fa70, part depth +0x60 = p4, larger = nearer) and sorts among the stage layer-2 items as written above)
+- [~] 8. Draw (open: flip bits, see roadmap M4/09) (built 2026-11-14; closed 2026-11-16 (Opus batch 3): every one of the 31 placements has p6 flip = 0, p7 scale = 1.0, p8 angle = 0 (header "Params"), so the flip code bits and the angle unit never occur in game data; the depth is p4 raw on layer 2 / 0 / 5 (draw 0x8239fa70, part depth +0x60 = p4, larger = nearer) and sorts among the stage layer-2 items as written above)
 - [x] 9. Sounds (RE done: none)
 - [x] 10. Save / persistence (RE done: nothing saved, no sync)
 - [x] 11. Docs (this doc + FACTS line)

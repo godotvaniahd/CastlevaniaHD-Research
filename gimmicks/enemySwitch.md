@@ -23,7 +23,7 @@ CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` listings (exe 0.0.2.4).
 - Target fixed: **online (mode F `0x8243f6d0`) only the host checks** (`0x82441b00` && `0x82441f48`, as HARD_MODE.md's host rule); offline always. The target handle is dropped when it no longer resolves, or the enemy is dying (`+0x1d2`) or `+0x17` is set; **no target -> done `+0x104` = 1** (so a switch that found no enemy opens its doors at once).
 - Done: object flag `+0xc` bit 0 cleared (the step stops).
 
-**Update `0x8238f288`**: state 0: once loaded (vt+0x50 == 0) -> 1, flag `+0xc` |= 1 (watch step on). State 1: when done: **send to every child** (`0x8238f3c0`): **mode 0 -> 0x209; mode 1 -> 0x20a byte 1; mode 2 -> 0x20a byte 0**; then, online and not yet sent: `+0x105` = 1 and relay a 0x209 to the other consoles (`0x82377978(obj, msg, 1)`) -> 2. State 2: `+0x16` = 1, `+0xe` = 0 (the gimmick base's dead flags, as setItem / Rock).
+**Update `0x8238f288`**: state 0: once the stage has started (vt+0x50 == 0, the gimmick base "stage not started" flag: gearobj.md "Stage start flag", 2026-12-05) -> 1, flag `+0xc` |= 1 (watch step on). State 1: when done: **send to every child** (`0x8238f3c0`): **mode 0 -> 0x209; mode 1 -> 0x20a byte 1; mode 2 -> 0x20a byte 0**; then, online and not yet sent: `+0x105` = 1 and relay a 0x209 to the other consoles (`0x82377978(obj, msg, 1)`) -> 2. State 2: `+0x16` = 1, `+0xe` = 0 (the gimmick base's dead flags, as setItem / Rock).
 - All placements are mode 1: **0x20a byte 1 = open request for each child bossDoor** (STAGES.md "bossDoor": req_closed = `+0x104` xor byte); no byte 0 ever follows, so the doors stay open.
 
 **Online receive (`0x8238f398`, vt+0x74)**: packet kind 1 while not done -> `+0x105` = 1, done = 1: the guest consoles open their doors when the host's relay arrives (they do not send it back).
@@ -49,7 +49,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 2. Spawn and data (built 2026-11-14): set.dat fields (type, p1..p3, pairs / links), Init, facing, mode filter (N / H / S), what each param value does
 - [x] 3. State machine (built 2026-11-14): every state, timings, speeds, triggers, messages sent and received (switch -> gate links)
 - [x] 4. Collision (RE done: none; nothing to build)
-- [x] 5. Interaction (built 2026-11-14): what activates it (stand, attack, kick, item, enemy, message), re-trigger and reset rules, N-player / co-op behaviour
+- [~] 5. Interaction (open: first-look handle, see roadmap M4/09) (built 2026-11-14): what activates it (stand, attack, kick, item, enemy, message), re-trigger and reset rules, N-player / co-op behaviour
 - [x] 6. Hit and break (RE done: nothing to hit; not breakable; nothing to build)
 - [x] 7. Effects (RE done: none)
 - [x] 8. Draw (RE done: invisible)

@@ -37,7 +37,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 2. Spawn and data: set.dat fields (type, p1..p3, pairs / links), Init, facing, mode filter (N / H / S), what each param value does (read 2026-11-08: p0 item, p1 first delay, p2 respawn; Survival sets only)
 - [x] 3. State machine: every state, timings, speeds, triggers, messages sent and received (switch -> gate links) (read 2026-11-08; online receive kind 6 read 2026-11-13; build pending (fix list 2-3))
 - [x] 4. Collision (RE done: none in the class; the pickup's box): solid / one-way / mover boxes, flags, room registration, what it blocks and for whom (players, enemies, shots)
-- [x] 5. Interaction (built: pickup touch = take, remote take online)
+- [~] 5. Interaction (open: type-6 path, see roadmap M4/09) (built: pickup touch = take, remote take online)
 - [x] 6. Hit and break (RE done: no region, not breakable): breakable yes / no (CLAUDE.md rule 9), HP, break states, drops, reaction to each attack type
 - [x] 7. Effects (RE done: none): every emitter / particle / palette effect with the exe values; each frees itself
 - [x] 8. Draw (RE done: invisible; the pickup draws): parts, pivots, z order, animation ids, both facings

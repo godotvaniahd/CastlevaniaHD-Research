@@ -50,7 +50,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 1. Routines table (built 2026-11-14): every vtable routine of the class and its child objects, each FAITHFUL / INFERRED / NOT BUILT with its Godot function
 - [x] 2. Spawn and data (built 2026-11-14): set.dat fields (type, p1..p3, pairs / links), Init, facing, mode filter (N / H / S), what each param value does
 - [x] 3. State machine (built 2026-11-14: static after load)
-- [x] 4. Collision (built 2026-11-14; quad corners = a +-2 px rectangle on the hand axis built 2026-11-16, fix 6): solid / one-way / mover boxes, flags, room registration, what it blocks and for whom (players, enemies, shots)
+- [~] 4. Collision (open: platform quad corner pairing, see roadmap M4/09) (built 2026-11-14; quad corners = a +-2 px rectangle on the hand axis built 2026-11-16, fix 6): solid / one-way / mover boxes, flags, room registration, what it blocks and for whom (players, enemies, shots)
 - [x] 5. Interaction (built 2026-11-14: none, time-driven)
 - [x] 6. Hit and break (RE done: no region, not breakable)
 - [x] 7. Effects (RE done: none)

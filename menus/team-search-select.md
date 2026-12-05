@@ -133,6 +133,6 @@ Pictures: `matching_l0` (464, 144), `custom1_r0` (`+0x1f0`) at (1168, 144). Lege
 
 ## Questions for main (Xbox LIVE features without a direct equivalent; not decided here)
 - **Q5** Page 4 (join an accepted Xbox invite / LIVE Party session): ours = Join by Code (6-character invite code, row hidden on Match Setup since 2026-11-28). Map page 4 to Join by Code, or leave unbuilt?
-- **Q6** Quick Match: the exe joins the kept result with the largest median ping under 500 ms, and shows "Unable to find any teams." when none is kept; ours (DECISIONS 2026-11-17) joins the server's best waiting team and otherwise **creates** a public team. Keep ours or switch to the exe notice?
+- **Q6** Quick Match: settled (DECISIONS 2026-11-17 and 2026-12-04): ours joins the server's best waiting team and otherwise creates a public team.
 - **Q7** A refused join (team full / started between search and join): the exe shows no message and waits for A (page 0xa) or leaves "Searching for teams..." up (pages 4 / 5); ours shows a reason text. Keep our text?
 - **Q8** Result-card data the server does not have: country flag (console country) and signal bars (QoS ping to the host). Draw no flag and no bars, or measure a ping through the server?

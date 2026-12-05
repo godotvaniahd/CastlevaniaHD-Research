@@ -16,7 +16,7 @@ Class index 6, create `0x823989c0`, vtable `0x821e68e8` (exe 0.0.2.4). Init `0x8
 - Static; no online slot. Each player's own Magnes / swing code queries the anchors.
 
 ## Godot
-Built: `GimmickMagnetHook` (`godot/gimmicks/gimmick_magnet_hook.gd`, group `magnet_hooks`; sprites in layer 2 = `DrawOrder.BG_OBJECT`, depth `[0x82922968]` unread; `room` = room of the object's (x, y), `points_in_room(r)` / `query(tree, r)`), read room-scoped by Shanoa's Magnes (`shanoa_magnes.gd`) and Julius (`julius_attack.gd`); tests `magnet_hook_test`, `shanoa_test`, `shanoa_char_test`, `julius_test`, `mirror_test`. Render: `tests/tools/magnet_hook_render.gd`.
+Built: `GimmickMagnetHook` (`godot/gimmicks/gimmick_magnet_hook.gd`, group `magnet_hooks`; sprites in layer 2 at depth `[0x82922968]` = 20524.287 = `DrawOrder.BG_OBJECT - 1` (just behind the candles); `room` = room of the object's (x, y), `points_in_room(r)` / `query(tree, r)`), read room-scoped by Shanoa's Magnes (`shanoa_magnes.gd`) and Julius (`julius_attack.gd`); tests `magnet_hook_test`, `shanoa_test`, `shanoa_char_test`, `julius_test`, `mirror_test`. Render: `tests/tools/magnet_hook_render.gd`.
 
 ## RE (Opus, 2026-11-14, checklist run 1)
 CONFIRMED from `re/xe_decompiled.c` (exe 0.0.2.4); the notes above checked.
@@ -25,8 +25,8 @@ CONFIRMED from `re/xe_decompiled.c` (exe 0.0.2.4); the notes above checked.
 |---|---|---|---|---|
 | +0x00 | dtor `0x82398a58` | free | node free | FAITHFUL |
 | +0x0c | Unload `0x82398c50` | frees the point list, base unload | - | FAITHFUL |
-| +0x10 | region slot `0x82398cd8` | in state 1, once: `0x82398ee8` registers one shape per point (class `0x821e1934`, kind word 2, centre = the point, lane constants 0.95 / 0.95 / 0 / 0 from `0x821f8ac8`) as a room object with flags **0x40000000**, all in the room of the **object's own (x, y)**; then flag `+0xc` bit 0 off | `points` (read directly by the users) | INFERRED (room scope, fix 2) |
-| +0x1c | Update `0x82398d20` | state 0: every OPD instance **layer 2**, depth `[0x82922968]` -> 1, flag `+0xc` bit 2 off | `build` | INFERRED (layer, fix 1) |
+| +0x10 | region slot `0x82398cd8` | in state 1, once: `0x82398ee8` registers one shape per point (class `0x821e1934`, kind word 2, centre = the point, lane constants 0.95 / 0.95 / 0 / 0 from `0x821f8ac8`) as a room object with flags **0x40000000**, all in the room of the **object's own (x, y)** (Init stores the placed (x, y) as two int16 at `+0xe8`, `0x82398ee8` looks the room up from them; re-read 2026-12-05); then flag `+0xc` bit 0 off | `room`, `points_in_room` / `nearest` | FAITHFUL (fix 2 built 2026-11-16) |
+| +0x1c | Update `0x82398d20` | state 0: every OPD instance **layer 2** (`+0x78`), depth `[0x82922968]` (`+0x60`), `+0xa4` = 0 -> 1, flag `+0xc` bit 2 off | `build` | FAITHFUL (fix 1 built; depth 20524.287 = z `BG_OBJECT - 1`) |
 | +0x24 | Draw `0x82398e00` | per point: p_com00 **anim 0x2f** at the point, no flip, play flag = vt+0x50 == 0 | `AnimatedSprite2D` per point | FAITHFUL |
 | +0x48 | Init `0x82398b60` | per (x, y) pair (count = param bytes / 8): one p_com00 OPD instance + the point as int16 | `add_to` | FAITHFUL |
 | other | base / stub | no message handler of its own, no hit reaction, no online slot | - | n/a |

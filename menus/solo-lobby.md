@@ -23,7 +23,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 
 ## Checklist
 - [x] 1. Page and class: ctor, vtable, body, all routines read (table above).
-- [x] 2. Layout: read (below); built 2026-11-22 (MN-solo-lobby-1: rows x 842.67, bottoms 297.33..439.33 + 534, left page centred 550.67; text bottom treated as the baseline; two-line title line step 35.47 INFERRED).
+- [x] 2. Layout: read (below); built 2026-11-22 (MN-solo-lobby-1: rows x 842.67, bottoms 297.33..439.33 + 534, left page centred 550.67; text bottom treated as the baseline; two-line title line step 35.47 INFERRED); page pictures read 2026-12-04 (`matching0` / `matching1` x 2 / `matching3`, Draw-prep below; Godot draws these four since 2026-12-04, MN-solo-lobby-6).
 - [x] 3. Texts and fonts: ids read; Select a Chapter hint fixed (MN-solo-lobby-2); glyph scales + tracking applied (every text at 38 px x scale).
 - [x] 4. Cursor and input: 5 rows, wrap 0..4, every row enabled; start row per previous page built (MN-solo-lobby-3; the 'input waits while the player cards are busy' rule is not built, our cards do not animate).
 - [~] 5. Transitions and timings: page graph read (below). Godot opens Select Character / Select a Chapter as modes of one frame and Grimoire / Shop as overlays (no book page turn; page-turn animation = shared frame, later batch); targets match.
@@ -31,7 +31,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 7. Data shown and source: difficulty = game state `+0xfc4` (0 Normal 0x100068 / 1 Hard 0x100067); chapter = game state `+0xfc3` (list index, clamped to the chapter count - 1), label = the chapter record's first field, title = record `+0xc` (chapter list `[0x8291d9c8]+0xcc`). Godot: `SaveData.sel_hard`, `sel_chapter`, `LevelRegistry.title_of` (same data).
 - [~] 8. Actions, popups and sub-pages: A targets read and built; our extra "This chapter is not available yet." popup on Start the Game is ours (only chapter 1 playable; remove when chapters 2..6 exist); trial popup out of scope.
 - [~] 9. Online, co-op, DLC and trial variants: solo page only (the online lobby is a different class, multiplayer-lobby.md); trial greys Change Characters / Select a Chapter / Shop and refuses them (out of scope).
-- [~] 10. Glyphs and help bar: legend "OK" / "Back" texts at (902.67 / 1062.67, 656.67), 25 px built; legend cells are real `ButtonPrompts` cells at text - (36, 24.67) INFERRED (2026-11-28, roadmap M3/14: Opus read of the cell position); the exe-read p_ui_select0 sprites of the lobby are separate.
+- [x] 10. Glyphs and help bar: legend "OK" / "Back" texts at (902.67 / 1062.67, 656.67), 25 px built; legend cells are real `ButtonPrompts` cells at text - (36, 24.67) = widgets 15 / 16 - (54, 37): **CONFIRMED 2026-12-04** (`0x8243d108`, "Draw-prep" below); the exe-read p_ui_select0 sprites of the lobby are separate.
 - [x] 11. Docs: this file, FACTS.md lines 2026-11-22.
 - [x] 12. Render + test: `solo_lobby_layout_test` (MN-solo-lobby-1..4, MN-solo-lobby-5) + `lobby_unlock_test` / `lobby_screen_test` green; no render image taken.
 
@@ -50,6 +50,12 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 | 16 | Back 0x100126 (legend B) | 1594, 985 | 1.0 | left | -100 | (1062.67, 656.67) |
 Colours: all black, red copies (255, 0, 0); trial: Change Characters / Select a Chapter / Shop copies grey (128, 128, 128). The line between Shop and Start the Game is page art (not a widget). Tracking px = v x 0.001 x 36 (1080p): -100 = -3.6, -50 = -1.8. Pen nib at (row x - 20, row y - 17) (`0x820f8cdc` 20, `0x821bd490` 17) = 720p (829.33, bottom - 11.33).
 
+### Draw-prep (`0x8243d108`, read from the listing 2026-12-04, CONFIRMED)
+Runs while the page is shown (`+0x54`; all 17 widgets follow that flag).
+- Page pictures (`0x823da0c8`, own size, top-left, f1 = 1.0 = draw order), book slots of shared-widgets.md §6: `matching0` (`+0x1cc`) at (464, 368); `matching1` (`+0x1d0`) at (464, 800) **and** at (1168, 208); `matching3` (`+0x1d8`) at (1168, 688). 720p: (309.33, 245.33), (309.33, 533.33), (778.67, 138.67), (778.67, 458.67). The `single_L0` / `single_R0` overlays Godot drew before MN-solo-lobby-6 are not drawn by this page (no book slot of that name in the slot table `0x821d03e8`, indices 0..80 checked); they look like full-page composites of the same pieces (`single_L0` = the `matching0` scroll at page y 224 + an ornament near page y 656, where the exe puts `matching1`), so the look barely changed with MN-solo-lobby-6.
+- Legend cells (`0x823da2d0`, `ranktex_0` slot `+0x1ac`, white, f1 = 1.1 draw order, own size): A (0, 32)-(48, 80) at widget 15 - (54, 37) = (1300, 948); B (48, 32)-(96, 80) at widget 16 - (54, 37) = (1540, 948) (source rects on the stack). 720p (866.67, 632) / (1026.67, 632), 32 x 32.
+- Then the pen draw (`0x823dcbc0`) and the red copies: widget 10 + k shown only for k == cursor (row map `0x821caa34`).
+
 ### Hints (`0x8243d740`)
 Change Characters 0x100206 "Select a character to play as."; **Select a Chapter 0x100207 "Select a chapter to play."**; Main Menu 0x100209 "Change equipment and game options."; Shop 0x1001a1 "Purchase weapons, armor, and items."; Start the Game 0x10020e "Begin playing the selected chapter.".
 
@@ -67,4 +73,5 @@ Change Characters 0x100206 "Select a character to play as."; **Select a Chapter 
 - **MN-solo-lobby-4 (Start the Game SE):** A on Start the Game plays menu kind 5 (`SE_SYS_OK1` only) instead of kind 4 (`MenuList.sfx`: add a per-row `confirm_se` or a lobby override). Test: SE log for row 4 = [SE_SYS_OK1].
 - **MN-solo-lobby-5 (test):** extend `lobby_unlock_test.gd` or the new layout test with MN-solo-lobby-1..4.
 
+- **MN-solo-lobby-6 (page pictures + legend note, 2026-12-04, for Sonnet, low priority):** in `solo_lobby.gd` LOBBY mode replace `_set_art(["single_L0", "single_R0"])` with the exe's four pictures (already in `assets/ui/menu/`): `matching0` top-left (309.33, 245.33), `matching1` at (309.33, 533.33) and again at (778.67, 138.67), `matching3` at (778.67, 458.67), each at its own size x 2/3, under the texts. Render before / after; the composites may already be pixel-equal (then the change only makes the source exe-true). Change the legend cell comment to CONFIRMED `0x8243d108` (positions already right). Test `solo_lobby_layout_test`: the four picture rects. **BUILT 2026-12-04 (Sonnet)**, `solo_lobby_layout_test`, render before / after looked at: the pictures sit a few px lower than the composites did and the divider is darker.
 - **Widget table switch-over (2026-12-04):** `SoloLobby` lobby mode reads `solo_lobby` (rows 5..9, left page 1..4, legend 15 / 16); the hand-typed constants are gone. Look unchanged (render compared).

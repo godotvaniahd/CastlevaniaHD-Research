@@ -27,7 +27,7 @@ CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` / `vmx128.mjs` listings (exe 0
 **Update `0x8239d2b8`** (state `+0xe4`, clock `+0xe8`, dt = f1):
 - **0**: vt+0x94 (load step); when vt+0x98 (loaded): vt+0x9c, Init slot vt+0x60 -> 1.
 - **1**: while vt+0x50 is set it waits; then vt+0xa0 (pose), **region on** (`+0x128` = 1, from now on always registered), vt+0x78 (armed), clock 0 -> 2.
-- **2 (armed, at the top)**: mode 1: clock += dt, **clock >= p1 -> trigger**; mode 2: **the local player** (`0x82372980`: first non-empty player slot, `0x8245cce8`) overlaps the rect -> trigger; mode 0: messages only. Trigger set -> vt+0x7c (fall start), clock 0, speed `+0x114` = 0 -> 3.
+- **2 (armed, at the top)**: mode 1: clock += dt, **clock >= p1 -> trigger**; mode 2: **the local player** (`0x82372980`: first non-empty player slot, `0x8245cce8`) has his body centre in the rect (edges inclusive, switch.md) -> trigger; mode 0: messages only. Trigger set -> vt+0x7c (fall start), clock 0, speed `+0x114` = 0 -> 3.
 - **3 (fall)**: **speed += 800 dt; drop += speed dt** (`0x821d64c4` = 800); drop > max: drop = max, vt+0x80 (first landing), clock 0, **speed = -speed x 0.5** (vt+0xa8) -> 4. vt+0xa0 every update.
 - **4 (bounce)**: speed += 800 dt, drop += speed dt; when speed > 0 and drop > max: vt+0x84 (second landing), drop = max, clock 0 -> 5.
 - **5 (on the floor)**: clock += dt; **1.5 s** (`0x821c67c8`) -> vt+0x88 (rise start), clock 0, speed 0 -> 6.
@@ -76,7 +76,7 @@ Same picture both facings (no flip).
 Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M4/09): each step read from the exe, none guessed; ticked only as far as it was read, name what is still unread after the step.
 
 - [x] 1. Routines table (built 2026-11-14): every vtable routine of the class and its child objects, each FAITHFUL / INFERRED / NOT BUILT with its Godot function
-- [x] 2. Spawn and data (built 2026-11-14): set.dat fields (type, p1..p3, pairs / links), Init, facing, mode filter (N / H / S), what each param value does
+- [~] 2. Spawn and data (open: snap surface height, see roadmap M4/09) (built 2026-11-14): set.dat fields (type, p1..p3, pairs / links), Init, facing, mode filter (N / H / S), what each param value does
 - [x] 3. State machine (built 2026-11-14): every state, timings, speeds, triggers, messages sent and received (switch -> gate links)
 - [x] 4. Collision (built 2026-11-14): solid / one-way / mover boxes, flags, room registration, what it blocks and for whom (players, enemies, shots)
 - [x] 5. Interaction (built 2026-11-14): what activates it (stand, attack, kick, item, enemy, message), re-trigger and reset rules, N-player / co-op behaviour

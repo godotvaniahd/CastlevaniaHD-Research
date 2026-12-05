@@ -12,7 +12,7 @@ Class index 27 (table order), vtable `0x821e74d0` (exe 0.0.2.4, texture string `
 - Update (state +0xe4, timer +0xe8): 0 wait for the texture; 1 idle: on request -> broadcast 0x20b to the sender, clear request, state 2, **flip +0xf8**, timer 0, sound 0xef; 2: timer += dt, f = timer / p2, at f >= 1 call finish-notify, state 3, f = 1, sound 0xee; y = y_closed + (y_open - y_closed) x (f, or 1 - f when +0xf8 == 0), linear, then collider rebuilt; 3: finish-notify again (0x20c is sent twice), state 1.
 - Chapter 1: first throw (switch current 0 -> 1, byte 1) lifts the shutter 96 px up over 1 s into y 1752; the next throw (byte 0) lowers it back to 1848 in 1 s.
 - Finish-notify `0x823a5d10`: message 0x20c (sender object from `vt+0x70`, the parent switch).
-- Collider (`0x823a5db0`, registered by `0x823a5450` as type 3 solid): corner pairs stored at 0x11c = (x, y+1), 0x124 = (x+15, y+h-33). Two more rectangles at 0x12c (top: x+4..x+12, y-8..y) and 0x144 (bottom: x+4..x+12, y+h-32..y+h-24) are registered every update with `0x823c4c40(0.5 s (`0x828f7e24`), shape, 0x30081, room 0, handle, 0, power 10)`: **neutral hurt boxes, 10 % of a player's max HP (percent), 0.5 s re-hit** at the grating's two ends (corrected 2026-11-13 from the same call in shutterH `0x823bc508` and the hammer spike quad; the earlier "effect anchors" reading was wrong). Not built in Godot yet (roadmap M4/09).
+- Collider (`0x823a5db0`, registered by `0x823a5450` as type 3 solid): corner pairs stored at 0x11c = (x, y+1), 0x124 = (x+15, y+h-33). Two more rectangles at 0x12c (top: x+4..x+12, y-8..y) and 0x144 (bottom: x+4..x+12, y+h-32..y+h-24) are registered every update with `0x823c4c40(0.5 s (`0x828f7e24`), shape, 0x30081, room 0, handle, 0, power 10)`: **neutral hurt boxes, 10 % of a player's max HP (percent), 0.5 s re-hit** at the grating's two ends (corrected 2026-11-13 from the same call in shutterH `0x823bc508` and the hammer spike quad; the earlier "effect anchors" reading was wrong). Re-read 2026-12-05 from `0x823a5db0` (constants `0x821c4528` 15, `0x821df930` 33, `0x821c070c` 4, `0x828f7e18` 12, `0x821bf808` 32, `0x828f7e1c` -8, `0x828f7e20` -24, re-hit `0x828f7e24` 0.5): top (x + 4, y - 8) .. (x + 12, y), bottom (x + 4, y + h - 32) .. (x + 12, y + h - 24), as built. 0x30081 has 0x20000 without bit 31 = strong hit (as rotateNeedle), built as `knock_strong`.
 - Draw: quad of the table strip, top at y - 16 (types 0..2, layer FRONT) or from y down (type 3, layer BG): "Checklist audit" below (read 2026-11-14).
 
 ## Player view (INFERRED; V to confirm)
@@ -28,9 +28,11 @@ Routines (vtable `0x821e74d0`, slot by slot) against `godot/gimmicks/gimmick_shu
 | +0x00 | dtor `0x823a51a0` | node free | FAITHFUL |
 | +0x08 | Load `0x823a53b8` (texture `shutter0.dds`) | `build` | FAITHFUL |
 | +0x0c | destroy `0x823a5418` | node free | FAITHFUL |
-| +0x10 | collider registration `0x823a5450` (solid box + the two end hurt boxes every update) | `rect` (solid) | INFERRED (hurt boxes NOT BUILT, fix 2) |
-| +0x1c | Update `0x823a55b0` (states 0..3, SE 0xef / 0xee, 0x20b / 0x20c) | `step`, signals | INFERRED (SE, fix 3) |
-| +0x24 | Draw `0x823a57d8` (below) | `Sprite2D` | INFERRED (fix 1) |
+| +0x10 | collider registration `0x823a5450` (solid box + the two end hurt boxes every update) | `rect` (solid), `EndBox` in `so.bones` | FAITHFUL (fix 2 built; boxes re-read 2026-12-05) |
+| +0x1c | Update `0x823a55b0` (states 0..3, SE 0xef / 0xee, 0x20b / 0x20c) | `step`, signals | FAITHFUL (fix 3 built) except the SE point (fix 5) |
+| +0x24 | Draw `0x823a57d8` (below) | `Sprite2D` / `_draw` | FAITHFUL (fix 1 built) |
+
+**SE point** (re-read 2026-12-05, CONFIRMED): both sounds are played at `shape->vt+0xc` of the solid box `+0x114` (vtable `0x821e10c0`, slot `0x823c66d8` = (min + max) x 0.5), i.e. the **centre of the collider** (x + 7.5, y + 1 + (h - 34) / 2) with the y of the last collider rebuild (0xef: the resting y before the move; 0xee: the previous frame's y, the final y is written right after).
 | +0x40 | message `0x823a5ce0` (0x20a byte != direction -> request) | `message` | FAITHFUL |
 | +0x48 | Init `0x823a5270` | `add_to` | FAITHFUL |
 | +0x74 | stub (no online slot; the parent lever's press is relayed) | - | FAITHFUL |
@@ -46,6 +48,9 @@ Routines (vtable `0x821e74d0`, slot by slot) against `godot/gimmicks/gimmick_shu
 3. SE 0xef at the start of each move, 0xee at the end.
 4. Tests: hurt boxes, SE, draw offset; render (`tests/tools/shutter_v_render.gd`): each type closed / open, the 00_01 type-3 pair.
 
+**Godot fix 5 (BUILT 2026-12-05, godot 922f146, shutter_test; Opus INFERRED reads 2026-12-05; Sonnet; `godot/godot/gimmicks/gimmick_shutter.gd` `step`)**:
+5. SE 0xef / 0xee are played at `Vector2(sx, y)` (top-left corner). Exe: at the collider centre `rect().get_center()` (taken before this frame's y update, so 0xee uses the last frame's box). Low (pan / distance only). Test: on a request the SE call gets x = sx + 7.5, y = y + 1 + (h - 34) / 2.
+
 ### Runtime depth (Opus, 2026-11-16)
 `[0x82923428]` = **20393.217** (static-init chain `0x827f57a8`; larger = nearer): in front of the characters in its layer (FRONT / BG per the type, as built). Also the guillotine's slot (20393.216).
 
@@ -60,7 +65,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 6. Hit and break (not breakable)
 - [x] 7. Effects (none)
 - [x] 8. Draw (FRONT from y - 16, type 3 BG strip read upward; depth 20393.216 from batch 1, quad x extent x .. x + 16 CONFIRMED 2026-11-16)
-- [x] 9. Sounds (0xef at the start, 0xee at the end of each move)
+- [x] 9. Sounds (SE at the collider centre, fix 5 built 2026-12-05) (0xef at the start, 0xee at the end of each move)
 - [x] 10. Save / persistence (nothing saved, no online slot)
 - [x] 11. Docs (this doc + FACTS line)
 - [x] 12. Render + test (`shutter_test`, `shutter_v_render.gd`)

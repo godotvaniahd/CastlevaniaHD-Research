@@ -17,7 +17,7 @@ CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` listings (exe 0.0.2.4).
 
 **Load `0x823bd3e0`**: shader `dchd_normalmap` -> `+0x144`; from `data/arc/viscera.arc`: `tex_viscera.dds` (colour, `+0x124`) and `tex_viscera_nrm.dds` (normal map, `+0x134`); one draw item with p3 x p4 x p5 x 4 vertices (`+0x148`); light colour `+0x154` = 1.0.
 
-**Update `0x823bd540`**: state 0: both textures loaded -> their samplers set to wrap, Init slot vt+0x60 -> 1. State 1: **scroll `+0x114` += 1 / p8 x dt** (wrapped to [0, 1)), **wobble phase `+0x11c` += its speed x dt** (wrapped), clock `+0x15c` += dt; a light direction (corrected 2026-11-16, Opus batch 5, listing `0x823bd5cc..0x823bd64c`; the old "0.16 (`0x821df94c`)" is not loaded here): with t = clock `+0x15c`, **a = (pi/6) cos(pi t / 2)** (= sin(t pi/2 + 3pi/2) x `[0x821df93c]` -pi/6) and **b = -(pi/6) sin^2(pi t / 2)** (= (0.5 - 0.5 sin(t x 2pi x 0.5 + pi/2)) x -pi/6, `[0x828f8270]` = 2 pi), `0x8228e288(a, b, 0)` rotates the constant (0, 0, 1, 1) (`0x821f8fb0`) and the result goes to `+0x14c..+0x158` (`+0x158` = 0): the same cone construction as cellController's sway, here with a 4 s x period and a 2 s y period (a tilt that never goes positive in y). Lane order of the rotated vector as cellController.md (INFERRED (cos a sin b, -sin a, cos a cos b)).
+**Update `0x823bd540`**: state 0: both textures loaded -> their samplers set to wrap, Init slot vt+0x60 -> 1. State 1: **scroll `+0x114` += 1 / p8 x dt** (wrapped to [0, 1)), **wobble phase `+0x11c` += its speed x dt** (wrapped), clock `+0x15c` += dt; a light direction (corrected 2026-11-16, Opus batch 5, listing `0x823bd5cc..0x823bd64c`; the old "0.16 (`0x821df94c`)" is not loaded here): with t = clock `+0x15c`, **a = (pi/6) cos(pi t / 2)** (= sin(t pi/2 + 3pi/2) x `[0x821df93c]` -pi/6) and **b = -(pi/6) sin^2(pi t / 2)** (= (0.5 - 0.5 sin(t x 2pi x 0.5 + pi/2)) x -pi/6, `[0x828f8270]` = 2 pi, CONFIRMED 2026-12-05: see pass 2), `0x8228e288(a, b, 0)` rotates the constant (0, 0, 1, 1) (`0x821f8fb0`) and the result goes to `+0x14c..+0x158` (`+0x158` = 0): the same cone construction as cellController's sway, here with a 4 s x period and a 2 s y period (a tilt that never goes positive in y). Lane order of the rotated vector as cellController.md (INFERRED (cos a sin b, -sin a, cos a cos b), strong since the 2026-12-05 re-read there: same routine `0x8228e288`, a = pitch, b = yaw; only the last VMX step is library-matched).
 
 **Draw `0x823bd910`**: the item's vertices are rebuilt every frame: p3 = 32 segments round x 24 rows along a tube centred on (x, y), radius modulated by sin waves of the segment angle and the wobble phase (`0x821c0710` = 1.2 offset, x `+0xfc` / rows), texture v = row / rows - scroll, u = segment / 32; vertex colours p6 / p7, light vector `+0x14c..`; shader `+0x144`; **layer 2, depth 5000** (`0x828f8284`, behind the room tiles' band) (`0x82472dc8(item, 2, 0)`).
 
@@ -25,12 +25,12 @@ CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` listings (exe 0.0.2.4).
 
 ### Open (roadmap M4/09)
 - Shader body of `dchd_normalmap`: Xbox 360 GPU microcode in `data/arc/shader.arc` (`data/shader/dchd_normalmap.gsp`, see cell.md "RE pass 3"), no disassembler in the toolchain: the Godot lighting (n . L) stays a stand-in (INFERRED). The light axis is read (2026-11-16, Update above): Sonnet fix 7.
-- (Mesh formula: read 2026-11-14, pass 2 below.) The runtime constants `[0x828f8270]` (taken as 2 pi) and the depth `[0x828f8284]` (5000 in pass 1) are BSS globals set by static initialisers, not recomputed.
+- (Mesh formula: read 2026-11-14, pass 2 below.) `[0x828f8270]` = **2 pi** and `[0x828f8284]` = **5000** are initialised data in the image (words `0x40c90fdb` / `0x459c4000`), not BSS. `xref.py` finds no writer of `0x828f8270`, only the two viscera reads (`0x823bd5f8`, `0x823bd9f0`). CONFIRMED 2026-12-05 (the old "BSS globals set by static initialisers" was wrong).
 
-**Godot fix 7 (BUILT 2026-11-16: `light_ab()` / `light_vec()` drive the shader `light_dir`; viscera_test)** (Sonnet; `gimmick_viscera.gd`; Opus batch 5 read): replace `LIGHT_AMP` 0.16 / `light_angle()` by the read light: a = (pi/6) cos(pi t / 2), b = -(pi/6) sin^2(pi t / 2) (t = the clock), `light_dir` = (cos a sin b, -sin a, cos a cos b) (lane order INFERRED as cellController); keep the n . L stand-in until the shader is decoded.
+**Godot fix 7 (BUILT 2026-11-16: `light_ab()` / `light_vec()` drive the shader `light_dir`; viscera_test)** (Sonnet; `gimmick_viscera.gd`; Opus batch 5 read): replace `LIGHT_AMP` 0.16 / `light_angle()` by the read light: a = (pi/6) cos(pi t / 2), b = -(pi/6) sin^2(pi t / 2) (t = the clock), `light_dir` = (cos a sin b, -sin a, cos a cos b) (lane order strong INFERRED as cellController, 2026-12-05); keep the n . L stand-in until the shader is decoded.
 
 ### RE pass 2 (Opus, 2026-11-14): tube mesh `0x823bd910`
-CONFIRMED from `re/xe_decompiled.c` (the x lanes are VMX and lost in the decompile: x = r cos theta by symmetry with the read y = r sin theta, INFERRED) unless tagged. N = p3 = 32 segments, R = p4 x p5 = 24 rows, step = (p2 - p1) / R = 49.96, phase = `+0x11c` (wobble), scroll = `+0x114`; `K` = `[0x828f8270]` taken as 2 pi (INFERRED, runtime global).
+CONFIRMED from `re/xe_decompiled.c` unless tagged. The x lanes were read from the listing on 2026-12-05: `0x823bdb88..0x823bdbb4` keeps f30 = sin(theta_a + pi/2) = cos theta_a, f29 = sin theta_a, f28 = cos theta_b and f27 = sin theta_b. `0x823bdd50..0x823bdd90` stores x = r cos theta and y = r sin theta per corner, so **x = r cos theta is CONFIRMED** (it was INFERRED by symmetry). N = p3 = 32 segments, R = p4 x p5 = 24 rows, step = (p2 - p1) / R = 49.96, phase = `+0x11c` (wobble), scroll = `+0x114`; `K` = `[0x828f8270]` = **2 pi** (initialised data, CONFIRMED 2026-12-05).
 - **It is a flat 2D "tunnel" disc, not a 3D tube**: rings of growing radius around (x, y), drawn in the layer plane.
 - **Edge angles**: segment i (0..N-1) spans edge angles theta_a = theta(i) .. theta_b = theta(i + 1) with **theta(k) = -k x 2 pi / N (mod 2 pi)** (theta(0) = 0, then (N - 1) 2 pi / N, ...: the mesh winds clockwise in y-up).
 - **Edge wave**: w(k) = **pi x cos(2 pi k / N + phase)** for k = 1..N-1; edges 0 and N both use w(1) (the exe computes the first value once with k = 1 and reuses it at the seam).
@@ -46,7 +46,7 @@ CONFIRMED from `re/xe_decompiled.c` (the x lanes are VMX and lost in the decompi
 
 ### Godot fix list (Sonnet; new `godot/gimmicks/gimmick_viscera.gd`, decoration)
 1. `StageObjects`: `viscera` -> params as above; textures from `viscera.arc` (colour + normal map; add to `rebuild_assets.mjs` if not extracted).
-2. A tube mesh (32 x 24) at (1952, 1152) drawn far back (layer 2 band, depth 5000), texture scrolling 0.1 /s, wobble 0.4488 rad/s, normal-map light swaying 0.16 rad.
+2. A tube mesh (32 x 24) at (1952, 1152) drawn far back (layer 2 band, depth 5000), texture scrolling 0.1 /s, wobble 0.4488 rad/s, normal-map light swaying 0.16 rad. **Fixed 2026-12-04:** `DrawOrder.layer_depth` clamped layer-2 depths below 10000 to just in front of `_bg.arc`, so the disc covered the bg picture; now it draws behind it (`STAGE_BG - 1`) and shows only through the bg hole, as in V's Xenia capture. **Also 2026-12-04:** the disc never redrew (no queue_redraw: it stood still while Xenia animates it); now redrawn every frame on a shared 33 x 25 vertex grid (UVs, colours, indices built once, scroll in the shader, cos(phase + w) expanded): 72 us per frame instead of 1.8 ms.
 3. Render only (no gameplay tests): one frame per second for 5 s.
 
 ## Gimmick checklist
@@ -59,7 +59,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 5. Interaction (RE done: none)
 - [x] 6. Hit and break (RE done: nothing to hit, not breakable)
 - [x] 7. Effects (RE done: none besides the draw)
-- [~] 8. Draw (lighting shader body = README M8 "Shader bodies") (built 2026-11-14: mesh formula 1:1, lighting shader INFERRED)
+- [~] 8. Draw (open: sway lane order / light: INFERRED, blocked on the shader body, see roadmap M4/09) (lighting shader body = README M8 "Shader bodies") (built 2026-11-14: mesh formula 1:1, lighting shader INFERRED)
 - [x] 9. Sounds (RE done: none)
 - [x] 10. Save / persistence (RE done: none)
 - [x] 11. Docs (this doc + FACTS line; open item on the roadmap)

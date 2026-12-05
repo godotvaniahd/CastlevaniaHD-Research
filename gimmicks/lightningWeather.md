@@ -7,7 +7,7 @@ Gimmick class `lightningWeather` of the exe object factory (`0x82377770`, class 
 - 00_08 index 31 at (0, 0), no params, **child of searchSwitch index 30** (box (1536, 724) 30 x 90, mode 0 = any player, co-op flag p3 = 1; [searchSwitch.md](searchSwitch.md)). The position is not used.
 
 ## Godot
-Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_lightning_weather.gd` (`GimmickLightningWeather`: states 0 / 1 / 2, step list with the four patterns + intro, cloud mover, rain loop, draw), registered in `stage_objects.gd` (`lightningWeather`, linked as the child of its searchSwitch: `triggered` -> `stop()`). Test `tests/gimmicks/lightning_weather_test.gd` (49 checks), render `tests/tools/lightning_weather_render.gd` (looked at: far picture + clouds, intro flash with the silhouette, bolt, after stop). Draw: a `CanvasLayer` at layer -9 (just above the StageLoader far layer -10) holds the clouds and the brightest step (screen = picture stretched to the viewport); the silhouette is a world sprite at (0, 0) at z 55 (above the effects band). **INFERRED, kept open:** the runtime depth globals (clouds / flash above the far picture, silhouette above everything in the world canvas; the exe has float depths in layers 0 / 5); stage flag 0x20 = `PlayerCamera.intro_state != 6`; stage flag 0x1000 "stage sound on" = always on; the rain loop is a positional player that follows the view centre (the exe loop is non-positional; `SePlayer` has no non-positional loop). The cloud's 0.1 / 0.2 / 0.3 px steps are applied per 1/60 s of dt (the exe has no dt). Not seen in play.
+Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_lightning_weather.gd` (`GimmickLightningWeather`: states 0 / 1 / 2, step list with the four patterns + intro, cloud mover, rain loop, draw), registered in `stage_objects.gd` (`lightningWeather`, linked as the child of its searchSwitch: `triggered` -> `stop()`). Test `tests/gimmicks/lightning_weather_test.gd` (49 checks), render `tests/tools/lightning_weather_render.gd` (looked at: far picture + clouds, intro flash with the silhouette, bolt, after stop). Draw: a `CanvasLayer` at layer -9 (just above the StageLoader far layer -10) holds the clouds and the brightest step (screen = picture stretched to the viewport); the silhouette is a world sprite at (0, 0) at z 55 (above the effects band). **Open:** (the runtime depth globals were INFERRED here; CONFIRMED later in this doc: clouds / flash above the far picture, silhouette above everything in layer 5); stage flag 0x20 = `PlayerCamera.intro_state != 6`; stage flag 0x1000 "stage sound on" = always on; the rain loop is a positional player that follows the view centre (the exe loop is non-positional; `SePlayer` has no non-positional loop). The cloud's 0.1 / 0.2 / 0.3 px steps are applied per 1/60 s of dt (the exe has no dt). Not seen in play.
 
 ## RE (Opus, 2026-11-14)
 CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` / `vmx128.mjs` listings (exe 0.0.2.4) unless tagged.
@@ -74,7 +74,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 
 - [x] 1. Routines table (built 2026-11-14)
 - [x] 2. Spawn and data (built 2026-11-14)
-- [x] 3. State machine (built 2026-11-14)
+- [~] 3. State machine (open: stage flags 0x20 / 0x1000 names, see roadmap M4/09) (built 2026-11-14)
 - [x] 4. Collision (built 2026-11-14)
 - [x] 5. Interaction (built 2026-11-14)
 - [x] 6. Hit and break (built 2026-11-14)

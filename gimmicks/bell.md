@@ -38,7 +38,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 
 - [x] 1. Routines table (2026-11-14: complete, "Checklist audit")
 - [x] 2. Spawn and data (no params: built)
-- [x] 3. State machine (idle / 0.8 s half-sine swing of 5 deg: built)
+- [~] 3. State machine (open: swing sign, see roadmap M4/09) (idle / 0.8 s half-sine swing of 5 deg: built)
 - [x] 4. Collision (3 static solid polygons: built)
 - [x] 5. Interaction (bell fixes built (SE 0x104, render)) (ring by 0x204 contacts: 0x204 senders read 2026-11-15, [STAGES.md](../STAGES.md) "Room-object contact 0x204": standing local players only, weight 1, FAITHFUL)
 - [x] 6. Hit and break (not breakable)

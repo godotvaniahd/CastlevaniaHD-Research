@@ -11,7 +11,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 4. Draw: built 2026-11-12 (one OPD-anim part: scale ramp, flip, colour fade, anim speed 2 in the fade, layer 5 = DrawOrder.FRONT; render looked at)
 - [x] 5. Boxes: built 2026-11-12 (20 x 20 box, states 4..9, power = the int Menace gives (int(0.75 x ATK)), re-hit 0; test)
 - [x] 6. Shots and child objects; breakable: built 2026-11-12: **breakable YES** (registered in the stage's enemy list through Menace's `register_child` hook: the player's attacks use `receive_hit`, test); no shots; children = the two death emitters (step 7)
-- [x] 7. Effects: built 2026-11-12 (fire burst 40 / 0.8 s, smoke burst 20 / 1.2 s, radius 20; smoke puff = MoldPart.smoke_puff + palette row 2 (the colour of row 2 not looked at); effects free themselves, test + render)
+- [~] 7. Effects(open: smoke puff palette row 2 in Godot unchecked, see roadmap M4/09) : built 2026-11-12 (fire burst 40 / 0.8 s, smoke burst 20 / 1.2 s, radius 20; smoke puff = MoldPart.smoke_puff + palette row 2 (the colour of row 2 not looked at); effects free themselves, test + render)
 - [x] 8. Hit and death: built 2026-11-12 (base hit handler, DEF 0, HP 1 / 20, OnDeath / Kill, Menace's death flag fade without bursts, reuse after the fade, freed with Menace; tests)
 - [x] 9. Sounds: built 2026-11-12 (SE 0x160 by Menace at launch, also when the bomb is busy; SE 0xab 19 times in the fade; test)
 - [x] 10. Docs: values tagged here and in FACTS.md; the code cites the exe addresses (2026-11-12)

@@ -52,13 +52,13 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 
 - [x] 1. Routines table (built 2026-11-14): every vtable routine of the class and its child objects, each FAITHFUL / INFERRED / NOT BUILT with its Godot function
 - [x] 2. Spawn and data (built 2026-11-14): set.dat fields (type, p1..p3, pairs / links), Init, facing, mode filter (N / H / S), what each param value does
-- [x] 3. State machine (built 2026-11-14): every state, timings, speeds, triggers, messages sent and received (switch -> gate links)
+- [~] 3. State machine (open: rising-side lift, see roadmap M4/09) (built 2026-11-14): every state, timings, speeds, triggers, messages sent and received (switch -> gate links)
 - [x] 4. Collision (built 2026-11-14): solid / one-way / mover boxes, flags, room registration, what it blocks and for whom (players, enemies, shots)
 - [x] 5. Interaction (built 2026-11-14; 0x204 sender read 2026-11-15: players only, FAITHFUL; fix 7 / 8 done 2026-11-15): what activates it (stand, attack, kick, item, enemy, message), re-trigger and reset rules, N-player / co-op behaviour
 - [x] 6. Hit and break (built 2026-11-14): breakable yes / no (CLAUDE.md rule 9), HP, break states, drops, reaction to each attack type
 - [x] 7. Effects (RE done: none; nothing to build)
 - [x] 8. Draw (built 2026-11-14)
-- [x] 9. Sounds (built; 0x116 / 0x117 by the contact word = DLL state, fix 7 done 2026-11-15)
+- [~] 9. Sounds (open: landing SE word source, see roadmap M4/09) (built; 0x116 / 0x117 by the contact word = DLL state, fix 7 done 2026-11-15)
 - [x] 10. Save / persistence (built 2026-11-14: none, no online slot)
 - [x] 11. Docs (this doc + FACTS line; open item on the roadmap)
 - [x] 12. Render + test (built 2026-11-14: test green, render looked at; not seen in play)

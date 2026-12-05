@@ -6,7 +6,7 @@ Gimmick class `piano` of the exe object factory (`0x82377770`, class table `0x82
 - 00_01 object 61 at (0, 0) (both sets), one param: **p0 = 0x000E0001 = the reward item** (packed {category 0xE, index 1} -> item id `0x821d4878[0xE]` + 1 = **0x1c9a (7322)**, same packing as treasureBox / setItem). Its keyboard is hard-coded at x 1840 (0x730), y 1552..1584.
 
 ## Godot
-Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_piano.gd` (solid white-key top + six one-way black key boxes, per-key press / release 0.05 s, note SE at (key x + 1840, 1584), last-8-notes melody check, reward item 7322 at (2162, 1400) + SE 0x174 once, `net_vars_applied` for guests), registered in `stage_objects.gd`; test `tests/gimmicks/piano_test.gd`, render `tests/tools/piano_render.gd`. **INFERRED (Open kept):** the draw lanes (white 64 wide from y 1552 with the top sinking 34 px, black 26 wide centred on the box from y 1547 with the top sinking 9 px, bottom fixed), the layer 2 band for depth `0x82923e68`, the black box y follows the sink, the player contact = standing on the surface row. Not seen in play.
+Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_piano.gd` (solid white-key top + six one-way black key boxes, per-key press / release 0.05 s, note SE at (key x + 1840, 1584), last-8-notes melody check, reward item 7322 at (2162, 1400) + SE 0x174 once, `net_vars_applied` for guests), registered in `stage_objects.gd`; test `tests/gimmicks/piano_test.gd`, render `tests/tools/piano_render.gd`. Draw lanes read and built 2026-11-16 (fix 6). **Wrong (read 2026-12-05):** the black key boxes sit at y 1547 + sink in Godot; the exe registers them once at **y 1505** (`int(1547 - 42)`, static): fix 7. The player contact = standing on the surface row (STAGES.md "Room-object contact 0x204"). Not seen in play.
 
 ## RE (Opus, 2026-11-13)
 CONFIRMED from `re/xe_decompiled.c`, `QF.py` (`0x823b88f0`) and `default.pe` tables (exe 0.0.2.4).
@@ -21,7 +21,7 @@ CONFIRMED from `re/xe_decompiled.c`, `QF.py` (`0x823b88f0`) and `default.pe` tab
 | x offset | 120 | 200 | 312 | 384 | 456 | 568 | -0.5 | 64 | 127.75 | 192 | 255.75 | 320 | 382.75 | 447 | 511.25 | 576 |
 (SE names `SE_GM_PIANO_<note>`.)
 
-**Collision (region slot `0x823b79f0`, once)**: a **solid** room object (kind 3) **(1840, 1552) .. (2480, 1568)** (`0x821f94e0` = 1840, `0x821f94d0` = 1552, + 640 x 16) = the white keys' top; and for each of the six black keys a **one-way** room object (kind 1) **(int(x off + 1830), int(1547 - depth term)) .. (+20, +16)** (`0x821dfe4c` = 1830, `0x821dfe48` = 1547); cell room of (0x730, 0x610).
+**Collision (region slot `0x823b79f0`, once)**: a **solid** room object (kind 3) **(1840, 1552) .. (2480, 1568)** (`0x821f94e0` = 1840, `0x821f94d0` = 1552, + 640 x 16) = the white keys' top; and for each of the six black keys a **one-way** room object (kind 1) **(int(x off + 1830), int(1547 - y base)) .. (+20, +16)** (`0x821dfe4c` = 1830, `0x821dfe48` = 1547) with y base = the key record's word 8 = **42** for black keys, so **y 1505 .. 1521** (corrected 2026-12-05, "Black-key boxes"); cell room of (0x730, 0x610).
 
 **Contacts -> keys (`0x823b86e8`, each update)**: every 0x204 contact (message handler: {sender, point, room-object id} queue `+0x344`) on a black key's room object marks that key; a contact on the solid base marks **white key 6 + (point x - 1840) / 64** (64 px columns). Each key keeps last frame's mark.
 **Key steps (`0x823b8480`)**: up (0) -> newly stood on -> pressing (1): depth = 1 - 20 t, at 0.05 s -> down (2) and **note** (`0x823b88f0`); down: left -> releasing (3): depth = 20 t, at 0.05 s -> up. So a note plays once per press (standing still does not repeat it).
@@ -37,10 +37,17 @@ Key record (9 words, from `+0xe8`; key k at `+0xe8 + 0x24 k`): word 6 = type (1 
 - **White key** (types != 1): x from **its own x offset to the next record's x offset** (key 15: x + 64), so adjacent keys touch with no gap and the widths follow the table: keys 6..15 = 64.5, 63.75, 64.25, 63.75, 64.25, 62.75, 64.25, 64.25, 64.75, 64.0 (x -0.5 .. 640). Texture u 0..64 (of 128), v 0..(64 - drop)/64 (top of the picture cropped as it sinks). Vertex y: bottom 0, top **64 - drop**, drop = (1 - depth) x **34**. World: y 1584 down to **1520 + drop**.
 - **Black key** (type 1): x = x offset **-13 .. +13** (26 wide, centred), texture u 64..90, v 18/64 .. 1 (bottom rows 18..64 = 46 px). Vertex y: bottom **42**, top **42 + 46 - drop**, drop = (1 - depth) x **9** (`0x821bd820`). World: y 1542 down to **1496 + drop**.
 - Colour white (0xffffffff x 4 per quad), layer 2, flags `|= 4 | 0x5c0`, depth `[0x82923e68]` = **20262.145** (runtime-global emulation as in [gearobj.md](gearobj.md) "Runtime depths"; larger = nearer; the fg tiles are at 15065.5, so the keys are in front of the tiles, behind the candles of 20524.3).
-- Alignment note (INFERRED, to look at in the render): the white picture spans 1520..1584 while the white collider top is y 1552 (the player stands in the middle of the picture, as on a 3/4-view keyboard); the black picture's bottom (1542) is 5 px above the black collider top (1547).
+- Alignment (exe values, 2026-12-05): the white picture spans 1520..1584 while the white collider top is y 1552 (the player stands 32 px below the picture top, as on a 3/4-view keyboard); the black picture spans 1496..1542 and its collider top is **1505** (9 px below the picture top = the full black sink), not 1547 (the old note read the box y wrong).
+
+### Black-key boxes (Opus, 2026-12-05; `ppcd.py` + `vmx128.mjs` listing `0x823b7b6c..0x823b7d48` (region slot `0x823b79f0`), Load `0x823b78b0`; CONFIRMED)
+- Load writes each key record (stride 0x24 from `+0xe8`): `+0x10` index, `+0x14` SE, `+0x18` type, `+0x1c` x offset, **`+0x20` y base = 42 when type == 1 else 0** (`addi -1; addic -1; subfe; and 0x2a`), `+0x24` depth 1.0.
+- The region slot loop (r31 = obj + 0xe4, 6 passes = keys 0..5, the type-1 "black" keys) loads `f13 = [r31 + 0x20]` = **x offset** and `lfsu f0, 0x24(r31)` = **y base (42)**, then `x0 = int(x + 1830)` (`0x821dfe4c`), **`y0 = int(1547 - 42) = 1505`** (`0x821dfe48`), `x1 = x0 + 20`, `y1 = y0 + 16` (vector adds of `0x821f8990` 20 and `0x821f89f0` 16), kind 1 (one-way) via `0x82372cf8`. The depth word is not read: the boxes **do not move** when a key sinks (only the picture sinks). After the loop the slot clears `+0xc` bit 0 (the request bit of the gate vt+0x54, as in the other gimmicks' one-shot collider registration).
+- So the six black keys are one-way platforms **47 px above the white keys' solid top** (1505 vs 1552): a player reaches them by jumping, not by walking across the white keys. Godot put them at 1547 + (1 - depth) x 9; built static at 1505 2026-12-05 (fix 7).
+
+**Godot fix 7 (BUILT 2026-12-05, godot 846fea6, `piano_test`; no render with a player on a black key; Sonnet; `gimmick_piano.gd`)**: black key box = `Rect2(int(XOFF[k] + 1830), 1505, 20, 16)` for keys 0..5, static (drop the `(1 - depth) x 9` term; `BLACK_Y` = 1547 - 42); update the header comment lines 7-8 (box y read, not INFERRED). Test: key 0 box = (1950, 1505, 20, 16) both idle and pressed; a player standing at feet y 1505 on it presses key 0 (C#3 0x1c2). Render the keyboard with a player on a black key.
 
 ### Open (roadmap M4/09)
-- Nothing unread in the draw. Left: look at the render for the 32 px picture-vs-collider offset (white) and 5 px (black) after fix 6.
+- Nothing unread in the draw or the colliders (black-key box y read 2026-12-05: fix 7).
 
 ### Godot fix list (Sonnet; new `godot/gimmicks/gimmick_piano.gd`)
 1. `StageObjects`: `piano` -> reward item from p0 (packing as setItem), keyboard at x 1840, y 1552.
@@ -56,7 +63,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 1. Routines table (built 2026-11-14): every vtable routine of the class and its child objects, each FAITHFUL / INFERRED / NOT BUILT with its Godot function
 - [x] 2. Spawn and data (built 2026-11-14)
 - [x] 3. State machine (built 2026-11-14)
-- [x] 4. Collision (built 2026-11-14)
+- [x] 4. Collision (built 2026-11-14; black-key box y corrected 2026-12-05 to a static 1505: fix 7 built, `piano_test`)
 - [x] 5. Interaction (built 2026-11-14: standing on a key presses it, melody puzzle)
 - [x] 6. Hit and break (RE done: no region, not breakable)
 - [x] 7. Effects (RE done: none)

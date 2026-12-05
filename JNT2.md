@@ -41,8 +41,8 @@ Then, back to back (offsets from 0x823cfcc0):
    - flags & 8 / & 0x10: toggle the sprite's horizontal / vertical flip.
    - prio: added to obj+0x3a and written to sprite+0x54 (draw priority, INFERRED; 0 in every Final Guard joint).
 2. **poses**, nPoses x (2 + nJoints x 4): `u8 anchor joint` (0xff none), `u8 anchorY`, then per joint `i16 angle` (0x10000 = 360 deg), `i8 len` (distance from the parent), `u8 frame override` (0xff = use the joint's frame).
-3. **pts8**, nPts8 x 8 and **pts4**, nPts4 x 4: attachment points on a joint (pts8: `u16 frame-ish`, ..., byte 5 = joint; pts4: `u16`, byte 3 = joint). Used by enemy code to get hit/spawn positions; fields not fully decoded (INFERRED), raw bytes exported.
-4. **draw**, nDraw x u8 joint index. Only listed joints are drawn. The draw loop walks the list from the end, each sprite 0.001 nearer than the previous, so `draw[0]` is on top (INFERRED from depth; matches the Final Guard render: shield in front of the body).
+3. **pts8**, nPts8 x 8 and **pts4**, nPts4 x 4: attachment points on a joint (pts8: bytes 0-1 `u16` angle offset, byte 2 distance, byte 3 plain width, byte 4 plain height, byte 5 = joint; the flips come from the joint table (flipX / flipY), not from the extent bytes (decoder 0x823cf090, CONFIRMED by PR #12; `JntPlayer.attachment_box`); pts4: `u16`, byte 3 = joint, INFERRED). Used by enemy code to get hit/spawn positions; raw bytes exported.
+4. **draw**, nDraw x u8 joint index. Only listed joints are drawn. The draw loop (0x823d01a0) walks the list from the end, each sprite 0.001 *less* deep than the previous, so depth falls toward `draw[0]`; the render queue sorts ascending (0x8261bc20) and draws forward (0x8261ae30), so **`draw[0]` is BEHIND, the last entry in front** (CONFIRMED 2026-12-05, corrects the earlier "draw[0] on top"; PR #12). Overlays the exe puts at "joint depth - 0.001" (demon wings, Final Guard afterimage, Dullahan head flame) sit behind every joint: Godot `JntPlayer.min_draw_z() - 1`.
 5. **anims**, nAnims x (`u8 nSteps`, nSteps x (`u8 pose`, `u8 dur`, `u8 flags`)). Animation k is found by skipping k lists (0x823d13f8).
 
 ## Playback (CONFIRMED unless noted)
@@ -61,5 +61,5 @@ Then, back to back (offsets from 0x823cfcc0):
 
 ## Gaps
 - Troop: the forearm + kukri (joint 24) is detached by the enemy code (`0x823cf568`) and thrown in anims 4 and 5 (enemies/troop.md); pts8 byte 6 = box type (1 attack, 2 body, 3 body + contact).
-- Header 0x20, 0x27; pts8/pts4 field meanings; anim step flag bits above bit 1; sprite prio.
+- Header 0x20, 0x27; pts4 field meanings; anim step flag bits above bit 1; sprite prio.
 - Which anim index the enemy code plays for which action (needs the per-enemy AI, ENEMY_AI.md).

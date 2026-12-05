@@ -14,7 +14,7 @@ Class index 17 (registration order, STAGES.md), vtable `0x821e6270` (class-name 
 
 Object position (+0xf0, +0xf4) = set.dat (x, y). Flame origin (+0xfc, +0x100) = position + 8 px along the direction.
 
-**Length scan** (p1 = 0, `0x8239031c`): start value = distance from the origin to the next 16 px grid line in the direction (up: y mod 16, down: 16 - y mod 16, left: x mod 16, right: 16 - x mod 16); then step the origin by 16 px along the direction, ask the room collision (`0x823c31d8`, INFERRED = solid-tile test) and add 16 until a solid tile is hit or the value reaches 0x200 (512). Stored; 0 -> 16. Segments = (length + 19) / 20.
+**Length scan** (p1 = 0, `0x8239031c`): start value = distance from the origin to the next 16 px grid line in the direction (up: y mod 16, down: 16 - y mod 16, left: x mod 16, right: 16 - x mod 16); then step the origin by 16 px along the direction, read the tile type there (`0x823c31d8`: the dynamic overlay byte if non-zero, else the low byte of the tile word; 3 outside the map) and add 16 until **any non-zero tile type** is hit (`clrlwi. r11, r3, 24` at `0x823903d4`: one-way, water, slope and half tiles stop it too, not only solid ones; no mover test) or the value reaches 0x200 (512) (CONFIRMED 2026-12-05). Stored; 0 -> 16. Segments = (length + 19) / 20.
 
 ## Modes (state machine at +0xe4, timer +0xe8)
 States: 0 load, 1 set up, 2 ready (one frame each), 3 ON, 4 OFF, 5 switching on, 6 switching off. `on` = +0x119, `want` = +0x15c (set by messages, starts = p3).
@@ -23,16 +23,16 @@ States: 0 load, 1 set up, 2 ready (one frame each), 3 ON, 4 OFF, 5 switching on,
 - Mode 2: ON lasts p4 s then OFF; OFF ends immediately when `want` differs from `on`.
 - Mode 3 (switch follows): when `want != on`, wait p4 (to switch off, state 6) or p5 (to switch on, state 5) seconds, then flip. Stages 00_01 (p4 = 0, p5 = 1.0 s) and one in 00_07.
 - Message `0x20a` (byte b, from a switch/footSwitch with p0 != 0): ignored in mode 0; v = (b != p3). Mode 1: v == 0 -> want = 0 (v != 0 ignored); mode 2: v != 0 -> want = 1; mode 3: want = v. Message `0x209` (toggle from a p0 == 0 switch): same with v = (want == 0).
-- A SE loop `SE_GM_HIBASIRA_FIRE` (0x114) starts at the origin while ON (and the object is ready); the loop is refreshed every 1 s. `SE_GM_HIBASIRA_WARNING` (0x115) is not played by this class.
+- A SE loop `SE_GM_HIBASIRA_FIRE` (0x114) starts at the origin while ON (and the object is ready); the loop is refreshed every 1 s. `SE_GM_HIBASIRA_WARNING` (0x115) is not played by this class. Read 2026-12-05 (particle update `0x82391448`, runs every frame from state 0 on): when `on` and vt+0x50 is false and no handle: play 0x114 at the origin (`0x82250ad8`), timer 0; with a handle the timer counts and every full 1 s `0x822d8700` re-sends the **position** of the playing handle (only while bit 12 of `[0x8291d9c8]+8` is set; the cue itself is looped in the bank, AUDIO.md flag `ff 0d`); `on` false or vt+0x50 true: stop (`0x82591ab8`) and clear the handle. Godot (start at state 3, re-post if the loop ended) sounds the same; the 3-frame later start is not worth a fix.
 
 ## Flame
-- Particles (16 B each): anim 0..3 (rand(0,4) = OPD anims fb0..fb3, INFERRED upper bound exclusive), flip bit, perpendicular jitter rand(-2,3) px, position `pos` along the direction, alpha (+8), scale (+0xc). Start positions i x 20 px, visible if ON and pos < length.
+- Particles (16 B each): anim 0..3 (rand(0,4) = OPD anims fb0..fb3; the integer rand `0x825c08c8(lo, hi)` = lo + r mod (hi - lo), upper bound exclusive, CONFIRMED 2026-12-05), flip bit (bit 4 of rand(0, 0x400)), perpendicular jitter rand(-2,3) = -2..2 px, position `pos` along the direction, alpha (+8), scale (+0xc). Start positions i x 20 px, visible if ON and pos < length.
 - Every frame `pos += 300 x dt`. At `pos >= length` the particle respawns at `pos - length` (new anim/flip/jitter) and is visible **only if ON**. So when the pillar switches off, the flame drains outward at 300 px/s starting from the base.
 - Ramps: pos >= length - 64: t = (pos - (length - 64)) / 64, alpha 1 - t, scale 1 - 0.9 t; pos < 25.6: alpha 0.2 + 0.8 pos / 25.6; else 1.
-- Draw: pedestal (OPD frame 0, 32x16, anim a004; INFERRED) at the object position; each visible particle's OPD frame (48x64, origin bottom centre) at origin + dir x pos + perp x jitter, alpha = value x 255, scale (+0xc).
+- Draw: pedestal = OPD **frame 0** (32x16) drawn as a still frame by `0x823d2648` (CONFIRMED; the OPD's fifth anim is the same one-step frame 0, which Godot plays) at the object position; each visible particle's OPD frame (48x64, origin bottom centre) at origin + dir x pos + perp x jitter, alpha = value x 255, scale (+0xc).
 
 ## Damage
-- Each frame while `ready` the class registers an attack (`0x823c4c40`, power 10, float 0.5 = victim re-hit time (`player_rehit`, built 2026-11-30), flags **0x30101**) with the polygon at +0x12c when `hi > lo`: `hi` (+0x124) = max over visible particles of pos + scale x 64, clamped to length; `lo` (+0x128) = 0 while ON, else the smallest visible particle pos; `lo` is raised to at least 10 px (`0x82103b00`). Polygon = box from lo to hi along the direction, half width 28 px (the vector builder multiplies the perpendicular by a splat of 28.0 at `0x821f9140`; the corner order was not traced, INFERRED a plain rectangle).
+- Each frame while `ready` the class registers an attack (`0x823c4c40`, power 10, float 0.5 = victim re-hit time (`player_rehit`, built 2026-11-30), flags **0x30101**) with the polygon at +0x12c when `hi > lo`: `hi` (+0x124) = max over visible particles of pos + scale x 64, clamped to length; `lo` (+0x128) = 0 while ON, else the smallest visible particle pos; `lo` is raised to at least 10 px (`0x82103b00`). **Shape (CONFIRMED 2026-12-05, listing `0x82390eb0` emulated lane by lane for all four directions)**: not a polygon but the host **box region** class (`+0x12c` vtable `0x821e10c0`, `+0x130` = 1, corners `+0x134` / `+0x13c`): corner A = origin + dir x hi - perp x 14, corner B = origin + dir x lo + perp x 14 (perp = (-dir.y, dir.x); the perpendicular is scaled by the 28.0 splat at `0x821f9140` and then **halved** by `0x82583368`, a 2D divide by the 2.0 splat `0x821f8940`). Example origin (100, 200), lo 10, hi 50: up A (86, 150) B (114, 190); down (114, 250) / (86, 210); left (50, 214) / (90, 186); right (150, 186) / (110, 214). The corners are unordered for three directions, but the pair test converts every box to centre + |half size| (`0x823c58c0` -> `0x825ff700` takes the absolute half extents) before the inclusive overlap `0x826005e8`, so the hurt area is the axis-aligned box lo..hi along the direction and **28 px wide (half width 14)**, not 56. (Corrects the earlier "half width 28".)
 - Flag bit 0x10000 = percent attack (COMBAT.md): a touch costs 10 % of max HP (same path as rotateNeedle with 0x30081; bit 0x100 vs 0x80 meaning unknown).
 
 ## Placed in chapter 1 and later
@@ -44,8 +44,9 @@ States: 0 load, 1 set up, 2 ready (one frame each), 3 ON, 4 OFF, 5 switching on,
 - Mode 0 is a pure function of stage time (same on every peer if the start frame matches); switched modes follow the switch message. Particle jitter/anim are random cosmetics. INFERRED.
 
 ## Gaps / V check
-- Godot (2026-11-14): the 0x114 loop is built (started when ON, re-posted every 1 s if the handle ended, stopped when OFF / freed); the base is in FRONT, the particles share one layer-3 band in index order (`DrawOrder.EFFECT_ORTHO`; the depth global `[0x829223f0]` is unread, so the band is INFERRED); the base is frame 0 rotated with the direction (read 2026-11-14); the scan probe uses `StageHit.solid`.
-- V: how far does the flame reach in 00_00 and is the 5 s / 2 s cycle right; contact damage 10 % and half width 28.
+- Godot (2026-11-14): the 0x114 loop is built (started when ON, re-posted every 1 s if the handle ended, stopped when OFF / freed); the base is in FRONT, the particles share one layer-3 band in index order (depth 20000, fix 5 built 2026-12-05); the base is frame 0 rotated with the direction (read 2026-11-14); the scan stops on any non-zero tile type (fix 6 built); the hurt box is 28 px wide (fix 4 built).
+- Depth global (CONFIRMED 2026-12-05): `[0x829223f0]` = `[0x82922370]` (static init `0x827ec948`), the chain `[0x828f7840]` 5000 + 5000 (`0x82922368` = 10000, `0x827ec480`) + 5000 (`0x8292236c` = 15000) + 5000 (`0x82922370` = **20000**, `0x827ec4c0`). So the base is layer 5 / depth 20000 and particle i layer 3 / depth 20000 + 65.536 i: in front of the players (15000), behind shots (24934.464).
+- V: how far does the flame reach in 00_00 and is the 5 s / 2 s cycle right; contact damage 10 %.
 
 ## Checklist audit (Opus, 2026-11-14, run 1)
 Routines (vtable `0x821e6270`, slot by slot) against `godot/gimmicks/gimmick_fire_pillar.gd` (test `tests/gimmicks/fire_pillar_test.gd`):
@@ -53,9 +54,9 @@ Routines (vtable `0x821e6270`, slot by slot) against `godot/gimmicks/gimmick_fir
 |---|---|---|---|
 | +0x00 | dtor `0x823900b8` | node free | FAITHFUL |
 | +0x0c | unload `0x82390438` | node free | FAITHFUL |
-| +0x10 | hit registration `0x823904d8` (0x30101 polygon, 10 %, 0.5 s) | damage polygon | FAITHFUL |
-| +0x1c | update `0x82390590` (states 0..6, modes, particles, SE loop) | `_physics_process` | INFERRED (SE loop, fix 2) |
-| +0x24 | draw `0x82390850` | sprites | INFERRED (layers, fix 1) |
+| +0x10 | hit registration `0x823904d8` (0x30101 box, 10 %, 0.5 s) | `hit_rects` | FAITHFUL (box half width 14, fix 4 built 2026-12-05) |
+| +0x1c | update `0x82390590` (states 0..6, modes, particles, SE loop) | `_physics_process` | FAITHFUL (SE loop read 2026-12-05) |
+| +0x24 | draw `0x82390850` | sprites | FAITHFUL (depth 20000 read, fix 5 built 2026-12-05) |
 | +0x40 | message `0x82390a28` (0x209 / 0x20a by mode) | `message` | FAITHFUL |
 | +0x48 | init `0x823901e8` (params, length scan) | `add_to` | FAITHFUL |
 | +0x74 | stub (no online slot) | - | FAITHFUL |
@@ -67,6 +68,11 @@ Routines (vtable `0x821e6270`, slot by slot) against `godot/gimmicks/gimmick_fir
 2. SE loop 0x114 `SE_GM_HIBASIRA_FIRE` at the origin while ON (refreshed every 1 s), stopped when OFF / freed.
 3. Render (`tests/tools/fire_pillar_render.gd`): each direction ON, switching OFF (drain), a mode-3 group.
 
+### Godot fix list (Sonnet; `godot/godot/gimmicks/gimmick_fire_pillar.gd`) - 2026-12-05, BUILT 2026-12-05 (`fire_pillar_test`, `fire_pillar_render`)
+4. **Hurt box width**: `HALF_W := 28.0` gives a 56 px wide box; the exe box is 28 px wide (perp x 28 / 2). Set `HALF_W := 14.0` (comment: `0x821f9140` 28 splat halved by `0x82583368`). Test (`fire_pillar_test.gd`): type 0 at origin (100, 200), lo 10, hi 50 -> `hit_rects()[0] == Rect2(86, 150, 28, 40)`; type 3 -> `Rect2(110, 186, 40, 28)`.
+5. **Particle z**: `Z_FLAME := DrawOrder.EFFECT_ORTHO`; exe layer 3, depth 20000 + 65.536 i -> `DrawOrder.layer_depth(3, 20000.0)` (WEAPON + 1: in front of players, behind shots), index order kept by tree order. Base stays FRONT (layer 5). Update the header comment (lines ~9-12, 24: depth global read). Test: particle z == `DrawOrder.layer_depth(3, 20000.0)`.
+6. **Length scan probe**: `setup_length` stops on `hit.solid(px, py)`; the exe stops on any non-zero tile type at the probe point and ignores movers: use `hit != null and (hit.tile_px(px, py) & 0xff) != 0`. Test: a probe column with a one-way tile (type 0x21) or water tile (0x08) in the path stops the scan there (length = tiles up to it).
+
 ## Gimmick checklist
 Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M4/09): each step read from the exe, none guessed; ticked only as far as it was read, name what is still unread after the step.
 
@@ -77,7 +83,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 5. Interaction (0x209 / 0x20a per mode: built)
 - [x] 6. Hit and break (not breakable)
 - [x] 7. Effects (flame particles with ramps and rotation: built)
-- [x] 8. Draw (base FRONT, particles in the layer-3 band by index; the layer-3 depth base `[0x829223f0]` unread, open)
+- [x] 8. Draw (base FRONT, particles in layer 3 by index; depth base `[0x829223f0]` = 20000 read 2026-12-05, particle band fix 5 built 2026-12-05)
 - [x] 9. Sounds (loop 0x114 while ON, refreshed every 1 s)
 - [x] 10. Save / persistence (nothing saved, no online slot)
 - [x] 11. Docs (this doc + FACTS line)

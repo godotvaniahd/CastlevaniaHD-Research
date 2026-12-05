@@ -12,12 +12,13 @@ Class `switch`, init `0x823a7b80`, vtable `0x821e7658` (exe 0.0.2.4; vtable = in
 Position: x = set.dat x (+0xec), y = snapFloor(x, y, 0x40) (+0xf0).
 
 ## Update (state +0xe4)
-- 0 setup -> 1; 1 waits for the sprite load (vt+0x50) -> 2 and sets the use flag.
+- 0 setup -> 1; 1 waits for the stage start (vt+0x50, the gimmick base "stage not started" flag: gearobj.md "Stage start flag", 2026-12-05) -> 2 and sets the use flag.
 - 2 idle: requested (+0xfc) != current (+0xea) -> (one-shot: clear use flag) sound **0xe6** (`SE_GM_SWITCH_KIRIKAE`), timer 0, state 3.
 - 3 throw: t += dt; at t*5 >= 1 (**0.2 s**) current = !current, send **0x20a (byte = current)** to every child, state 4. Lever angle +0xf8 = progress (reversed when it was on) x -pi/2 (`0x829236a8`, static init; draw rotation).
 - 4: **0.1 s** (t*10 >= 1) -> state 2.
 - Message 0x209: requested = !current; 0x20a: requested = byte != 0; only one request per frame (+0x110 sender, cleared at the end of each update).
 - vt+0x10: in state 2 with a use box and a player inside (`0x82372980`), posts message 0x106 with its handle (CONFIRMED 2026-11-10: the player handler `0x82460b38` -> `0x824617a8` builds the RT prompt object with text id 0xc0021 = text cat 12 idx 33 "Move lever" (0xc0023 = idx 35 "Open book" for 0x108 matches the table); the player's RT then sends 0x209). Built: `gimmick_lever.gd` `_update_prompt`, `lever_prompt_test`.
+- `0x82372980` (2026-12-04): takes the local player (`0x8245cce8`), his **body centre** (`0x82448730` = position + the middle of the body rect +0x980..+0x98c) and tests that point in the box with `0x825ffa78`, **all four edges inclusive**. So stage 00_00 lever 53 (box y 160..224) sees a player standing with the feet at y 225 (centre about 205); the earlier "feet - 1" test in Godot was wrong (fixed). Its 8 callers (lever, chest, fountain, elevator, warp mirror `0x823ae168`, ceiling `0x8239d138`, iron maiden `0x823942a8`, searchSwitch `0x823a4bd8`) all use this test in Godot (`LeverSwitch.centre_in` for the last four).
 
 ## Chapter 1 (stage00_00)
 - 50 (1120,1312) p0 1, p1 1 (one-shot) -> sluice; 53 (2448,224) -> elevator; 55 (1488,1152) -> drawBridge; all boxes 48 x 64.

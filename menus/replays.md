@@ -111,5 +111,5 @@ Detail panel and the row's chapter / name only for a used slot whose header has 
 - **MN-replays-2 (Results X, only after Q16):** Results "Save Film" (X) opens 0x2e (results.md MN-results), cut today.
 
 ## Questions for main (numbering continues Q11..Q15)
-- **Q16** Replays (0x2d..0x2f): needs the film recorder (inputs per frame, the replay start page 0x23, the replay flag `+0xfc8`) plus Xbox content storage. DECISIONS cuts Replays and Results "Save Film". Keep cut, or plan films as a later milestone (local files, no Gamer Card)?
+- **Q16** Replays (0x2d..0x2f): Answered 2026-12-04: stays cut (DECISIONS), with the Results "Save Film".
 - Gamer Card (X): same as Q12.

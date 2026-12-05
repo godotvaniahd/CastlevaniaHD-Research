@@ -166,6 +166,6 @@ The legend widgets follow the same visibility. Pens `p_pen2` at the black row - 
 
 ## Questions for main (Xbox LIVE features without a direct equivalent; not decided here; numbering continues batch 6's Q1..Q10)
 - **Q11** Invite to Team right page (0xe / 0xf): Xbox LIVE Party invite and Invite a Friend open console UIs. Ours: address / invite code (A copies). Keep ours, or add a friend-invite equivalent?
-- **Q12** Gamer Card mode (Back on the lobby cards, 16/146): opens the Xbox gamer card of the picked member. Ours: none. Skip, or show something of ours (name, character)?
-- **Q13** Voice: the cards draw a speaker icon while a member talks (Xbox voice chat). Ours: no voice. Skip?
+- **Q12** Gamer Card mode (Back on the lobby cards, 16/146): Answered 2026-12-04: Xbox LIVE service, not built (DECISIONS).
+- **Q13** Voice (speaker icon on the cards): Answered 2026-12-04: Xbox voice chat, not built (DECISIONS).
 - Rich presence on these pages (`0x82224210(7, 0)` / `(6, 0)` / `(3, 0)`): same decision as Q2.

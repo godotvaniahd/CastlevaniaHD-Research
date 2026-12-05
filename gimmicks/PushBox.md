@@ -64,11 +64,11 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 2. Spawn and data (built 2026-11-14): set.dat fields (type, p1..p3, pairs / links), Init, facing, mode filter (N / H / S), what each param value does
 - [x] 3. State machine (built 2026-11-14): every state, timings, speeds, triggers, messages sent and received (switch -> gate links)
 - [x] 4. Collision (built 2026-11-14): solid / one-way / mover boxes, flags, room registration, what it blocks and for whom (players, enemies, shots)
-- [x] 5. Interaction (host relay 0x216 built 2026-12-03; built 2026-11-14 otherwise, see Godot note / Open): what activates it (stand, attack, kick, item, enemy, message), re-trigger and reset rules, N-player / co-op behaviour
+- [~] 5. Interaction (open: stand-on 0x204 senders, see roadmap M4/09) (host relay 0x216 built 2026-12-03; built 2026-11-14 otherwise, see Godot note / Open): what activates it (stand, attack, kick, item, enemy, message), re-trigger and reset rules, N-player / co-op behaviour
 - [x] 6. Hit and break (built 2026-11-14): breakable yes / no (CLAUDE.md rule 9), HP, break states, drops, reaction to each attack type
 - [x] 7. Effects (RE done: none)
 - [x] 8. Draw (built 2026-11-14)
 - [x] 9. Sounds (RE done: none)
 - [x] 10. Save / persistence (host relay 0x216 built 2026-12-03: the host relays its integer position on every change, guests follow and re-probe the floor, `gimmick_relay_test`; the packet's accumulated velocity is not sent, layout INFERRED, M5/30)
 - [x] 11. Docs (this doc + FACTS line; open item on the roadmap)
-- [x] 12. Render + test (built 2026-11-14: test green, render looked at; not seen in play)
+- [~] 12. Render + test (open: gimmick_relay_test PushBox FAIL, see roadmap M4/09) (built 2026-11-14: test green, render looked at; not seen in play)

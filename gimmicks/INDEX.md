@@ -7,8 +7,8 @@ Placement = `objects[].name` of `assets/json/stage/stage*_set*.json` and `surviv
 |---|---|---|---|---|---|---|
 | furiko | 0x8239fc00 | N: 00_00, 00_07; H: 00_00, 00_07; S: hard, normal | 9 / 9 / 10 | [furiko.md](furiko.md) | built | 10/12 |
 | guillotine | 0x823a07e8 | N: 00_04, 00_07, 00_09; H: 00_04, 00_07, 00_09; S: - | 19 / 24 / 0 | [guillotine.md](guillotine.md) | built | 12/12 |
-| gearobj | 0x82392d70 | N: 00_00, 00_07; H: 00_00, 00_07; S: hard, normal | 39 / 39 / 70 | [gearobj.md](gearobj.md) | built | 12/12 |
-| gear0 | 0x823930c8 | N: 00_00, 00_07; H: 00_00, 00_07; S: hard, normal | 16 / 16 / 2 | [gearobj.md](gearobj.md) (shared) | built | 12/12 |
+| gearobj | 0x82392d70 | N: 00_00, 00_07; H: 00_00, 00_07; S: hard, normal | 39 / 39 / 70 | [gearobj.md](gearobj.md) | built | 11/12 (+1 partial) |
+| gear0 | 0x823930c8 | N: 00_00, 00_07; H: 00_00, 00_07; S: hard, normal | 16 / 16 / 2 | [gearobj.md](gearobj.md) (shared) | built | 11/12 (+1 partial) |
 | bell | 0x8237f918 | N: 00_00; H: 00_00; S: hard, normal | 3 / 3 / 6 | [bell.md](bell.md) | built | 12/12 |
 | balance | 0x8237d5c8 | N: 00_00, 00_01; H: 00_00, 00_01; S: hard, normal | 2 / 2 / 2 | [balance.md](balance.md) | built | 12/12 |
 | magnetHook | 0x823989c0 | N: 00_00, 00_01, 00_02, 00_04, 00_05, 00_07, 00_09, 00_10, 00_11; H: 00_00, 00_01, 00_02, 00_04, 00_05, 00_07, 00_09, 00_10, 00_11; S: hard, normal | 38 / 38 / 4 | [magnetHook.md](magnetHook.md) | built | 12/12 |

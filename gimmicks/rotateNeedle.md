@@ -15,7 +15,7 @@ Class index 33, create `0x823a3948`, vtable `0x821e7320` (exe 0.0.2.4). Init `0x
 - No sound, no messages, no solid collision.
 
 ## Co-op
-- Deterministic rotation from stage time (INFERRED).
+- No sync: vt+0x74 is a stub and update `0x823a3db8` state 2 adds rate x the local frame dt to the angle `+0xf4` (wrapped with floor(a / 2 pi)), starting when the OPD is loaded and vt+0x50 clears. Each console turns its own copy from its own stage start; they agree only as far as the stage timers agree (CONFIRMED 2026-12-05; Godot does the same).
 - V: confirm contact damage (code value 10) and knockback.
 
 ## Checklist audit (Opus, 2026-11-14, run 1)
@@ -26,8 +26,10 @@ Routines (vtable `0x821e7320`, slot by slot) against `godot/gimmicks/gimmick_rot
 | +0x08 | load `0x823a3c88` | `build` | FAITHFUL |
 | +0x0c | unload `0x823a3c98` | node free | FAITHFUL |
 | +0x10 | hit registration `0x823a3cd0` (arm polygons, 0x30081, 10 %, 0.5 s) | `hits_rect` / `stage.bones` | FAITHFUL |
-| +0x1c | update `0x823a3db8`: state 0 load, OPD **layer 5 (FRONT)**, geometry, region slot on; 1 wait; 2 angle += rate x dt (rate 0: frozen) + geometry | `_physics_process` | INFERRED (layer, fix 1) |
-| +0x24 | draw `0x823a3ed8`: per slot i the slot's frame at the hub, rotation start + i x 2 pi / n (wrapped), depth `+0x10c` + i x 65.536 x 0.02 (`0x828f7d38` x `0x821c2cb4`) | sprites | INFERRED (layer / depth order, fix 1) |
+| +0x1c | update `0x823a3db8`: state 0 load, OPD **layer 5 (FRONT)**, geometry, region slot on; 1 wait; 2 angle += rate x dt (rate 0: frozen) + geometry | `_physics_process` | FAITHFUL (layer 5 = OPD `+0x78` in state 0, re-read 2026-12-05; fix 1 built) |
+| +0x24 | draw `0x823a3ed8`: per slot i the slot's frame at the hub, rotation start + i x 2 pi / n (wrapped), depth `+0x10c` + i x 65.536 x 0.02 (`0x828f7d38` x `0x821c2cb4`) | sprites | FAITHFUL (fix 1 built; base depth below) |
+
+**Base depth `+0x10c`** (Init `0x823a3af0`, CONFIRMED 2026-12-05): `[0x82923244]` + (object id `+4` mod 10) x 65.536 x 0.1 (`0x821037d8`). `[0x82923244]` = **20065.536** (static-init store `0x827f4718` = 65.536 + `[0x829231dc]` 20000; whole chain emulated again from `0x827d0000..0x827f8000`, it reproduces every depth value quoted in the other gimmick docs). So an arm draws at 20065.536 + 6.5536 x (id mod 10) + 1.31072 x slot in layer 5: in FRONT, just in front of a FRONT attackBreakWall (20000). Godot keeps the arms in `DrawOrder.FRONT` with the slots in tree order; the per-object id step only orders two needles against each other (they never overlap in the data). No fix.
 | +0x48 | init `0x823a3af0` | `add_to` | FAITHFUL |
 | +0x74 | stub (no online slot) | - | FAITHFUL |
 - Not breakable; no solid; no SE; no messages; no effects; nothing saved (deterministic from the stage start).

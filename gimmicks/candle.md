@@ -9,7 +9,7 @@ Gimmick class `candle` of the exe object factory (`0x82377770`, class table `0x8
 - Totals: 264 normal / 264 Hard / 0 Survival. Normal and Hard sets place the same candles (no mode filter in the class).
 
 ## Godot
-Built: `StageObjects._add_candle` + inner class `StageObjects.Candle` (`godot/stage/stage_objects.gd`), drop `StageObjects._drop` + `Pickup.roll` (`godot/items/pickup.gd`), online through `hit_candle` / `apply_world` (world events, M5/29). **Fix list 1-8 applied 2026-11-14 (Sonnet)**: variant clamp, still frames + mirror, static hit rect list (`hurt_rects()`, `HitCheck.rects_of`), drop point, roll flag bit 0, power-0 hit, glow phase / order, real break pieces (`RockPieces.burst_parts`, one piece per part of frame b3; the baked OPD json needs the `parts` field: re-run `opd2godot.mjs` on old bakes) and the puff (`Candle.puff`). Tests: `tests/gimmicks/candle_test.gd` (26), `tests/stage/candle_glow_test.gd`, `tests/stage/candle_default_sprite_test.gd`, `tests/items/pickup_drop_test.gd`, `tests/characters/spell_candle_test.gd`. Render: `tests/tools/candle_render.gd` (all 51 records standing, then broken). INFERRED left: the burst vector direction (Open), the mirror axis (the origin), fix 9.
+Built: `StageObjects._add_candle` + inner class `StageObjects.Candle` (`godot/stage/stage_objects.gd`), drop `StageObjects._drop` + `Pickup.roll` (`godot/items/pickup.gd`), online through `hit_candle` / `apply_world` (world events, M5/29). **Fix list 1-8 applied 2026-11-14 (Sonnet)**: variant clamp, still frames + mirror, static hit rect list (`hurt_rects()`, `HitCheck.rects_of`), drop point, roll flag bit 0, power-0 hit, glow phase / order, real break pieces (`RockPieces.burst_parts`, one piece per part of frame b3; the baked OPD json needs the `parts` field: re-run `opd2godot.mjs` on old bakes) and the puff (`Candle.puff`). Tests: `tests/gimmicks/candle_test.gd` (26), `tests/stage/candle_glow_test.gd`, `tests/stage/candle_default_sprite_test.gd`, `tests/items/pickup_drop_test.gd`, `tests/characters/spell_candle_test.gd`. Render: `tests/tools/candle_render.gd` (all 51 records standing, then broken). INFERRED left: the mirror axis (the origin), fix 9 (the burst vector direction was read 2026-11-16: candle - attacker, CONFIRMED; only the role of the two query records stays INFERRED).
 
 ## RE (Opus, 2026-11-14)
 CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` listings (exe 0.0.2.4) unless tagged.
@@ -101,13 +101,13 @@ Break SE by b7 (0x108 `SE_GM_SHOKUDAI_HAKAI` / 0x19e `_WOOD` / 0x19d `_GLASS` / 
 Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M4/09): each step read from the exe, none guessed; ticked only as far as it was read, name what is still unread after the step.
 
 - [x] 1. Routines table (2026-11-14: complete, statuses above; NOT BUILT / INFERRED rows = fix list)
-- [x] 2. Spawn and data (variant clamp 2026-11-14; shared snap helpers built 2026-11-16 = fix 7-9: 4 probes + floor probe `0x823c2d80` / ceiling probe `0x823c29c8`; `snap_helpers_test`; stage diff: 5 candles of 00_05 move (4 x +8, 1 x -16), no candle elsewhere)
-- [x] 3. State machine (2026-11-14: states 2 / 3 / 4 built: SE, pieces or puff, free; glow phase)
+- [~] 2. Spawn and data (open: record roles, see roadmap M4/09) (variant clamp 2026-11-14; shared snap helpers built 2026-11-16 = fix 7-9: 4 probes + floor probe `0x823c2d80` / ceiling probe `0x823c29c8`; `snap_helpers_test`; stage diff: 5 candles of 00_05 move (4 x +8, 1 x -16), no candle elsewhere)
+- [~] 3. State machine (open: ceil mover branch, see roadmap M4/09) (2026-11-14: states 2 / 3 / 4 built: SE, pieces or puff, free; glow phase)
 - [x] 4. Collision (2026-11-14: the static rect list of 0x82382268 built once, one / several / no box, b4 bits, mirror)
 - [x] 5. Interaction (2026-11-14: any power breaks, power 0 included)
 - [x] 6. Hit and break (2026-11-14: drop point, roll flag bit 0 = rings + 4)
 - [x] 7. Effects (built 2026-11-14: pieces per part of frame b3 + puff; fallback burst vector re-read 2026-11-16 in 0x82381638 state 1: first query record = attacker (owner handle +0x10, push vector +0x20), vector = centre(second) - centre(first) = candle - attacker; role of the second record INFERRED from the field use, Godot already matches)
-- [x] 8. Draw (2026-11-14: still frames, mirror about the origin (INFERRED axis), glow in front with the exe start phase)
+- [~] 8. Draw (open: mirror axis, see roadmap M4/09) (2026-11-14: still frames, mirror about the origin (INFERRED axis), glow in front with the exe start phase)
 - [x] 9. Sounds (break SE by b7: built, `candle_glow_test`)
 - [x] 10. Save / persistence (no respawn; 0x20f break sync + per-console drop: built as world events)
 - [x] 11. Docs (this doc + FACTS lines; open items in roadmap M4/09)

@@ -146,6 +146,6 @@ Chapter number = first u32 of the stage-list record (`0x82592710(save +3)`); `& 
 - **MN-leaderboards-3 (pause menu row):** the pause menu keeps its Leaderboards row in the exe (pause.md); ours follows DECISIONS. No change unless Q14.
 
 ## Questions for main (numbering continues Q11..Q13)
-- **Q14** Leaderboards (0x30..0x33): Xbox LIVE boards (Friends / My Score / Overall views, 7 board kinds per mode, monthly / weekly boards, banned-player list). DECISIONS cuts them; page 0x25 uploads nothing in ours (Q9). Keep cut, or build our own boards on the game server?
+- **Q14** Leaderboards (0x30..0x33): Answered 2026-12-04: stays cut (DECISIONS); page 0x25 uploads nothing in ours.
 - **Q15** Get Film (0x33 A, Single Player top 10): downloads another player's film and plays it on page 0x2f. Depends on Q14 and the Replays decision (replays.md).
 - Gamer Card (0x33 X): same as Q12.

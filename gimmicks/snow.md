@@ -57,7 +57,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 5. Interaction (RE done: none)
 - [x] 6. Hit and break (RE done: nothing to hit, not breakable)
 - [x] 7. Effects (flake step / fade / drift built from the listing; drift sign INFERRED)
-- [x] 8. Draw (1 x 1 squares, alpha <= 0.7; colour white INFERRED)
+- [~] 8. Draw (open: drift sign, see roadmap M4/09) (1 x 1 squares, alpha <= 0.7; colour white INFERRED)
 - [x] 9. Sounds (RE done: none)
 - [x] 10. Save / persistence (RE done: none)
 - [x] 11. Docs (this doc + FACTS line; open items on the roadmap)

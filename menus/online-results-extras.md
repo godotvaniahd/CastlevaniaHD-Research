@@ -6,8 +6,8 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 | Page id(s) | 0x24 chapter page (after Loading), 0x25 stage-end riffle with the leaderboard / film upload and the online wait |
 | Ctor / vtable (exe) | 0x24: `0x82421e78` / `0x821e8ec8`; 0x25: `0x8241f778` / `0x821e8ea8` |
 | Caller | 0x24: the Loading page 0x22 / 0x23 riffle's next page ([loading.md](loading.md)); 0x25: the session task `0x8247ee40` case 5 sets the book start page 0x25 ([results.md](results.md)) |
-| Godot today | none: Loading goes straight to the stage; the stage end goes straight to Results |
-| Test | none |
+| Godot today | `ChapterPage` (scene `chapter`), the riffle page `StageSession._open_stage_end_page`, online wait `net/stage_end_wait.gd` (`StageEndWait`) |
+| Test | `tests/ui/chapter_page_test.gd`, `tests/net/stage_end_wait_test.gd` |
 | M3 task file | M3/14 |
 | Built from guesswork | nothing built |
 
@@ -39,30 +39,30 @@ ids `0x821cc820`, style `0x821cc82c`, align `0x821cc838`, tracking `0x821cc844` 
 | 2 | chapter title (record `+0xc`); y + 20 with 2 lines | (826, 645) | 1.2 x 1.4 | table |
 
 ## Checklist
-- [x] 1. Page and class: 0x24 = `ChapterPage` (2.0 s then the stage, scene `chapter` after Loading); 0x25 = the riffle page between the stage and Results (`StageSession._open_stage_end_page`); online wait / upload stubbed (Q9, Q10).
+- [x] 1. Page and class: 0x24 = `ChapterPage` (2.0 s then the stage, scene `chapter` after Loading); 0x25 = the riffle page between the stage and Results (`StageSession._open_stage_end_page`); online wait built 2026-12-04; upload cut (DECISIONS).
 - [x] 2. Layout: 0x24 pictures, map, marker and the widget table (`chapter_page.json`) built; two-line title pitch INFERRED.
-- [x] 3. Texts and fonts: 0x24 three black widgets, "%s has left the team." box; upload notices not built (Q9).
+- [x] 3. Texts and fonts: 0x24 three black widgets, "%s has left the team." box; upload notices not built (cut, DECISIONS).
 - [~] 4. Cursor and input: none on either page (0x24 timer only; 0x25 popups have no buttons, type 0 / 4). Not built.
-- [x] 5. Transitions and timings: 0x24 2.0 s then the stage; member-left notice 1.5 s each; 0x25 riffle >= 0.75 s then Results. Not built: sign-in note 1.0 s, state 8 / 9 hold, 500 ms status, 30 s drop (Q9, Q10).
+- [x] 5. Transitions and timings: 0x24 2.0 s then the stage; member-left notice 1.5 s each; 0x25 riffle >= 0.75 s then Results, online status every 500 ms and the 30 s drop. Not built (upload only): sign-in note 1.0 s, state 8 / 9 hold.
 - [~] 6. Sounds: 0x24 none; 0x25 the riffle (SE kind 6 per leaf, riffle base). Not built.
 - [~] 7. Data shown and source: 0x24 difficulty `+0xfc4`, chapter `+0xfc3`, chapter record title / map / marker; 0x25 score = Results Total. Not built.
-- [~] 8. Actions, popups and sub-pages: 0x25 popups and states above. Leaderboards / films cut (DECISIONS); Q9.
-- [~] 9. Online, co-op, DLC and trial variants: online wait and drop (Q10); trial: no upload. Not built.
+- [~] 8. Actions, popups and sub-pages: 0x25 upload states and popups above not built (leaderboards / films cut, DECISIONS 2026-12-04).
+- [x] 9. Online, co-op, DLC and trial variants: online wait and drop built 2026-12-04 (`StageEndWait`, `stage_end_wait_test`); trial: no upload (no trial build). The 0x25 lobby popup draw (`+0x24`) is not drawn.
 - [~] 10. Glyphs and help bar: none on either page.
 - [x] 11. Docs: this file, FACTS.md lines 2026-12-03, PAGE_INVENTORY 0x24 / 0x25.
-- [x] 12. Render + test: `tests/ui/chapter_page_test.gd`; render `tests/tools/online_pages_render.gd` (`online_06_chapter_page.png`).
+- [x] 12. Render + test: `tests/ui/chapter_page_test.gd`, `tests/net/stage_end_wait_test.gd`; render `tests/tools/online_pages_render.gd` (`online_06_chapter_page.png`).
 
 ## Fix list (for Sonnet)
 - **MN-online-results-extras-1 (0x24 page):** after Loading (solo and online) show the chapter page for **2.0 s**, then close the book and start the stage: book pictures map2_l (464, 144) / map2_r (1168, 144), the chapter map at (1264, 400) and the boss marker at (1264 + marker x, 400 + marker y), the same draw code as Select a Chapter (reuse its map / boss_icon parts); widgets from the table above (difficulty, "Chapter N", title +20 px y with 2 lines), black. Test: page shows 2.0 s, texts and positions, then the stage request.
 - **MN-online-results-extras-2 (0x24 member left):** online, when a member leaves during the page: the notice box at (1216, 808) with "%s has left the team." (gamertag) for 1.5 s (`0x823de260` / `0x823de2e8`, as the lobby notice). Test: a leave event shows it for 1.5 s.
 - **MN-online-results-extras-3 (0x25 page):** at the stage end open page 0x25 (riffle, SE kind 6 per leaf) and riffle into Results 0x26 instead of jumping; offline it goes on as soon as the riffle base allows (no upload, DECISIONS). Test: stage end -> 0x25 -> 0x26.
 - **MN-online-results-extras-4 (0x25 online wait):** online, each peer sends {score = Results Total, done bit, ended bit} every 500 ms; the page turns to Results only when every member has sent done and ended; after 30 s a peer that never reported is dropped. Our transport is WebRTC (M5/33): no Xbox session end, so the "ended" bit = our own end-of-stage message; the drop = our peer kick. See Q10.
-- **MN-online-results-extras-1..3 built 2026-12-03** (`ChapterPage`, scene `chapter`, `StageSession._open_stage_end_page`); **-4 stub, waits for Q10** (no online wait: each member goes to Results on its own).
-- **MN-online-results-extras-5 (0x25 popups):** only if Q9 keeps any upload: popups 16/626 (type 0, 1.0 s), 16/605 (type 4 progress), 16/630, 16/631 (type 0). Otherwise leave them out and note it in DECISIONS. **Stub, waits for Q9** (leaderboards / films cut).
+- **MN-online-results-extras-1..3 built 2026-12-03** (`ChapterPage`, scene `chapter`, `StageSession._open_stage_end_page`). **-4 built 2026-12-04** (`net/stage_end_wait.gd`): STAGE_END = [slot, score, done / ended bits] every 500 ms and at once on a change (reliable, the host relays); ended = every other member is done; Results when every member still in the session has sent a score and ended; the host drops a member silent for 30 s with the peer kick; a lost connection ends the wait, and the network error pages open as on Results. Ours differs: the exe starts its 30 s only while waiting for the ended bits and drops members without a score; we count each member's own silence (V). `NetSession.PROTOCOL` 2.
+- **MN-online-results-extras-5 (0x25 popups):** not built: leaderboards / films stay cut (Q9, DECISIONS 2026-12-04), so popups 16/626, 16/605, 16/630, 16/631 never show.
 
-## Questions for main (do not decide here)
-- **Q9 (leaderboards / films):** 0x25 writes 3 Xbox LIVE leaderboards per clear (chapter board + two per play mode) and uploads the film for every top-10 rank. DECISIONS cuts Leaderboards and Replays, so our build has no equivalent: confirm 0x25 keeps only the riffle (and the online wait) and the 4 upload notices are never shown.
-- **Q10 (online stage-end sync):** the exe ends the Xbox LIVE session (stats flush) and waits for every member's ended bit, dropping silent players after 30 s. Our WebRTC build has no session end: is "every peer sent its stage-end status, 30 s timeout then drop" the wanted equivalent?
+## Questions (answered 2026-12-04)
+- **Q9 (leaderboards / films):** Answered 2026-12-04: Xbox LIVE service, not built; 0x25 keeps the riffle and the online wait, the 4 upload notices are never shown (DECISIONS).
+- **Q10 (online stage-end sync):** Answered 2026-12-04: every peer sends its stage-end status, 30 s then drop; our end-of-stage message stands in for the Xbox "ended" bit (DECISIONS; built).
 
 ## Unread
 - ~~The riffle base gate `0x8241a2a8`~~ read 2026-12-03 (batch 7, listing): it is the "texture group loaded" test, see the 0x25 update row.

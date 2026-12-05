@@ -39,7 +39,7 @@ All CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` listings (exe 0.0.2.4) unl
 **Load `0x823a3718`**: preloads the resource group "gimic" and `data/gimmick/paobj/p_paobj0.opd` (`0x82484c30`, `0x82486f58`), then **timer `+0x10c` = interval** and the base Init slot vt+0x60. So the first boulder comes one full interval after the room objects load.
 
 **Update `0x823a3858`**:
-- State 1: waits until vt+0x50 (resources loading) returns 0 -> state 2, object flag `+0xc |= 2`.
+- State 1: waits until vt+0x50 returns 0 (the gimmick base "stage not started" flag, cleared at the stage start: gearobj.md "Stage start flag", 2026-12-05) -> state 2, object flag `+0xc |= 2`.
 - State 2: timer -= dt; when it goes **below 0**: timer = interval (no carry), spawn request `+0x115` = 1; if not endless, count -= 1 and at 0 `+0xe8` = 1.
 - `+0xe8` == 1 (count used up): dead flag `+0x16` = 1, `+0xe` = 0 (the spawner removes itself; never reached in the shipped data).
 
@@ -118,11 +118,11 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 2. Spawn and data (RE done, built): set.dat fields (type, p1..p3, pairs / links), Init, facing, mode filter (N / H / S), what each param value does
 - [x] 3. State machine (RE done, built): every state, timings, speeds, triggers, messages sent and received (switch -> gate links)
 - [x] 4. Collision (RE done, built; read 2026-11-15: enemies never query the neutral list (mask 1), so the boulder hurts players only = the Godot build, COMBAT.md "Region lists"; the y < 42 test is `0x823c2230`, no effect above the map): solid / one-way / mover boxes, flags, room registration, what it blocks and for whom (players, enemies, shots)
-- [x] 5. Interaction (RE done, built): what activates it (stand, attack, kick, item, enemy, message), re-trigger and reset rules, N-player / co-op behaviour
+- [~] 5. Interaction (open: victim-side flag 0x20000, see roadmap M4/09) (RE done, built): what activates it (stand, attack, kick, item, enemy, message), re-trigger and reset rules, N-player / co-op behaviour
 - [x] 6. Hit and break (RE done: not breakable, built): breakable yes / no (CLAUDE.md rule 9), HP, break states, drops, reaction to each attack type
-- [x] 7. Effects (RE done, built 2026-11-16: break pieces = the 11 parts of frame 10 via RockPieces.burst_parts; landing dust drift INFERRED): every emitter / particle / palette effect with the exe values; each frees itself
+- [~] 7. Effects (open: dust drift, see roadmap M4/09) (RE done, built 2026-11-16: break pieces = the 11 parts of frame 10 via RockPieces.burst_parts; landing dust drift INFERRED): every emitter / particle / palette effect with the exe values; each frees itself
 - [x] 8. Draw (RE done, built 2026-11-16: appear palette shifts 5 / 6 drawn): parts, pivots, z order, animation ids, both facings
-- [x] 9. Sounds (RE done, built 2026-11-16: SE 0x101 restarted while no instance plays on the ground, stopped in the air and at the break; repeat INFERRED): every SE with its trigger
+- [~] 9. Sounds (open: loop-sound handle +0x194, see roadmap M4/09) (RE done, built 2026-11-16: SE 0x101 restarted while no instance plays on the ground, stopped in the air and at the break; repeat INFERRED): every SE with its trigger
 - [x] 10. Save / persistence (RE done: none, no online sync; built): what survives a room change, death or restart; what is synced online
 - [x] 11. Docs (RE done: this doc + FACTS line; built): values tagged and in FACTS.md; no INFERRED value without a roadmap line
 - [x] 12. Render + test (built; rock_test extended 2026-11-16: palette shifts, 11 pieces, roll SE stop): a render of every state, a test per rule, effects free themselves when the object is removed
