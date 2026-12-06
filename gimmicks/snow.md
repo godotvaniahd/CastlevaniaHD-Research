@@ -39,13 +39,22 @@ CONFIRMED from `ppcd.py` + `vmx128.mjs` listings (VMX code) unless tagged. Flake
 **Godot fix list (pass 2; `gimmick_snow.gd`)**:
 4. Flakes: 1 x 1 world px squares (mode 0: zoom px on its screen layer), rotation += c dt (c = frand(-0.3, 0.3) rad/s), velocity (a, b) applied **per frame** (60 fps: x up to +-18 px/s, fall 18..72 px/s), y up -> Godot y += -b.
 5. Fade in at 2 / s to alpha 0.7, out at 5 / s after leaving the area (bottom y0 - h in y-up = area top + h, or the sides), then re-place (x frand(0, w), y frand(10, 20) from the top).
-6. Mode 0: per flake k = randi() % 2; each frame x += (1 - 0.1 k) zoom cam_dx, y += zoom cam_dy from the camera movement (sign as in `0x823a6850`: the screen snow moves against the scroll); mode 1: no drift.
+6. Mode 0: per flake k = randi() % 2; each frame x += (1 - 0.1 k) zoom cam_dx, y += zoom cam_dy from the camera movement (signs read 2026-12-06, "Reads of 2026-12-06": against the scroll on x, **with** the camera on y; superseded by fix 8); mode 1: no drift.
 7. Depth 100 on its layer (BG2 for mode 0, FRONT for mode 1). Test: alpha ramps (0.35 s to 0.7, 0.14 s out), per-frame velocity, k parallax factor, re-place after leaving; render.
 
 ### Godot fix list (Sonnet; new `godot/gimmicks/gimmick_snow.gd`, decoration)
 1. `StageObjects`: `snow` -> mode / count / area from the params.
 2. Flakes: count quads, placed at rand(0, w) x rand(10, 20), velocity rand(-0.3..0.3, -1.2..-0.3), re-placed when they leave the area; mode 0 screen-space behind the room with camera drift, mode 1 world area in front (layer 5).
 3. Write out the flake step from `0x823a6df8` (Open) before tuning the look; render only (no gameplay tests).
+
+### Reads of 2026-12-06 (Opus, gimmick INFERRED batch 2; listings `0x823a6880..0x823a69bc` with `vmx128.mjs`, `0x82473068..0x824731f0`, world-to-screen `0x824731f0`; STAGES.md "Draw order" layer setup)
+- **Camera point** `0x82473068` (CONFIRMED): cx = (view x `+0x2e0` + look x `+0x2e8` + W x 0) / zoom, **cy = -(view y `+0x2e4` + look y `+0x2ec`) + H x 0) / zoom** (`fadds` then `fneg f12` at `0x82473170`; the screen-size terms use the (0, 0) vector `0x82931ac0`). The view offset is in y-down px (world x zoom, top-left: `0x824731f0` maps y to y-up as view y - y x zoom; the model eye uses -view y, STAGES.md), so (cx, cy) is the camera's top-left in y-up units.
+- **Drift arguments** (`0x823a6850`, CONFIRMED): the previous point is kept at `+0x120 / +0x124`; **dx = -(cx - prev x)** (`fsubs f13` + `fneg f28`), **dy = cy - prev y** (`fsubs f29`, not negated); passed as f6 / f7 to the step `0x823a6df8`, which adds ((1 - 0.1 k) x zoom x dx, zoom x dy) to the flake position (y up, screen-fixed layer 1 BG2: layer 1 gets no per-frame view, STAGES.md "Per frame").
+- **Result**: a camera move of (Dx, Dy) screen px (y down) moves a mode-0 flake by **(-(1 - 0.1 k) Dx, +Dy)** on screen: horizontally against the scroll (factor 1.0 / 0.9 by class), **vertically with the camera at full rate, no class factor** (the camera going down carries the screen snow down with it; a world-fixed point would go up). Godot (`gimmick_snow.gd`: `f.p -= cam * (1 - 0.1 k)` on both axes) is right on x and wrong on y (sign and factor): fix 8.
+- Rule 9: not an enemy-owned object (decoration, no box).
+
+### Godot fix list 3 (BUILT 2026-12-06, godot 12e1ca1, snow_test 0 fails; Sonnet; Opus read 2026-12-06; `godot/godot/gimmicks/gimmick_snow.gd`, test `tests/gimmicks/snow_test.gd` or the existing snow test)
+8. Mode-0 drift per the exe signs: `f.p.x -= cam.x * (1.0 - DRIFT_STEP * f.k)`, `f.p.y += cam.y` (no class factor on y); update the comment on line 9 / 91 ("against the scroll on x, with the camera on y, exe 0x823a6850 dx = -(cx - prev), dy = cy - prev with cy y-up"). Test: a camera step of (+10, +10) px moves a class-0 flake by (-10, +10) and a class-1 flake by (-9, +10) on screen.
 
 ## Gimmick checklist
 Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M4/09): each step read from the exe, none guessed; ticked only as far as it was read, name what is still unread after the step.
@@ -56,8 +65,8 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 4. Collision (RE done: none)
 - [x] 5. Interaction (RE done: none)
 - [x] 6. Hit and break (RE done: nothing to hit, not breakable)
-- [x] 7. Effects (flake step / fade / drift built from the listing; drift sign INFERRED)
-- [~] 8. Draw (open: drift sign, see roadmap M4/09) (1 x 1 squares, alpha <= 0.7; colour white INFERRED)
+- [~] 7. Effects (flake step / fade / drift built from the listing; drift sign fix 8 built 2026-12-06)
+- [~] 8. Draw (drift sign read 2026-12-06, fix 8 open; colour white still INFERRED from the shader name) (1 x 1 squares, alpha <= 0.7; colour white INFERRED)
 - [x] 9. Sounds (RE done: none)
 - [x] 10. Save / persistence (RE done: none)
 - [x] 11. Docs (this doc + FACTS line; open items on the roadmap)

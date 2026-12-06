@@ -56,8 +56,8 @@ CONFIRMED from `re/xe_decompiled.c` and the listing (exe 0.0.2.4); the notes abo
 ### Open (roadmap M4/09)
 - None (collider corners and the chain walk read 2026-11-16, see "Collider shape" and "Chain walk").
 
-### Godot fix list (Sonnet; `godot/gimmicks/gimmick_draw_bridge.gd`, test `tests/gimmicks/draw_bridge_test.gd`) — DONE 2026-11-15 (1-5); INFERRED left: the 10 px end term use, the chain link walk
-1. Deck length 96 (`LEN`), half thickness 8; keep the 10 px end term INFERRED until the corner read (comment + roadmap line).
+### Godot fix list (Sonnet; `godot/gimmicks/gimmick_draw_bridge.gd`, test `tests/gimmicks/draw_bridge_test.gd`) — DONE 2026-11-15 (1-5); the 10 px end term and the chain walk were read 2026-11-16 (fix list 2, built)
+1. Deck length 96 (`LEN`), half thickness 8 (superseded by fix 6: the exe quad, 10 px behind the hinge, 122 ahead, +8 / -4 across).
 2. Bounce: amount = 0.08 x tri(f) with tri peaking at 0.5 (today 0.08 x (1 - |2f - 1|) = twice the exe height: use 0.08 x (f <= 0.5 ? f : 1 - f)).
 3. Lever lock: 0x20b (`lock()`) at the move start and 0x20c (`unlock()`) at the end to the lever that sent the message (keep the sender); SE 0xfc loop during raise / fall (stop at the ends), 0xfb on landing, at the hinge.
 4. Draw: hinge cap frame 4 at the hinge, pulley frame 1 at (1423, 1054), chain links (frames 2 / 3 alternating) along T -> (1399, 1078) -> (1423, 1054) every 8 sqrt 2 px, max 17, rotated by -(atan2 + pi/4); all layer 3 with the depths above via `DrawOrder.layer_depth` (behind the players).
@@ -67,17 +67,24 @@ CONFIRMED from `re/xe_decompiled.c` and the listing (exe 0.0.2.4); the notes abo
 6. Collider = the exe quad: `contains(p)`: u = (p - H) . n with n = (-cos a, -sin a), w = (p - H) . p_axis with p_axis = (-n.y, n.x) = (sin a, -cos a); solid when -10 <= u <= 122 and -4 <= w <= 8 (drop `END_TERM` / symmetric `HALF_T`; constants `0x821f9100` 122, `0x821f89d0` 10, `0x821f8980` 8, `0x821f8ae0` 4); `rect()` = AABB of the four corners. Test: lowered (amount 0) the box spans x 1261..1393, y 1184..1196 (the stage gap from x 1264 is closed); raised (amount 1: n = (0, -1), p_axis = (1, 0)) x 1379..1391, y 1070..1202.
 7. Chain walk: segment 2 starts at the point where segment 1 stopped (P after the last step, past A), direction normalize(B - P), length |B - P|, d from 0; link points truncated to whole pixels (`int()`); rotation per segment unchanged. Test: the first link of segment 2 sits on the T -> A line extended, not on A.
 
+### Reads of 2026-12-06 (Opus, gimmick INFERRED batch)
+- **10 px end term** (CONFIRMED 2026-11-16, see "Collider shape"; the INFERRED lines were stale): `0x821f89d0` = 10 is the extent **behind the hinge** (c2 / c3 = H - 10 n), not a term at both ends; the tip end reaches 122 (`0x821f9100`). Built (fix 6, `AHEAD` / `corners()`).
+- **Chain link walk** (CONFIRMED, re-checked in the decompile of `0x823b0530`): per segment `d = 0`; loop: **break when |segment| <= d**, draw link `i` (frame `(i & 1) | 2`, rotation -(atan2 + pi/4), point truncated by `(int)`), P += dir x 8 sqrt 2 (`0x824d3cb8`), d += 8 sqrt 2 (`0x821d5370`); the instance index runs 3..19 across both segments (`v` 0xc..0x4c step 4 = 17 links in all). So the link **at the segment start is drawn** (T for segment 1, the overshoot point for segment 2). Built (fix 7).
+
+### Godot fix list 3 (BUILT 2026-12-06, godot 0d9aa9d; Sonnet, comments only; Opus read 2026-12-06)
+8. `godot/godot/gimmicks/gimmick_draw_bridge.gd`: the header lines 3-4 ("widened by 8 px to each side ... INFERRED: the quad corner order is not decoded, the 10 px term is applied along the axis at both ends") and the chain comment lines 174-175 ("the link at the segment start included, INFERRED") are stale: replace with "corners c0..c3 = H + 122 n + 8 p, H + 122 n - 4 p, H - 10 n - 4 p, H - 10 n + 8 p (0x823b0f48, CONFIRMED)" and "the link at each segment start is drawn (0x823b0530: break when |segment| <= d before the draw, CONFIRMED 2026-12-06)". No behaviour change, no test change.
+
 ## Gimmick checklist
 Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M4/09): each step read from the exe, none guessed; ticked only as far as it was read, name what is still unread after the step.
 
 - [x] 1. Routines table (2026-11-15): every vtable routine of the class and its child objects, each FAITHFUL / INFERRED / NOT BUILT with its Godot function
 - [x] 2. Spawn and data (2026-11-15: no params, hinge literal, starts raised; built): set.dat fields (type, p1..p3, pairs / links), Init, facing, mode filter (N / H / S), what each param value does
-- [~] 3. State machine (open: 10 px end term, see roadmap M4/09) (read 2026-11-15; built, fix 2, 3): every state, timings, speeds, triggers, messages sent and received (switch -> gate links)
+- [x] 3. State machine (read 2026-11-15; 10 px term = behind-hinge extent of the collider, read 2026-11-16, re-checked 2026-12-06; built, fix 2, 3): every state, timings, speeds, triggers, messages sent and received (switch -> gate links)
 - [x] 4. Collision (read 2026-11-15; corners read 2026-11-16 (+122 / -10 along the axis, +8 / -4 across); built, fix 6): solid / one-way / mover boxes, flags, room registration, what it blocks and for whom (players, enemies, shots)
 - [x] 5. Interaction (read 2026-11-15: lever only, no rider carry; lock built, fix 3): what activates it (stand, attack, kick, item, enemy, message), re-trigger and reset rules, N-player / co-op behaviour
 - [x] 6. Hit and break (2026-11-15: not breakable; nothing to build): breakable yes / no (CLAUDE.md rule 9), HP, break states, drops, reaction to each attack type
 - [x] 7. Effects (2026-11-15: none): every emitter / particle / palette effect with the exe values; each frees itself
-- [~] 8. Draw (open: chain link walk, see roadmap M4/09) (read 2026-11-15; built, fix 4; chain walk read 2026-11-16: link at the start included CONFIRMED, segment 2 starts at the overshoot point, whole-pixel link points: built, fix 7): parts, pivots, z order, animation ids, both facings
+- [x] 8. Draw (read 2026-11-15; chain walk re-checked 2026-12-06; built, fix 4; chain walk read 2026-11-16: link at the start included CONFIRMED, segment 2 starts at the overshoot point, whole-pixel link points: built, fix 7): parts, pivots, z order, animation ids, both facings
 - [x] 9. Sounds (read 2026-11-15; built, fix 3): every SE with its trigger
 - [x] 10. Save / persistence (2026-11-15: none, no online slot): what survives a room change, death or restart; what is synced online
 - [x] 11. Docs (2026-11-15: RE section, FACTS line, roadmap build line): values tagged and in FACTS.md; no INFERRED value without a roadmap line

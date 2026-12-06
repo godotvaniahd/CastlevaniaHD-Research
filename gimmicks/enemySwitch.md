@@ -7,7 +7,7 @@ Gimmick class `enemySwitch` of the exe object factory (`0x82377770`, class table
 - All p0 = 1, no parent, children = `bossDoor`s (1..3 each). Each sits exactly on (or within 32 px of) a DLC guardian of its room: 00_10 #67 / #69 DLL_FCmummy, #74 DLL_FCmedusa, #77 DLL_FCfranc, #82 DLL_FCdeath; 00_11 #35 DLL_FuKyokotsu, #41 DLL_FuDokugan (8 px), #47 DLL_FuRyukibi (32 px), #51 DLL_Ryukotsu.
 
 ## Godot
-Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_enemy_switch.gd` (invisible watcher: first look (index % 100) x 0.01 s, once per second, nearest live enemy of the same room, gives up after the 11th try, done -> 0x209 / 0x20a to the `+` children, then removes itself), registered in `stage_objects.gd`, children linked in `_link_children`; test `tests/gimmicks/enemy_switch_test.gd` (real 00_10 / 00_11 links, #74 finds Medusa, synthetic search / give-up / modes). INFERRED: the handle in the first-look delay is the set.dat object index; online guests get `done` through the gimmick var resync (`net_vars_applied`) (fix list 4: the exe relay is built since 2026-12-03). No render (invisible). Not seen in play.
+Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_enemy_switch.gd` (invisible watcher: first look (index % 100) x 0.01 s, once per second, nearest live enemy of the same room, gives up after the 11th try, done -> 0x209 / 0x20a to the `+` children, then removes itself), registered in `stage_objects.gd`, children linked in `_link_children`; test `tests/gimmicks/enemy_switch_test.gd` (real 00_10 / 00_11 links, #74 finds Medusa, synthetic search / give-up / modes). The handle in the first-look delay is the object manager's pool slot (CONFIRMED 2026-12-06, "Reads of 2026-12-06"), which depends on the session's allocation history; Godot uses the set.dat object index (same 0..0.99 s range, a noted ~99% gap); online guests get `done` through the gimmick var resync (`net_vars_applied`) (fix list 4: the exe relay is built since 2026-12-03). No render (invisible). Not seen in play.
 
 ## RE (Opus, 2026-11-13)
 CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` listings (exe 0.0.2.4).
@@ -40,16 +40,24 @@ CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` listings (exe 0.0.2.4).
 2. Target search: first look after ((index or handle) % 100) x 0.01 s, then once per second: the nearest live enemy in the same room (`StageRooms` cell room) incl. zone-spawned ones; give up after 11 tries (no target).
 3. Each frame: target gone / dying -> done; done -> mode 0: `message()` toggle, mode 1: `message(true)`, mode 2: `message(false)` to every child; then free itself.
 4. Online later (COOP): host decides, relays once; guests mark done on the relay.
-5. Tests: 00_10 #74 opens doors 75 / 76 when Medusa (DLL_FCmedusa) dies; no enemy in the room -> doors open about 10 s after load; a dying enemy counts as dead. No render (invisible); a debug draw of the target link is enough.
+5. Tests: 00_10 #74 opens doors 75 / 76 when Medusa (DLL_FCmedusa) dies; no enemy in the room -> doors open about 10 s after the stage start (state 0 waits for vt+0x50); a dying enemy counts as dead. No render (invisible); a debug draw of the target link is enough.
+
+### Reads of 2026-12-06 (Opus, gimmick INFERRED batch 2; decompile + listing `0x8238ef20`, `0x8238eec8`, `0x82377770`, `0x825beae8`, `0x825be978`, release block `0x825be530..0x825be588`)
+- **First-look handle** (CONFIRMED): the factory `0x82377770` calls the class create fn with (gimmick manager, **`0x825beae8([0x8291d9f0])`**, gimmick count); the create fn passes it to the ctor as r5, and the ctor uses `(r5 & 0xffff) % 100 x 0.01` (`divwu` / `mulli 0x64`, `0x821c8af0` = 0.01), takes the fraction and clamps it to [0, 1]. `0x825beae8` pops the head of the **object manager's handle free list** (`+0xb8`) and returns its word 0. The pool (`0x825be978`) has **4096 entries of 16 bytes** at `+0xac`, entry word 0 = handle, initially = the slot index; the free list holds slots **1 .. 4095 in order** (slot 0 never handed out = the null handle). Release (`0x825be530..`) writes handle = ((old & 0xffff0000) + 0x10000) | slot (generation in the high half) and **appends the slot at the tail** (`+0xbc`): a FIFO. So the low 16 bits are the **pool slot**, and which slot a gimmick gets depends on every object (players, effects, enemies, menus) created and freed since boot: not reproducible from the stage data. The same handle feeds every per-object `(handle & 0xffff)` term (e.g. the ceiling / Rock depth step x 0.001).
+- Godot keeps the set.dat object index as the slot stand-in (same 0.00 .. 0.99 s range for the first look; after that every look is 1 s apart as in the exe). Player-visible only as up to 1 s earlier / later opening of a switch whose room has no enemy. Simulating the pool would mean tracking every object allocation since boot: not worth it (CLAUDE.md rule 1, ~99%).
+- Rule 9: not an enemy-owned object (invisible watcher, no hit / hurt box).
+
+### Godot fix list 2 (BUILT 2026-12-06, godot 0d9aa9d; Sonnet; Opus read 2026-12-06; `godot/godot/gimmicks/gimmick_enemy_switch.gd`)
+6. Comment only: header line 4 "handle = the set.dat object index here, INFERRED" -> "exe handle low 16 bits = the object pool slot (FIFO free list, session-dependent, enemySwitch.md 'Reads of 2026-12-06'); the set.dat index stands in (same range)".
 
 ## Gimmick checklist
 Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M4/09): each step read from the exe, none guessed; ticked only as far as it was read, name what is still unread after the step.
 
 - [x] 1. Routines table (built 2026-11-14): every vtable routine of the class and its child objects, each FAITHFUL / INFERRED / NOT BUILT with its Godot function
 - [x] 2. Spawn and data (built 2026-11-14): set.dat fields (type, p1..p3, pairs / links), Init, facing, mode filter (N / H / S), what each param value does
-- [x] 3. State machine (built 2026-11-14): every state, timings, speeds, triggers, messages sent and received (switch -> gate links)
+- [x] 3. State machine (stage-start gate built 2026-12-06, godot 3d34b87, `stage_start_gate_test`: state 0 waits for the hook; the first-look delay and the 11 tries count from the stage start) (built 2026-11-14): every state, timings, speeds, triggers, messages sent and received (switch -> gate links)
 - [x] 4. Collision (RE done: none; nothing to build)
-- [~] 5. Interaction (open: first-look handle, see roadmap M4/09) (built 2026-11-14): what activates it (stand, attack, kick, item, enemy, message), re-trigger and reset rules, N-player / co-op behaviour
+- [x] 5. Interaction (first-look handle read 2026-12-06: pool slot, set.dat index stand-in kept; fix 6 comment only) (built 2026-11-14): what activates it (stand, attack, kick, item, enemy, message), re-trigger and reset rules, N-player / co-op behaviour
 - [x] 6. Hit and break (RE done: nothing to hit; not breakable; nothing to build)
 - [x] 7. Effects (RE done: none)
 - [x] 8. Draw (RE done: invisible)

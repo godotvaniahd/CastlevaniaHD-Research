@@ -7,7 +7,7 @@ Gimmick class `ceilingPocky` of the exe object factory (`0x82377770`, class tabl
 - Objects 91 / 92 / 93 at (2888 / 2968 / 3016, 1664): p0 = 1 (timer mode), p1 = f32 wait **Normal 1.5 / 1.2 / 1.0 s (set.json; earlier text said 1.3), Hard 1.0 / 0.6 / 0.5 s** (HARD_MODE.md RE 3 / H7: only p1 differs).
 
 ## Godot
-Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_ceiling.gd` (base) + `gimmick_ceiling_pocky.gd`, registered in `stage_objects.gd` (footSwitch child link for the message mode); test `tests/gimmicks/ceiling_test.gd` (00_04 Normal / Hard waits, cycle timing, boxes, SE, dust, messages), render `tests/tools/ceiling_render.gd`. snapCeil / snapFloor with limit 0 = no search limit (read from `0x82377208` / `0x82377178`); the surface height stays INFERRED as in `StageObjects.snap_floor`. Not seen in play.
+Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_ceiling.gd` (base) + `gimmick_ceiling_pocky.gd`, registered in `stage_objects.gd` (footSwitch child link for the message mode); test `tests/gimmicks/ceiling_test.gd` (00_04 Normal / Hard waits, cycle timing, boxes, SE, dust, messages), render `tests/tools/ceiling_render.gd`. snapCeil / snapFloor with limit 0 = no search limit (read from `0x82377208` / `0x82377178`); the surface is the exe snap helpers' (CONFIRMED 2026-12-06, ceilingGuillotine.md "Reads of 2026-12-06"), Godot still uses a tile-edge stand-in until Sonnet fix 7. Not seen in play.
 
 ## RE (Opus, 2026-11-13)
 CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` listings (exe 0.0.2.4).
@@ -39,7 +39,7 @@ Not the same motion (exe wins).
 Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M4/09): each step read from the exe, none guessed; ticked only as far as it was read, name what is still unread after the step.
 
 - [x] 1. Routines table (built 2026-11-14): every vtable routine of the class and its child objects, each FAITHFUL / INFERRED / NOT BUILT with its Godot function
-- [~] 2. Spawn and data (open: snap surface height, see roadmap M4/09) (built 2026-11-14): set.dat fields (type, p1..p3, pairs / links), Init, facing, mode filter (N / H / S), what each param value does
+- [x] 2. Spawn and data (snap surface = exe helpers, fix 7 built 2026-12-06; was open: snap surface height (read 2026-12-06: the exe snap helpers with limit 0; Sonnet fix 7 in ceilingGuillotine.md open)) (built 2026-11-14): set.dat fields (type, p1..p3, pairs / links), Init, facing, mode filter (N / H / S), what each param value does
 - [x] 3. State machine (built 2026-11-14): every state, timings, speeds, triggers, messages sent and received (switch -> gate links)
 - [x] 4. Collision (built 2026-11-14): solid / one-way / mover boxes, flags, room registration, what it blocks and for whom (players, enemies, shots)
 - [x] 5. Interaction (built 2026-11-14): what activates it (stand, attack, kick, item, enemy, message), re-trigger and reset rules, N-player / co-op behaviour

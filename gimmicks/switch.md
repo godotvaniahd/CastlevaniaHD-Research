@@ -50,7 +50,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 
 - [x] 1. Routines table (2026-11-14: complete)
 - [x] 2. Spawn and data (p0..p4, snap: built)
-- [x] 3. State machine (0.2 s throw, 0.1 s rest, one-shot, 0x20a to children, lock 0x20b / 0x20c: built)
+- [x] 3. State machine (stage-start gate built 2026-12-06, godot 3d34b87, `stage_start_gate_test`: state 1 waits for the hook: no prompt or throw before the stage start; a request made before it throws right after) (0.2 s throw, 0.1 s rest, one-shot, 0x20a to children, lock 0x20b / 0x20c: built)
 - [x] 4. Collision (none; the use box is the prompt range)
 - [x] 5. Interaction (use box, RT prompt "Move lever", 0x209 / 0x20a, one request per frame: built)
 - [x] 6. Hit and break (not breakable)

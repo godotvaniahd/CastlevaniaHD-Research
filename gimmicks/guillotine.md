@@ -72,7 +72,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 
 - [x] 1. Routines table (built 2026-11-14, pass 2): every vtable routine of the class and its child objects, each FAITHFUL / INFERRED / NOT BUILT with its Godot function
 - [x] 2. Spawn and data (built 2026-11-14, pass 2): set.dat fields (type, p1..p3, pairs / links), Init, facing, mode filter (N / H / S), what each param value does
-- [x] 3. State machine (RE done, built): every state, timings, speeds, triggers, messages sent and received (switch -> gate links)
+- [x] 3. State machine (stage-start gate built 2026-12-06, godot 3d34b87, `stage_start_gate_test`: state 1 waits for the hook: no swing or SE before the stage start; the regions are on from the load) (RE done, built): every state, timings, speeds, triggers, messages sent and received (switch -> gate links)
 - [x] 4. Collision (built 2026-11-14, pass 2): solid / one-way / mover boxes, flags, room registration, what it blocks and for whom (players, enemies, shots)
 - [x] 5. Interaction (RE done: none, always swinging; built): what activates it (stand, attack, kick, item, enemy, message), re-trigger and reset rules, N-player / co-op behaviour
 - [x] 6. Hit and break (RE done: not breakable): breakable yes / no (CLAUDE.md rule 9), HP, break states, drops, reaction to each attack type

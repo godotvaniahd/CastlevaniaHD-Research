@@ -27,7 +27,7 @@ CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` / `vmx128.mjs` listings (exe 0
   - **Step list empty** and **active**: strike timer += dt; when it reaches the interval: queue one **random pattern** (`0x825c08c8(0, 4)` = rand % 4 + 0 = 0..3), timer = 0, new interval = (rand % 31) x 0.1 + 3 = **3.0..6.0 s**.
   - **Steps queued**: every step's own clock += dt and its kind routine runs; a step that returns true is freed and removed. All queued steps run at the same time (each waits its own delay). Steps finish even after 0x209 (only new patterns stop).
   - Cloud mover `0x823983f8` (below).
-- Every state: **rain loop**: while active, when the handle is -1 or the cue stopped (`0x82591bf0`), it is restarted: `0x82591790(0x170)` = **SE_BG_THUNDER1** (368, non-positional) if the stage flag `[0x8291d9c8]+8` bit 0x1000 is set (set by the game flow `0x82479998` at its intro state 8 together with 0x20, never cleared there: "stage sound on", INFERRED name); when inactive, a playing handle is stopped (`0x82591ab8(handle, 0)`).
+- Every state: **rain loop**: while active, when the handle is -1 or the cue stopped (`0x82591bf0`), it is restarted: `0x82591790(0x170)` = **SE_BG_THUNDER1** (368, non-positional) if the stage flag `[0x8291d9c8]+8` bit 0x1000 is set (the **stage SE enable** flag, CONFIRMED 2026-12-06, "Reads of 2026-12-06": set by the game flow `0x82479998` at its intro state 8 together with 0x20, cleared by the stage teardown `0x8247c4e0`); when inactive, a playing handle is stopped (`0x82591ab8(handle, 0)`).
 
 **Pattern steps** (alloc 0x24 each: `[0]` sub-state, `[1]` clock, `[2]` **delay a**, `[3]` **duration b**, byte `[4]` kind, byte `[0x11]` silhouette flag, `[5]` texture, `[6]` x, `[7]` y, `[8]` alpha). r = a fresh random uint each time (`0x825c09a8` vt+0x10); "r%n" values x 0.1:
 | pattern | steps {kind, a, b} (s) |
@@ -69,12 +69,21 @@ CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` / `vmx128.mjs` listings (exe 0
 ### Runtime depths (Opus, 2026-11-16)
 `[0x82922848]` = **15000.0** (clouds + flash get +100 / +200: 15100 / 15200 in layer 0 STATICBG, whose `_far` picture is at 10000, so they are **above the far picture**: CONFIRMED order), `[0x82922888]` = **30000.0** (the silhouette, layer 5 FRONT, in front of every layer-3 sprite: players 15000 + slot, enemy shots 24934). The old INFERRED order is confirmed.
 
+### Reads of 2026-12-06 (Opus, gimmick INFERRED batch 2; full .text scan of `lwz [0x8291d9c8]` -> `lwz +8` -> bit test / write, listings `0x82599310`, `0x8247c7b8..0x8247c7d8`, COOP.md "Start (flag 0x40)")
+- **Bit 0x1000 = stage SE enable** (CONFIRMED): every SE play entry tests it first (`0x82599310` / `0x82599354..`: `0x82599338`, `0x8259937c`, `0x825993d8`, `0x82599434`, `0x82599488`): when the stage flags exist and bit 0x1000 is clear, the call returns -1 (no sound) unless its force byte (third argument) is set. Other readers: this class (rain loop `0x823977f0`, clap `0x82398988`), the chest (`0x823a9900`), `0x822d87a0`, `0x8244f3dc`, `0x8252ccf0`. Writers: the game flow state 8 (`ori 0x1020`, `0x8247a6cc`) sets it when the stage intro starts; the stage teardown `0x8247c4e0` (called from the game flow `0x82479998` and `0x82479568`) clears it (`rlwinm 0, 20, 18` at `0x8247c7d0`, with `+0x94` = 2). So gameplay SEs (and the storm's rain / thunder) sound from the intro start until the stage is torn down, and are muted while the stage loads.
+- **Bit 0x20 = stage intro running** (CONFIRMED): set with 0x1000 at game flow state 8 (intro camera created), cleared at state 10 (`& ~0x60 | 0x40`, COOP.md); the scan finds **one reader**: this class's flash silhouette flag (`0x8239865c`).
+- Godot: `sound_on` = true for the gimmick's whole life (the gimmick only updates in a running stage, which starts with the intro: same as the exe's window) and `_intro_flag()` = camera `intro_state != 6` (= flag 0x20): both match; only the header comments still say INFERRED (fix 7).
+- Rule 9: not an enemy-owned object (no box).
+
+### Godot fix list 2 (BUILT 2026-12-06, godot 0d9aa9d; Sonnet; Opus read 2026-12-06; `godot/godot/gimmicks/gimmick_lightning_weather.gd`)
+7. Comment only: header lines 10-11 and `sound_on` / `_intro_flag`: stage flag 0x1000 = the stage SE enable (CONFIRMED: every SE play entry `0x82599310..` mutes without it; set at the intro start, cleared at the teardown), 0x20 = stage intro running (CONFIRMED, only reader = this flash); drop "INFERRED" for both (keep it for the runtime depth globals only if still unread).
+
 ## Gimmick checklist
 Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M4/09): each step read from the exe, none guessed; ticked only as far as it was read, name what is still unread after the step.
 
 - [x] 1. Routines table (built 2026-11-14)
 - [x] 2. Spawn and data (built 2026-11-14)
-- [~] 3. State machine (open: stage flags 0x20 / 0x1000 names, see roadmap M4/09) (built 2026-11-14)
+- [x] 3. State machine (stage flags read 2026-12-06: 0x1000 = stage SE enable, 0x20 = stage intro running; fix 7 comment only) (built 2026-11-14)
 - [x] 4. Collision (built 2026-11-14)
 - [x] 5. Interaction (built 2026-11-14)
 - [x] 6. Hit and break (built 2026-11-14)

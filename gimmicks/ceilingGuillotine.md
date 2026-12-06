@@ -8,7 +8,7 @@ Gimmick class `ceilingGuillotine` of the exe object factory (`0x82377770`, class
 - p1 Normal 0.6 / 0.4 / 0.5 / 0.3 / 0.6 / 0.8 (set.json read by the build test 2026-11-14; the earlier text said 0.7); **Hard 0.3 / 0.2 / 0.1 / 0.2 / 0.3 / 0.4** (objects 85..90; HARD_MODE.md RE 3 / H7: only p1 differs, no Hard code in the class).
 
 ## Godot
-Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_ceiling.gd` (base) + `gimmick_ceiling_guillotine.gd`, registered in `stage_objects.gd` (footSwitch child link for the message mode); test `tests/gimmicks/ceiling_test.gd` (00_04 Normal / Hard waits, cycle timing, boxes, SE, dust, messages), render `tests/tools/ceiling_render.gd`. snapCeil / snapFloor with limit 0 = no search limit (read from `0x82377208` / `0x82377178`); the surface height stays INFERRED as in `StageObjects.snap_floor`. Not seen in play.
+Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_ceiling.gd` (base) + `gimmick_ceiling_guillotine.gd`, registered in `stage_objects.gd` (footSwitch child link for the message mode); test `tests/gimmicks/ceiling_test.gd` (00_04 Normal / Hard waits, cycle timing, boxes, SE, dust, messages), render `tests/tools/ceiling_render.gd`. snapCeil / snapFloor with limit 0 = no search limit (read from `0x82377208` / `0x82377178`); the surface is the exe snap helpers' (CONFIRMED 2026-12-06, ceilingGuillotine.md "Reads of 2026-12-06"), Godot still uses a tile-edge stand-in until Sonnet fix 7. Not seen in play.
 
 ## Ceiling base class (shared by ceilingEgypt / ceilingGuillotine / ceilingPocky)
 CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` / `vmx128.mjs` listings (exe 0.0.2.4) unless tagged. Units px / s; y grows downwards.
@@ -33,7 +33,7 @@ CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` / `vmx128.mjs` listings (exe 0
 - **5 (on the floor)**: clock += dt; **1.5 s** (`0x821c67c8`) -> vt+0x88 (rise start), clock 0, speed 0 -> 6.
 - **6 (rise)**: **drop -= 80 dt** (`0x821d64d0`); drop <= 0: trigger = 0, `+0x145` = 0, vt+0x8c (rise end), drop 0, clock 0 -> 7.
 - **7 (top wait)**: clock += dt; **1.0 s** -> vt+0x90, clock 0 -> 2.
-So a timer object drops p1 s after load (state 1 -> 2 clears the clock) and then every cycle: fall sqrt(2 D / 800) + bounce (0.5 x the impact speed, about D / 4 high) + 1.5 s + D / 80 rise + 1.0 s + p1 (D = max drop).
+So a timer object drops p1 s after the stage start (state 1 waits for vt+0x50; state 1 -> 2 clears the clock) and then every cycle: fall sqrt(2 D / 800) + bounce (0.5 x the impact speed, about D / 4 high) + 1.5 s + D / 80 rise + 1.0 s + p1 (D = max drop).
 
 **Region (`0x8239d138`, while vt+0x54 and `+0x128`)**: one box (shape `+0x12c`, corners from vt+0xa0 each update), registered every update with `0x823c4c40(shape, flags vt+0xb0, room = cell room at the shape centre (`0x823c3150`), own handle, 0, power vt+0xb4 = 10, 0, re-hit)`: neutral list (bit 0), percent 0x10000 + strong 0x20000 -> **10 % of a player's max HP per touch, 0.5 s re-hit**, players only (they query the neutral list, SURVIVAL.md "Hit masks"). **Active in every state from state 2 on, also at rest at the top.** Mode 2 also refreshes `+0xf4` = local player in the rect here.
 - **Collision**: no room object / mover is registered (no solid or one-way box): the blocks are not walls or floors, they only hurt.
@@ -64,20 +64,27 @@ Same picture both facings (no flip).
 ### Open (roadmap M4/09)
 - None in the class. The cycle length per object depends on the floor under it (max drop D from the 00_04 hit map, computed at build time from snapFloor).
 
+### Reads of 2026-12-06 (Opus, gimmick INFERRED batch 2; decompile + listing `0x8239cf58`, `0x82377178`, `0x82377208`)
+- **Snap surface height** (CONFIRMED): Init calls `0x82377208(x, y, 0)` (`li r5, 0`) and `0x82377178(x, y + 16, 0)` (`addi r4, r30, 0x10`, `li r5, 0`): the same snap helpers as the candle / footSwitch / bossDoor (candle.md "Open reads", built as `StageObjects.snap_floor` / `snap_ceil`), with limit 0. Limit 0 means: snapFloor walks y', y' + 16, ... while y' < the stage height (`0x82592868() & 0xffff`); snapCeil walks y', y' - 16, ... while **y' > 0** (limit 0, not y). The surface is the probe's: floor = y' + floor probe `0x823c2d80` + 1 (tile bit 0x01 needed, slope surface at x, climbs up to 2 rows), ceiling = y' + ceiling probe `0x823c29c8` (tile bit 0x02, `StageHit.ceil_ofs`). Both are converted to float after the int result (`fcfid`), ceiling - 1 before the conversion. Godot's `_snap_floor_free` / `_snap_ceil_free` (any tile type != 0, aligned tile edge, no climb) are the old stand-in. snapCeil with limit != 0 does not clamp its limit at 0 (y - maxdist can be negative; the probe then reads above the map).
+- Rule 9 unchanged: not breakable (no HP, no hurt-box contact path).
+
+### Godot fix list 2 (BUILT 2026-12-06, godot 12e1ca1, ceiling_test + snap_helpers_test 0 fails; Sonnet; Opus read 2026-12-06; `godot/godot/gimmicks/gimmick_ceiling.gd`, `stage/stage_objects.gd`, test `tests/gimmicks/ceiling_test.gd`)
+7. Ceiling snap = the exe helpers: in `_add` use `so.snap_ceil(x, y, 0)` and `so.snap_floor(x, y + 16, 0)` and delete `_snap_floor_free` / `_snap_ceil_free` and the "surface INFERRED" header note. `StageObjects.snap_ceil` must treat maxdist 0 as limit 0 (today `maxi(0, y - 0)` = y runs no probe): `var limit := y - maxdist if maxdist != 0 else 0` (exe: no clamp at 0; make sure `ceil_ofs` returns 0 above the map). Test: for every 00_04 ceiling log the old / new ceiling and floor and assert the new ones equal the helper results; re-run `snap_helpers_test` (the 64 px callers must not change).
+
 ### Godot fix list (Sonnet; one shared base `gimmick_ceiling.gd` + three small subclasses)
 1. Base: Init (top = y + offset, ceiling = snapCeil - 1, floor = snapFloor(x, y + 16), D = floor - top), modes 0 / 1 / 2, messages 0x209 / 0x20a byte (trigger accepted any time, cleared at the end of the rise), states 0..7 exactly (800 px/s^2 fall, x -0.5 bounce, 1.5 s floor, 80 px/s rise, 1.0 s top wait).
 2. Base region: one box from the subclass pose, neutral, players only, 10 % max HP (percent), 0.5 s re-hit, active from state 2 on (also at the top); no solid box; not breakable.
 3. Base dust helper = `0x82372ef0` (shared with attackBreakWall's dust if it exists in Godot: reuse it).
 4. ceilingGuillotine: offset 40, box x +-9 / y -24..+4, flags slash (0x30021), SE 0x106 / 0x105 / 0x105 at (x, floor), dust 2 over x +-4.
 5. Draw: moving rope (5 px, -2.5..2.5, ceiling -> ref - 24, texture rides along), fixed guide (8..13, ceiling -> floor), cleaver 18 x 56 at ref - 48 .. ref + 8 in front; layer 2 band, depth 20393.216 + index x 0.001.
-6. Tests: 00_04 Normal / Hard waits (p1), first drop p1 s after load, fall time for a given D, bounce speed 0.5 x the impact speed (about D / 4 high), 1.5 s floor, rise D / 80, 1 s wait; box position at rest and at the floor; 10 % hit; trigger lost during the fall; not breakable. Render: top, falling, floor, rising.
+6. Tests: 00_04 Normal / Hard waits (p1), first drop p1 s after the stage start, fall time for a given D, bounce speed 0.5 x the impact speed (about D / 4 high), 1.5 s floor, rise D / 80, 1 s wait; box position at rest and at the floor; 10 % hit; trigger lost during the fall; not breakable. Render: top, falling, floor, rising.
 
 ## Gimmick checklist
 Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M4/09): each step read from the exe, none guessed; ticked only as far as it was read, name what is still unread after the step.
 
 - [x] 1. Routines table (built 2026-11-14): every vtable routine of the class and its child objects, each FAITHFUL / INFERRED / NOT BUILT with its Godot function
-- [~] 2. Spawn and data (open: snap surface height, see roadmap M4/09) (built 2026-11-14): set.dat fields (type, p1..p3, pairs / links), Init, facing, mode filter (N / H / S), what each param value does
-- [x] 3. State machine (built 2026-11-14): every state, timings, speeds, triggers, messages sent and received (switch -> gate links)
+- [~] 2. Spawn and data (open: Sonnet fix 7, snap surface height (read 2026-12-06: the exe snap helpers with limit 0; Sonnet fix 7 in ceilingGuillotine.md open)) (built 2026-11-14): set.dat fields (type, p1..p3, pairs / links), Init, facing, mode filter (N / H / S), what each param value does
+- [x] 3. State machine (stage-start gate built 2026-12-06, godot 3d34b87, `stage_start_gate_test`: base state 1 waits for the hook, so ceilingEgypt / ceilingPocky (same base update) too; a timer ceiling drops p1 s after the stage start) (built 2026-11-14): every state, timings, speeds, triggers, messages sent and received (switch -> gate links)
 - [x] 4. Collision (built 2026-11-14): solid / one-way / mover boxes, flags, room registration, what it blocks and for whom (players, enemies, shots)
 - [x] 5. Interaction (built 2026-11-14): what activates it (stand, attack, kick, item, enemy, message), re-trigger and reset rules, N-player / co-op behaviour
 - [x] 6. Hit and break (built 2026-11-14): breakable yes / no (CLAUDE.md rule 9), HP, break states, drops, reaction to each attack type

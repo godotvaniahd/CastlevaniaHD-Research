@@ -49,7 +49,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 
 - [x] 1. Routines table (2026-11-14: complete)
 - [x] 2. Spawn and data ((x, y) pairs, one anchor each: built)
-- [x] 3. State machine (load only; static)
+- [x] 3. State machine (stage-start gate built 2026-12-06, godot 3d34b87, `stage_start_gate_test`: the point anims hold their first frame until the hook) (load only; static)
 - [x] 4. Collision (0x40000000 point shapes in the object's room: `points_in_room`, both users query with the player's room; the chapter-1 anchors are in the object's room)
 - [x] 5. Interaction (static anchor for Shanoa's Magnes and Julius: built on their side)
 - [x] 6. Hit and break (not breakable)

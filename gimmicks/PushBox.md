@@ -7,7 +7,7 @@ Gimmick class `PushBox` of the exe object factory (`0x82377770`, class table `0x
 - Objects (68, 70 and 78 are set.dat mode 1 = co-op only; solo has 72 / 74 / 76) 68 (3900, 991), 70 (1300, 1967), 72 (1720, 799), 74 (3050, 1775), 76 (592, 1583), 78 (1904, 2351); no params, no links.
 
 ## Godot
-Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_push_box.gd` (solid `StageMover` 32 x 32, floor / wall probes, 500 px/s^2 fall, pushers 20 + 8 per extra net pusher, carry, crate-on-crate lock, draw p_box00 at (x, y + 1)), registered in `stage_objects.gd`; `Player.walk_dir` added for the push sender; test `tests/gimmicks/push_box_test.gd`, render `tests/tools/push_box_render.gd`. **Found while building:** set.dat modes: objects 68 / 70 / 78 are mode 1 = **co-op only** (a solo stage has 3 crates: 72 / 74 / 76). **INFERRED / open:** the player-side stand-on contact 0x204 (riders = players standing on top: FAITHFUL, 0x204 senders read 2026-11-15, [STAGES.md](../STAGES.md) "Room-object contact 0x204": standing local players only, weight 1, FAITHFUL), the push sender mapped to walk_dir + facing + front-edge probe (exe: DLL state 2 / 3 / 0x15, posture < 2), probes see terrain + the other crates, snap y = y + 2 + probe offset, the online relay 0x216 (M5). Not seen in play.
+Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_push_box.gd` (solid `StageMover` 32 x 32, floor / wall probes, 500 px/s^2 fall, pushers 20 + 8 per extra net pusher, carry, crate-on-crate lock, draw p_box00 at (x, y + 1)), registered in `stage_objects.gd`; `Player.walk_dir` added for the push sender; test `tests/gimmicks/push_box_test.gd`, render `tests/tools/push_box_render.gd`. **Found while building:** set.dat modes: objects 68 / 70 / 78 are mode 1 = **co-op only** (a solo stage has 3 crates: 72 / 74 / 76). **Stand-on contact 0x204 (all senders known, checked 2026-12-06):** (riders = players standing on top: FAITHFUL, 0x204 senders read 2026-11-15, [STAGES.md](../STAGES.md) "Room-object contact 0x204": standing local players only, weight 1, FAITHFUL), the push sender mapped to walk_dir + facing + front-edge probe (exe: DLL state 2 / 3 / 0x15, posture < 2), probes see terrain + the other crates, snap y = y + 2 + probe offset, the online relay 0x216 (M5). Not seen in play.
 
 ## RE (Opus, 2026-11-13)
 CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` / `vmx128.mjs` listings (exe 0.0.2.4) unless tagged. Units px / s, y down; (x, y) = bottom centre of the box.
@@ -47,7 +47,8 @@ CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` / `vmx128.mjs` listings (exe 0
 **Save / persistence**: nothing saved: the crates return to their set.dat points when the stage restarts.
 
 ### Open (roadmap M4/09)
-- (Read 2026-11-15) The player 0x204 sender is the move step `0x82457b80`: 0x204 senders read 2026-11-15, [STAGES.md](../STAGES.md) "Room-object contact 0x204": standing local players only, weight 1, FAITHFUL.
+- (Read 2026-11-15) The player 0x204 sender is the move step `0x82457b80`: 0x204 senders read 2026-11-15, [STAGES.md](../STAGES.md) "Room-object contact 0x204": standing players, weight 1, FAITHFUL.
+- **Stand-on senders closed (Opus batch 2, 2026-12-06)**: the exe has exactly three 0x204 senders (STAGES.md): the player move step (one per standing player per frame, to the one room object under the feet), the Bone Pillar aux (to the foreign room object under skull 0) and the PushBox itself (`0x823a2f50`, only to an owner with the PushBox class hash). The handler files a sender with object flag bit 1 (a player) as a **rider** and a flag-bit-0 sender with the PushBox hash `+0x88` as a **box on top**; anything else (a Bone Pillar, which never stands on a crate in the placed stages anyway) is ignored. So riders = standing players, boxes on top = crates resting on it: what Godot builds (`gimmick_push_box.gd`). The player update gate `+0x911` is a set-up flag, not a local-control flag (footBreakFloor.md "Reads of 2026-12-06"); whether a remote player's copy also sends 0x204 on each console belongs to M5/34 (Godot: the host relays the crate, 0x216). No Godot fix. Rule 9: not an enemy-owned object (a pushable solid, no hurt box).
 
 ### Godot fix list (Sonnet; new `godot/gimmicks/gimmick_push_box.gd`, a solid `StageMover`)
 1. `StageObjects`: `PushBox` -> position (x, y) = bottom centre; solid 32 x 32 rect (x - 16, y - 32) .. (x + 16, y) for players and enemies.
@@ -62,9 +63,9 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 
 - [x] 1. Routines table (built 2026-11-14): every vtable routine of the class and its child objects, each FAITHFUL / INFERRED / NOT BUILT with its Godot function
 - [x] 2. Spawn and data (built 2026-11-14): set.dat fields (type, p1..p3, pairs / links), Init, facing, mode filter (N / H / S), what each param value does
-- [x] 3. State machine (built 2026-11-14): every state, timings, speeds, triggers, messages sent and received (switch -> gate links)
+- [x] 3. State machine (stage-start gate built 2026-12-06, godot 3d34b87, `stage_start_gate_test`: no physics step (fall, push, carry, relay) and no stand-on contact before the stage start) (built 2026-11-14): every state, timings, speeds, triggers, messages sent and received (switch -> gate links)
 - [x] 4. Collision (built 2026-11-14): solid / one-way / mover boxes, flags, room registration, what it blocks and for whom (players, enemies, shots)
-- [~] 5. Interaction (open: stand-on 0x204 senders, see roadmap M4/09) (host relay 0x216 built 2026-12-03; built 2026-11-14 otherwise, see Godot note / Open): what activates it (stand, attack, kick, item, enemy, message), re-trigger and reset rules, N-player / co-op behaviour
+- [x] 5. Interaction (stand-on 0x204 senders closed 2026-12-06, no fix; remote copies M5/34) (host relay 0x216 built 2026-12-03; built 2026-11-14 otherwise, see Godot note / Open): what activates it (stand, attack, kick, item, enemy, message), re-trigger and reset rules, N-player / co-op behaviour
 - [x] 6. Hit and break (built 2026-11-14): breakable yes / no (CLAUDE.md rule 9), HP, break states, drops, reaction to each attack type
 - [x] 7. Effects (RE done: none)
 - [x] 8. Draw (built 2026-11-14)

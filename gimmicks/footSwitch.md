@@ -24,7 +24,7 @@ CONFIRMED from `re/xe_decompiled.c` (exe 0.0.2.4) unless tagged. The state machi
 | +0x1c | Update `0x82392850` | states 0..4 (below) | `FootSwitch.step` | FAITHFUL |
 | +0x24 | Draw `0x82392b08` | base = still frame 4 at (x, y); plate = still frame 5 at (x, y + offset `+0x100`) | base + plate sprites | FAITHFUL |
 | +0x40 | message handler `0x82392bf8` | 0x204 (contact) -> the sender into the contact queue `+0x104` (count `+0x120`); else base | `is_contact` | FAITHFUL (0x204 senders read 2026-11-15, [STAGES.md](../STAGES.md) "Room-object contact 0x204": standing local players only, weight 1, FAITHFUL) |
-| +0x48 | Init `0x823925f0` | x `+0xf0`, y `+0xf4` = snapFloor(x, y, 64), p0 != 0 -> `+0xe8` = 1 (message mode), p1 != 0 -> `+0xec` latch | `_add_foot_switch` | INFERRED (snap, fix 3) |
+| +0x48 | Init `0x823925f0` | x `+0xf0`, y `+0xf4` = snapFloor(x, y, 64), p0 != 0 -> `+0xe8` = 1 (message mode), p1 != 0 -> `+0xec` latch | `_add_foot_switch` | FAITHFUL (shared snap helper, fix 3 built 2026-11-16) |
 | +0x74 | stub | no online slot | - | FAITHFUL |
 Helper: child messages `0x82392c40` (p0 = 1: **0x20a {byte `+0xfd`}** to every child on each change; p0 = 0: **0x209** to every child on the press only).
 
@@ -37,7 +37,7 @@ Helper: child messages `0x82392c40` (p0 = 1: **0x20a {byte `+0xfd`}** to every c
 - Every update ends by clearing the contact queue (`0x8238afb8`): contact = a 0x204 received this frame.
 
 ### Collision / interaction
-- The solid 32 x 16 box sits on the snapped floor line (y .. y + 16, inside the floor tile). Bodies resting on it send it 0x204 (the room collision's contact message; which bodies send it is the shared open item "0x204 contact sender", roadmap M4/09). Godot tests players' feet within 2 px of y and |dx| <= 16 (same width).
+- The solid 32 x 16 box sits on the snapped floor line (y .. y + 16, inside the floor tile). Bodies resting on it send it 0x204 (the room collision's contact message; senders read 2026-11-15, STAGES.md "Room-object contact 0x204": standing players, one per frame). Godot tests players' feet within 2 px of y and |dx| <= 16 (same width).
 - Not breakable (no hit region, no hit reaction).
 
 ### Sounds / effects / persistence
@@ -45,7 +45,7 @@ SE 0xe8 `SE_GM_SWITCH_PUSH` on the press and on the release (state 1 -> 2, 3 -> 
 
 ### Open (roadmap M4/09)
 - Whether remote player copies press it online (M5; the local 0x204 sender is read: STAGES.md).
-- The snap: exe snapFloor from a point inside a floor returns the floor's top surface (the tile probe returns a negative offset), which is what Godot's `snap_floor_top` does for 00_07 #113 by its own rule (candle.md "Open": shared snap helper).
+- The snap: exe snapFloor `0x82377178(x, y, 64)` (CONFIRMED in the Init listing, re-checked 2026-12-06) from a point inside a floor returns the floor's top surface (the tile probe returns a negative offset and climbs up to 2 rows); built 2026-11-16 as the shared `StageObjects.snap_floor` (fix 3), 00_07 #113 lands on the same row. Nothing left.
 
 ### Godot fix list (Sonnet; `godot/gimmicks/gimmick_switch.gd`): 1, 2, 4, 5 APPLIED 2026-11-14; 3 open (the shared snap helper)
 1. Graphics: `p_hd_sw00` frame 4 (base) at (x, y) and frame 5 (plate) at (x, y + offset), offset -4 up / 0 down with the 0.1 s linear ramps of states 2 / 4; layer 5 (FRONT), plate one depth step in front of the base. Bake the OPD if missing.
@@ -58,7 +58,7 @@ SE 0xe8 `SE_GM_SWITCH_PUSH` on the press and on the release (state 1 -> 2, 3 -> 
 Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M4/09): each step read from the exe, none guessed; ticked only as far as it was read, name what is still unread after the step.
 
 - [x] 1. Routines table (2026-11-14: complete; NOT BUILT / INFERRED rows = fix list)
-- [~] 2. Spawn and data (open: snap: fix 3 shared snap helper unbuilt, see roadmap M4/09) (read 2026-11-14; fix 3 built 2026-11-16: the shared snap helper replaces `snap_floor_top`, 00_07 #113 lands on the same row)
+- [x] 2. Spawn and data (snap = shared helper, re-checked 2026-12-06) (read 2026-11-14; fix 3 built 2026-11-16: the shared snap helper replaces `snap_floor_top`, 00_07 #113 lands on the same row)
 - [x] 3. State machine (states / timings / 0x20a / press-only 0x209 signal built and tested)
 - [x] 4. Collision (fix 2 built 2026-11-16) (read: solid 32 x 16 box; Godot tests a footprint, fix 2)
 - [x] 5. Interaction (fix list built 2026-11-16) (0x204 senders read 2026-11-15, [STAGES.md](../STAGES.md) "Room-object contact 0x204": standing local players only, weight 1, FAITHFUL)

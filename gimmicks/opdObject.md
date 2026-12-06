@@ -40,17 +40,24 @@ CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` listings (exe 0.0.2.4) unless 
 4. No collision, no hit, no SE.
 5. Tests: the 31 placements spawn with the right OPD / anim / depth / layer, phase offset (two props with p5 0 and 0.15 show different frames at t = 0), not breakable (no hurt_rect). Render: each of the four OPDs and the 00_03 anims 0..3.
 
+### Reads of 2026-12-06 (Opus, gimmick INFERRED batch 2; decompile `0x823d31c8`, frame draw `0x823d2648` as read in enemies/DLL_FuRyukibi.md step 4)
+- **Flip bits** (CONFIRMED): the draw passes the flip code `+0x108` unchanged as the 5th argument of `0x823d31c8`, which hands it unchanged to the frame draw `0x823d2648` (with the frame's step offset added to x / y). There **bit 0 (value 1) = vertical flip** (v flipped, y origin mirrored about the object point) and **bit 1 (value 2) = horizontal mirror** (u flipped, x origin mirrored), the same bits as the OPD part flags (FACTS "OPD sprite part flag"). So code 1 = upside down, 2 = mirrored, 3 = both (= a 180 deg turn of the picture about the point). Godot (`flip_h = flip & 2`, `flip_v = flip & 1`, offsets mirrored with `SpriteFlip.mirror_x`) matches. No placement uses a code != 0.
+- Rule 9: not an enemy-owned object (decoration, no box).
+
+### Godot fix list 2 (BUILT 2026-12-06, godot 0d9aa9d; Sonnet; Opus read 2026-12-06; `godot/godot/gimmicks/gimmick_opd_object.gd`)
+6. Comment only: header line 8: the flip code bits are CONFIRMED (value 1 = vertical flip, 2 = horizontal mirror, frame draw `0x823d2648`); keep "INFERRED" only for the p5 unit and the p8 unit.
+
 ## Gimmick checklist
 Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M4/09): each step read from the exe, none guessed; ticked only as far as it was read, name what is still unread after the step.
 
 - [x] 1. Routines table (built 2026-11-14)
 - [x] 2. Spawn and data (built 2026-11-14: 9 params)
-- [x] 3. State machine (built 2026-11-14: one load state)
+- [x] 3. State machine (stage-start gate built 2026-12-06, godot 3d34b87, `stage_start_gate_test`: the anim clock holds at the start offset until the hook) (built 2026-11-14: one load state)
 - [x] 4. Collision (none)
 - [x] 5. Interaction (none)
 - [x] 6. Hit and break (not breakable; test)
 - [x] 7. Effects (RE done: none)
-- [~] 8. Draw (open: flip bits, see roadmap M4/09) (built 2026-11-14; closed 2026-11-16 (Opus batch 3): every one of the 31 placements has p6 flip = 0, p7 scale = 1.0, p8 angle = 0 (header "Params"), so the flip code bits and the angle unit never occur in game data; the depth is p4 raw on layer 2 / 0 / 5 (draw 0x8239fa70, part depth +0x60 = p4, larger = nearer) and sorts among the stage layer-2 items as written above)
+- [x] 8. Draw (flip bits read 2026-12-06: 1 = vertical, 2 = mirror; Godot matches, fix 6 comment only) (built 2026-11-14; closed 2026-11-16 (Opus batch 3): every one of the 31 placements has p6 flip = 0, p7 scale = 1.0, p8 angle = 0 (header "Params"), so the flip code bits and the angle unit never occur in game data; the depth is p4 raw on layer 2 / 0 / 5 (draw 0x8239fa70, part depth +0x60 = p4, larger = nearer) and sorts among the stage layer-2 items as written above)
 - [x] 9. Sounds (RE done: none)
 - [x] 10. Save / persistence (RE done: nothing saved, no sync)
 - [x] 11. Docs (this doc + FACTS line)

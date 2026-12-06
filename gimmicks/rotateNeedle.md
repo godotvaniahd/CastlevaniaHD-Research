@@ -43,7 +43,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 
 - [x] 1. Routines table (2026-11-14: complete, "Checklist audit")
 - [x] 2. Spawn and data (start angle, period, arm frames, slot 3: built)
-- [x] 3. State machine (load, wait, rotate: built; screen direction V-OBSERVED)
+- [x] 3. State machine (stage-start gate built 2026-12-06, godot 3d34b87, `stage_start_gate_test`: state 1 waits for the hook: the arms turn from the stage start (they hurt from the load)) (load, wait, rotate: built; screen direction V-OBSERVED)
 - [x] 4. Collision (no solid; arm rod polygons 0x30081: built)
 - [x] 5. Interaction (passive hazard)
 - [x] 6. Hit and break (not breakable)

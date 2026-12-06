@@ -23,7 +23,7 @@ States: 0 load, 1 set up, 2 ready (one frame each), 3 ON, 4 OFF, 5 switching on,
 - Mode 2: ON lasts p4 s then OFF; OFF ends immediately when `want` differs from `on`.
 - Mode 3 (switch follows): when `want != on`, wait p4 (to switch off, state 6) or p5 (to switch on, state 5) seconds, then flip. Stages 00_01 (p4 = 0, p5 = 1.0 s) and one in 00_07.
 - Message `0x20a` (byte b, from a switch/footSwitch with p0 != 0): ignored in mode 0; v = (b != p3). Mode 1: v == 0 -> want = 0 (v != 0 ignored); mode 2: v != 0 -> want = 1; mode 3: want = v. Message `0x209` (toggle from a p0 == 0 switch): same with v = (want == 0).
-- A SE loop `SE_GM_HIBASIRA_FIRE` (0x114) starts at the origin while ON (and the object is ready); the loop is refreshed every 1 s. `SE_GM_HIBASIRA_WARNING` (0x115) is not played by this class. Read 2026-12-05 (particle update `0x82391448`, runs every frame from state 0 on): when `on` and vt+0x50 is false and no handle: play 0x114 at the origin (`0x82250ad8`), timer 0; with a handle the timer counts and every full 1 s `0x822d8700` re-sends the **position** of the playing handle (only while bit 12 of `[0x8291d9c8]+8` is set; the cue itself is looped in the bank, AUDIO.md flag `ff 0d`); `on` false or vt+0x50 true: stop (`0x82591ab8`) and clear the handle. Godot (start at state 3, re-post if the loop ended) sounds the same; the 3-frame later start is not worth a fix.
+- A SE loop `SE_GM_HIBASIRA_FIRE` (0x114) starts at the origin while ON (and the object is ready); the loop is refreshed every 1 s. `SE_GM_HIBASIRA_WARNING` (0x115) is not played by this class. Read 2026-12-05 (particle update `0x82391448`, runs every frame from state 0 on): when `on` and vt+0x50 is false and no handle: play 0x114 at the origin (`0x82250ad8`), timer 0; with a handle the timer counts and every full 1 s `0x822d8700` re-sends the **position** of the playing handle (only while bit 12 of `[0x8291d9c8]+8` is set; the cue itself is looped in the bank, AUDIO.md flag `ff 0d`); `on` false or vt+0x50 true: stop (`0x82591ab8`) and clear the handle. Godot (start at state 3, re-post if the loop ended) sounds the same; the 3-frame later start is not worth a fix. Godot also holds the loop until the stage start (stage-start hook, 2026-12-06).
 
 ## Flame
 - Particles (16 B each): anim 0..3 (rand(0,4) = OPD anims fb0..fb3; the integer rand `0x825c08c8(lo, hi)` = lo + r mod (hi - lo), upper bound exclusive, CONFIRMED 2026-12-05), flip bit (bit 4 of rand(0, 0x400)), perpendicular jitter rand(-2,3) = -2..2 px, position `pos` along the direction, alpha (+8), scale (+0xc). Start positions i x 20 px, visible if ON and pos < length.
@@ -78,7 +78,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 
 - [x] 1. Routines table (2026-11-14: complete, "Checklist audit")
 - [x] 2. Spawn and data (params, length scan: built)
-- [x] 3. State machine (modes 0..3, states, 300 px/s particles: built)
+- [x] 3. State machine (stage-start gate built 2026-12-06, godot 3d34b87, `stage_start_gate_test`: only the SE loop 0x114 waits for the hook; states, flame and damage run from the load) (modes 0..3, states, 300 px/s particles: built)
 - [x] 4. Collision (no solid; the 0x30101 damage polygon: built)
 - [x] 5. Interaction (0x209 / 0x20a per mode: built)
 - [x] 6. Hit and break (not breakable)

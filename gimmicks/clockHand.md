@@ -1,13 +1,13 @@
 # clockHand (level object): clock hands showing the console's real time (platforms when horizontal)
 
-Gimmick class `clockHand` of the exe object factory (`0x82377770`, class table `0x821d7ac8`, exe 0.0.2.4): create fn `0x823be140`, name fn `0x823be130`. **RE (Opus, 2026-11-13): complete except the exact corner pairing of the two platform quads (Open)**; built 2026-11-14 (fix list below). Index row: [INDEX.md](INDEX.md).
+Gimmick class `clockHand` of the exe object factory (`0x82377770`, class table `0x821d7ac8`, exe 0.0.2.4): create fn `0x823be140`, name fn `0x823be130`. **RE (Opus, 2026-11-13): complete; platform quad corners read 2026-11-16 ("Platform quad corners")**; built 2026-11-14 (fix list below), fix 6 built 2026-11-16. Index row: [INDEX.md](INDEX.md).
 
 ## Placement (set.json `objects[].name`, stage ids; counts per stage)
 - Normal sets: 00_07 (2). Hard sets: 00_07 (2, identical). Survival sets: -.
 - Objects 90 (834, 464) and 91 (3138, 464): no params, no links (the two clock faces of the clock tower).
 
 ## Godot
-Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_clock_hand.gd` (hands posed once from the local clock, `time_override` for tests; one-way sloped strips through `oneway_y` like the chandelier; dark / rusty hand columns; layer 2 depth 20000), registered in `stage_objects.gd`; test `tests/gimmicks/clock_hand_test.gd`, render `tests/tools/clock_hand_render.gd`. **Open / INFERRED:** the platform quads' corner pairing (strip along the hand from the pivot, 4 px thick, the -2 across offset not applied), the title clock struct `[0x8291d9c8]+0x70` is not read (system time only). Not seen in play.
+Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_clock_hand.gd` (hands posed once from the local clock, `time_override` for tests; one-way sloped strips through `oneway_y` like the chandelier; dark / rusty hand columns; layer 2 depth 20000), registered in `stage_objects.gd`; test `tests/gimmicks/clock_hand_test.gd`, render `tests/tools/clock_hand_render.gd`. Platform quads = the +-2 px rectangle on the hand axis (fix 6, built 2026-11-16; the old "4 px thick strip, -2 offset not applied" note was stale, checked 2026-12-06). **Open:** the title clock struct `[0x8291d9c8]+0x70` is not read (system time only). Not seen in play.
 
 ## RE (Opus, 2026-11-13)
 CONFIRMED from `re/xe_decompiled.c` (exe 0.0.2.4) unless tagged.
@@ -19,7 +19,7 @@ CONFIRMED from `re/xe_decompiled.c` (exe 0.0.2.4) unless tagged.
 - **Time**: the title's clock struct at `[0x8291d9c8]+0x70` when its flag `+0x80` is set, else the system time (`0x82656638`, a SYSTEMTIME-style record): **m = minute % 60** -> `+0xf8`, **h = hour % 12** -> `+0xf4`.
 - **Minute angle** a_m = 2 pi x m / 60; **hour angle** a_h = 2 pi x (h / 12 + m x 0.0016667) (`0x821df750` = 1/12, `0x821dfbe0` = 1/600: the exe advances the hour hand 1/600 turn per minute), both wrapped to [0, 2 pi). Clockwise from 12 o'clock: rotation M(-a) as hammer.md "Frame" (y-up render points (x, y) -> (x cos a + y sin a, -x sin a + y cos a)).
 - **Draw quads** (render y up, relative to the pivot): minute hand `+0x11c..+0x138` = M(-a_m) of (-16, 96), (-16, -32), (16, -32), (16, 96) (`0x821f8e70` = -16, `0x821f9290` = 96, `0x821f8d20` = -32, `0x821f89f0` = 16): 32 px wide, 96 px out from the pivot, 32 px tail; hour hand `+0xfc..+0x118` from M(-a_h) of the same local points.
-- **Platforms** (shape corrected 2026-11-16, see "Platform quad corners": a +-2 px rectangle on the hand axis, no 4 px push down): **minute in 10..20 or 40..50** (the minute hand roughly horizontal: 3 or 9 o'clock +-5 min) -> flag `+0xe8` bit 2 and the minute platform quad `+0x16c..+0x188` (world: pivot + M(-a_m) of points built from -2 (`0x821f8d40`), -96 (`0x821f9270`) and 0 (`0x821f9280`), i.e. a strip along the hand from the pivot to 96 px out, then its two lower corners pushed 4 px down (`0x821f8ae0` = 4) so it has a 4 px thickness); **hour in 2..3 or 8..9** -> bit 1 and the hour platform quad `+0x144..+0x160` (same rule with the 56 px length `0x821f9260` = -56).
+- **Platforms** (shape corrected 2026-11-16, see "Platform quad corners": a +-2 px rectangle on the hand axis, no 4 px push down): **minute in 10..20 or 40..50** (the minute hand roughly horizontal: 3 or 9 o'clock +-5 min) -> flag `+0xe8` bit 2 and the minute platform quad `+0x16c..+0x188` (world: pivot + M(-a_m) of points built from -2 (`0x821f8d40`), -96 (`0x821f9270`) and 0 (`0x821f9280`), i.e. the rectangle +-2 px across the hand axis from the pivot to 96 px out, corner order P1 (-2, -96), P2 (-2, 0), P3 (2, 0), P4 (2, -96)); **hour in 2..3 or 8..9** -> bit 1 and the hour platform quad `+0x144..+0x160` (same rule with the 56 px length `0x821f9260` = -56).
 **Region slot (`0x823bf0b8`, once)**: bit 1 -> the hour quad (shape `+0x13c`, type 3), bit 2 -> the minute quad (shape `+0x164`), each registered as a room object of **kind 1 (one-way floor)** in the cell room of the pivot; then the slot switches itself off (flag `+0xc` bit 0 cleared). So a hand is a platform only when the stage was loaded at such a time, and stays so for the whole visit.
 
 **Draw `0x823bf230`** (one 8-vertex item, white, layer 2, **depth 20000** (`0x82924198`, 5000-chain, initialiser `0x827fccc8`), translated to the pivot): quad 0 = hour hand with texture **u 32..64** when it is a platform (bit 1), else **u 96..128**; quad 1 = minute hand with **u 0..32** when a platform (bit 2), else **u 64..96**; v 0..128 for both. The picture holds dark hands (columns 0..63) and rusty hands (64..127): **a platform hand is drawn dark, a plain one rusty**.
@@ -30,7 +30,7 @@ CONFIRMED from `re/xe_decompiled.c` (exe 0.0.2.4) unless tagged.
 
 
 ### Open (roadmap M4/09)
-- Corner pairing read 2026-11-16 (see "Platform quad corners"): rectangle +-2 across the hand, pivot to 96 / 56 along it; Sonnet fix 6.
+- Corner pairing read 2026-11-16 (see "Platform quad corners"): rectangle +-2 across the hand, pivot to 96 / 56 along it; Sonnet fix 6 built 2026-11-16. Re-checked 2026-12-06 (Opus batch 2): `gimmick_clock_hand.gd` `quad()` uses exactly P1..P4 with the y-down rotation, so nothing is left for the corner pairing; the roadmap line was stale. No new fix.
 
 ### Godot fix list (Sonnet; new `godot/gimmicks/gimmick_clock_hand.gd`)
 1. `StageObjects`: `clockHand` -> pivot (x, y); read the OS local time once at stage load: m = minute, h = hour % 12.
@@ -50,7 +50,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 1. Routines table (built 2026-11-14): every vtable routine of the class and its child objects, each FAITHFUL / INFERRED / NOT BUILT with its Godot function
 - [x] 2. Spawn and data (built 2026-11-14): set.dat fields (type, p1..p3, pairs / links), Init, facing, mode filter (N / H / S), what each param value does
 - [x] 3. State machine (built 2026-11-14: static after load)
-- [~] 4. Collision (open: platform quad corner pairing, see roadmap M4/09) (built 2026-11-14; quad corners = a +-2 px rectangle on the hand axis built 2026-11-16, fix 6): solid / one-way / mover boxes, flags, room registration, what it blocks and for whom (players, enemies, shots)
+- [x] 4. Collision (corner pairing read 2026-11-16, re-checked 2026-12-06) (built 2026-11-14; quad corners = a +-2 px rectangle on the hand axis built 2026-11-16, fix 6): solid / one-way / mover boxes, flags, room registration, what it blocks and for whom (players, enemies, shots)
 - [x] 5. Interaction (built 2026-11-14: none, time-driven)
 - [x] 6. Hit and break (RE done: no region, not breakable)
 - [x] 7. Effects (RE done: none)

@@ -7,7 +7,7 @@ Gimmick class `ceilingEgypt` of the exe object factory (`0x82377770`, class tabl
 - All seven: **p0 = 0 (message mode)**, each the child of its own `footSwitch` (p0 = 1): objects 52 / 57 / 61 / 65 at y 2016 (x 1776 / 1872 / 1968 / 2064, switches 51 / 56 / 60 / 64), 70 / 74 / 78 at y 2208 (x 3728 / 3824 / 3920, switches 69 / 73 / 77). Stepping on the switch sends 0x20a byte 1 ([footSwitch.md](footSwitch.md), SearchLight uses the same message) -> the block drops; the release (byte 0) is ignored.
 
 ## Godot
-Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_ceiling.gd` (base) + `gimmick_ceiling_egypt.gd`, registered in `stage_objects.gd` (footSwitch child link for the message mode); test `tests/gimmicks/ceiling_test.gd` (00_04 Normal / Hard waits, cycle timing, boxes, SE, dust, messages), render `tests/tools/ceiling_render.gd`. snapCeil / snapFloor with limit 0 = no search limit (read from `0x82377208` / `0x82377178`); the surface height stays INFERRED as in `StageObjects.snap_floor`. Not seen in play.
+Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_ceiling.gd` (base) + `gimmick_ceiling_egypt.gd`, registered in `stage_objects.gd` (footSwitch child link for the message mode); test `tests/gimmicks/ceiling_test.gd` (00_04 Normal / Hard waits, cycle timing, boxes, SE, dust, messages), render `tests/tools/ceiling_render.gd`. snapCeil / snapFloor with limit 0 = no search limit (read from `0x82377208` / `0x82377178`); the surface is the exe snap helpers' (CONFIRMED 2026-12-06, ceilingGuillotine.md "Reads of 2026-12-06"), Godot still uses a tile-edge stand-in until Sonnet fix 7. Not seen in play.
 
 ## RE (Opus, 2026-11-13)
 CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` / `vmx128.mjs` listings (exe 0.0.2.4).
@@ -40,7 +40,7 @@ No flip.
 Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M4/09): each step read from the exe, none guessed; ticked only as far as it was read, name what is still unread after the step.
 
 - [x] 1. Routines table (built 2026-11-14): every vtable routine of the class and its child objects, each FAITHFUL / INFERRED / NOT BUILT with its Godot function
-- [~] 2. Spawn and data (open: snap surface height, see roadmap M4/09) (built 2026-11-14): set.dat fields (type, p1..p3, pairs / links), Init, facing, mode filter (N / H / S), what each param value does
+- [x] 2. Spawn and data (snap surface = exe helpers, fix 7 built 2026-12-06; was open: snap surface height (read 2026-12-06: the exe snap helpers with limit 0; Sonnet fix 7 in ceilingGuillotine.md open)) (built 2026-11-14): set.dat fields (type, p1..p3, pairs / links), Init, facing, mode filter (N / H / S), what each param value does
 - [x] 3. State machine (built 2026-11-14): every state, timings, speeds, triggers, messages sent and received (switch -> gate links)
 - [x] 4. Collision (built 2026-11-14): solid / one-way / mover boxes, flags, room registration, what it blocks and for whom (players, enemies, shots)
 - [x] 5. Interaction (built 2026-11-14): what activates it (stand, attack, kick, item, enemy, message), re-trigger and reset rules, N-player / co-op behaviour
