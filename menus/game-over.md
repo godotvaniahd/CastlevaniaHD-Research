@@ -87,5 +87,5 @@ So each column slides down by r0 while its letter band is cropped from the botto
 
 ## Build notes (2026-11-22, Sonnet)
 - Melt row 1: the fix list line "r0 x 0.5 + 64 - 96" disagrees with the exe formula above (y = r0 f + 192 (1 - f) - 96); built and tested with the exe formula (720p: r0 f + 128 (1 - f) - 64).
-- Result -4 (this console lost the host) is drawn as Failed (row 1): the exe's kind mapping lists only -1 / -2 / -3, so this is INFERRED.
+- Result -4 is drawn as Failed (row 1): the exe's kind mapping lists only -1 / -2 / -3, so this is INFERRED. In the exe -4 is a replay / film desync code, not a lost host (NETCODE.md 6, corrected 2026-12-06); our build still uses -4 for a lost host (fix NC-5).
 - Survival kinds: RESULT_WIN 2 / RESULT_DRAW 3 / RESULT_LOSE 4 map to rows 2 / 4 / 3. The fade after splash + jingle is 0.5 s black, then 1.0 s, then Results (stage task states 17 / 18).
