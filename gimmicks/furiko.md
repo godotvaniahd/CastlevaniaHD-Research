@@ -24,6 +24,18 @@ Chapter 1 (stage00_00): (2288,256) type 3, amp 25, period 5.0; (2288,256) type 1
 - Draw: rod frame at the pivot rotated by the angle (`+0x38`), bob frame at the bob position; depth 5000 - layer.
 - No damage code found in the class (no attack collider): it is a platform, not a hazard (INFERRED; V to confirm whether the big type-4 blade hurts).
 
+## PS3 names (demo pass, 2026-12-08)
+PS3 dev demo class **`Gimic::PendulumClock`** (EBOOT symbols): `calcSwingAngle`, `calcWeightPos` (= `0x823a03a8`), `setHitRect(Hit::HitRect&)` (= `0x823a0480`), `notifyVelocity(Vector2 const&)` (= `0x823a0640`, the rider message), `PreUpdate` / `PostUpdate` / `UpdateSerial`, `SetParameter`, `Draw`. Names INFERRED [PS3] (same order and roles as the Xenon slots; not cross-read in a PS3 Ghidra load). The guillotine is the separate class `Gimic::PendulumGuillotine`.
+
+## Riding and side contact (V bug 2026-12-08, fixed)
+V: you could not stand on the bob (fell through the top) and a jump into it from the side clipped the player inside. Exe (CONFIRMED, decompile `0x8239ff40`, `0x823a0480`, `0x823a0640`, `0x82457b80`, `0x82456ef8`, `0x82455ad0`, `0x82456280`):
+- **Box**: floats (bob x - h, bob y - h) .. (x + h, y + h), h = table half-size (12, type 4: 25); solid kind 3, re-registered every move.
+- **Riding**: move `0x8239ff40` computes the new bob point, sends every queued rider (message 0x204 senders of the last frame) **0x205 with the displacement (new - old)** through `0x823a0640` (`notifyVelocity`), then stores the new point and rebuilds the box. The player (STAGES.md "Room-object contact 0x204") keeps standing on it through the kind-3 surface snap and sends 0x204 again.
+- **Side contact**: the player step `0x82457b80` runs the vertical / ground move `0x824571b0`, then the horizontal resolver `0x82456ef8` **every frame**: with no horizontal move it wall-tests the body's **right edge first** (`0x82455ad0`) and pushes the body left (`0x82456280`), else the left edge and pushes right (`0x82456668`); a moving body is stepped 1 px at a time and pushed out at the first wall. The wall test covers tiles and **solid room boxes** (line probe `0x823c37d0` mask 0x203 down the edge column; a box met only at the bottom row is not a wall, so a rider is not pushed). The push is the largest probe offset over the body rows (16 px row steps), **clamped to 16 px per frame**. So a bob swinging into the player shoves the player ahead of it; the player is never left inside.
+- Not read: `0x82377470` (when a room-object push lands somewhere it rejects, the push may go the other way and the larger result is kept); the exact player handler of 0x205.
+- **Godot cause**: (1) `StageMover.update` put a rider's feet at the bob's fractional top; the player's integer floor probe then missed the box (first solid row = ceil(top)) and the player fell. (2) Godot had no push-out: a bob moving into the body left it inside, and `_blocked` then refused every air move.
+- **Godot fix** (2026-12-08): `StageMover.update` puts a rider of a solid box at row ceil(top) (one-way tops keep top); `Player._mover_push_out` (`characters/common/player.gd`, before the horizontal step): solid movers only (tiles never move), right edge first then left, body rows above the feet (as `_blocked`), up to 16 px per frame; if the push lands blocked it tries the other side (INFERRED stand-in for `0x82377470`). Gap (~99%): the exe pushes inside the 1 px step loop of a moving body; Godot pushes once before the step loop, then the step loop stops at the box as before. Test `tests/gimmicks/pendulum_ride_test.gd` (ride a whole period, land from above, bob pushes a body in its path, side jump never inside and can walk away).
+
 ## Co-op
 - Pure function of time since stage load (phase from p4 + rate x t): every peer computes the same swing; no messages. INFERRED.
 
@@ -63,4 +75,4 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (nothing saved, no online slot)
 - [x] 11. Docs (this doc + FACTS line)
 - [x] 12. Render + test (`pendulum_test`, `pendulum_render`)
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8) (2026-12-08: class `Gimic::PendulumClock`, routines named in "PS3 names"; the ride / push-out values came from the Xenon decompile, the demo only names them)
