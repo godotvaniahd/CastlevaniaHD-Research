@@ -113,6 +113,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (nothing saved, no online slot)
 - [x] 11. Docs (this doc + FACTS lines; open items in roadmap)
 - [x] 12. Render + test (fix 5; `tests/gimmicks/warp_mirror_test.gd`, `tests/tools/warp_mirror_render.gd`)
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ### Godot fix list 3 (Sonnet, Opus batch 4 2026-11-16)
 7. Mirror rect + draw: lift by 8 px: `box(i)` = Rect2(mirror - Vector2(floor(W / 2), H + 8), Vector2(2 floor(W / 2), H)) and the three sprites at `pos - Vector2(W * 0.5, H + 8)` (`0x823af7f0`, `0x821c0328` = 8; the quad's y values in `0x823aebf8`); the reflection clip follows the box. Test: a player standing on the mirror's floor point is inside the box only if its rect reaches y - 8; the sprite bottom is at y - 8.

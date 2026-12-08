@@ -34,6 +34,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: legend "OK" / "Back" texts at (902.67 / 1062.67, 656.67), 25 px built; legend cells are real `ButtonPrompts` cells at text - (36, 24.67) = widgets 15 / 16 - (54, 37): **CONFIRMED 2026-12-04** (`0x8243d108`, "Draw-prep" below); the exe-read p_ui_select0 sprites of the lobby are separate.
 - [x] 11. Docs: this file, FACTS.md lines 2026-11-22.
 - [x] 12. Render + test: `solo_lobby_layout_test` (MN-solo-lobby-1..4, MN-solo-lobby-5) + `lobby_unlock_test` / `lobby_screen_test` green; no render image taken.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Exe data (CONFIRMED, 2026-11-22)
 ### Widgets (`0x8243d358`; ids `0x821ca998`, style `0x821ca9f0` (all 0 = mlscv), x / y `0x828fdbf8`, scale `0x828fdc80`, align `0x821caa48`, tracking `0x821caa90`; 1080p, y = text bottom; x 2/3 for 720p)

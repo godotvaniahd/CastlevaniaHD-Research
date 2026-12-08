@@ -103,6 +103,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [~] 10. Save / persistence (remote view = M5/30 + M4/09 "Gimmick online relays (M5)") (nothing saved; no online slot CONFIRMED 2026-11-17; the remote view of a warp depends on the original player stream: M5/30 line)
 - [x] 11. Docs (this doc + FACTS line; open items on the roadmap)
 - [x] 12. Render + test (`warp_frame_test`, `warp_frame_render` looked at)
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 **Open (found 2026-11-15 by `stage_start_warp_test`, 00_05; RESOLVED 2026-11-16, see below):** the range test's same-room rule fails for the first light's two frames: frame points (1574 / 1720, 1947) are room 71, the floor row y 1968 is room 82, and Godot's standing player has position y = 1968 (reads room 82), so these two frames cannot be used from the floor (the other 11 of the stage share the room). Needs an Opus read of how the exe's player position / `0x823c3150` behave on a room boundary (roadmap M4/09 "Stage 00_05 fix list").
 

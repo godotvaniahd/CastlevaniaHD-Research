@@ -38,6 +38,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: one B cell 32 px at (466.67, 648.67) with "Back" at (502.67, 673.33) (built 2026-11-27).
 - [x] 11. Docs: this file; FACTS.md line 480 corrected (exe values) 2026-11-27.
 - [x] 12. Render + test: `martial_arts_page_test` rewritten to the exe values (widget positions, command strings, wrap, SEs); `martial_arts_render.gd` looked at 2026-11-27 (Jonathan). Not compared with a Xenia capture of the new layout.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Exe data (CONFIRMED 2026-11-27)
 ### Widgets (`0x823ecd20`; ids `0x821d3358`, style `0x821d3410`, x / y `0x828f91a8`, scale `0x828f92f0`, align `0x821d34c8`, tracking `0x821d3580`; y = text bottom; all black, red copies red)

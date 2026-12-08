@@ -61,6 +61,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence: nothing saved; online sync read 2026-11-16 (0x211 -> packet 0xb, receive 0x823950e0); build = M5
 - [x] 11. Docs: this doc and a FACTS line; INFERRED parts named here
 - [x] 12. Render + test: `iron_maiden_test` (trap, crouch, Hard damage, seal, boss request, freed on removal); `tests/tools/iron_maiden_render.gd` (2026-12-04: two rows, player facing right / left, five maidens each: trap with the player pulled in, closed with the player hidden, release with blood, crouching player not taken (the render's stand-in pose stays standing), crate seal; checked by eye; the maiden itself has no facing)
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ### Godot fix list (Sonnet, from the 2026-11-16 read)
 1. **BUILT 2026-12-03** (`GimmickIronMaiden._walk_in` / `net_recv` through `StageObjects.net_send`, the boss call stays the world event `boss`; `gimmick_relay_test`; layout INFERRED, M5/30) Co-op: on a local walk-in send {player slot, flag 1}; on a boss request {slot, flag 0}; the receiver (and the 0x211 handler) only accepts when it has no request and no player (first writer wins), sets the player and the request kind (walk-in vs boss request). Until the net layer exists the existing local path is the same code with no packet.

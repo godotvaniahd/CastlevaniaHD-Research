@@ -49,6 +49,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: hurt types 0xb / 0xc break the hold; RB up ends it; co-op per player.
 - [x] 11. Docs: FACTS Xuan Wu line updated 2026-11-15.
 - [x] 12. Render + test (Sonnet 2026-11-19): `godot/tests/tools/maria_yoko_attacks_render.gd -- maria` (Doves, the four beasts, Hymn, Xuan Wu: level 5, both facings, a hit dummy, snapshots 0.1 s .. 3 s, leftover nodes after 8 s = 0, looked at) + `maria_yoko_attacks_free_test.gd` (level 1 / 9 / air, both facings, caster removed mid-flight: nothing left; Xuan Wu = state, no object; its half damage / no flinch stay in `maria_fix_test`). Fixes: Zhu Que afterimage trail never freed (now stops with the bird and frees itself), Hymn notes called a freed spell host after the caster was removed (bound method).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list (Xuan Wu)
 1. [x] **XW-G1** `MariaXuanWu`: `damage_factor()` = 0.5 in the crouch / air holds (as `BelmontGuard.damage_factor`), `flinches(hit_type)` false except types 0xb / 0xc; stand state keeps `invulnerable()` for 0.5 s (now CONFIRMED). Update the header (no more "OPEN").

@@ -32,3 +32,4 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: the skull lives on if Soma dies (no owner removal); any player in slide / dive kick can re-kick it (co-op partners too: the test is on the hitting player); one skull per cast.
 - [x] 11. Docs: FACTS "Yorick soul" line (2026-11-21); build item SO-E1.
 - [x] 12. Render + test: Built 2026-11-21 (SO-E1): test `godot/tests/characters/soma_souls_1121_test.gd`; render `godot/tests/tools/soma_souls_render.gd` (phase `yorick`: both facings, level 1 / 9, tick 22 / 60 / 110, looked at); free test `godot/tests/characters/soma_souls_1121_free_test.gd` (every object ends once Soma is removed).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

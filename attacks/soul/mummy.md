@@ -30,3 +30,4 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: follows Soma while out (a cut cast after the push does not remove it; Soma's death: the follow reads the owner handle, no removal path); one per cast.
 - [x] 11. Docs: FACTS "Mummy / Yorick / Specter souls" line (2026-11-21); build item SO-E3.
 - [x] 12. Render + test: Built 2026-11-21 (SO-E3): test `godot/tests/characters/soma_souls_1121_test.gd`; render `godot/tests/tools/soma_souls_render.gd` (phase `mummy`: both facings, level 1 / 9, tick 22 / 60 / 110, looked at); free test `godot/tests/characters/soma_souls_1121_free_test.gd` (every object ends once Soma is removed).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

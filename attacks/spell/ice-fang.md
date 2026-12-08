@@ -64,6 +64,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: hit or death mid-cast, petrify, co-op / N players, target loss. (2026-11-18: no owner link after the spawn; 60 s age cull only)
 - [x] 11. Docs: values tagged and in FACTS.md; no INFERRED value without a roadmap line.
 - [x] 12. Render + test: a render (`godot/tests/tools/*_render.gd`), a test, effects free themselves when the owner is removed.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list (2026-11-22)
 1. [x] (built 2026-11-22: `CharlotteIceFang._on_solid()` = state 4 guard fade, called by `CharacterSpells` for guard hits; `SeaDemonFang.on_guarded()`; test `shield_guard_shot_test` calls the slot directly, no Axe Knight in the run) **IF-G1** (Opus 2026-11-22, CONFIRMED `0x82506100`) `godot/characters/charlotte/attacks/charlotte_ice_fang.gd`: in flight (state 2 only) a contact with an **enemy guard region** (Axe Knight raised shield, Final Guard halberd boxes: the `CharacterSpells._is_guard` shapes) stops it: state 7 = velocity 0, timer 0, alpha 255 - 1000 t, freed at 0 (no spikes, no SE in that state). Enemy bodies still do nothing to it (it pierces). The enemy-owned copy (`SeaDemonFang`) does the same on the player's shield: shield.md SH-G3. Test: a fang flying into a raised Axe Knight shield fades out within 0.255 s and spawns no spikes.

@@ -24,6 +24,7 @@ Invulnerability: turned on at the Enter, never turned off inside state 0x25; **e
 - [x] 10. Edge cases: hurt ends it at once (alpha reset by the state change, `+0x31c` = 1.0 at state changes, `0x830a1088`).
 - [x] 11. Docs: FACTS row 2026-11-18.
 - [x] 12. Test + render (Sonnet 2026-11-20): `weapon_arts_soma_test.gd` green; render `godot/tests/tools/weapon_arts_render.gd -- <prefix> Soma` (both facings, 0.05 / 0.25 / 0.5 / 0.8 s, leftover nodes after 5 s = 0, looked at: matches the doc, no new draw gap beyond step 8); free test `weapon_arts_soma_free_test.gd` (the art object frees itself with its owner gone, and the whole art through a real Soma removed 0.25 s in leaves nothing scripted 6 s later, both facings).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list
 1. **WA-04** Soma 0x25 row 4: no gravity, vy = -70 sin(pi t / 0.6) for 0.6 s, anim 0x1c -> 0x93 (speed 1.5, loop) at 0.3 s with the axe hit object in art mode -> 0x91 at 0.6 s + SE 0x100; body alpha ramp; invulnerable for the state.

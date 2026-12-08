@@ -90,6 +90,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at (all anims, both facings, shots, death + 5 s) + effects-free-themselves test (`axe_render.gd` 2026-11-01: patrol, low / high throw, lob, GUARD text, shield flying off, crouch, dash dust, close swing incl. frame 17, burning death, nothing left 5 s after; `axe_knight_test` "free themselves")
 - [x] 12. Tests pass (2026-11-01: `axe_knight_test`, `axe_knight_ledge_test`, `chapter1_spawn_drop_test`, `enemy_flip_test`, `walker_wall_test`, `enemy_grounding_test`, `enemy_fall_test`, `shot_visible_test`, `chapter2_sprites_test`, `kick_hit_test`, `soul_fire_test`, `jonathan_subweapon_test`, `enemy_item_drop_test`)
 - [x] 13. Terrain and base hooks (backfill 2026-12-04): BT-2, built 2026-12-04: Init `0x822f28d8` feet / walls / inline head on `exe_terrain`, `+0x11d` = 1 in Think `0x822f32d8`; `enemy_bt2_terrain_test`
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Routines (coverage, 2026-11-01)
 From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe axe_am` (vtable `0x821e3b00`: 13 own slots, 19 class-private functions, 2 host region vtables) plus the axe vtable `0x821ea310` and the shared effect classes the class calls. **FAITHFUL** = read + replicated + tested; **INFERRED** = built, the named part guessed; **NOT BUILT** = why. Godot = `enemy_axe_knight.gd` unless named.

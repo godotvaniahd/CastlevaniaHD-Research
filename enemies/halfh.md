@@ -18,6 +18,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at (all anims, both facings, lunge, death + 5 s) + effects-free-themselves test (2026-11-02; `halfh_render.gd` looked at)
 - [x] 12. Tests pass (2026-11-02)
 - [x] 13. Terrain and base hooks (BT-3, 2026-12-04): Init `0x82243b08(this, 0)` probes on `EnemyTerrain`, `+0x11d` = 1, base fall / landing / walls, own +5 airborne tail kept (`enemy_bt2_terrain_test`, `dead_warrior_test`, `base_terrain_render.gd dead_warrior`)|
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 Result: **11 ticked + 1 partial (step 4)**. Open lines: ENEMY_ROUTINES.md "Dead Warrior".
 

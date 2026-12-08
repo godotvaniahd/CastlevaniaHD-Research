@@ -16,6 +16,7 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `Origins/dll/enemy/DLL_
 - [x] 11. Render looked at (`dll_fcaltair_render.gd`: one eagle facing each side, patrol, death flames; nothing left after 5 s) + effects-free test
 - [x] 12. Tests pass (`dll_fcaltair_test.gd`; `dll_fcnomi_test`, `stage_dlc_dll_load_test`)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; no lists, gravity 0 only (no effect); Godot: no lists; nothing to change)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; px, seconds)
 Fields: `+0x44c0` state, `+0x44c4` previous state, `+0x44c8` sub-state, `+0x44cc` timer, `+0x44d0` dir, `+0x44d4` entered, `+0x44d5` done, `+0x44d6` damaged, `+0x44d7` death, `+0x44d8` blink toggle, `+0x44dc` room-turn timer, `+0x21f` home room.

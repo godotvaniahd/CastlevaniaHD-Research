@@ -20,6 +20,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at (all anims, both facings, shots, death + 5 s) + effects-free-themselves test (2026-11-07: `mimi00_render.gd`, both facings: hidden, reveal, charge, brake, hop, death; 5 s after nothing left)
 - [x] 12. Tests pass (2026-11-07; `mimic_exe_test` (incl. the 00_03 chest link), `chest_test`, all_enemy_sprites)
 - [x] 13. Terrain and base hooks (backfill 2026-12-04): BT-2, built 2026-12-04: Init `0x82335978` (`0x82243b08(18)`) on `exe_terrain`, own charge gravity (+300 dt) on top; `enemy_bt2_terrain_test`
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 Result: **12 ticked** (2026-11-07). Behaviour changes 2026-11-07: the Mimic now exists in the game (type 6 chests); it wakes only when a player opens its chest (was: within 80 px), charges at a target inside +-200 x +-150 (up to 250 px/s), hops at +-60 px/s otherwise, brakes at walls / ledges / overshoot, fades out at death; the type 6 chest gives no item while its Mimic lives and vanishes when it reveals.
 

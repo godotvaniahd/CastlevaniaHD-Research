@@ -32,3 +32,4 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: independent of Soma after the cast (no owner path); level 9 doubles the head and its probes.
 - [x] 11. Docs: FACTS "DLC souls batch 2 Part B" line; build item SO-B2-12.
 - [x] 12. Render + test: built 2026-11-21 (SO-B2-12): test `godot/tests/characters/soma_souls_b2b_test.gd`, free test `soma_souls_b2b_free_test.gd`, render `godot/tests/tools/soma_souls_b2b_render.gd` (scene `fish_head`, both facings, level 1 / 9, looked at). Gaps: soma.md "Built notes SO-B2-11b .. 25".
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

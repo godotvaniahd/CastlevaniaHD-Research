@@ -104,6 +104,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at (all anims, both facings, shots, death + 5 s) + effects-free-themselves test (2026-11-02: `treant_render.gd` anims 0..5 three steps each, both facings, walk with dust, walk back, swing A / B, death smoke + pieces, nothing left 5 s after; `treant_test` "effects free themselves"; looked at by the author, not seen in play)
 - [x] 12. Tests pass (2026-11-02: `treant_test`, `chapter2_spawn_drop_test`, `enemy_flip_test`, `enemy_first_frame_place_test`, `all_enemy_sprites_test`)
 - [x] 13. Terrain and base hooks: **BUILT 2026-12-04 (BT-6)**: `exe_terrain` (exe point = the position = the floor line), 3 anchor feet + 8 walls (while moving) registered at the end of every Think, base fall / landing / walls, own `_floor` / wall refusal removed; tests `enemy_bt6b_treant_test`, `treant_test`; render `treant_render.gd` (both facings stay on the floor)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Routines (coverage, 2026-11-02)
 From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe ent` (class `ent`, factory 0x8230a690, ctor 0x8230a3b0, vtable 0x821e3ed8: 45 slots, base 0x821e1500). **FAITHFUL** = read + replicated + tested; **INFERRED** = built, the named part guessed; **NOT BUILT** = why. Godot = `enemy_treant.gd`.

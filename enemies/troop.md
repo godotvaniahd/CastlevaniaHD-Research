@@ -82,6 +82,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at (all anims, both facings, shots, death + 5 s) + effects-free-themselves test (2026-11-01: `troop_render.gd`: anims 0..6 both facings, hand up, boomerang + wall bounce spark, slash, death with the hand hanging, fire pieces, dead hand fall / fade, nothing left 5 s after; `gurkha_master_test` "effects free themselves")
 - [x] 12. Tests pass (2026-11-01: `gurkha_master_test`, `chapter2_sprites_test`, `stage_00_05_load_test`)
 - [x] 13. Terrain and base hooks: **BUILT 2026-12-04 (BT-6)**: `exe_terrain` (exe point = the position = the ground contact), 3 feet (0 / +-8, -1) + 5 walls (8, -16..-72) while moving registered at the end of every Think, base fall / landing / walls, own `_floor` / wall refusal and `fall_on` removed; tests `enemy_bt6b_troop_test`, `gurkha_master_test` (now on a StageHit floor); render `troop_render.gd`
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Routines (coverage, 2026-11-01)
 From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe troop` (vtable `0x821e5368`: 11 own slots, 28 class-private functions, 2 host region vtables, the piece class). **FAITHFUL** = read + replicated + tested; **INFERRED** = built, the named part guessed; **NOT BUILT** = why. Godot = `enemy_gurkha_master.gd` unless named.

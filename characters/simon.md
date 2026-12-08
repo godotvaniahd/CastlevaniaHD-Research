@@ -17,6 +17,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Camera and HUD hooks: camera targets and limits, gauges, status icons the character drives. **Section "Body ..."** (audit).
 - [x] 11. Co-op and edge cases: N players, simultaneous hits, state interrupts, cancel rules. **Section "Body ..."** (audit; vt+0x268 = warp painting pose, vt+0x24c = DLC file flag: CONFIRMED 2026-11-15, CHARACTERS.md "Host slots").
 - [x] 12. Docs, render and test: values tagged and in FACTS.md; a render of every anim; a test for each rule. **Done 2026-11-01:** `godot/tests/tools/simon_render.gd` (all 28 OPD anims, both facings, body boxes), `simon_char_test` (record, boxes, sprite origin, state 0x1d unmapped, dive kick, double jump / slide + SE 4 / back-dash / look up silent / death / petrify / held anims, voices), FACTS lines.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Attacks
 - [Whip (weapon type 17): Simon's lash and whip level](../attacks/weapon-type/whip-simon.md) (weapon-type)

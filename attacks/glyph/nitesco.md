@@ -46,6 +46,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: follows the caster; co-op per owner.
 - [x] 11. Docs: FACTS line 2026-11-15.
 - [x] 12. Render + test: **done 2026-11-20 (SH-R1)**: `godot/tests/tools/shanoa_glyph_render.gd -- <prefix> nitesco` (Nitesco open and blocked by a wall 11 px ahead (squeezed start cap, tip sparkles) at 0.4 / 1.0 / 1.2 s) looked at (both facings, two variants); `godot/tests/characters/shanoa_glyph_free_test.gd` casts at level 1 and 9, removes the owner 0.15 s in and checks that no node of the cast is left within its exe life (and none after 11 s).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list (Nitesco)
 Pass 4 (2026-11-20) items NI-W1 / NI-K1 / NI-G1 / NI-B1 / NI-A1 / NI-C1 / NI-S1: characters/shanoa.md "Sonnet fix list (attacks, 2026-11-20)" (shared object: the fix applies to Charlotte's Piercing Beam too).

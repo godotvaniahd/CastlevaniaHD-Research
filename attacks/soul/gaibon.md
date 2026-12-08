@@ -40,3 +40,4 @@ The RB driver `0x824501d0` (SOULS.md "Driver") starts it through `0x82487ef8(0, 
 - [x] 10. Edge cases: owner gone -> the owner point is the shell's own point (DLC_ENEMIES "Owner point"); removal flag ends at once; the cooldown shortens with the level.
 - [x] 11. Docs: FACTS "DLC souls batch 2 Part B" line; build item SO-B2-16.
 - [x] 12. Render + test: built 2026-11-21 (SO-B2-16): test `godot/tests/characters/soma_souls_b2b_test.gd`, free test `soma_souls_b2b_free_test.gd`, render `godot/tests/tools/soma_souls_b2b_render.gd` (scene `gaibon`, both facings, level 1 / 9, looked at). Gaps: soma.md "Built notes SO-B2-11b .. 25".
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

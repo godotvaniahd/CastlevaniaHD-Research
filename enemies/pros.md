@@ -62,6 +62,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render `godot/tests/tools/pros_render.gd` (dash trail, death + 0.3 / 1.2 / 2.4 / 5 s; `-- <prefix> sheet`: every anim 0..20 at its middle frame, both facings) looked at 2026-11-02; effects free themselves (`persephone_fx_test`)
 - [x] 12. Tests pass (`persephone_test`, `persephone_fx_test`, chapter2_spawn_drop, enemy_flip, enemy_first_frame_place, all_enemy_sprites)
 - [x] 13. Terrain and base hooks (backfill 2026-12-04): BT-2, built 2026-12-04: Init `0x82343068` (`0x82243b08(0)`), g 0.5, on `exe_terrain`; `enemy_bt2_terrain_test`
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 ## Routines (checklist, checked 2026-11-02)
 From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe pros --doc <this doc> --godot godot/enemies/<dir>` (2026-10-31, citations taken before this section was added); Every row now has a status (set each to FAITHFUL (read + replicated + tested) / INFERRED (built, name the guessed part) / NOT BUILT (why), add the Godot function, and record what was tried in ENEMY_ROUTINES.md; done example: [dula00.md](dula00.md) "Routines". "- / -" = cited by neither this doc nor the Godot code: read those first. Shots / effects whose constructor is reached indirectly are missing from the child list: compare with the doc's shot / effect list and run the tool on their vtables.
 

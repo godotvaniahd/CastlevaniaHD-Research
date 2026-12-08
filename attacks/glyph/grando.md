@@ -43,6 +43,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: per object; co-op per owner.
 - [x] 11. Docs: FACTS line 2026-11-15.
 - [x] 12. Render + test: **done 2026-11-20 (SH-R1)**: `godot/tests/tools/shanoa_glyph_render.gd -- <prefix> grando` (Grando lance, tip-glow fan, crystals and (row B) the shatter + shards + landing bursts at 0.7 / 1.2 / 2.2 s) looked at (both facings, two variants); `godot/tests/characters/shanoa_glyph_free_test.gd` casts at level 1 and 9, removes the owner 0.15 s in and checks that no node of the cast is left within its exe life (and none after 11 s).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list (Grando, 2026-11-17)
 0. [x] (built 2026-11-18, `shanoa_fx_test`) **GR-C2** (2026-11-18 re-check of GR-C1): crystal counter as the exe: each frame k = c / 2; if k < 20 start slot k when hidden (k = 20 does nothing); then `if c > 40: c = 0`; then c += 1 (c starts 0). Result: one start every 2 frames for slots 0..19, then 2 frames without a start, period 41. Test: no slot index 20 is touched, the gap appears once per 41 frames.

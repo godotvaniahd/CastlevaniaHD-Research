@@ -42,6 +42,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: invulnerable from the dash start to 0.2669 s (none during the wind-up); hurt / death / petrify through `0x8313bd08` also in the wind-up; floor gone -> fall.
 - [x] 11. Docs: FACTS.md art lines; `obj+0x2c` in roadmap M2/22.
 - [x] 12. Render + test (2026-11-10, Sonnet build session): render `godot/tests/tools/belmont_arts_render.gd` scene(s) `sonicstrike` (both facings, the whole move incl. trail / dust, last column 5 s after) looked at; headless test `godot/tests/characters/belmont_arts_fx_test.gd` (Sonic Strike (SE 0x20 only at the dash start, dust kind 2 at the anim switch, no trail)), plus the existing richter / jonathan / julius / guard tests re-run green.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ### Body hidden in the first 0.1335 s of the dash (read 2026-11-27, Opus; CONFIRMED)
 - The wind-up end `0x831336c0` loads the owner (`lwz r11, 4(r3)` = state object `+4` = the player DLL object) and stores 1 to **player `+0x2c`** (`0x831336fc`); the dash update clears it at timer >= 0.1335 s (`0x83133548`, the same block that sets anim 0xe2); the DLL state-change reset `0x831369cc` clears it for every new state except 0x20 (so a hurt, a fall or the 0.5 s end in the window also clears it).

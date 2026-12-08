@@ -1,20 +1,24 @@
 # Thunder Cross (unionset row 148)
 
-Kind: union. Stub created by `tools/attack_stubs.mjs`: nothing read from the exe yet, nothing built unless noted below. Data row: `assets/json/unionset_named.json`, id 148, game text: "Discharge lightning in the shape
-of a cross.".
+Kind: union, index 4, ctor `0x8254f9c0`, vtable `0x821f0ad8`. Data row id 148, text: "Discharge lightning in the shape of a cross.". Exe RE 2026-12-07 (structure complete; built as `union_thunder_cross.gd` 2026-12-07).
+
+A short charge (SE `0x1c9`), then **four jagged lightning bolts** stand in a `+` at the caster — up / down / left / right — each a flat 2D ray snapped to the first wall, re-seeding its jag; a `0x1ca` crackle repeats every 0.2 s; the object lives 3.5 s. Region = the four bolts' swept bands (`+-15 px`). Not breakable.
 
 ## Player attack checklist
-Steps from METHOD.md; ticked only when read from the exe and replicated, the rest named with what was tried.
+- [x] 1. Routines table (parent vt `0x821f0ad8`): slot0 dtor `0x8254fb08`, slot2 Load `0x8254fc00`, slot5 Tick `0x8254fdb0` (lifetime + spawn), slot9 Draw `0x82550040`, slot24 Init `0x8254fd68` (SE 0x1c9), slot26 Update `0x8254fec8` (end + crackle + central reseed), slot30 Region `0x824844b8` (base = children). Child bolt vt `0x821f0b70`: ctor `0x82550558`, slot2 Load `0x82550838`, slot5 Tick `0x82550c68` (sparks + trail shift), slot9 Draw `0x82551078`→`0x82551120`, slot26 Update `0x82550d68` (aim/reseed), slot30 Region `0x82550948` (swept quad). All FAITHFUL (read).
+- [ ] 2. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 2/3. (COOP.md / dual_crush.gd, built) shared; player held o1a/59.94. Costs/gates in UnionTable.
+- [x] 4. **Spawn (CONFIRMED):** parent at the owner's **body centre** (`0x82448730` = `target_point()`, NOT feet). Tick `0x8254fdb0`: own lifetime `+0x188` from 0, cap `0x821ca2ac` = **3.5 s** (then vt+0x58 end). A charge timer `+0x184` seeded **1.0 s** (`0x82102fdc`) counts down; when it passes 0, spawn the **4 child bolts** (`0x82550558`) at angle **i x pi/2** (`0x829014e4`=1.5708, i=0..3, screen y-down -> right/down/left/up = a cross) into `+0x6d..+0x70` (bytes 0x1b4..0x1c0), owner `+0x29`, partner handle `+0xa8`, hit key `+0x9f`=0x20 passed to each. So the bolts live ~1.0 s .. 3.5 s. param-1 = `+0x9e` direction flag (stored; no child/draw use traced -> INFERRED, roadmap line).
+- [x] 5. **State machine (CONFIRMED):** no spin — child `+0x1b8` seeded `0x8292e21c` = **0.0**, so the cross is static. Child Update `0x82550d68`: `+0x170`/`+0x174` clocks advance; aim `0x82550e50` casts a tile ray from `+0x2c` along the bolt angle, length 5000 px (`_UNK_821f9200`), via `0x823c37d0`; hit -> segment count `+0x1bc` = dist>>6 (**64 px** segments), partial `+0x1c0` = dist&0x3f, capped **0x4e = 78** segs (over 78 -> treated as no hit); no hit -> 78 segs + 8 partial. Reseed: every `0x821c5bf0` = **0.12 s** re-roll the 79 jag records (`825C08C8`, `825C0958`). Parent Update `0x8254fec8` re-seeds its own central 3-seg polyline every `0x821c2cb4`=0.02 / `0x821d5368`=0.04 s. Bolts freed when the parent ends (parent `+0x16c/+0x16d` -> frees `+0x1b4` x4).
+- [x] 6. **Boxes (CONFIRMED):** child Region `0x82550948` = a swept quad centre (`+0x2c`) -> wall end (`+0x188`), perpendicular **+-15 px** (`0x821c4528`=15), registered with power `+0x110` / flags `+0xb0` / re-hit `+0x114` / key `+0xa4`. Parent Region = base `0x824844b8` = the union of the 4 children's quads. re-hit o18/59.94. Hit key `+0x9f`=0x20 shared (one re-hit entry per target).
+- [x] 7. (built) d = o0e (TU); flags from o0c/o08; knock |o08|; INT term + partner average. UnionTable.
+- [~] 8. **Draw (read; 2D approximation built):** parent Draw `0x82550040`→`0x825500b8` = 2 central billboards (a flash/glow, 3-seg polyline, alpha from `+0x1a4`); child Draw `0x82551120` = 3 additive atlas strips (sp05) along the ray with a trail FIFO. The bolts are flat 2D (no 3D projection, spin 0). Built as a clean 2D additive jagged strip (2 passes) + a small central flash; the exact 3-pass/trail/atlas-cell geometry is a 2D approximation -> roadmap line.
+- [x] 9. **Sounds (CONFIRMED):** Init `0x8254fd68` plays `0x1c9` = **SE_WAZA_TCROSS1** (the cast, a positioned handle `+0x198`); Update `0x8254fec8` plays `0x1ca` = **SE_WAZA_TCROSS2** every `0x82103d38`=0.2 s (the crackle). Child wall sparks reuse DraculaThorSpark.
+- [x] 10. Edge cases: parent end / owner gone frees all 4 bolts (`0x8254fec8` top; `_owner_gone`). Co-op two objects (one per console). Built.
+- [x] 11/12. Docs + FACTS; render + test (`tests/coop/dual_crush_test.gd`, `tests/tools/dual_crush_render.gd`).
 
-- [ ] 1. Routines table: every vtable routine of the attack's object / DLL state, each FAITHFUL / INFERRED / NOT BUILT with its Godot function.
-- [ ] 2. Costs and gates: MP / hearts / soul cost, cooldown, level scaling, what blocks the cast (state, air, crouch, held button, other soul active).
-- [ ] 3. Cast state: DLL state and animation ids, timings, movement during the cast, cancel and end rules.
-- [ ] 4. Spawn: object class, spawn point (offset from feet), facing flag, count, params.
-- [ ] 5. Object state machine: speed, accel, steering / homing, life, bounce, wall / slope / floor behaviour, re-hit timing.
-- [ ] 6. Boxes: attack boxes per frame, flags, power source, hit type and knockback; whether it hits shots / breakable objects.
-- [ ] 7. Damage: formula inputs (ATK, soul level, equipment, element), per-target multiplier, enchant / passive side effects.
-- [ ] 8. Effects and draw: every particle / trail / palette effect with exe values, both facings; each frees itself.
-- [ ] 9. Sounds: every SE / voice with its trigger.
-- [ ] 10. Edge cases: hit or death mid-cast, petrify, co-op / N players, target loss.
-- [ ] 11. Docs: values tagged and in FACTS.md; no INFERRED value without a roadmap line.
-- [ ] 12. Render + test: a render (`godot/tests/tools/*_render.gd`), a test, effects free themselves when the owner is removed.
+## Godot (M5/14)
+- Built: `union_thunder_cross.gd` (`UnionThunderCross` + inner `Bolt`), replacing the index-4 placeholder; `union_object.gd` factory and `stage/dual_crush.gd` push it. 4 bolts in a `+` at the body centre, each snapping to the first wall (StageHit), re-seeded jag, +-15 px bands, SE 0x1c9 cast / 0x1ca crackle, 3.5 s, bolts from ~1.0 s. Sparks on a wall hit.
+
+## Shots (rule 9)
+- Breakable: **no** (bolts carry no hurt box; union flags `0x80020020`+ carry no bit 3 / 8; the child registers only an attack quad, no hurt box).

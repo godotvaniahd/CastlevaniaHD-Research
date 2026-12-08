@@ -61,6 +61,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render `godot/tests/tools/wdrag_render.gd` (idle, breath / lunge frames, both facings, death + 5 s; nothing left) looked at 2026-11-02; effects-free-themselves test is in `white_dragon_test`
 - [x] 12. Tests pass (`white_dragon_test` 19 PASS)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) base terrain table: no probe registration, no flag store; the root is fixed on the wall by the wall snap `0x82368278` (`_snap_to_wall`, built), no drop; vt+0xa4 `0x823694e8` built (PH-2): nothing to change)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 - Breath sound (2026-10-31, boosk.md "Routines"): the spray emitter is kind 0 (r9 = 0 at `0x82368b38`), so it plays SE 0x6c `SE_EN_ARUTIBA_FIRE_BLAST` on its first update and every 100 frames (`0x8249a9f8`); built in `EnemySpray`.
 
 ## Routines (checklist, FAITHFUL (read + replicated, `white_dragon_test`) yet)

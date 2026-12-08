@@ -36,3 +36,4 @@ RB driver `0x824501d0` -> `0x82487ef8(0, 0x3e, owner, body middle, facing, 0, ty
 - [x] 10. Edge cases: frame-based steps (1 / update speed, 0.05 rad, 0.95 / 0.85) are not dt-scaled; owner gone -> the shell point is used; one to three bats by level.
 - [x] 11. Docs: FACTS "DLC souls batch 2 Part B" line; build item SO-B2-19.
 - [x] 12. Render + test: built 2026-11-21 (SO-B2-19): test `godot/tests/characters/soma_souls_b2b_test.gd`, free test `soma_souls_b2b_free_test.gd`, render `godot/tests/tools/soma_souls_b2b_render.gd` (scene `r_vampire_bat`, both facings, level 1 / 9, looked at). Gaps: soma.md "Built notes SO-B2-11b .. 25".
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

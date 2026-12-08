@@ -18,6 +18,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at (all anims, both facings, shots, death + 5 s) + effects-free-themselves test (2026-11-07: `final_render.gd`: 16 anims both facings, throw with shots, thrust, guard, death pieces, nothing left after; looked at by the author; test "smoke / dust free themselves")
 - [x] 12. Tests pass (2026-11-07: `final_guard_exe_test`, `all_enemy_sprites_test`, `chapter2_spawn_drop_test`, `enemy_first_frame_place_test`, `enemy_flip_test`)
 - [x] 13. Terrain and base hooks (2026-12-04): **RE done and BUILT 2026-12-04 (BT-6f, godot f1eea6f, `enemy_bt6f_final_test`; `BodyProbe.exe_place` for the 256 px ray; aim point = skeleton origin)**: post-think `0x82310530` feet (anchor contact - 1, x 0 / +16 / -16, every Think), 6 walls (56, 48) (56, 0) (56, -48) (-16, 48) (-16, 0) (-24, -48) while |vel.x| > 1e-5, no `+0x11d` / `+0xe8` write (base gravity always on, g 1.0), spawn by the own 256 px ray with joint 18 on the floor; section Terrain; ENEMY_AI BT-6f
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 Result: **12/12** (2026-11-09; 2026-11-07: 9 + 3). Open lines: ENEMY_ROUTINES.md "Final Guard".
 

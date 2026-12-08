@@ -51,6 +51,7 @@ ids `0x821cc820`, style `0x821cc82c`, align `0x821cc838`, tracking `0x821cc844` 
 - [~] 10. Glyphs and help bar: none on either page.
 - [x] 11. Docs: this file, FACTS.md lines 2026-12-03, PAGE_INVENTORY 0x24 / 0x25.
 - [x] 12. Render + test: `tests/ui/chapter_page_test.gd`, `tests/net/stage_end_wait_test.gd`; render `tests/tools/online_pages_render.gd` (`online_06_chapter_page.png`).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Fix list (for Sonnet)
 - **MN-online-results-extras-1 (0x24 page):** after Loading (solo and online) show the chapter page for **2.0 s**, then close the book and start the stage: book pictures map2_l (464, 144) / map2_r (1168, 144), the chapter map at (1264, 400) and the boss marker at (1264 + marker x, 400 + marker y), the same draw code as Select a Chapter (reuse its map / boss_icon parts); widgets from the table above (difficulty, "Chapter N", title +20 px y with 2 lines), black. Test: page shows 2.0 s, texts and positions, then the stage request.

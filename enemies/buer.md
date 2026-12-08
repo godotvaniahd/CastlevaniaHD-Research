@@ -18,6 +18,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at (all anims, both facings, accelerate / fast / brake, wall sparks, death + 5 s) + effects-free-themselves test (2026-11-02; `buer_render.gd` looked at)
 - [x] 12. Tests pass (2026-11-02)
 - [x] 13. Terrain and base hooks (backfill 2026-12-04): on the shared base path (ENEMY_AI "Base terrain per class": done): Init `0x822c97d8` foot / wall / inline head probes, `EnemyTerrain` base collision `0x82243ea8`
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 Result: **13/13** (2026-11-15: step 3 closed, slope block + base collision). Earlier: 10 ticked + 2 partial (steps 3, 7). Open lines: ENEMY_ROUTINES.md "Buer".
 

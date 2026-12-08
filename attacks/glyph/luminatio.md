@@ -34,6 +34,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: no owner use after the init; no life cap (it always ends through state 4 -> 5).
 - [x] 11. Docs: roadmap M2/22 line.
 - [x] 12. Render + test: `shanoa_dlc_glyph_render.gd` (looked at 2026-11-18: yellow disc + sprite, two lights orbiting), tests in `shanoa_fx_test.gd` (LU-1..3, freeing) and `shanoa_test.gd` (cast).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list (pass 2, 2026-11-18)
 1. [x] **LU-1** `ShanoaLuminatio` (new DLC glyph object): two objects per cast sharing the centre cast + (32 f, -8), a0 = -pi / 0; states 0..6 exactly as the update row (SE 7, 0xac, 0xac); position = centre + (f R cos(a + a0), R sin(a + a0)).

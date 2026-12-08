@@ -27,6 +27,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. (no object, stat only; SO-G13 covers the per-soul values) Edge cases: hit or death mid-cast, petrify, co-op / N players, target loss.
 - [x] 11. Docs: values tagged and in FACTS.md; no INFERRED value without a roadmap line. Class 3 table re-read 2026-11-21 (gap pass 2): o0e **0x24 -> S+0x1c, 0x25 -> +0x20 (INT), 0x26 -> +0x24, 0x27 -> +0x28 (MND), 0x28 -> +0x2c (LCK), 0x29 -> +0x08, 0x2a -> +0x0c**; the value v = o22 + (o24 - o22) x (L - 1) / (cap - 1) is computed and added as a **float** (L = level capped by `0x823cace0`; cap 0 or L 0 -> 0, cap 1 -> o22); class 4 o0e 0x2b -> +0x60, 0x2c -> +0x64 ...
 - [x] 12. (SO-G13 built 2026-11-21: `soma_enchant_stats_test`, every class 3 / 4 / 6 row) Render + test: a render (`godot/tests/tools/*_render.gd`), a test, effects free themselves when the owner is removed. Stat-only enchant, no object to render; the per-soul test is `soma_enchant_stats_test` (the 2026-11-21 "left unticked" note was before SO-G13). Persephone's heal writer is read and built (SO-G12, persephone.md "Heal").
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Also from `docs/SOULS.md`: Soma (migrated 2026-11-01, verbatim)
 ## Facts (verbatim)

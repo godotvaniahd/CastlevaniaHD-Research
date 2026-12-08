@@ -29,6 +29,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: player-owned beam follows the cast point every frame until state 7 (`0x824b18b8`) and stops when the owner is blocked (`+0xffd`); guard-box stop is Survival only (M5).
 - [x] 11. Docs: values tagged and in FACTS.md; no INFERRED value without a roadmap line.
 - [x] 12. Render + test: a render (`godot/tests/tools/*_render.gd`), a test, effects free themselves when the owner is removed.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Draw (gap pass 4, 2026-11-21, Opus; CONFIRMED unless tagged)
 Read from the decompile and the vmx128 listings (`tools/ghidra/ppcd.py` + `vmx128.mjs`) of every draw routine; vertex lanes traced store by store. The class is a sibling of the boss beam `0x824e0398` ([gergoth.md](../../enemies/gergoth.md) "Beam object RE 2026-11-14"): same textures, sampler setup, pass layout and particle code, but quads come from the tracer's boxes and are not rotated. Field names: origin O = `+0x184 / +0x188` (the follow point), dir sign k = -1 when `+0x170` < 0 else +1, width w = `+0x17c` (0 .. cap `+0x180`), boxes = `+0x1d4 + 0x20 i` (x0, y0 top, x1 far end, y1 bottom; count `+0x5d0`), state `+0x164`.

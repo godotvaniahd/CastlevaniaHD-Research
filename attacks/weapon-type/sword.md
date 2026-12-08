@@ -75,6 +75,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: shared (back-dash / hurt cancel, Y hand, landing rule per row).
 - [x] 11. Docs: values here, FACTS rows (weapon swing groups, cast rows).
 - [x] 12. Render + test (2026-11-17): render `godot/tests/tools/weapon_types_render.gd` (sheet `wt_soma_sword`; cases soma_sword / soma_laevatain / alucard_sword / alucard_laevatain: stand / crouch / air x both facings, mid swing to recovery and the shot / cast in flight up to 5 s after; looked at); test `godot/tests/characters/soma_katana_laevatain_test.gd`; the cast objects free themselves when the owner is gone (their own life caps, tested in the same files).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list (sword, 2026-11-16)
 - [x] **SW-1** `SomaAttack`: on the stand, crouch and air swing start of row 0x19, spawn `AlucardStream.setup_stream(0x19, facing, ...)` with Soma as owner and the angled variant off (Soma's vt+0x3e0 second value is always 0), power / re-hit of the hand; the swing goes on. Test: one stream per swing, straight, freed with the owner.

@@ -43,6 +43,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: tile / guard / 30 s -> end with the fast brake (x 4 per s).
 - [x] 11. Docs: roadmap M2/22 line.
 - [x] 12. Render + test: `shanoa_dlc_glyph_render.gd` (looked at 2026-11-18: skull body with echoes, canon end), tests in `shanoa_fx_test.gd` (AC-1..3, echoes freed with the owner) and `shanoa_test.gd` (cast).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list (pass 2, 2026-11-18)
 1. [x] **AC-1** `ShanoaAcerbatus` (new DLC glyph object): cast + (24 f, -10); p_ram12 anim 0 once (alpha 200, mirrored when facing right), then anim 1 looped at alpha 0 with vx = 246.154 f braked by 189.349 f px/s^2 (floor 8 f) for 0.8 s; then anim 2 once at alpha 200 (hit off), then a 0.3 s fade of rgb and alpha; SE 0x162 at the start.

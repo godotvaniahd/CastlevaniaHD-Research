@@ -39,6 +39,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: invulnerable 0 .. 0.25025 s (hit refused by the host); hurt dispatch every frame after it; death / petrify as every art (spin-kick.md / tackle.md). No co-op branch.
 - [x] 11. Docs: FACTS.md (art motion / voice lines); open trail gate in roadmap M2/22.
 - [x] 12. Render + test (2026-11-10, Sonnet build session): render `godot/tests/tools/belmont_arts_render.gd` scene(s) `uppercut` (both facings, the whole move incl. trail / dust, last column 5 s after) looked at; headless test `godot/tests/characters/belmont_arts_fx_test.gd` (Uppercut (Richter invulnerable 0.25025 + air jump spent; Jonathan voice VX_JON_WAZA16; Julius air jump spent)), plus the existing richter / jonathan / julius / guard tests re-run green.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ### Godot fix list (BUILT 2026-11-10, M2/22 build session)
 1. **Air jump spent**: the fall at the apex / ceiling sets `player.air_jump_used = true` (exe `obj+0x256`), for all three rows (Richter's `RichterArts` row 0, `JonathanArts` row 0, `JuliusArts` row 1).

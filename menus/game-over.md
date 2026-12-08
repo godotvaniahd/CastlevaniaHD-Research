@@ -36,6 +36,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: none in the exe, none in Godot.
 - [x] 11. Docs: this file; FACTS.md lines 2026-11-22; RESULTS.md "Flow in the exe" corrected (Win / Draw have no 1.8 s wait; the texture exists).
 - [x] 12. Render + test: `result_splash_test` (all green), `result_splash_render.gd` looked at (Success hold, Failed melt).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Exe data (CONFIRMED 2026-11-22)
 ### Texture (`gameover_e.dds`)

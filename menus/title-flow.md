@@ -39,6 +39,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: none on these scenes (no legend drawn; read draw `0x82480f70`).
 - [x] 11. Docs: this file, FACTS.md title lines corrected 2026-11-22, MENU_REFERENCE "Flow from the code" corrected.
 - [x] 12. Render + test: `title_flow_test` covers MN-title-flow-1..6 (both region timelines, fade-in gate, PRESS START source / pivot, layout, SE order 0xdd / 0xe0 / 0xd8, box geometry, BGM_001, hand-over timing: `started` only after 1.0 s + 1.0 s); no render image, no Xenia compare.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Exe data (CONFIRMED, 2026-11-22)
 ### Fader

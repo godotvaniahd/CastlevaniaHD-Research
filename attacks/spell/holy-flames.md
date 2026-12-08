@@ -53,6 +53,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: follows the caster in the air and through landings; never cut short (MEASURED).
 - [x] 11. Docs: FACTS line 2026-11-15.
 - [x] 12. Render + test (Sonnet 2026-11-19): `godot/tests/tools/maria_yoko_attacks_render.gd -- yoko` (staff swing, Holy Flames, Blue Splash, Holy Lightning: level 5, both facings, hit dummy, snapshots 0.1 s .. 3 s, leftover nodes after 8 s = 0, looked at; the dummy was hit by every attack) + `maria_yoko_attacks_free_test.gd -- yoko` (level 1 / 9 / air, caster removed mid-flight: nothing left).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list (Holy Flames)
 1. [x] **HF-S1** sparks: during ticks 18..27, each tick 0..2 (`randi_range(0, 2)`) p_com00 anim (1 or 2, = the count) effects at the flame + (20 f, -35), static, alpha 255, freed at their anim end. (Superseded 2026-11-27: the sparks are not static, yoko.md TR-2.)

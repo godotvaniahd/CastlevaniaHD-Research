@@ -18,6 +18,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at (all anims, both facings, death + 5 s) + effects-free-themselves test (2026-11-02; `zombi_render.gd` ran clean, `zombi_exe_test`; the visual look is deferred — this session's model cannot view images)
 - [x] 12. Tests pass (2026-11-02; `zombi_exe_test`, `zombie_test`, `zombie_wall_test`, enemy_flip, enemy_first_frame_place, all_enemy_sprites, chapter2_spawn_drop)
 - [x] 13. Terrain and base hooks (backfill 2026-12-04): BT-2 built 2026-12-04 (Init `0x8236e790` probes on `exe_terrain`); PH-3b built 2026-12-04: the vt+0xa4 `0x823700a0` p_com00 puff (godot `20191e3`)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 Result: **12/13 (2026-11-15)**; was 11 ticked + 1 partial (step 7). Open line: ENEMY_ROUTINES.md (shared death-scatter matrix). Not seen in play by V since the audit.
 

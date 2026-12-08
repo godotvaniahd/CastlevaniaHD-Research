@@ -38,6 +38,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: legend OK / Back texts at the exe positions (25 px), legend cells are real `ButtonPrompts` cells (2026-11-28) at text - (36, 24.67): **CONFIRMED 2026-12-04** for A / B (`0x824125f0`, "Glyph cells" below); the Next text and its Y cell sit at x 1468 (1080p) = 978.67 / 942.67 at 720p, not the guessed 950, and the legend (texts + cells) shows only in the list state (MN-select-character-8, built 2026-12-04); popup A / B glyphs are the real `p_ui_select0` anims 0 / 1.
 - [x] 11. Docs: this file, FACTS.md lines 2026-11-22, PAGE_INVENTORY 0x1f settled.
 - [x] 12. Render + test: `select_character_test` (MN-select-character-1..5, MN-select-character-6) + lobby tests green; no render image taken.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Exe data (CONFIRMED, 2026-11-22)
 ### Widgets of 0x1e (`0x82412c48`; ids `0x821d0a28`, style `0x821d0a80`, x / y `0x828fb8d8`, scale `0x828fb980`, align `0x821d0ad8`, tracking `0x821d0b38`; 1080p, y = text bottom)

@@ -34,7 +34,7 @@ CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` listings (exe 0.0.2.4) unless 
   - `0x8228e158` halves the angles, calls the sincos `0x8228dfc8` (sin to `+0x60`, cos to `+0x50`) and builds a quaternion. Its lane picks and the (+, -, -, +) sign mask (`vslw` 0x80000000 with x / w cleared) are exactly the XNA Math `XMQuaternionRotationRollPitchYawFromVector` pattern: x = pitch, y = yaw, z = roll. It then expands the quaternion to a 4 x 4 matrix R.
   - The Update multiplies A x M2 x R (two inline 4 x 4 multiplies, row-vector style, `0x823887f8..0x8238898c`). M2's row 3 is the constant (0, 0, 1, 1). It transposes the product (`vmrghw` / `vmrglw`) and stores **lane 3 of columns 0..2, i.e. the product's row 3**, to `+0x124..+0x12c`.
   - If A's row 3 is (0, 0, 0, 1), the result is (0, 0, 1, 1) x R = R's row 2, which is the lane order above.
-  - **Still open:** A's rows and some of the quaternion-to-matrix lanes are built by VMX128 forms that `vmx128.mjs` cannot name (`0x1b4bdb55`, `0x1beadbd5`, `0x1abedbd5`, ...). So the last step is matched to the library, not executed. It stays INFERRED (strong). It only matters for the shader light, which is itself blocked on the microcode. It is a **direction (light) vector**, not a displacement; how the cell draw consumes it stays with cell.md (shader light, not traced).
+  - **Still open:** A's rows and some of the quaternion-to-matrix lanes are built by VMX128 forms that `vmx128.mjs` cannot name (`0x1b4bdb55`, `0x1beadbd5`, `0x1abedbd5`, ...). So the last step is matched to the library, not executed. It stays INFERRED (strong). It only matters for the shader light (the shader is decoded since 2026-12-07: viscera.md "Shader"; the vector is its MaterialParams[0], direction only). It is a **direction (light) vector**, not a displacement; the cell draw passes it to `dchd_normalmap` as the light vector (viscera.md "Shader").
 - **Hit impulse (item 2)**: player-side region: `d` = normalize(attack direction from `0x82227f00`, zero passes through), **impulse = (d.x x 200, -d.y x 200)** (`[0x821f8c40]` = 200 in all four lanes; y negated by a sign-bit xor). Enemy-side region: knock vector `+0x20` (x, y): if its length < **600** (`0x821c6d4c`) it is used unchanged; else it is normalized and scaled to **600** (`0x821f92b0`). The impulse is sent in message 0x205 and packed as `|v| x 100` clipped to a byte plus sign bits (as written above).
 - **Not read**: the message handler `0x82389308` (1388 B) and the release walk at `+0xf8`; the Godot controller has no consumer of the sway vector yet (cells types 3..5 draw it as a light).
 ### Message handler, online receive and the end walk read (Opus batch 3, 2026-11-16; decompile `0x82389308`, `0x82389878`, tail of `0x82388720`; CONFIRMED unless tagged)
@@ -69,16 +69,17 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 5. Interaction (RE done 2026-11-16: 0x205 queue, 0x210 batches of <= 60, decode to a quantized direction x 200 / 600, 0x205 to the cell; relay itself waits for M5 online, fix 6 here)
 - [x] 6. Hit and break (not breakable itself; test)
 - [x] 7. Effects (RE done: none)
-- [~] 8. Draw (open: sway lane order: INFERRED, blocked on the shader body, see roadmap M4/09) (no draw; sway feeds the cell draw)
+- [~] 8. Draw (open: sway lane order only: strong INFERRED, see roadmap M4/09; the shader body it feeds was decoded 2026-12-07, viscera.md "Shader") (no draw; sway feeds the cell draw)
 - [x] 9. Sounds (RE done: none)
 - [x] 10. Save / persistence (RE done 2026-11-16: not saved; 0x210 batches read; build = M5, fix 6)
 - [x] 11. Docs (this doc + FACTS line; open items on the roadmap)
 - [x] 12. Render + test (cell_test, cell_render)
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ### Godot fix list 5-6 (Sonnet; `gimmick_cell_controller.gd`, from the 2026-11-16 read)
 5. **BUILT 2026-11-16 (cell_test; a freed cell counts as dead: matches the exe, read 2026-12-05)** End rule: each frame after the sway, count the cells of the grid: when **all are broken** stop the sway (`step` returns at once; the cells' light vector keeps its last value); when **all are dead** (the burst finished) `queue_free` the controller. Test with one 1 x 1 grid: break the cell, sway stops; after its burst the controller is freed.
 7. **Comments only (Sonnet, `godot/godot/gimmicks/gimmick_cell_controller.gd`, 2026-12-05, BUILT 2026-12-05)**:
-   - Line 9 "Open: message handler 0x82389308, the release walk at +0xf8, the sway vector use" is stale. All three were read: the handler and walk in batch 3; the sway vector is the shader light vector, and only the shader body is blocked.
+   - Line 9 "Open: message handler 0x82389308, the release walk at +0xf8, the sway vector use" is stale. All three were read: the handler and walk in batch 3; the sway vector is the shader light vector (shader decoded 2026-12-07).
    - Line 60's "INFERRED: the exe's release order of a dead cell is not read" is now read: a dead cell releases itself and the scan skips it, which equals "counts as dead".
    - Line 6's lane-order note can say "strong INFERRED: XNA RollPitchYaw quaternion read; the last VMX step library-matched".
    - No behaviour change. Test: none (comments).

@@ -15,6 +15,7 @@ Built 2026-11-06 on `EnemyDllBase` (walker), source `DLL_FCzombi.dll` (decompile
 - [x] 11. Render looked at (`dll_fczombi_render.gd`)
 - [x] 12. Tests pass (`dll_fczombi_test.gd`)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; Init rect, gravity Load 1 / Update death 0 / reset vt+0x144 1; Godot matches; nothing to change)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Routines (checklist step 1)
 | slot | role | function | Godot | status |

@@ -40,3 +40,4 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: shared swing cancels; Magnes from the lash updates.
 - [x] 11. Docs: present.
 - [x] 12. Render + test (Sonnet 2026-11-19): `maria_yoko_attacks_render.gd -- shanoa` (the X-hand Confodere swing stand / crouch / air, both facings, dummy 40 px ahead hit in stand and crouch, none in the air from a floor dummy 40 px below; leftover nodes after 8 s = 0, looked at) + `maria_yoko_attacks_free_test.gd -- shanoa` (accepted, caster removed: nothing left). Glyph spell objects have their own tests (`shanoa_fx_test`, `shanoa_test`).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

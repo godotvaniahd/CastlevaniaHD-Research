@@ -69,6 +69,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render `godot/tests/tools/succ_render.gd` (walk, toss, kick, skull break puff, headless hops / blind walk, death + 5 s, both facings; nothing left) looked at 2026-11-02; test `tests/enemies/yorick_effects_free_test.gd`
 - [x] 12. Tests pass (`yorick_test`, `yorick_skull_trace_test`, `yorick_effects_free_test`)
 - [x] 13. Terrain and base hooks (backfill 2026-12-04): BT-2, built 2026-12-04: Init `0x82355b48` (box 0 top / bottom + 3 -> `0x82243b90`) on `exe_terrain`; `enemy_bt2_terrain_test`
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 ## Routines (coverage, 2026-10-31)
 From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe succ --doc docs/enemies/succ.md --godot godot/enemies/yorick` (vtable `0x821e5090`: 10 own slots, 21 class-private functions) and `... 0x821ed4d8` for the skull (shot base `0x821ea0f0`: 11 own slots, 15 private functions; its ctor is reached indirectly, the walk from the body does not find it). Status as in [dula00.md](dula00.md) "Routines". Godot = `enemy_yorick.gd` / `enemy_yorick_skull.gd`.
 

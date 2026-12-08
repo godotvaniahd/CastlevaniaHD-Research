@@ -70,6 +70,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: the push happens once per swing (`obj+0x28c`), so a swing cancelled before 0.2836 s fires no rocket; the shot outlives the swing and the owner's hurt / death (no owner check in the update); N players: one per press.
 - [x] 11. Docs: values tagged here and in FACTS.md; the four INFERRED points (puff fields, shell rotation unit, shell vx damping, double gun SE) read in souls pass 8 (2026-11-23); build: SO-P8-1 / SO-P8-2 (characters/soma.md).
 - [x] 12. Render + test (2026-11-17): render `godot/tests/tools/weapon_types_render.gd` (sheet `wt_soma_silver_gun`; cases soma_silver_gun / soma_rpg: stand / crouch / air x both facings, mid swing to recovery and the shot / cast in flight up to 5 s after; looked at); test `godot/tests/characters/weapon_firearm_test.gd`; the cast objects free themselves when the owner is gone (their own life caps, tested in the same files).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list (firearm, 2026-11-16)
 - [x] **FA-1** `SomaAttack`: for rows 0x42 / 0x46 / 0x44 push the shot once per swing when the swing time reaches 1/60 s (guns) / 0.2836 s (RPG), in the stand, crouch and air swings; nothing when the swing was cancelled before.

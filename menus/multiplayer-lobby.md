@@ -152,6 +152,7 @@ The legend widgets follow the same visibility. Pens `p_pen2` at the black row - 
 - [x] 10. Glyphs and help bar: hint per row and state, legend cells A / B / X at text - (54, 37) with the exe's visibility per state, labels from the table (X grey when the team is full).
 - [x] 11. Docs: this file; FACTS.md lines; MENU_REFERENCE corrected.
 - [x] 12. Render + test: `lobby_screen_test` (96 checks) and `lobby_pages_render.gd` (host / client, waiting / Preparations, ready, all ready, Survival) looked at 2026-12-03.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Fix list (Sonnet; values above)
 - **MN-multiplayer-lobby-1 (tables as data):** [built 2026-12-03] ask the builder of `tools/menu_tables.mjs` for `lobby_host_prep` (0xc), `lobby_client_prep` (0xd), `lobby_host_wait` (0xe), `lobby_client_wait` (0xf) with the addresses and counts of "Widget tables" and the x = 816 patches; draw the four pages through `MenuWidgetTable` (rows 1.35 x 1.5 at x 576 / 1264, banner 826 / 492 / 542 / 645 with scale 1.2 (name 1.2 x 1.4, +20 for two lines), titles at 816, status lines, legend texts, red copies at the cursor row - (1, 1)). Use hint 16/519 for the host Select a Chapter row.

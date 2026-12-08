@@ -16,6 +16,7 @@ DLC enemy class (`DLL_*`), built 2026-11-06 (thrown object built 2026-11-08, ste
 - [x] 11. Render looked at (`dll_fcmummy_render.gd`: both facings, wait, walk, death flame; nothing left after the flame) + effects-free test
 - [x] 12. Tests pass (`dll_fcmummy_test.gd`; `dll_*_test`)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; Init rect; **the death entry (Update `0x88b91d48..0x88b91d94`) calls vt+0x28c(0)** (gravity off) and Godot did not lower it: BT-8 (2) built 2026-12-04, `_enter(S_DYING)` calls `set_gravity(false)`, Load comment fixed)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; px, seconds)
 Fields: `+0x44c0` state, `+0x44c4` previous state, `+0x44c8` timer, `+0x44cc` dir (walk direction and facing), `+0x44d0` entered, `+0x44d1` done, `+0x44d2` drop done, `+0x44d3` damaged, `+0x44d4` death, `+0x44d8` queued state, `+0x44f4` walk time, `+0x44f8` target handle, `+0x4520` pause time, `+0x4534` picked direction, `+0x452c / +0x4530` position restored at the end of state 7.

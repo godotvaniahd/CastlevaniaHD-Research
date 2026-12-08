@@ -78,6 +78,7 @@ Save `+0x1018` .. `+0x1020` = map (row -> button value 0..8), `+0x1021` = vibrat
 - [x] 10. Glyphs and help bar: no legend; button icons = the equipment slot OPD frames (Xbox / keyboard layouts), other pads keep their glyph art.
 - [x] 11. Docs: this file; FACTS.md lines.
 - [x] 12. Render + test: `tests/ui/control_remap_test.gd`; render `tests/tools/controller_render.gd` (scratchpad `render/controller_row0.png`, `controller_row9.png`, `controller_row11.png`).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Fix list (Sonnet; values above)
 - **MN-controller-settings-1 (layout from the table):** ask the `tools/menu_tables.mjs` owner for `controller_settings` (addresses above, n 27, tracking -100 x 36, widget 1 x = 816); draw through `MenuWidgetTable`: hint (960, 87) 1.4, title (816, 231) 1.5, rows at x 544, y 336 + 56 k, Vibration (544, 840), Defaults (640, 928), Done (640, 992), all 1.5 left, red copies at - (1, 1) only on the cursor row; Off / On centred at (976, 840) 1.5. Our Keyboard Settings row and the bottom row y: Q17. **Built 2026-12-03, rows 2026-12-04.**

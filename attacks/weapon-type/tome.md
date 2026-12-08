@@ -44,3 +44,4 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: hit or death mid-cast, petrify, co-op / N players, target loss.
 - [x] 11. Docs: values tagged and in FACTS.md; no INFERRED value without a roadmap line.
 - [x] 12. Render + test (Sonnet 2026-11-19): `godot/tests/tools/maria_yoko_attacks_render.gd -- charlotte` (book swing stand / crouch / air, both facings, hit dummy 30 px ahead hit in all six, snapshots 0.1 s .. 3 s, leftover nodes after 8 s = 0, looked at) + `maria_yoko_attacks_free_test.gd -- charlotte` (swing accepted in all stances, caster removed: nothing left). The book set rule and swing boxes are covered by `charlotte_test`.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

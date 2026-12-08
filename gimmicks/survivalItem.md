@@ -53,3 +53,4 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (RE done: online take sync; built 2026-11-15): what survives a room change, death or restart; what is synced online
 - [x] 11. Docs (this doc + FACTS line): values tagged and in FACTS.md; no INFERRED value without a roadmap line
 - [x] 12. Render + test (`survival_item_test`, `survival_item_net_test`; invisible: no render)
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

@@ -118,3 +118,4 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (0x20f break sync, item per console: built as world events)
 - [x] 11. Docs (this doc + FACTS lines; open items in roadmap M4/09)
 - [x] 12. Render + test (`break_wall_test`, `break_wall_render.gd`)
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

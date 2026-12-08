@@ -16,6 +16,7 @@ DLC enemy class (`DLL_*`), built 2026-11-07 from the DLL `The_Legend_of_Fuma/dll
 - [x] 11. Render looked at (`dll_ryukotsu_render.gd`: both facings, form 1 walk / jump, both bursts, form 2, dragon, death burst; nothing left after 5 s); effects-free test; re-rendered 2026-11-09 after the gravity / snap rect change: form 1 stands on the floor, jump arc, shot ball, dragon feet on the floor row, bursts and death
 - [x] 12. Tests pass (`dll_ryukotsu_test.gd` 37 checks)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; Init snap frame 1, gravity `0x8bf137d0` 1 / 0; Godot matches; nothing to change)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; units px, seconds, f1 = dt)
 Speed table `0x8bf31188` (normal / Hard `+0x1c`): hold after an attack 0.4 / 0.3, form 1 walk 59.94 / 89.91, form 1 jump vy -299.7 / -329.67 (vx = 3 x walk), form 2 walk 29.97, dragon step 16. Hit power of every shot = `vt+0x260()` x 1.2 (INFERRED = ATK).

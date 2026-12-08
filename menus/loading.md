@@ -36,6 +36,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: none (no legend widget; read).
 - [x] 11. Docs: this file; FACTS.md line 2026-11-22; HARD_MODE.md's "stage loading screen" for `0x82422420` is wrong (it is page 0x24): reported to the main session (other account's file).
 - [x] 12. Render + test: `loading_page_test` (MN-loading-1 / -2 / -3); `game_text_test` updated (no difficulty label on the loading page); no render image taken.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Fix list (BUILT 2026-11-22 by Sonnet: MN-loading-1..3, `loading_page_test`; values above)
 - **MN-loading-1 (text):** `loading_page.gd`: draw the menu frame's book (wall, cards and pages as `MenuFrame` draws them) and "Loading..." centred (horizontally and vertically) on (544, 394.67), mlscv at 38 px (scale 1.5 x 2/3 of the 38 px font), tracking -2.4 px, black (0, 0, 0). Remove the difficulty label (it is page 0x24's data; HARD_MODE H9 note to be fixed by its owner). Test `godot/tests/ui/loading_page_test.gd`: label text, centre, colour; no difficulty label.

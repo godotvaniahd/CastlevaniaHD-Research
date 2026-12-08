@@ -126,6 +126,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: hit or death mid-cast, petrify, co-op / N players, target loss. **Done 2026-11-10 (Opus): push at Enter, shots outlive the cast, extras removed with the first knife on a forced removal (shared doc 5); Godot matches.**
 - [x] 11. Docs: values tagged and in FACTS.md; no INFERRED value without a roadmap line. **Done 2026-11-10: FACTS.md lines (Knife, shared damage, new Knife sound / extras lines); the open items of then (room cull, enemy / solid flags) were read 2026-11-10 (no cull; 8 = bodies and breakable shots, 0x10 = guard regions).**
 - [x] 12. Render + test: `godot/tests/tools/subweapon_render.gd` (both facings, levels 1 / 5 / 9, spawn -> end -> 5 s after: 0 leftovers in all 102 runs, images looked at 2026-11-17) and `subweapon_free_test` (thrower removed mid-flight, L1 / L9, both facings: everything frees itself).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 **Build status (Sonnet, 2026-11-10):** fix 1 (M-K1, SE 0xb4 for every knife) and 3 (K-S1, probe off after a solid bounce) built; fix 4 (G-F1) built; tests `jonathan_knife_test` updated. **Open:** 2 (K-T1 trail), 5 (breakable shot -> `_on_enemy`, shared fix 2), 6 (render + free test).
 

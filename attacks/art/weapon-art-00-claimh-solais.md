@@ -28,6 +28,7 @@ Steps from METHOD.md; ticked only when read from the exe (replication = step 12)
 - [x] 10. Edge cases: owner gone -> stays where it is; hurt mid-anim does not stop the object.
 - [x] 11. Docs: FACTS row 2026-11-18 (weapon arts).
 - [x] 12. Test + render (Sonnet 2026-11-20): `weapon_arts_soma_test.gd` green; render `godot/tests/tools/weapon_arts_render.gd -- <prefix> Soma` (both facings, 0.05 / 0.25 / 0.5 / 0.8 s, leftover nodes after 5 s = 0, looked at: matches the doc, no new draw gap beyond step 8); free test `weapon_arts_soma_free_test.gd` (the art object frees itself with its owner gone, and the whole art through a real Soma removed 0.25 s in leaves nothing scripted 6 s later, both facings).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list
 1. **WA-00** `ClaimhSolaisArt` (godot/combat/weapon_art/claimh_solais_art.gd): the object above (p_wp02 frame of anim 0 of `wp/p_wp02`, pivot = sprite origin), boxes from the two local points (re-check the pivot in a render against the 66 px reach), AfterimageTrail(0.2, 1.0, 0.05), SE 0x79; Soma 0x25 row 0 per WA-G3.

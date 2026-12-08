@@ -36,6 +36,7 @@ So a flat 6 px slash line grows 112 px ahead in 0.15 s and is gone; the drawn sh
 - [x] 10. Edge cases: follows the owner for 0.15 s.
 - [x] 11. Docs: FACTS row 2026-11-18.
 - [x] 12. Test + render (Sonnet 2026-11-20): `weapon_arts_soma_test.gd` green; render `godot/tests/tools/weapon_arts_render.gd -- <prefix> Soma` (both facings, 0.05 / 0.25 / 0.5 / 0.8 s, leftover nodes after 5 s = 0, looked at: matches the doc, no new draw gap beyond step 8); free test `weapon_arts_soma_free_test.gd` (the art object frees itself with its owner gone, and the whole art through a real Soma removed 0.25 s in leaves nothing scripted 6 s later, both facings).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list
 1. **WA-05** `IaiFlashArt`: box above for 0.15 s on the owner point + (-16 f, -24); draw a white ellipse fan (width w, half-height |h|) until the draw slot is read (mark the colour INFERRED in code); Soma 0x25 row 5 + recovery 0xa1.

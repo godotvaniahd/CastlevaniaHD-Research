@@ -27,6 +27,7 @@ So the open blades glide forward 32 px in 0.3 s (decelerating from 213 px/s), sn
 - [x] 10. Edge cases: the object keeps flying if Soma is hit.
 - [x] 11. Docs: FACTS row 2026-11-18.
 - [x] 12. Test + render (Sonnet 2026-11-20): `weapon_arts_soma_test.gd` green; render `godot/tests/tools/weapon_arts_render.gd -- <prefix> Soma` (both facings, 0.05 / 0.25 / 0.5 / 0.8 s, leftover nodes after 5 s = 0, looked at: matches the doc, no new draw gap beyond step 8); free test `weapon_arts_soma_free_test.gd` (the art object frees itself with its owner gone, and the whole art through a real Soma removed 0.25 s in leaves nothing scripted 6 s later, both facings).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list
 1. **WA-02** `DeathScytheArt`: as above (normalise box corners: the y ranges are written top -> bottom); Soma 0x25 row 2 shows the scythe swing sprite without a hit box (mode 1).

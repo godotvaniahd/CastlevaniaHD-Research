@@ -137,3 +137,4 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (RE done: none, no online sync; built): what survives a room change, death or restart; what is synced online
 - [x] 11. Docs (RE done: this doc + FACTS line; built): values tagged and in FACTS.md; no INFERRED value without a roadmap line
 - [x] 12. Render + test (built; rock_test extended 2026-11-16: palette shifts, 11 pieces, roll SE stop): a render of every state, a test per rule, effects free themselves when the object is removed
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

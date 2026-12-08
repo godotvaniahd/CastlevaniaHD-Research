@@ -34,3 +34,4 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: a hit ends the hover (hurt state); MP out -> fall; switching the RB soul -> fall; co-op per player.
 - [x] 11. Docs: FACTS "Medusa Head soul" line; build item SO-B2-7.
 - [x] 12. Render + test: built 2026-11-21 (SO-B2-7): test `soma_souls_b2_test`, free test: none separate (inline free checks in the test; the render's 5 s empty world leaves 0 nodes), render `soma_souls_b2_state_render.gd` (hover pose, both facings) looked at 2026-11-21 (both facings).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

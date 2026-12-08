@@ -105,6 +105,7 @@ Detail panel and the row's chapter / name only for a used slot whose header has 
 - [~] 10. Glyphs and help bar: legend cells, LB / RB arrows; not built.
 - [x] 11. Docs: this file; FACTS.md line; PAGE_INVENTORY corrected (was INFERRED).
 - [ ] 12. Render + test: nothing built (cut).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Fix list (Sonnet; only if main reverses the cut, Q16)
 - **MN-replays-1 (keep the cut documented):** nothing to build now. If Q16 brings films back: the page from the tables above (41 widgets, 7-row window over 20 slots, two tabs), states and input as read, local storage instead of Xbox content (20 films per tab, slot = cursor + 100 x tab + 1).

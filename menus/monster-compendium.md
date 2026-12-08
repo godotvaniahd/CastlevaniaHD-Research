@@ -42,6 +42,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: list B cell and entry B cell at the exe positions, LB / RB `ui_guid00` frames 3 / 4 when a known spread lies that way; built 2026-12-03 (MN-monster-compendium-2, -3).
 - [x] 11. Docs: this file (2026-12-03); FACTS.md lines 2026-12-03; PAGE_INVENTORY 0x1b / 0x1c settled; MENU_REFERENCE "Godot compendiums" INFERRED notes superseded here.
 - [x] 12. Render + test: `tests/ui/compendium_test.gd` (index order, rate formulas, stars, page graph A / B / LB / RB, `???` refusal, list kept after the riffle) and `tests/tools/compendium_render.gd` (list, spread with stars / numbers, unknown spread; 2026-12-03).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Exe data (CONFIRMED 2026-12-03)
 

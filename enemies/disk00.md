@@ -18,6 +18,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at (idle, walk, throw cycle, disc, death + 5 s) + effects-free-themselves test (2026-11-02; `disk00_render.gd` throw / disc / death frames looked at)
 - [x] 12. Tests pass (2026-11-02; `disk00_exe_test`, `disk00_spawn_test`, chapter2_spawn_drop, enemy_flip, enemy_first_frame_place, all_enemy_sprites)
 - [x] 13. Terrain and base hooks (BT-3, 2026-12-04): Init head (0, -59) / foot (0, 0) probes on `EnemyTerrain`, `+0x11d` = 1 (state entry), base fall / landing, own wall / ledge probe `0x822dc6a8` kept (`enemy_bt2_terrain_test`, `base_terrain_render.gd disc_armor`)|
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 Result: **12/12** (2026-11-15: step 6 closed; the disc is not breakable). Earlier: 10 ticked + 2 partial (steps 6, 7). Open lines: ENEMY_ROUTINES.md "Disc Armor". Not seen in play.
 

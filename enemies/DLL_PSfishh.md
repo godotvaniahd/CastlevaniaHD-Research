@@ -16,6 +16,7 @@ DLC enemy class (`DLL_*`), built 2026-11-07 from the DLL `Lord_of_Flies/dll/enem
 - [x] 11. Render looked at (`dll_psfishh_render.gd`: both facings, wait, turn, breath, recover, death + puffs, nothing left after 5 s); effects-free test; re-rendered 2026-11-09 after the snap rect / gravity change: both facings stand on the floor row, breath, recover, death puffs; the param 1 base piece hangs below the floor line (its art offset, unchanged)
 - [x] 12. Tests pass (`dll_psfishh_test.gd`)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; Update snap frame 0, gravity Load 0 + clear request (nothing registered yet), `0x88692080` 1, `0x886925f8` 0; Godot matches; nothing to change)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; units px, seconds, f1 = dt; the anim time is the host's part anim tick counter at 60 / s)
 - **Init `0x88691968`**: dir +1 (flip 2 = mirrored; art faces left) when the facing x >= 0, else -1 (flip 0); home = own point.

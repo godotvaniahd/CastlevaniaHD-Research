@@ -66,6 +66,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at (all anims, both facings, shots, death + 5 s; shards from their own cells, 2026-11-07) + effects-free-themselves test (`bone_pillar_render.gd`; `bone_pillar_exe_test`)
 - [x] 12. Tests pass (`bone_pillar_test`, `bone_pillar_exe_test`, `kick_hit_test`, `shot_visible_test`, `fire_trail_test`, shared enemy tests)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) base terrain table: skull class and controller register no probes and write no flag; skull Think `0x82326ff8`: first-frame lift (`0x823c2d80`) or 256 px ray down + own fall onto its slot; controller `0x82328df0` / `0x82329310`: slot-in-tile tests; vt+0xa4 `0x823285e8` built (PH-5); `enemy_bone_pillar.gd` does the same: nothing to change)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 ## Routines (coverage, 2026-10-31)
 From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe honeb` (controller vtable `0x821e4450`: 12 own slots, 14 class-private functions) plus the skull vtable `0x821e43a0` and the fireball `0x821ec4e0`. Status: **FAITHFUL** = read + replicated + tested; **INFERRED** = built, the named part guessed; **NOT BUILT** = why. Godot = `enemy_bone_pillar.gd` (one node per skull; the controller is folded into `make_stack` and the per-skull `below` link) / `enemy_fireball.gd`.
 

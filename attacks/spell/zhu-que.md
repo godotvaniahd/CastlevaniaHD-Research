@@ -53,6 +53,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: main object waits for both birds; 20 s cap; co-op per owner.
 - [x] 11. Docs: FACTS Zhu Que lines 2026-11-15.
 - [x] 12. Render + test (Sonnet 2026-11-19): `godot/tests/tools/maria_yoko_attacks_render.gd -- maria` (Doves, the four beasts, Hymn, Xuan Wu: level 5, both facings, a hit dummy, snapshots 0.1 s .. 3 s, leftover nodes after 8 s = 0, looked at) + `maria_yoko_attacks_free_test.gd` (level 1 / 9 / air, both facings, caster removed mid-flight: nothing left; Xuan Wu = state, no object; its half damage / no flinch stay in `maria_fix_test`). Fixes: Zhu Que afterimage trail never freed (now stops with the bird and frees itself), Hymn notes called a freed spell host after the caster was removed (bound method).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list (Zhu Que)
 1. [x] **ZQ-T1** `AfterimageTrail.start(0.3, 1.0, 0.03)` on the flag-1 bird (the one that flies left first), fed every frame, mirrored with the bird; none for the flag-0 bird (exe clears its spawn flags).

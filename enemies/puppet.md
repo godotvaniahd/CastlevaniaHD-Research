@@ -20,6 +20,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [~] 11. Render looked at 2026-11-05 (open: fix list PT: 00_01 render not looked at, Dracula aim point trigger, see roadmap M4/09) (`puppet_render.gd`: entrance with strings, idle, doll summon, crawl, switch with the real `GimmickIronMaiden`, death + 5 s; the boss never mirrors, so there is no left-facing set) + effects-free tests; the attack cadence checked with `puppet_cadence.gd` (headless trace: first roll at once after the entrance, a Puppet Switch about every 9 s, a summon only when no doll is alive; real stage 00_01 positions)
 - [x] 12. Tests pass (`puppet_exe_test` incl. states 5 / 7 / 6 / 8, doll breakable; `puppet_chooser_test`: persistent pick, live doll counter, push / limb pick formulas, one sweep per frame, hand sway, doll turn, effects free themselves; `stage_00_01_load_test`, `iron_maiden_test`)
 - [x] 13. Terrain and base hooks (backfill 2026-12-04): no probes in the exe (BT-0: the Puppet Master uses the uncapped mover `0x82316cc8`, built 2026-12-04); vt+0xa4 `0x822af688` built
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Read from the exe so far (2026-11-03, Sonnet, first pass; Godot class NOT built)
 All from the patched exe decompile (`re/xe_decompiled.c`, function dumps by address), CONFIRMED unless noted. Field offsets are from the object base.

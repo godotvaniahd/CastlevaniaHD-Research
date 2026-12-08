@@ -43,6 +43,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: legend glyphs are the `ranktex_0` cells A / B drawn 32 x 32 at the exe points, scaling with p (MN-pause-1).
 - [x] 11. Docs: this file; FACTS.md lines 2026-11-22; MENU_REFERENCE "Godot pause menu and phrase wheel" corrected.
 - [x] 12. Render + test: `pause_menu_test` (MN-pause-1..3), `pause_phrases_test` (MN-pause-4); no render image taken.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Exe data: pause (CONFIRMED 2026-11-22)
 ### Open / close (`0x825abb20`, `0x825abbe0`)

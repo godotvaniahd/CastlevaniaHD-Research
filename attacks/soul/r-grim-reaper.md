@@ -31,3 +31,4 @@ RB driver `0x824501d0` -> registry (0, 0x4e) = `dllshotSoulFCdeath` (base `0x844
 - [x] 10. Edge cases: release removes the emitter only; a scythe placed inside a wall re-rolls around Soma's body point in state 1 until it is clear (tile byte `+0x32c`, read 2026-11-22; build SO-P5-2).
 - [x] 11. Docs: FACTS "DLC souls batch 2 Part B" line; build item SO-B2-31.
 - [x] 12. Render + test: built 2026-11-21 (SO-B2-31): test `soma_souls_b2c_test`, free test `soma_souls_b2c_free_test`, render `soma_souls_b2c_render.gd` looked at 2026-11-21 (both facings).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

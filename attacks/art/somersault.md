@@ -43,6 +43,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: invulnerable 0 .. 0.2 s only when not started from the Sliding Kick; hurt / death / petrify as Tackle; an attack request mid-flip ends it into the fall with the air lash / throw this frame.
 - [x] 11. Docs: FACTS.md Richter arts line; open trail gate in roadmap M2/22.
 - [x] 12. Render + test (2026-11-10, Sonnet build session): render `godot/tests/tools/belmont_arts_render.gd` scene(s) `somersault` (both facings, the whole move incl. trail / dust, last column 5 s after) looked at; headless test `godot/tests/characters/belmont_arts_fx_test.gd` (Somersault (trail, landing SE 8, air jump not spent by the art)), plus the existing richter / jonathan / julius / guard tests re-run green.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ### Godot fix list (BUILT 2026-11-10, M2/22 build session)
 1. **Touch-down SE**: on the landing exit push SE 8 + floor kind (default 8 `SE_PL_LAND_1`), as Spin Kick fix 6.

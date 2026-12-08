@@ -55,6 +55,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: target lost after the build does not move the bolt (built once in state 0).
 - [x] 11. Docs: FACTS line 2026-11-15.
 - [x] 12. Render + test: **done 2026-11-20 (SH-R1)**: `godot/tests/tools/shanoa_glyph_render.gd -- <prefix> fulgur` (Fulgur with a dummy enemy and without one, white main strand + blue second strand, orb at 0.12 / 0.2 / 0.6 s) looked at (both facings, two variants); `godot/tests/characters/shanoa_glyph_free_test.gd` casts at level 1 and 9, removes the owner 0.15 s in and checks that no node of the cast is left within its exe life (and none after 11 s).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list (Fulgur)
 Pass 4 (2026-11-20) items FU-V1 / FU-S1 / FU-O1 / FU-E1: characters/shanoa.md "Sonnet fix list (attacks, 2026-11-20)".

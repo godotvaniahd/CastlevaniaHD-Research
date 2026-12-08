@@ -34,6 +34,7 @@ The interval, the five offsets, the colour table and the three running sums are 
 - [x] 10. Edge cases: follows the owner; effects live on after the object (own life, class `0x821f2400`).
 - [x] 11. Docs: FACTS row 2026-11-18.
 - [x] 12. Test + render (Sonnet 2026-11-20): `weapon_arts_soma_test.gd` green; render `godot/tests/tools/weapon_arts_render.gd -- <prefix> Soma` (both facings, 0.05 / 0.25 / 0.5 / 0.8 s, leftover nodes after 5 s = 0, looked at: matches the doc, no new draw gap beyond step 8); free test `weapon_arts_soma_free_test.gd` (the art object frees itself with its owner gone, and the whole art through a real Soma removed 0.25 s in leaves nothing scripted 6 s later, both facings).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list
 1. **WA-18** `MasamuneArt`: 60 x 60 box 0.05..0.5 s on the owner point, slash sprites as above; Soma 0x25 row 0x12 (anim 0x9d + 0xa1) and Alucard 0x27 row 0x12 (anim 0x79 + 0x7d).

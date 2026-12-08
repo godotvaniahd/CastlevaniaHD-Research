@@ -58,6 +58,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: lobby popup A / B cells 56 px left of the button text (built); page 0x2a has no hint (its widgets are hidden every frame); the system box is drawn by the guide UI (our stand-in: DECISIONS)
 - [x] 11. Docs: this file; FACTS.md lines (system message box icon / focus corrected 2026-12-03)
 - [x] 12. Render + test: `save_message_test`, `save_popup_render.gd` (gauge, Yes / No, Back; looked at 2026-11-28)
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Fix list
 - [x] **MN-save-popups-notices-0 (Opus, read first; done 2026-11-28, Layout above):** the lobby popup draw `0x823dcd28` (+ `0x823dd3a8` frame, `0x823dd720` text): panel position / size from `+0x10` / `+0x14` (256 / 70) and the `0x821e02xx` / `0x821d45xx` constants, text placement and font, button glyph / text positions per type, the type-4 bar (quad from `0x826151c0`, width = value x `0x821e02f4`, colours, position `0x823d2648` calls (8, 0x308, 0x288) / (0xc, x, 0x280)). Our `MenuPopup` (Yes / No, OK) is a by-eye stand-in until then.

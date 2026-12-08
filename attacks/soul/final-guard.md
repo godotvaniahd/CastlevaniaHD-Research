@@ -45,3 +45,4 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: unblockable / percent hits still hurt and end the guard; co-op: per player; skeleton players cannot use it.
 - [x] 11. Docs: FACTS "Final Guard soul" line; EQUIPMENT_EFFECTS.md 4 / 6 corrected (`P+0x2f8` 0x24 = Final Guard, not Thunder Demon); build item SO-B2-6.
 - [x] 12. Render + test: built 2026-11-21 (SO-B2-6): test `soma_souls_b2_test`, free test: none separate (inline free checks in the test; the render's 5 s empty world leaves 0 nodes) (stand-in drawn by its own class), render `soma_souls_b2_render.gd` looked at 2026-11-21 (both facings).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

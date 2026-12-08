@@ -48,6 +48,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at (`ghost_render.gd`: fade-in, drift, chase, death, 5 s after: nothing left) + effects-free test
 - [x] 12. Tests pass (`ghost_test`, `ghost_exe_test`, `enemy_flip_test`, `enemy_sounds_test`, `chapter2_sprites_test`, `enemy_item_drop_test`)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus; ENEMY_AI row sf_bor): **no probes** (blx of `0x82243ac0` / `0x82243a78` / `0x82243b08` / `0x82243b90`: no call site in the class; scan: no `+0x125` / `+0x114` / `+0x1a8` / `+0x1ac` / `+0x1b0` store), so `+0x125` stays 0 from the base ctor: the base collision `0x82243ea8` never runs and there is no first-frame drop; no `+0x11d` write; base driver / mover / Tick; vt+0xa4 = stub `0x825f4170`; no terrain query in `0x82352640..0x82354a10`. Godot has no terrain code: matches, no change.
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Routines (coverage, 2026-11-02)
 From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe sf_bor --doc docs/ENEMY_AI.md --godot godot/enemies/ghost` (2026-10-31). Status per row: FAITHFUL (read + replicated + tested) / INFERRED / NOT BUILT. Godot = `enemy_ghost.gd`.

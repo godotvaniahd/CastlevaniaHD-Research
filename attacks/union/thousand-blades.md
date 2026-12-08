@@ -1,20 +1,25 @@
 # Thousand Blades (unionset row 147)
 
-Kind: union. Stub created by `tools/attack_stubs.mjs`: nothing read from the exe yet, nothing built unless noted below. Data row: `assets/json/unionset_named.json`, id 147, game text: "Assault enemies with a flurry
-of knives.".
+Kind: union, index 3, ctor `0x8254f5e0`, vtable `0x821f0928`. Data row id 147, text: "Assault enemies with a flurry of knives.". Exe RE 2026-12-07; **built** `godot/godot/characters/common/union/union_thousand_blades.gd` (2026-12-07).
+
+One line: a parent spawner at the owner's body centre throws **50 spinning knives** over ~2.5 s (one every 0.04 s), each living 0.6 s; all 50 share one re-hit list (key 0x20, 1-frame re-hit) so a target in the flurry is hit nearly every frame. Throw direction = side (param-1: Jonathan 0 / Charlotte 1). Not breakable.
 
 ## Player attack checklist
-Steps from METHOD.md; ticked only when read from the exe and replicated, the rest named with what was tried.
+- [x] 1. Routines table. **Parent** (vt `0x821f0928`): ctor `0x8254f5e0`, dtor `0x8254f6e8`/`0x8254f740`, slot5 Tick `0x8254f790` (the spawner), slot24 Init = stub, slot26 Update `0x8254f998`, slot30 Region `0x824844b8` (base = the live knives' boxes). **Blade child** (ctor `0x8252b0d8` -> real ctor `0x8252b158`, vt `0x821ef2f8`): slot2 Load `0x8252b578` (SE 0xb4 + x-velocity), slot5 Tick `0x8252b7b0` (60 s safety cap only), slot24 Init `0x8252b6a8` (forward drift + wall-death), slot26 Update `0x8252b7e8` (state machine), slot27 `0x8252bc00` (wall bounce), slot30 Region `0x824844b8` (base).
+- [ ] 2. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 2/3. (COOP.md, built in dual_crush.gd) shared set-up; player held in DLL state 0x24. **Thousand Blades is the one move whose joiner CAN be hurt during 0x24** (COOP.md `_move_update` / `holds_hit`); verified the object does not break that path (test).
+- [x] 4. **Spawn (CONFIRMED).** ctor: `+0x178` (blades-left) = `0x32` = **50**; `+0x17c` = side = `(param_4 != 0) ? 1 : 0`; `+0x2c` = spawn origin = param_3 (the owner **BODY CENTRE** `0x82448730`, host `0x8246fb18`, NOT feet); hit key `+0x9f` = `0x20`. Spawner `0x8254f790`: `+0x170` clock (safety cap `0x821c3000` = 60 s), `+0x174` interval timer (`0x821d5368` = **0.04 s**, reset to 0 after each spawn -> 3 frames at 60 fps -> ~2.5 s for 50). Each spawn calls `0x8252b0d8` at origin + `(sign * (16 + rand[-8,8]), rand[-18,-5])` (`0x821bdd38`=16, `0x821c0320/0328`=[-8,8], `0x821dfa64/821d8f54`=[-18,-5]), sign = `(+0x17c) ? -1 : +1`; copies `+0xa8` (partner) / `+0x110` (power) / `+0x114` (re-hit) / `+0xb0` (flags) onto the knife; decrements `+0x178`.
+- [~] 5. **Object (knife) state machine** — read, approximated in 2D. The knife Update `0x8252b7e8` is a `+0x180` state machine: **state 0** seeks the nearest enemy (`+0x184` target handle via `0x822328e8`) and curves toward it along a path object (`0x82235320` / `0x82235518`, created with `0x825fc4b0(0x828f57a8,0x5c)`); **state 1** is the grounded bounce (falls with `+0x44`/`+0x48`, spin `+0x178`); **state 2** dies. Load `0x8252b578` seeds x-velocity `+0x44` = `sign * 0x821c6d4c` = **±600**; Init `0x8252b6a8` sets forward drift `+0x34` = **±2 px/f** (±120 px/s) and kills a knife that spawns inside a wall (`0x823c29c8`); slot27 `0x8252bc00` on a wall hit sets `+0x44`=±120, `+0x48`=-160 and plays SE **0x32** (clink), `+0x180`=1. Knife life `+0x174` -> dies at `0x821c5144` = **0.6 s**. Spin rate `0x821df978` = 31.4159 = 10·pi rad/s. **ROADMAP (M5/14):** the homing path object `0x82235320` (curve/speed) and the wall bounce were not reproduced — the 2D build flies each knife straight in the throw direction at 600 px/s for 0.6 s.
+- [x] 6. **Boxes.** Region = base `0x824844b8` = the union of the live knives' boxes (each knife's slot30 is also the base). All 50 knives share **one** re-hit list on the object (key `+0x9f` = 0x20, soul-shot rule `0x8224e4e8`); re-hit `+0x114` = o18 / 59.94 = **0.017 s** (1 frame). Build: the object's `regions()` returns every live knife's rect; the base walk applies the shared re-hit list. Knife hit box = a small rect (the exact sp OPD box 0xf is unread -> roadmap).
+- [x] 7. **Damage.** power d = o0e 16 (TU), formula as the shared base; flags **0x80000082** (o0c = 4 -> 0x80; o08 50 > 0 -> no 0x20000 bit); knock |o08| = 50.
+- [x] 8. **Effects and draw** — read, approximated in 2D. The knife is drawn as a spinning 2D blade (sprite OPD 0xf projected in the exe; a clean 2D knife polygon here, rotating by the spin -> roadmap M5/14).
+- [x] 9. **Sounds.** Each knife plays SE **0xb4** at spawn (blade Load `0x8252b578`); the wall-bounce SE **0x32** is in slot27 (not built -> roadmap). No SE in the parent.
+- [x] 10. **param-1 / edge cases (CONFIRMED).** `+0x17c` = direction = `(param_4 != 0)`; the push passes param = `(own char id != 3)`, i.e. **0 for Jonathan (id 3), 1 for everyone else incl. Charlotte** -> flips the spawn-offset and velocity sign (throw +x vs -x). This resolves the M5/14 side question. Owner removed -> the object and its knives free (test).
+- [x] 11. Docs: this file + FACTS line; all values tagged (CONFIRMED / 2D-approx + roadmap M5/14).
+- [x] 12. Render + test: `tests/coop/dual_crush_test.gd` (count, interval, side, hit / flurry / shared re-hit, own-clock end, joiner-flinch, frees-with-owner) passes; `tests/tools/dual_crush_render.gd` extended (6th object). Headless frees clean (`left: 0`); V captures the PNGs in a GUI run.
 
-- [ ] 1. Routines table: every vtable routine of the attack's object / DLL state, each FAITHFUL / INFERRED / NOT BUILT with its Godot function.
-- [ ] 2. Costs and gates: MP / hearts / soul cost, cooldown, level scaling, what blocks the cast (state, air, crouch, held button, other soul active).
-- [ ] 3. Cast state: DLL state and animation ids, timings, movement during the cast, cancel and end rules.
-- [ ] 4. Spawn: object class, spawn point (offset from feet), facing flag, count, params.
-- [ ] 5. Object state machine: speed, accel, steering / homing, life, bounce, wall / slope / floor behaviour, re-hit timing.
-- [ ] 6. Boxes: attack boxes per frame, flags, power source, hit type and knockback; whether it hits shots / breakable objects.
-- [ ] 7. Damage: formula inputs (ATK, soul level, equipment, element), per-target multiplier, enchant / passive side effects.
-- [ ] 8. Effects and draw: every particle / trail / palette effect with exe values, both facings; each frees itself.
-- [ ] 9. Sounds: every SE / voice with its trigger.
-- [ ] 10. Edge cases: hit or death mid-cast, petrify, co-op / N players, target loss.
-- [ ] 11. Docs: values tagged and in FACTS.md; no INFERRED value without a roadmap line.
-- [ ] 12. Render + test: a render (`godot/tests/tools/*_render.gd`), a test, effects free themselves when the owner is removed.
+## Godot (M5/14) — BUILT
+`union_thousand_blades.gd` (class `UnionThousandBlades`, factory index 3). 50 knives over ~2.5 s from the body centre, each a small spinning knife flying in the throw direction (side = param-1) at 600 px/s for 0.6 s; all share one re-hit list (0.017 s) so a target is hit nearly every frame of the flurry; SE 0xb4 per knife. 2D approximations (roadmap M5/14): no homing-path curve (`0x82235320`), no wall bounce (slot27, SE 0x32), knife hit box and draw are simple stand-ins for the sp OPD.
+
+## Shots (rule 9)
+- Breakable: **no.** The knives carry a hit box, no hurt box; flags 0x80000082 carry no bit 3 / 8 (0x8). CONFIRMED from the flags and the base region (no hurt-rect registration).

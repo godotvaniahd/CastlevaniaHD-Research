@@ -51,3 +51,4 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: shared swing cancels (hurt, back-dash, landing).
 - [x] 11. Docs: FACTS staff lines present.
 - [x] 12. Render + test (Sonnet 2026-11-19): `godot/tests/tools/maria_yoko_attacks_render.gd -- yoko` (staff swing, Holy Flames, Blue Splash, Holy Lightning: level 5, both facings, hit dummy, snapshots 0.1 s .. 3 s, leftover nodes after 8 s = 0, looked at; the dummy was hit by every attack) + `maria_yoko_attacks_free_test.gd -- yoko` (level 1 / 9 / air, caster removed mid-flight: nothing left).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

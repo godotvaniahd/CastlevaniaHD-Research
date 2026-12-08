@@ -28,6 +28,7 @@ So the spear thrusts for 0.29 s (its own frame boxes), then a horizontal beam fi
 - [x] 10. Edge cases: follows the owner; a wall right ahead gives L = 0 (no beam box beyond 48..72 px).
 - [x] 11. Docs: FACTS row 2026-11-18.
 - [x] 12. Test + render (Sonnet 2026-11-20): `weapon_arts_soma_test.gd` green; render `godot/tests/tools/weapon_arts_render.gd -- <prefix> Soma` (both facings, 0.05 / 0.25 / 0.5 / 0.8 s, leftover nodes after 5 s = 0, looked at: matches the doc, no new draw gap beyond step 8); free test `weapon_arts_soma_free_test.gd` (the art object frees itself with its owner gone, and the whole art through a real Soma removed 0.25 s in leaves nothing scripted 6 s later, both facings).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list
 1. **WA-01** `GungnerArt`: as above; wall probe = `StageHit` solid tiles every 8 px along y - 31; enemy probe = first enemy hurt box crossing the line (Survival: also players); min-of-two-frames length; beam drawn from the beam texture of p_com00 / the art's own sheet (render to check which frames: the draw slot uses the object's mesh, texture source not decoded - name it in the render notes).

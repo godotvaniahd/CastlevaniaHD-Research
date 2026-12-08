@@ -20,6 +20,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: no target -> the target point is half the screen size (`0x82592800` / `0x82592868` x 0.5, as compiled); released holder -> scythes live on; Survival: other players are targets and their attacks burst it (vt+0x84 with 0x80000000); player scythes pass walls.
 - [x] 11. Docs: FACTS "Death soul" line; build items DS-5, DS-6 (soma.md "souls batch 2", SO-B2-8).
 - [x] 12. Render + test: built 2026-11-21 (SO-B2-8): test `soma_souls_b2_test`, free test: none separate (inline free checks in the test; the render's 5 s empty world leaves 0 nodes); also `soma_death_soul_test`, render `soma_souls_b2_render.gd` looked at 2026-11-21 (both facings).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Read from the exe (2026-11-16, Opus, during the Survival RE; CONFIRMED unless tagged)
 Found while checking the Survival player-target attacks: the soul dispatcher `0x82488ae8` switches on the **soulset record index** (case 1 = Gergoth, 0x17 = Skeleton, so **case 2 = record 2 = Death**). The Survival "nearest other player" target that SURVIVAL.md first filed under the Puppet Master soul belongs to this soul.

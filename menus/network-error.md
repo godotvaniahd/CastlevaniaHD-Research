@@ -46,6 +46,7 @@ The page shows nothing of its own: a blank book spread (default page pictures) w
 - [x] 10. Glyphs and help bar: no hint (widget 0 is empty and hidden); the only glyph is the popup's A cell + "OK" (built in `LobbyPopup`).
 - [x] 11. Docs: this file (2026-12-03); FACTS.md lines; PAGE_INVENTORY 0x2b / 0x2c.
 - [x] 12. Render + test: `network_error_test` (riffle to the notice, OK after 0.3 s, SE 8 + 6, leave page >= 0.56 s, second request ignored, reason table per key and HRESULT), render `network_error_notice.png` (looked at 2026-12-03).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Exe data (CONFIRMED 2026-12-03)
 

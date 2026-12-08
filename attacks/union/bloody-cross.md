@@ -1,19 +1,30 @@
 # Bloody Cross (unionset row 145)
 
-Kind: union. Stub created by `tools/attack_stubs.mjs`: nothing read from the exe yet, nothing built unless noted below. Data row: `assets/json/unionset_named.json`, id 145, game text: "A Grand Cross with a crimson aura.".
+Kind: union, index 1, ctor `0x8250fa28`, vtable `0x821ee340`. PS3 class **`Shot_BloodyCross`** (EBOOT). Data row id 145, text: "A Grand Cross with a crimson aura.". Exe RE 2026-12-07; **corrected and built 2026-12-08** (was wrongly tagged a status-ailment move — see below).
+
+## Correction (2026-12-08): NOT a status-ailment move
+The earlier pass read slot5 tick `0x82510548` as "inflicts two status ailments via `0x8253D6D0`, ids at `+0x5e/+0x5f`". Re-reading the Xenon exe shows that is wrong:
+- `+0x5e` and `+0x5f` are **game-object HANDLES, not ailment ids**. Ctor `0x8250fa28`: `param_1[0x5e] = param_2` (the owner handle — ctor param_2, the same handle the skill base `0x82534a18` resolves via `0x8245cd58` to read its `+0xa70` = the union partner) and `param_1[0x5f] = param_1[0x2a]` (= that partner handle, non-zero only in co-op).
+- `0x8253D6D0(target, handle, &pos, dir, 0)` is a **spawner**: it allocates a 0x1d4-byte object (ctor `0x8253d748`, vtable `0x821efd00`, skill-base category **2**) **owned by `handle`**, placed at the enemy body centre (`0x82448730`), that loads two OPD resources (`0x821e12c4`, `0x821e0b98`) and registers its own attack collision. It is the **crimson cross that erupts on each struck enemy**, not a status.
+- So on each hit enemy, slot5 spawns this sub-object **once for the caster and once for the partner** (co-op). **HoD has no extra status here** (FACTS: only poison / curse / stone, 767); the "two ailments" line is withdrawn.
+- PS3 confirms the shape: `Shot_BloodyCross::OnNoneShieldHitCallback(uint, Hit::HitResult*)`, `StartAbsorb / UpdateAbsorb / EndAbsorb` (blood HP-absorb), `MakeRubble`, `Draw{Cross,CenterLine,SideLine,CenterAura,SideAura,Rubble}`, `SetAttackCollision / RegistAttackCollision(D3DRECT)`.
 
 ## Player attack checklist
-Steps from METHOD.md; ticked only when read from the exe and replicated, the rest named with what was tried.
+- [x] 1. **Routines table** (vt `0x821ee340`): slot2 Load `0x82510150`, slot5 tick `0x82510548` (spawns the per-enemy sub-object), slot9 Draw `0x82511698`, slot24 Init `0x825103f8`, slot26 Update `0x82510768`, slot30 Region `0x82515088` (own). All read; built as a 2D approximation.
+- [x] 2/3. (COOP.md, built) MP / contact / standby as shared; player held o1a / 59.94 = 3.50 s.
+- [x] 4. **Spawn:** single object at the owner BODY CENTRE (`0x82448730` = `target_point()`, NOT feet). Init `0x825103f8` runs 10 vertex-list sub-inits (`0x82511C40`..`0x82512AD0`) then spawns a blood decal / pool child (obj `0x8228E5C0`, vtable `0x821e5798`, stored `+0x2cc`). param-1 = ctor param_5 -> byte `+0x9e` (facing, passed to the sub-object spawner as its dir).
+- [x] 5. **State machine (CONFIRMED):** update `0x82510768`, 3-phase own clock `+0x5c`, phase word `+0xbf`: **grow 0.5 s** (`0x82103838`) -> **hold 3.0 s** (`0x821be748`) -> **fade 0.2 s** (partial channel-zero at 0.1 s `0x821037d8`, end at 0.2 s `0x82103d38`). Total ~**3.7 s** OWN clock (NOT the player o1a / 59.94 = 3.5 s lock); each phase resets the clock to 0. Hit flag `+0x16d` forces the fade early. Particles `0x82510E78` up to 5/frame (`do..while` cap) every 0.1 s in the hold.
+- [x] 6. **Boxes (CONFIRMED source):** OWN region `0x82515088` registers the Grand-Cross attack rects via vt+0x74 (`RegistAttackCollision`): phase 1 grows the arms (scales `+0x74`/`+0x77`/`+0x87`/`+0x9b`), phase 2 registers a fixed set of ~6 boxes forming the cross (literal offsets spanning roughly x in [-165, +60], y up to -156 round the point). flags `+0xb0`, power `+0x110`, re-hit `+0x114`, shared key `+0x9f = 0x20`. 2D build: a vertical bar + horizontal crossbar (roadmap M5/14: exact box offsets).
+- [x] 7. (built) d = o0e 130 (TU), formula as shared; re-hit o18 / 59.94 = 0.834 s; **flags `0x80020022`** = `0x80000002` (player owner) | `0x20` (o0c=1 -> `WEAPON_FLAG_TABLE[0]`) | `0x20000` (o08 < 0); knock |o08| 300. (The earlier "0x80000003" was wrong: the flags builder maps o0c through `WEAPON_FLAG_TABLE`.)
+- [x] 8. **Draw (read, built 2D):** the crimson Grand Cross sprite stack with per-channel alpha ramps (bytes `+0x1fb`/`+0x22f`/`+0x25f`/`+0x263`/`+0x267`/`+0x26b`; scales `+0x74`/`+0x77`/`+0x87`/`+0x9b`), blood debris, a ground blood pool, and the per-enemy crimson cross burst. 2D approximation of the 3D-projected sprite (roadmap M5/14).
+- [x] 9. **Sounds:** no own SE call in Init / update / slot5 (no `0x82250AD8`). The SE is the DLL state 0x24 (SE `0x186` initiator + voice WAZA02) and the blood child. Built: no SE in the object.
+- [x] 10. **Edge / co-op:** the per-enemy sub-object `0x8253D6D0` is spawned once owned by the caster and once by the partner (co-op). 2D build: one short visual crimson-cross burst per new hit; the sub-object's own hit / HP-absorb (`Start/Update/EndAbsorb`) is unread -> roadmap M5/14.
+- [x] 11. **Docs:** FACTS line corrected (669), this doc; no INFERRED value without a roadmap line.
+- [x] 12. **Render + test:** `tests/tools/dual_crush_render.gd` (7th owner) + `tests/coop/dual_crush_test.gd` `_bloody` (FAILS: 0, 2026-12-08). Object frees with its owner.
+- [x] 13/14. **PS3 demo pass (rule 3):** used it. EBOOT symbols name the class `Shot_BloodyCross` and every method (Make/Draw/SetAttackCollision/OnNoneShieldHitCallback/StartAbsorb...), which settled that it is a **shot with a per-enemy sub-object, not a status move**. Addresses stay Xenon-sourced (PS3 != Xenon); the structure matched the Xenon read.
 
-- [ ] 1. Routines table: every vtable routine of the attack's object / DLL state, each FAITHFUL / INFERRED / NOT BUILT with its Godot function.
-- [ ] 2. Costs and gates: MP / hearts / soul cost, cooldown, level scaling, what blocks the cast (state, air, crouch, held button, other soul active).
-- [ ] 3. Cast state: DLL state and animation ids, timings, movement during the cast, cancel and end rules.
-- [ ] 4. Spawn: object class, spawn point (offset from feet), facing flag, count, params.
-- [ ] 5. Object state machine: speed, accel, steering / homing, life, bounce, wall / slope / floor behaviour, re-hit timing.
-- [ ] 6. Boxes: attack boxes per frame, flags, power source, hit type and knockback; whether it hits shots / breakable objects.
-- [ ] 7. Damage: formula inputs (ATK, soul level, equipment, element), per-target multiplier, enchant / passive side effects.
-- [ ] 8. Effects and draw: every particle / trail / palette effect with exe values, both facings; each frees itself.
-- [ ] 9. Sounds: every SE / voice with its trigger.
-- [ ] 10. Edge cases: hit or death mid-cast, petrify, co-op / N players, target loss.
-- [ ] 11. Docs: values tagged and in FACTS.md; no INFERRED value without a roadmap line.
-- [ ] 12. Render + test: a render (`godot/tests/tools/*_render.gd`), a test, effects free themselves when the owner is removed.
+## Godot (M5/14, built 2026-12-08)
+`characters/common/union/union_bloody_cross.gd` (`class_name UnionBloodyCross`), replacing the index-1 placeholder (factory in `union_object.gd`; `stage/dual_crush.gd` pushes index 1). A crimson upright Grand Cross at the body centre: own clock grow 0.5 / hold 3.0 / fade 0.2 s, a vertical-bar + crossbar hit region (key 0x20, union power / re-hit / flags), blood debris, a ground blood pool, and a short crimson cross burst on each newly struck enemy. 2D approximation (roadmap M5/14): exact box offsets / arm lengths (the sp OPD) and the per-enemy sub-object's own hit + HP-absorb are unread.
+
+## Shots (rule 9)
+- Breakable: **no** (flags `0x80020022` carry no bit 3 / 8; the object registers hit boxes, no hurt box). The per-enemy sub-object is enemy-targeted and player-owned; not independently breakable.

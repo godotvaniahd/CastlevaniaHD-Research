@@ -16,6 +16,7 @@ DLC enemy class (`DLL_*`), built 2026-11-08 (session dlc-fishman, Sonnet) from t
 - [x] 11. Render looked at (`dll_fcfishman_render.gd`: hidden, rise through the bridge with the drops, Hard attack pose, landing, chase, shots, water re-entry, death flame; nothing left after 5 s) + effects-free tests
 - [x] 12. Tests pass (`dll_fcfishman_test.gd` 48 checks; all `dll_*_test`, `stage_dlc_dll_load_test`)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; rect in `0x88911b58` (gravity 1), clear requests (vt+0x12c(1)) with gravity 0 in Load, `0x889119b0`, `0x88912630`, Update 0; Godot matches; nothing to change)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Behaviour (CONFIRMED from the DLL listing unless tagged)
 Fields: `+0x44c0` state, `+0x44c4` previous state, `+0x44c8` shoot phase, `+0x44cc` timer, `+0x44d0` dir (+1 / -1), `+0x44d4` entered, `+0x44d5` done, `+0x44d6` damaged, `+0x44d7` death, `+0x44d8` body rect registered, `+0x44dc` out-of-room timer, `+0x44e0 / +0x44e4` start point, `+0x44e8` Hard shot fired. Host probes: floor `+0x268` (0, 0), ceiling `+0x269` (0, -32), left / right wall `+0x26a / +0x26b` (-8, -16) / (8, -16), tile `+0x275` (0, -18) -> result byte `+0x274`; the tile test is **bit 3 of the tile type** (`(b << 32) >> 35 & 1`).

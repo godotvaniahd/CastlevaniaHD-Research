@@ -23,6 +23,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: OK / Back legend, hints per row
 - [x] 11. Docs: this file (2026-11-29), FACTS lines, AUDIO.md pointer
 - [x] 12. Render + test: sound_settings_test (jukebox, preview states, Voices sample, stage override), sound_settings_render.gd (mode 0 + mode 2, looked at 2026-11-29: pictures, lists, pens, scroll bars, X Play Music cell)
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Fix list
 Sonnet builds these from this doc alone (1080p values; Godot draws at x 2/3). Read 2026-11-29 unless the line says otherwise. **All seven built 2026-11-29 (Sonnet)**, see the build note after the list.

@@ -6,7 +6,7 @@ Gimmick class `viscera` of the exe object factory (`0x82377770`, class table `0x
 - 00_02 object 0 at (1952, 1152) (both sets), params p0..p9 = 8, 1, 1200, 32, 2, 12, -1 (0xffffffff), 0x333333ff, 10.0 (f32), 7.0 (f32).
 
 ## Godot
-Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_viscera.gd` (`GimmickViscera`), registered as `viscera`; Init params, the Update state machine (scroll 0.1 /s, wobble 0.4488 rad/s, clock, light sway 0.16) and the **draw (pass 2 fix list 4-6)**: the 32 x 24 quad disc rebuilt every frame (`build_arrays`, `edge_radii`: the formula of "RE pass 2", y-down (r cos, -r sin), u = 1 - row / 24 - scroll, v = i / 32, colour lerp p6 -> p7 per ring, RGBA byte order INFERRED), drawn with `draw_mesh` through a canvas shader (colour x normal map `tex_viscera_nrm`, `light_dir` = (sin a, 0, cos a), a = 0.16 sin(clock pi + pi / 2) every frame), z = layer 2 depth 5000 band (behind the room tiles). Test `tests/gimmicks/viscera_test.gd` (mesh arrays), render `tests/tools/viscera_render.gd` (frames at 0..4 s). **Still INFERRED**: the `dchd_normalmap` shader body (n . L x colour x light 1.0, a Xenos microcode not read), the axis the light angle tilts about (the `0x8228e288` matrix build in `0x823bd540`) and x = r cos (VMX lane lost); a stand-in only for the lighting, the mesh is the read formula.
+Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_viscera.gd` (`GimmickViscera`), registered as `viscera`; Init params, the Update state machine (scroll 0.1 /s, wobble 0.4488 rad/s, clock, light sway 0.16) and the **draw (pass 2 fix list 4-6)**: the 32 x 24 quad disc rebuilt every frame (`build_arrays`, `edge_radii`: the formula of "RE pass 2", y-down (r cos, -r sin), u = 1 - row / 24 - scroll, v = i / 32, colour lerp p6 -> p7 per ring, RGBA byte order INFERRED), drawn with `draw_mesh` through a canvas shader (colour x normal map `tex_viscera_nrm`, `light_dir` = (sin a, 0, cos a), a = 0.16 sin(clock pi + pi / 2) every frame), z = layer 2 depth 5000 band (behind the room tiles). Test `tests/gimmicks/viscera_test.gd` (mesh arrays), render `tests/tools/viscera_render.gd` (frames at 0..4 s). The `dchd_normalmap` shader body was decoded 2026-12-07 from the PS3 RSX microcode and built ("Shader" below; the n . L stand-in is gone). **Still INFERRED**: the axis the light angle tilts about (the `0x8228e288` matrix build in `0x823bd540`) and x = r cos (VMX lane lost); the mesh is the read formula.
 
 ## RE (Opus, 2026-11-13)
 CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` listings (exe 0.0.2.4).
@@ -17,6 +17,30 @@ CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` listings (exe 0.0.2.4).
 
 **Load `0x823bd3e0`**: shader `dchd_normalmap` -> `+0x144`; from `data/arc/viscera.arc`: `tex_viscera.dds` (colour, `+0x124`) and `tex_viscera_nrm.dds` (normal map, `+0x134`); one draw item with p3 x p4 x p5 x 4 vertices (`+0x148`); light colour `+0x154` = 1.0.
 
+### Shader: `dchd_normalmap` (decoded 2026-12-07, Opus, from the PS3 demo's RSX microcode)
+The Xbox 360 copy (`data/shader/dchd_normalmap.gsp`) is Xenos microcode with no disassembler; the PS3 demo ships the same Cg shader as RSX microcode (`USRDIR/data/shader/dchd_normalmap.fpo`, 14 slots), decoded with `tools/rsx_fp_dis.py` ([re/rsx_fragment_programs.md](../re/rsx_fragment_programs.md)). Used by viscera and the cell types 3..5 ([cell.md](cell.md)). CONFIRMED [PS3] (microcode):
+```
+000  TEX     R0, f[TEX0], TEX0                 ; base = Material_0(uv0)
+010  DP3     R2.x, C, C                        ; C = MaterialParams[0] (patched into slots 020 / 080)
+030  TEX     R1.xyz, f[TEX1], TEX1             ; Material_1(uv1) = normal map
+040  MAD     R1.xyz, R1, 2, -1                 ; n = 2 nrm - 1 (inline const {2, -1, 0, 0})
+060  MOV     R1.w, R0.w                        ; alpha = base.a
+070  DIVSQ   R2.xyz, C, R2.x                   ; L = C.xyz / sqrt(C . C)
+090  DP3     R1.x, R2, R1                      ; L . n
+0a0  DIV     R0.w, R1.x, R2.z                  ; f = (L . n) / L.z
+0b0  MUL     R1.xyz, R0.w, R0                  ; base.rgb x f
+0c0  MOVH    H0, f[COL0]
+0d0  MUL     H0, R1, H0                        ; output (H0) = (base.rgb x f, base.a) x vertex colour
+```
+- **out.rgb = Material_0.rgb x f x Color.rgb, out.a = Material_0.a x Color.a, f = dot(normalize(L), 2 Material_1.xyz - 1) / normalize(L).z.**
+- L = `MaterialParams[0].xyz` = the light vector (viscera: the swaying axis below; cell: the controller's cone vector). Only its direction counts (normalized in the shader); `.w` is not read.
+- The division by L.z makes a flat normal (0, 0, 1) give f = 1 for any tilt: the light only moves the shading of the bumps, it never dims the flat surface. Faces turned towards the light go above 1, faces turned away below 0.
+- No `_sat` and no clamp anywhere: f and the result are unclamped in the shader (output written to the half register H0); the 8-bit colour target clamps to 0..1. The normal is not renormalized after the unpack.
+- `TexCoord1` = `TexCoord0`: `dchd_normalmap.vpo` is `dchd_default.vpo` plus one instruction, a byte copy of the TexCoord0 move with only the output register changed (only input `IN.TexCoord0`, no extra constant). So colour and normal map share the UV (and the scroll).
+- Declared but not referenced (isReferenced 0): `Material_2` and `MaterialParams[1..3]`. So the light colour `+0x154` (= 1.0) cannot reach the pixel unless the Draw folds it into `MaterialParams[0]` (direction only) or the vertex colour; with 1.0 it changes nothing either way, which call writes it was not traced (INFERRED: unused).
+- Xbox cross-check (why this counts for Xenon although METHOD.md treats the PS3 demo as a naming aid): a shader is a compiled data file of the same source, not PS3 game code. The Xbox `dchd_normalmap.gsp` pixel blob has the same inputs (`_gs_ps_parameter_MaterialParameters`, sampler array `_gs_ps_sampler_Material`, ps_3_0) and its literal table holds the same unpack pair -1.0 / 2.0 (file 0x350 / 0x354). The Xenos instruction body itself stays unread.
+- Godot: `GimmickViscera.SHADER` and `GimmickCell.NORMAL_SHADER` are this formula 1:1 (explicit clamp 0..1 for the 8-bit target), built 2026-12-07; viscera_test checks it.
+
 **Update `0x823bd540`**: state 0: both textures loaded -> their samplers set to wrap, Init slot vt+0x60 -> 1. State 1: **scroll `+0x114` += 1 / p8 x dt** (wrapped to [0, 1)), **wobble phase `+0x11c` += its speed x dt** (wrapped), clock `+0x15c` += dt; a light direction (corrected 2026-11-16, Opus batch 5, listing `0x823bd5cc..0x823bd64c`; the old "0.16 (`0x821df94c`)" is not loaded here): with t = clock `+0x15c`, **a = (pi/6) cos(pi t / 2)** (= sin(t pi/2 + 3pi/2) x `[0x821df93c]` -pi/6) and **b = -(pi/6) sin^2(pi t / 2)** (= (0.5 - 0.5 sin(t x 2pi x 0.5 + pi/2)) x -pi/6, `[0x828f8270]` = 2 pi, CONFIRMED 2026-12-05: see pass 2), `0x8228e288(a, b, 0)` rotates the constant (0, 0, 1, 1) (`0x821f8fb0`) and the result goes to `+0x14c..+0x158` (`+0x158` = 0): the same cone construction as cellController's sway, here with a 4 s x period and a 2 s y period (a tilt that never goes positive in y). Lane order of the rotated vector as cellController.md (INFERRED (cos a sin b, -sin a, cos a cos b), strong since the 2026-12-05 re-read there: same routine `0x8228e288`, a = pitch, b = yaw; only the last VMX step is library-matched).
 
 **Draw `0x823bd910`**: the item's vertices are rebuilt every frame: p3 = 32 segments round x 24 rows along a tube centred on (x, y), radius modulated by sin waves of the segment angle and the wobble phase (`0x821c0710` = 1.2 offset, x `+0xfc` / rows), texture v = row / rows - scroll, u = segment / 32; vertex colours p6 / p7, light vector `+0x14c..`; shader `+0x144`; **layer 2, depth 5000** (`0x828f8284`, behind the room tiles' band) (`0x82472dc8(item, 2, 0)`).
@@ -24,10 +48,10 @@ CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` listings (exe 0.0.2.4).
 **Effects / sounds / save**: none.
 
 ### Open (roadmap M4/09)
-- Shader body of `dchd_normalmap`: Xbox 360 GPU microcode in `data/arc/shader.arc` (`data/shader/dchd_normalmap.gsp`, see cell.md "RE pass 3"), no disassembler in the toolchain: the Godot lighting (n . L) stays a stand-in (INFERRED). The light axis is read (2026-11-16, Update above): Sonnet fix 7.
+- ~~Shader body of `dchd_normalmap`~~: decoded 2026-12-07 from the PS3 demo's RSX copy ("Shader" above) and built. Still open: the light vector's lane order (the axis the angles turn about, strong INFERRED as cellController).
 - (Mesh formula: read 2026-11-14, pass 2 below.) `[0x828f8270]` = **2 pi** and `[0x828f8284]` = **5000** are initialised data in the image (words `0x40c90fdb` / `0x459c4000`), not BSS. `xref.py` finds no writer of `0x828f8270`, only the two viscera reads (`0x823bd5f8`, `0x823bd9f0`). CONFIRMED 2026-12-05 (the old "BSS globals set by static initialisers" was wrong).
 
-**Godot fix 7 (BUILT 2026-11-16: `light_ab()` / `light_vec()` drive the shader `light_dir`; viscera_test)** (Sonnet; `gimmick_viscera.gd`; Opus batch 5 read): replace `LIGHT_AMP` 0.16 / `light_angle()` by the read light: a = (pi/6) cos(pi t / 2), b = -(pi/6) sin^2(pi t / 2) (t = the clock), `light_dir` = (cos a sin b, -sin a, cos a cos b) (lane order strong INFERRED as cellController, 2026-12-05); keep the n . L stand-in until the shader is decoded.
+**Godot fix 7 (BUILT 2026-11-16: `light_ab()` / `light_vec()` drive the shader `light_dir`; viscera_test)** (Sonnet; `gimmick_viscera.gd`; Opus batch 5 read): replace `LIGHT_AMP` 0.16 / `light_angle()` by the read light: a = (pi/6) cos(pi t / 2), b = -(pi/6) sin^2(pi t / 2) (t = the clock), `light_dir` = (cos a sin b, -sin a, cos a cos b) (lane order strong INFERRED as cellController, 2026-12-05); the shader itself was decoded and built 2026-12-07 ("Shader").
 
 ### RE pass 2 (Opus, 2026-11-14): tube mesh `0x823bd910`
 CONFIRMED from `re/xe_decompiled.c` unless tagged. The x lanes were read from the listing on 2026-12-05: `0x823bdb88..0x823bdbb4` keeps f30 = sin(theta_a + pi/2) = cos theta_a, f29 = sin theta_a, f28 = cos theta_b and f27 = sin theta_b. `0x823bdd50..0x823bdd90` stores x = r cos theta and y = r sin theta per corner, so **x = r cos theta is CONFIRMED** (it was INFERRED by symmetry). N = p3 = 32 segments, R = p4 x p5 = 24 rows, step = (p2 - p1) / R = 49.96, phase = `+0x11c` (wobble), scroll = `+0x114`; `K` = `[0x828f8270]` = **2 pi** (initialised data, CONFIRMED 2026-12-05).
@@ -59,8 +83,9 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 5. Interaction (RE done: none)
 - [x] 6. Hit and break (RE done: nothing to hit, not breakable)
 - [x] 7. Effects (RE done: none besides the draw)
-- [~] 8. Draw (open: sway lane order / light: INFERRED, blocked on the shader body, see roadmap M4/09) (lighting shader body = README M8 "Shader bodies") (built 2026-11-14: mesh formula 1:1, lighting shader INFERRED)
+- [~] 8. Draw (open: light vector lane order only, strong INFERRED as cellController, see roadmap M4/09) (built 2026-11-14: mesh formula 1:1; shader body decoded from the PS3 RSX microcode and built 2026-12-07, "Shader")
 - [x] 9. Sounds (RE done: none)
 - [x] 10. Save / persistence (RE done: none)
 - [x] 11. Docs (this doc + FACTS line; open item on the roadmap)
 - [x] 12. Render + test (`viscera_test`, `viscera_render` looked at)
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

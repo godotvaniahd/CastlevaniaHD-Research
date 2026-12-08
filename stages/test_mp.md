@@ -28,6 +28,7 @@ Steps from METHOD.md "Stage checklist" (V 2026-11-01, roadmap M4/09); ticked onl
 - [x] 11. Lobby and map: map picture, level list entry, boss-room marker
   - 2026-11-15: always listed last in the lobby (`LevelRegistry`, level 999, unlock 1); no map picture, no boss-room marker.
 - [x] 12. Render + playthrough test: a render of every room and a headless walk through the stage (spawn, objects, enemies placed on the floor, exit reached)
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
   - 2026-11-15: `godot/tests/stage/test_level_test.gd` = the playthrough (2 players in one co-op session, zombie dies / respawns 3..5 s in the zone, 3 chests open, boss chest ends the level: 15 PASS, 0 fails, run 2026-11-15). Render 2026-11-15 (Sonnet): `godot/tests/tools/test_level_render.gd` (windowed; `-- <out_prefix>` writes `_0.png` the start with both players and `_1.png` player 1 beside the gold chest with the "Open chest" prompt and the zombie in the zone): the plain rectangle room, 2 players, 3 chests and the zombie all draw as described; no walk-test row (no set.dat, no start / footSwitch route: `test_level_test` is the walk). Nothing missing.
 
 ### Sonnet fix list

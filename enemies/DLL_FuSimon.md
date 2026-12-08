@@ -16,6 +16,7 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `The_Legend_of_Fuma/dll
 - [x] 11. Render looked at (`dll_fusimon_render.gd`: both facings, approach, whip extended, death explosion, nothing left after 5 s); effects-free test
 - [x] 12. Tests pass (`dll_fusimon_test.gd` 23 checks, `stage_dlc_dll_load_test`)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; Init rect, gravity Load 1 / `0x88f11ed0` 0; Godot matches; nothing to change)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; units px, seconds)
 Speed 40 (Hard 64). Walker on the host base resolve (gravity on in Load).

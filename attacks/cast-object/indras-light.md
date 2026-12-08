@@ -30,6 +30,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: does not follow the owner after the first update; removed at 0.5 s whatever happens to the owner.
 - [x] 11. Docs: FACTS row 2026-11-15.
 - [x] 12. Render + test: a render, a test, effects free themselves when the owner is removed. Done 2026-11-19: render `godot/tests/tools/alucard_attacks_render.gd` (kit-built Alucard, both facings, snapshots, leftover nodes after 6 s = 0, PNGs looked at) + `godot/tests/characters/alucard_attacks_free_test.gd` (cast from the kit: ends by itself, and with the player removed mid-flight nothing is left in the world). Rendered: the blue arc line ahead of the hand.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list
 1. [x] **IL-B1** (built 2026-11-16; arc width 16 / effect timer 0.5 mapped to ThunderDemonArc.seg / life, pi/4 = down held: wrong, read 2026-11-27, crouch + down + left / right: AL-I-4) new `AlucardIndrasLight` for beam row 0x1d: spawn at cast + (15 f, -15), reuse the Thunder-Demon soul arc (48 px) at angle 0 or pi/4 (weapon offset non-zero), endpoints jittered rand(-3, 3) each and fixed at spawn, 12 x 12 box at lerp(start, end, clamp(5 x (t mod 0.2), 0, 1)), 0.5 s life, SE 0x81, weapon damage / flags; x offset 5 instead of 15 when crouching (owner posture vt+0x28c == 1).

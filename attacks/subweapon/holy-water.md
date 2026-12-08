@@ -125,5 +125,6 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: push at Enter, shots outlive the cast (shared doc 5); Godot matches.
 - [x] 11. Docs: FACTS Holy Water line updated 2026-11-15; open builds are in this fix list (roadmap M2/22 Subweapons).
 - [x] 12. Render + test: `godot/tests/tools/subweapon_render.gd` (both facings, levels 1 / 5 / 9, spawn -> end -> 5 s after: 0 leftovers in all 102 runs, images looked at 2026-11-17) and `subweapon_free_test` (thrower removed mid-flight, L1 / L9, both facings: everything frees itself).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 **Build status (Sonnet, 2026-11-10):** fix 1 (M-H1, vy = 10 in the burning slide) and G-F1 built. **Open (2026-11-15):** HW-N1, HW-P1 (pass-2 values), HW-T1, shared fix 2 remainder, render + free test.

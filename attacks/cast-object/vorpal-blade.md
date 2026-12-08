@@ -35,6 +35,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: does not follow the owner; variant = accepted-attack count & 3 (read 2026-11-16).
 - [x] 11. Docs: FACTS row 2026-11-16.
 - [x] 12. Render + test: a render, a test, effects free themselves when the owner is removed. Done 2026-11-19: render `godot/tests/tools/alucard_attacks_render.gd` (kit-built Alucard, both facings, snapshots, leftover nodes after 6 s = 0, PNGs looked at) + `godot/tests/characters/alucard_attacks_free_test.gd` (cast from the kit: ends by itself, and with the player removed mid-flight nothing is left in the world). Fixed a draw bug first (P_ARSW01 anim table missing, see heavens-sword.md; frame 0 = the crescent: the static-frame loader `0x82483918`, CONFIRMED 2026-11-19 (init row)). The blade lives 0.1 s and is a dark crescent fading from 0.8 alpha, so it is hard to see in a PNG: the test checks that its sprite has a texture, all four variants are cast.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list
 1. [x] **VB-B1** (built 2026-11-16) new `AlucardVorpalBlade` for cast row 0x22: values above; P_ARSW01.OPD must be in the converted Alucard weapon sprites (check `godot/assets` for ar/P_ARSW01; add to `tools/rebuild_assets.mjs` if missing).

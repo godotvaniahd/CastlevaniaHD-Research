@@ -91,6 +91,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at (all anims, both facings, shots, death + 5 s) + effects-free-themselves test (2026-11-02: `sedm_render.gd`: idle, wake, hover, lunge / brake / wind-up / dash, ice shot with fang, param 1 emerge, death waves + end sprite, nothing left 5 s after; `sedm_exe_test` frees the pieces and the unreleased fang; looked at by the author, not seen in play)
 - [x] 12. Tests pass (2026-11-02: `sedm_exe_test`, `sedm_spawn_test`, `chapter2_spawn_drop_test`, `enemy_flip_test`, `enemy_first_frame_place_test`, `all_enemy_sprites_test`)
 - [x] 13. Terrain and base hooks (backfill 2026-12-04): no base terrain in the exe: no floor / wall probes registered anywhere in the class (flies)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 Result: **13/13 (2026-11-15: the net path read, online-only, M5)**; 2026-11-07: 11 ticked + 1 partial (step 3: net client states) (step 7 closed 2026-11-08: per-cell debris). Open lines: ENEMY_ROUTINES.md "Sea Demon".
 

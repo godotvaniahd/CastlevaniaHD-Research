@@ -73,3 +73,4 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (host relay 0x216 built 2026-12-03: the host relays its integer position on every change, guests follow and re-probe the floor, `gimmick_relay_test`; the packet's accumulated velocity is not sent, layout INFERRED, M5/30)
 - [x] 11. Docs (this doc + FACTS line; open item on the roadmap)
 - [~] 12. Render + test (open: gimmick_relay_test PushBox FAIL, see roadmap M4/09) (built 2026-11-14: test green, render looked at; not seen in play)
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

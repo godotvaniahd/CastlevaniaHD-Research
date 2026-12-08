@@ -32,6 +32,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11).
 - [x] 11. Render looked at (`mum_render.gd`: both facings, spawn wipe, walk, attack, death + 5 s: nothing left) + effects-free test
 - [x] 12. Tests pass (`mum_exe_test.gd`, `stage_00_03_04_09_load_test`)
 - [x] 13. Terrain and base hooks (BT-3, 2026-12-04): Init `0x82243b90` frame 1 box 0 probes on `EnemyTerrain`, `+0x11d` = 1 (gravity), base fall / landing / walls; own ledge / wall rays (standing only, `+0x126`) kept (`enemy_bt2_terrain_test`, `mum_exe_test`, `base_terrain_render.gd mummy`)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Routines
 From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe mum ` (2026-10-31). Status per row below (2026-11-07).

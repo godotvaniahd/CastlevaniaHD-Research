@@ -111,3 +111,4 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save (online sync 0x219 built 2026-12-03: the host sends {index} on each step, peers `net_recv`, a guest ignores 0x20a; `gimmick_relay_test`; layout INFERRED, M5/30) (none) / persistence: what survives a room change, death or restart; what is synced online
 - [x] 11. Docs (checked 2026-11-16: FACTS line "SearchLight (00_07 ..." present; effect fields CONFIRMED 2026-12-05, build = fix 9-10; Pass 3 2026-12-05: no INFERRED left, fixes 11-13 on roadmap M4/09)
 - [x] 12. Render + test: a render of every state, a test per rule, effects free themselves when the object is removed (built: `search_light_test.gd`, `tests/tools/search_light_render.gd`)
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

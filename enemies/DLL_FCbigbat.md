@@ -18,6 +18,7 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `Origins/dll/enemy/DLL_
 - [x] 11. Render looked at (`dll_fcbigbat_render.gd`: both variants, hang / fly / hover / dive / shoot (Hard 3 fireballs) / death; nothing left after 5 s) + effects-free test
 - [x] 12. Tests pass (`dll_fcbigbat_test.gd` 35 checks; all `dll_*_test`, `enemy_terrain_test`, `stage_dlc_dll_load_test`)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; no lists, gravity 0 only (no effect); Godot: no lists; nothing to change)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; px, seconds)
 Fields: `+0x44c0` state, `+0x44c4` previous, `+0x44c8` dive phase, `+0x44cc` timer, `+0x44d4` entered, `+0x44d5` done, `+0x44d6` damaged, `+0x44d7` death, `+0x44d8` room lock, `+0x44d9` hit this Think, `+0x44dc` dive y accel, `+0x44e0/e4` fly direction, `+0x44e8` fly speed, `+0x44ec` fly time, `+0x44f0/f4` aim point, `+0x44f8` chosen player record, `+0x44fc` variant, `+0x4530` state 6 wait, `+0x453c` state after 6, `+0x4549` room lock for after 6.

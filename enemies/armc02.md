@@ -18,6 +18,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at (all anims, both facings, shots, death + 5 s) + effects-free-themselves test (no effects: render `bat_render.gd`, nothing left 5 s after the death)
 - [x] 12. Tests pass (`bat_test`, `bat_contact_test`, `bat_exe_test`, shared enemy tests)
 - [x] 13. Terrain and base hooks (backfill 2026-12-04): no base terrain in the exe: no `+0x11d` write and no probes (doc, ENEMY_AI table does not list it)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Class and data (CONFIRMED)
 - Factory `0x822c7f90` (alloc 0xf3e0), ctor `0x822c7e38`, vtable `0x821e2d68`. Slots: +0x68 Init `0x822c7fe0`, +0x70 Think `0x822c85c0`, +0x84 damaged `0x822c9360`, +0x88 OnDeath `0x822c9378`, +0x9c boxes `0x822c9138`, +0xb0 `0x822c8eb0`. No +0x4c param slot: the set.dat param is not read.

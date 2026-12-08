@@ -20,6 +20,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at (`godot/tests/tools/dll_fcmedusa_render.gd`: dormant head, pause, wind-up, flight, snakes both ways, death flame, 5 s after: nothing left) + popped snakes free themselves (test)
 - [x] 12. Tests pass (`godot/tests/enemies/dll_fcmedusa_test.gd`, 0 fails, 2026-11-08)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; no lists, gravity Update 0 (no effect); Godot: no lists; nothing to change)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## First RE pass (2026-11-08, Opus; PARTIAL, stopped at the 5-hour limit; CONFIRMED from the DLL unless tagged)
 Source `Origins/dll/enemy/DLL_FCmedusa.dll`, base `0x88b00000`, PE `_scratch/dllpe/boss/DLL_FCmedusa.pe`, annotated `_scratch/dllpe/boss/FCmedusa.c`, vtable `0x88b01de0`. Stats: EnemyParam04 row 18 (picture 104): **HP 300, ATK 23, DEF 15, EXP 1000**, common drop u32 `0x000d003a` at 30 per mille, soul index 75 at 30 per mille, resists (elem 0..7) -25, 0, -50, 0, 0, 0, -50, 50. Room lock `+0x44b9` **not** set (the ctor leaves it 0, unlike FCfranc).

@@ -18,6 +18,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at (all anims, both facings, shots, death + 5 s) + effects-free-themselves test (`eye_render.gd`: dormant / wake / chase / death; `eye_test`)
 - [x] 12. Tests pass (`eye_test`, `enemy_sounds_test`, shared enemy tests)
 - [x] 13. Terrain and base hooks (BT-5, 2026-12-04): Init rect (-7, -7, 7, 7) -> `EnemyTerrain.register_rect` unless param 2 (`+0x11d` stays 1: a dormant param 0 eye falls to its floor and keeps its probes while it chases: only the param 1 dormant sub 0 and state 2 sub 0 clear); the param 1 dormant sub 0 clears `+0x125`, `+0x11d` and the counts (`enemy_bt5_terrain_test`, `base_terrain_render.gd eye`)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 Result: **12 ticked** (2026-11-07). Behaviour changes 2026-11-07: tail drawn by the exe chain (hangs down, swings +-60 degrees, tip flicks), no tail boxes (the tail no longer takes hits or does contact damage), the blink plays once per roll instead of looping, wander steering from the listing (weaker pull-back, sin speed term), the param-1 eye wakes when its floor is gone (was: never, without a stage hook).
 ## Class and data (CONFIRMED)

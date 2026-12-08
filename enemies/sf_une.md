@@ -36,6 +36,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render `godot/tests/tools/une_render.gd` (hidden bud, sprout, bite, both set.dat facings, death + 5 s; nothing left) looked at 2026-11-02; effects-free test in `une_test` / `une_exe_test`
 - [x] 12. Tests pass (`une_test`, `une_exe_test`, `chapter2_spawn_drop_test`, `enemy_flip_test`, `enemy_first_frame_place_test`, `all_enemy_sprites_test`)
 - [x] 13. Terrain and base hooks (BT-5, 2026-12-04): Init bud box (frame 0 box 0, top / bottom - 1) -> `EnemyTerrain.register_frame_box`, `+0x11d` stays 1 (feet (1, 1) (-3, 1) (3, 1): lands 2 px under the position); never cleared, she never moves (`enemy_bt5_terrain_test`, `base_terrain_render.gd une`)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 ## Routines (checked 2026-11-02)
 From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe sf_une --doc <this doc> --godot godot/enemies/<dir>` (2026-10-31, citations taken before this section was added). Every row has its status (checklist step 1, 2026-11-02): FAITHFUL (read + replicated + tested) / INFERRED / NOT BUILT; the Godot function is named after the status. She builds no child class of her own (the flame blob `0x824970a0`, the spark `0x8222d4d0` and the emitter `0x82228780` are shared effects, EFFECTS.md); the slot +0x4c (set.dat param) and +0x9c (boxes) are the base.
 

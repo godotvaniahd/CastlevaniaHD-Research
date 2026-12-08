@@ -87,6 +87,7 @@ Row hints (`0x8240d620`): 16/63 "Join a Quick Match team.", 16/62 "Join a Custom
 - [x] 10. Glyphs and help bar: hint = frame hint widget 0 with the row hint; legend A "OK" / B "Back" cells at (1300, 948) / (1540, 948) (Godot `set_buttons` row_right uses the cells).
 - [x] 11. Docs: this file (2026-12-03); FACTS.md lines; MENU_REFERENCE pointer.
 - [x] 12. Render + test: `tests/ui/online_menu_test.gd` (row pitch, pen offsets, start rows, pictures, legend, SE log), render `tests/tools/online_pages_render.gd` (scratchpad `render/online_01_online_play.png`, `online_02_match_setup.png`).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Fix list (Sonnet; values above)
 - **MN-online-play-1 (tables as data):** ask the builder of `tools/menu_tables.mjs` to add `online_play` (0x821d1188 / 0x821d11b4 / 0x828fb308 / 0x828fb360 / 0x821d11e0 / 0x821d120c, n 11) and `match_setup` (0x821d0e24 / 0x821d0e54 / 0x828fb688 / 0x828fb6e8 / 0x821d0e84 / 0x821d0eb4, n 12) with the static-initializer x patches (0x2: widgets 1, 2 = 816; 0x3: widgets 1, 2, 3 = 816); draw both pages through `MenuWidgetTable`: rows 1.35 x 1.5 (not 1.4), red copy on the cursor row only at (-1, -1), titles at x 816. Keep our Nickname row on Match Setup (DECISIONS 2026-11-17) below the three exe rows. **Built 2026-12-03.**

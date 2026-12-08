@@ -1,19 +1,33 @@
 # Cocytus (unionset row 150)
 
-Kind: union. Stub created by `tools/attack_stubs.mjs`: nothing read from the exe yet, nothing built unless noted below. Data row: `assets/json/unionset_named.json`, id 150, game text: "Summon forth a frozen hell.".
+Kind: union, index 6, ctor `0x82518020`, vtable `0x821ee620`. Data row id 150, text: "Summon forth a frozen hell.". Exe RE 2026-12-07 (parent + ice child read; built in Godot as a 2D approximation of the 3D ground field).
+
+**What it is (one line):** a one-shot parent spawns ONE ice-field child (`0x82519DB8`) at the caster's body centre; the child plays the sp06 "frozen hell" animation on the ground, carries the Cocytus row-6 hit (ice element, no status) and the shared key `0x20`, and lives by its own animation clock.
 
 ## Player attack checklist
-Steps from METHOD.md; ticked only when read from the exe and replicated, the rest named with what was tried.
+- [x] 1. **Routines table** (vt `0x821ee620`): slot2 Load `0x8258b218`, slot5 tick `0x82518290` (spawns the child once), slot9 Draw `0x824827f0` (base), slot24 Init = stub, slot26 Update `0x82518340` (NOT in the decompile — no .pdata entry; parent lifetime unread, roadmap), slot30 Region `0x824844b8` (base, gathers the child's boxes). Ice child vt `0x821ee780`: Load `0x82519fa8` (sp06 anim), Update `0x8251a9a8` (state machine +0x180), a second update `0x8251a148` (sustained field), draw = base; shard sub-object `0x8251b480` (vt `0x821ee818`). Read; built folded into one Godot class.
+- [ ] 2. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 2/3. **Costs / gates** (COOP.md, built): MP 60 each; the player held in state 0x24 for o1a / 59.94 = 180 / 59.94 = 3.003 s (the state lock, not the object's clock).
+- [x] 4. **Spawn (CONFIRMED):** parent ctor `0x82518020` sets the point to the host spawn point `param_3` (= body centre `0x82448730`, NOT feet), then offsets x by `±_UNK_821f8a00` (= 12 px, the same point const as Aura Blast) by the direction `+0x5d` (= `LZCOUNT(param_4)`, the push param-1). slot5 `0x82518290`: once (`+0x178`==0, `+0x18d`==1), allocates the ice object (`0x1cc`) and calls the child ctor `0x82519DB8(obj, owner +0xa4, point +0x2c, dir +0x174, key +0x9f=0x20)`, copies the partner handle `+0xa8`, stores the child in `+0x17c`, sets `+0x178`=1. The child ctor reads union row 6 through the skill base `0x82534A18(.., 9, 6, 7, 0)`, so the child carries the Cocytus power / flags / re-hit.
+- [x] 5. **State machine (child `0x8251a9a8`, +0x180 = 0..6):** 0 rise — load sp06 anim 0, raise the point by `_UNK_821f89e0`, SE 0x1cb (`Function_82250AD8(0x1cb, x, y)`), → 1. 1 field grows — while the anim plays, spawn ice-crystal particles (`0x34`, the holy-orb sprite class `0x82497748`) in a loop paced by `o1a·anim` and a screen palette flash; anim done → 2. 2 wait > `0x82103d38` (0.2 s), reload anim, SE 0x1cc, store a handle `+0x1c8`, → 3. 3 read the sprite's hit2 boxes (`0x823d5918`) into the box list `+0x1a4` (`0x8224ade0`) — this is the hit region; record the time `+0x188`, → 4. 4 (`0x8251a148`) sustained — every 0.2 s (`+0x1a0`) re-read the boxes and spawn more ice crystals + secondary ice sub-objects (`0x198`, same row-6 base, they also hit) + screen flash; when the clip's end flag `+0x4a` is set → 5, free `+0x1c8`. 5 wait until every spawned shard handle (`+0x1b8..+0x1bc`) is freed → 6. 6 `0x82483410` + `+0x17`=1 (self-destruct). The clock is the sp06 animation + the shards clearing — the object's OWN clock, NOT the player's o1a lock.
+- [x] 6. **Boxes:** region = base `0x824844b8` = the child's per-frame hit2 boxes gathered into `+0x1a4`. re-hit o18 / 59.94 = 12 / 59.94 = 0.2003 s (the child's own list). key `+0x9f` = 0x20 shared. Element ICE only (below); no hurt box → not breakable.
+- [x] 7. **Damage (CONFIRMED):** power d = o0e 40 (no level term), `d + (d/64 + 0.25)·INT` (INT averaged with the partner); ×2 on Hard. flags `0x80000202` = player owner `0x80000002` | ICE element `0x200` (o0c = 16 → weapon-flag bit 4 = 0x200; o08 = 300 > 0, so NO `0x20000`). knock |o08| = 300. **(Earlier note "flags 0x80020800" / "freeze" was wrong.)**
+- [x] 8. **Element = ICE, no status (CONFIRMED):** o0c = 16 is the ICE element bit (weapon flag `0x200`, the same element as Frozen Shade's ice crystals 0x40000202 and Sea Demon's Ice Fang). HoD has **no freeze / stun ailment** — the player has exactly three (poison / curse / stone), and the enemy hit handler applies only those (FACTS 767, enemy_base `_apply_ailments`). So "frozen hell" is flavour: the ice element only picks the ice hit SE and the enemy's ice resist; nothing is actually frozen. Nothing special needed in Godot — the row-6 flags carry `0x200` through the shared hit path.
+- [x] 9. **Sounds:** SE 0x1cb (rise, state 0), SE 0x1cc (field, state 2). Both positional (`Function_82250AD8`).
+- [x] 10. **Edge cases:** side offset ±12 by `+0x5d` (= `LZCOUNT(param_4)`, param-1); co-op spawns two objects (one per player). Hit mid-cast does not interrupt (the field is a separate object). Owner gone → the object frees (base).
+- [x] 11. **Docs:** this file + FACTS.md; tagged. INFERRED 2D values below have a roadmap line (M5/14).
+- [ ] 12. **Render + test:** `tests/coop/dual_crush_test.gd` (`_cocytus`) + `tests/tools/dual_crush_render.gd`.
 
-- [ ] 1. Routines table: every vtable routine of the attack's object / DLL state, each FAITHFUL / INFERRED / NOT BUILT with its Godot function.
-- [ ] 2. Costs and gates: MP / hearts / soul cost, cooldown, level scaling, what blocks the cast (state, air, crouch, held button, other soul active).
-- [ ] 3. Cast state: DLL state and animation ids, timings, movement during the cast, cancel and end rules.
-- [ ] 4. Spawn: object class, spawn point (offset from feet), facing flag, count, params.
-- [ ] 5. Object state machine: speed, accel, steering / homing, life, bounce, wall / slope / floor behaviour, re-hit timing.
-- [ ] 6. Boxes: attack boxes per frame, flags, power source, hit type and knockback; whether it hits shots / breakable objects.
-- [ ] 7. Damage: formula inputs (ATK, soul level, equipment, element), per-target multiplier, enchant / passive side effects.
-- [ ] 8. Effects and draw: every particle / trail / palette effect with exe values, both facings; each frees itself.
-- [ ] 9. Sounds: every SE / voice with its trigger.
-- [ ] 10. Edge cases: hit or death mid-cast, petrify, co-op / N players, target loss.
-- [ ] 11. Docs: values tagged and in FACTS.md; no INFERRED value without a roadmap line.
-- [ ] 12. Render + test: a render (`godot/tests/tools/*_render.gd`), a test, effects free themselves when the owner is removed.
+## Godot (M5/14)
+Built as `UnionCocytus` (characters/common/union/union_cocytus.gd), replacing the index-6 placeholder; `stage/dual_crush.gd` pushes index 6 to it via the factory.
+- Spawn: body centre (`target_point()`) + (`±12`, 0) by side (param). Row-6 power / flags (`0x80000202`) / re-hit (0.2003 s) / knock from `UnionTable`.
+- A ground ice field centred on the point: an expanding horizontal band (hit region, key 0x20), with drawn ice crystals rising across it and a central cold burst; SE 0x1cb on cast, 0x1cc when the field forms.
+- Own clock (rise + field + fade), not o1a. The field hurts during rise + hold.
+
+### 2D approximation (roadmap M5/14, INFERRED — exact values unread)
+- The exe's field is a **3D-projected ground sprite** (sp06 "frozen hell") whose hit boxes come per-frame from the sprite's hit2 data, plus many spawned ice-crystal particles and secondary ice sub-objects. Here it is one expanding ground band + drawn crystals.
+- **Lifetime:** approximated as rise 0.3 s + field 3.003 s (the o1a value, used as the field-active span) + fade 0.4 s. The real own-clock = the sp06 animation length + state-5 shard clearing — unread (slot26 parent Update `0x82518340` has no .pdata entry; the child clock is the OPD duration). Roadmap: read the sp06 anim length and the exact field geometry.
+- **Geometry:** field half-width and height are chosen 2D values, not the 3D projection. Roadmap: project the real field extent.
+
+## Shots (rule 9)
+- Breakable: **no.** flags `0x80000202` carry no bit 3 / 8; the ice child registers hit boxes (`+0x1a4`) but no hurt box, and spawns no breakable projectile. Evidence: child ctor `0x82519DB8` + base `0x82534A18` (flags from row 6); hit-box list `+0x1a4` only.

@@ -46,6 +46,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: gear A / B cells at (400, 651.33) / (560, 651.33); list A / B (400 / 560, 650.67), X + "Sort" only when the list is not empty and the chooser is closed, Y + "Unequip" while the chooser is closed; all cells 32 px (built 2026-11-27, `_draw_legend`).
 - [x] 11. Docs: this file; MENU_REFERENCE "Equipment pages by data" corrected (quantity alignment, Enchant rule, sort label, icon size, chooser B); FACTS.md lines 2026-11-27.
 - [~] 12. Render + test: `grimoire_test` extended with MN-equipment-pages-1, -3..-6 asserts; `grimoire_render.gd` renders Offensive and the list (menu_ok presses) and was looked at 2026-11-27. Not compared with a Xenia capture.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Exe data (CONFIRMED 2026-11-27)
 ### Gear pages: art, icons, pen

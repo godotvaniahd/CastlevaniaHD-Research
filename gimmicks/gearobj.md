@@ -97,6 +97,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (nothing saved, no online slot)
 - [x] 11. Docs (this doc + FACTS lines; open items in roadmap M4/09)
 - [x] 12. Render + test (`gear_test`, `gear_bell_test`, `gear_render`)
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ### Godot fix list 6-7 (Sonnet; from the 2026-11-16 read, `gimmick_gear.gd`)
 6. **(built 2026-11-16, gear_test)** Direction: `rate = TAU / p1` positive must turn **counter-clockwise on screen** (Godot `rotation` positive = clockwise, so `spr.rotation = -angle`; the rim and the picture follow the same sign). Replace the INFERRED comment (line 7 of the file). Riders: each move step adds `tangent x (radius x rate x dt)` with `tangent = normalize(d.y, -d.x)` (d = rider contact point - centre, y down), no rotation about the centre, nothing when `|rate x dt| < 1e-5`. Test: p1 = +6 and -6, rider at right / top, step vector and sign of the sprite rotation.

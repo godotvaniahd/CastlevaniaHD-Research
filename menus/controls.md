@@ -23,6 +23,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: B cell of err_card0 + Back; the frame hint stays "View the game's controls."
 - [x] 11. Docs: this file, FACTS
 - [x] 12. Render + test: help_options_test, controls_overlay_render.gd (looked at against menus_help_controls_01.jpg 2026-11-28)
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Layout and behaviour (Opus read 2026-11-28; CONFIRMED unless tagged)
 - Picture `data/menu/controller00.dds` (976 x 656: parchment panel, pad drawing and the leader lines in one picture), scale 1.5 about its centre at (1180, 610) (`0x821f96a0`) = top-left (448, 118), size 1464 x 984 (1080p). Picture and texts share the alpha `+0x244`.

@@ -41,6 +41,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: invulnerable 0 .. 0.5 s; hurt / death / petrify through `0x8313bd08` (Guard factor > 0 never happens here); the switch happens once.
 - [x] 11. Docs: FACTS.md (art motion line corrected), jonathan.md motion table corrected.
 - [x] 12. Render + test (2026-11-10, Sonnet build session): render `godot/tests/tools/belmont_arts_render.gd` scene(s) `dangerknee, dangerknee_hit` (both facings, the whole move incl. trail / dust, last column 5 s after) looked at; headless test `godot/tests/characters/belmont_arts_fx_test.gd` (Danger Knee (voice WAZA17, jump press ignored, hit flag turns it, touch-down dust kind 0 + SE, end in the air spends the air jump)), plus the existing richter / jonathan / julius / guard tests re-run green.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ### Godot fix list (BUILT 2026-11-10, M2/22 build session)
 1. **Backward switch trigger**: `JonathanArts` row 4: add `"back_on_hit": true`; `BelmontArts._run` "knee": drop `_jump_pressed()` (shared with Richter's Spin Kick, spin-kick.md fix 1).

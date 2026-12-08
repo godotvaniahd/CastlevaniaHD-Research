@@ -16,6 +16,7 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `Origins/dll/enemy/DLL_
 - [x] 11. Render looked at (`dll_fcnomi_render.gd`: walkers both facings, low / high hops, wall clamp and turn, rider on a moving test eagle point dropping onto the target, franc mode waiting, death flames; nothing left after 5 s) + effects-free test
 - [x] 12. Tests pass (`dll_fcnomi_test.gd` 33 checks; `stage_dlc_dll_load_test`)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; Init rect, rect again in `0x88892868` / `0x88892df0` (jump rect), gravity Load 1 / 0 / 0 / 1, `0x88892868` 1, `0x888929b0` 0, `0x88892df0` 1; Godot matches; nothing to change)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; px, seconds)
 Fields: `+0x44c0` state, `+0x44c4` previous, `+0x44c8` timer, `+0x44cc` dir, `+0x44d0` entered, `+0x44d1` done, `+0x44d2` pre-update done, `+0x44d3` damaged, `+0x44d4` death, `+0x44e4` rider, `+0x44e8` eagle handle, `+0x44ec/f0` eagle point, `+0x44fc` keep direction, `+0x44fd` reverse next, `+0x44fe` high next, `+0x4500` lost timer, `+0x4508` franc mode, `+0x4509` franc damaged, `+0x4518` franc DLL object, `+0x4544` franc wait (1.5, Hard 1.0).

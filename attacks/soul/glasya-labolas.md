@@ -29,3 +29,4 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: a cut before the push loses the cast (MP paid); the emitter rides Soma's body centre every frame while it emits; the bubbles are free after their spawn; co-op: per-player re-hit lists; slot key `+0x9f` shared by all objects of one cast.
 - [x] 11. Docs: FACTS "Soul classes shared with Charlotte's spells" (2026-11-21); build item SO-S7.
 - [x] 12. Render + test: Built 2026-11-21 (SO-S7): test `godot/tests/characters/soma_souls_1121_test.gd`; render `godot/tests/tools/soma_souls_render.gd` (phase `glasya_labolas`: both facings, level 1 / 9, tick 22 / 60 / 110, looked at); free test `godot/tests/characters/soma_souls_1121_free_test.gd` (every object ends once Soma is removed).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

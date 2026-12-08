@@ -18,6 +18,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at (all anims, both facings, shots, death + 5 s) + effects-free-themselves test (`skeleton_render.gd`, `skeleton_exe_test`)
 - [x] 12. Tests pass (`skeleton_exe_test`, `bone_test`, shared enemy tests)
 - [x] 13. Terrain and base hooks (backfill 2026-12-04): BT-2 + PH hook, built 2026-12-04: Init `0x8236ce48` probes (`0x82243b08(0)`) on `EnemyBase.exe_terrain`, `+0x11d` = 1 at load; vt+0xa4 `0x8236d9a0` (skull contact) built; `enemy_bt2_terrain_test`
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Class and data (CONFIRMED)
 - Factory `0x8236cd68`, ctor `0x8236cbc0`, vtable `0x821e54f8` (44 slots). Slots: +0x08 Load `0x8236cdb8`, +0x24 shared draw, +0x68 Init `0x8236ce48`, +0x6c bone `0x8236d030`, +0x70 Think `0x8236d278`, +0x84 damaged `0x8236da48`, +0x88 OnDeath `0x8236da80`, +0xa4 part-bounce callback `0x8236d9a0`; private walk `0x8236e140`, matrix helper `0x8236e4f8`. No +0x4c slot (set.dat param unused).

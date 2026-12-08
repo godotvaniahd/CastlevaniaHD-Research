@@ -18,6 +18,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at 2026-11-12 (`tests/tools/last_bomb_render.gd`: anims 5..8 both facings, swell, chase / hover / swoop, death bursts + fade, nothing left 5 s after) + effects-free-themselves test
 - [x] 12. Tests pass (`last_bomb_test.gd`, Menace wiring in `menace_exe_test.gd`)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) base terrain table: no probe registration, no `+0x11d` / `+0x125` / count store; base mover, vt+0x10 = jump to the base driver, vt+0xa4 stub; its only query is the room id `0x823c3150` in the boxes `0x822d81b8`; Godot has no terrain code for it: nothing to change)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Routines
 Generated 2026-11-10 by `node tools/enemy_routines.mjs _scratch/rebuild/default.pe LastBomb --all-slots`: class `LastBomb`, factory 0x822d6da8 (allocates 0xf400 bytes), ctor 0x822d6c00, vtable 0x821e31d8 (44 slots; base 0x821e1500 = enemy base). Status after the 2026-11-12 build: every routine below is built in `godot/enemies/last_bomb/enemy_last_bomb.gd` (`EnemyLastBomb`) with the exe addresses in its comments (rows still reading SCAFFOLD / NOT BUILT are the pre-build status).

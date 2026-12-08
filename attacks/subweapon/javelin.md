@@ -29,6 +29,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: a stuck javelin keeps its box on for the 0.5 s it sticks (the tile slot does not call `vt+0x19c(0)`); the update turns the box off (`vt+0x19c(0)`) when the fade starts (CONFIRMED, update `0x84a91c00`).
 - [x] 11. Docs: FACTS retro line updated 2026-11-17.
 - [x] 12. Render + test (Sonnet 2026-11-19): `godot/tests/tools/subweapon_render.gd` (ids 1563..1567, levels 1 / 5 / 9, both facings, 0.2 / 0.8 / 1.6 s snapshots, thrower released, leftover count 5 s after the end = 0; run for Jonathan and with the last arg `simon` through Simon's kit, looked at: arcs, facings and counts match the table) + `subweapon_free_test.gd` (every shot frees itself when the thrower is removed mid-flight, levels 1 / 9, both facings; `-- simon 1563 1567` for Simon) + `retro_subweapons_test` (flight, copies, pillars). Gaps stay as named in step 5 / 8.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list (Javelin, 2026-11-17)
 1. [x] (built 2026-11-17) **RJ-G1** `BelmontJavelin._on_solid` (guard region): end it (vel 0, box off, remove next frame).

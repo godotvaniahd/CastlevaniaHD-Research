@@ -42,6 +42,7 @@ The "ending" is a **staff roll in the book**: 0x3e is a riffle page that loads t
 - [x] 10. Glyphs and help bar: none on either page (no hint text, no glyph cells; the Start skip has no prompt). Nothing to build.
 - [x] 11. Docs: this file (2026-12-03); FACTS.md lines 2026-12-03; PAGE_INVENTORY 0x3e / 0x3f settled; RESULTS.md / results.md "INFERRED ending" now CONFIRMED by this page.
 - [x] 12. Render + test: `ending_test` (list order / merge / pictures / durations / start / skip / end targets), `ending_render.gd` (entries 0, 1, 21, 23, 34, end fade; looked at 2026-12-03).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Exe data (CONFIRMED 2026-12-03)
 

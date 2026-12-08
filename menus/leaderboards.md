@@ -139,6 +139,7 @@ Chapter number = first u32 of the stage-list record (`0x82592710(save +3)`); `& 
 - [~] 10. Glyphs and help bar: legend cells, LB / RB arrows, "Change Filter"; not built.
 - [x] 11. Docs: this file; FACTS.md line; online-results-extras.md blacklist row fixed.
 - [ ] 12. Render + test: nothing built (cut).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Fix list (Sonnet; only if main reverses the cut, Q14)
 - **MN-leaderboards-1 (keep the cut documented):** nothing to build now; DECISIONS keeps Leaderboards cut. If Q14 brings them back, build 0x30..0x33 from the tables above through `MenuWidgetTable` (ask the `tools/menu_tables.mjs` owner for `lb_mode`, `lb_filter`, `lb_survival`, `lb_table` with the addresses above and the 0x31 x = 1520 patch).

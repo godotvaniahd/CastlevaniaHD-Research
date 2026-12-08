@@ -17,6 +17,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Camera and HUD hooks: camera targets and limits, gauges, status icons the character drives. **Section "Body ..."** (audit).
 - [x] 11. Co-op and edge cases: N players, simultaneous hits, state interrupts, cancel rules. **Section "Body ..."** (audit; vt+0x268 = warp painting pose, vt+0x244 has no caller: CONFIRMED 2026-11-15, CHARACTERS.md "Host slots").
 - [x] 12. Docs, render and test: values tagged and in FACTS.md; a render of every anim; a test for each rule. **Done 2026-11-01:** `godot/tests/tools/maria_render.gd` (all 47 OPD anims, both facings, body boxes; checked by eye: feet on the line, box on the body, mirror lines up), `maria_char_test` (record, boxes, sprite origin, dive kick, double jump / slide + SE 5 / back-dash / look-up PROVOC 3.42 s / death / petrify anims, voices), FACTS lines.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Attacks
 - [Doves (weapon type 20, Misc): Maria's X cast](../attacks/weapon-type/misc-doves.md) (weapon-type)

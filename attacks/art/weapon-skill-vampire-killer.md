@@ -49,6 +49,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: the shot is not tied to Simon after the spawn; hurt / fall end the pose before 0.1835 s (no shot).
 - [x] 11. Docs: FACTS row 2026-11-16.
 - [x] 12. Render + test: `godot/tests/characters/simon_fireball_test.gd` (end rules, mirror, breakable shot, outlives the owner) + render `godot/tests/tools/simon_attack_render.gd`. Built 2026-11-16 (Sonnet, SI-F1 / S1 / D1).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list (attacks, 2026-11-16)
 1. **SI-F1** `SimonFireball`: end like the timeout (stop, SE 0x37, anim 27, free at its end) on the first enemy hit, on a solid tile at its point and on a guard region (flag 0x10); keep the 1.0 s timeout. Today it pierces.

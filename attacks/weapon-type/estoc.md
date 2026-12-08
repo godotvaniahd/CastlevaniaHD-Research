@@ -32,6 +32,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: the lunge ends at vx 0 or with the state; hurt leaves the swing state.
 - [x] 11. Docs: FACTS row 2026-11-16.
 - [x] 12. Test: `alucard_attack_fix_test` (lunge vx 200 braked to 0, about 50 px, flag ends at 0.5088 s, weapon clock capped at 0.0834 s then runs on, crouch = stand lunge, cancel). Render open.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list
 1. [x] (2026-11-16) **ES-B1** in `AlucardAttack`: row 0x73 stand / air swing plays body 0xdf with recovery anim 0x7d (obj+0x1c, CONFIRMED 2026-11-17), sets vx = 200 x facing and accel -400 x facing until vx reaches 0; crouch on ground uses the stand lunge, crouch in the air goes to idle; keep the lunge flag until 0.5088 s of the anim.

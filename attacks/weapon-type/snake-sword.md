@@ -39,6 +39,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: shared (back-dash / hurt cancel, Y hand, landing rule per row).
 - [x] 11. Docs: values here, FACTS rows (weapon swing groups, cast rows).
 - [x] 12. Render + test (2026-11-17): render `godot/tests/tools/weapon_types_render.gd` (sheet `wt_soma_snake_sword`; cases soma_snake_sword / soma_nebula: stand / crouch / air x both facings, mid swing to recovery and the shot / cast in flight up to 5 s after; looked at); test `godot/tests/characters/nebula_test.gd`; the cast objects free themselves when the owner is gone (their own life caps, tested in the same files).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 ## Nebula (weapon row 0x48 = 72) cast object (read 2026-11-16, Opus; CONFIRMED from `re/xe_decompiled.c` + PE constants unless tagged)
 Soma's Nebula is a normal snake-sword swing **plus a cast object on top** (PLAYER_SYSTEMS.md "swing plus a cast"): a curved chain of 30 links that aims at the nearest target in front, shoots out over 0.1 s and holds for 0.2 s. The swing itself is the type-7 swing of the weapon tables (not part of this section).
 

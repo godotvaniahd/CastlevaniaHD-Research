@@ -26,3 +26,4 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: none.
 - [x] 11. Docs: FACTS line 2026-11-15.
 - [x] 12. Render + test: nothing to render (no behaviour).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

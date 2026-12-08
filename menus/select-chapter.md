@@ -36,6 +36,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: legend OK (436) / Back (596), bottom 675.33, 25 px built, the invented "Difficulty" legend removed; legend A / B cells at text - (36, 24.67) = widgets 15 / 16 - (54, 37): **CONFIRMED 2026-12-04** (`0x82415010`, "Glyph cells" below); the LB / RB cells (only when Hard is unlocked) read and built 2026-12-04 (MN-select-chapter-5).
 - [x] 11. Docs: this file, FACTS.md lines 2026-11-22, MENU_REFERENCE dashes corrected.
 - [x] 12. Render + test: `select_chapter_test` (MN-select-chapter-1..3, MN-select-chapter-4) + `lobby_unlock_test` (RT / LT now +-1, score dashes, chapter best time), `boss_marker_test` green; no render image taken.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Exe data (CONFIRMED, 2026-11-22)
 ### Widgets (`0x824153b0`; ids `0x821d06c0`, style `0x821d0708`, x / y `0x828fbb58`, scale `0x828fbbe8`, align `0x821d0750`, tracking -100 for all; 1080p, y = text bottom)

@@ -39,3 +39,4 @@ DLL `+0x248` is a host callback set by the shell through DLL vt+0x450 (`0x848116
 - [x] 10. Edge cases: the water flag is sampled at the cast point (before the 14 px lift); independent of Soma after the cast; frame-based turn and 1.85 multiplier (not dt-scaled).
 - [x] 11. Docs: FACTS "DLC souls batch 2 Part B" line; build item SO-B2-13.
 - [x] 12. Render + test: built 2026-11-21 (SO-B2-13): test `godot/tests/characters/soma_souls_b2b_test.gd`, free test `soma_souls_b2b_free_test.gd`, render `godot/tests/tools/soma_souls_b2b_render.gd` (scene `killer_fish`, both facings, level 1 / 9, looked at). Gaps: soma.md "Built notes SO-B2-11b .. 25".
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

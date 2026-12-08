@@ -17,6 +17,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Camera and HUD hooks: camera targets and limits, gauges, status icons the character drives. **Section "Body ..."** (audit).
 - [x] 11. Co-op and edge cases: N players, simultaneous hits, state interrupts, cancel rules. **Section "Body ..."** (audit; vt+0x268 = warp painting pose, vt+0x24c = DLC file flag, vt+0x244 has no caller: CONFIRMED 2026-11-15, CHARACTERS.md "Host slots").
 - [x] 12. Docs, render and test: values tagged and in FACTS.md; a render of every anim; a test for each rule. **Done 2026-11-02:** `godot/tests/tools/julius_render.gd` (all 49 OPD anims, both facings, body boxes), `julius_char_test` (36 checks: record, boxes, sprite origin, dive kick + its voice, double jump / slide + SE 4 / back-dash / look up PROVOC / death / petrify / held anims, voices incl. ETC3), FACTS lines.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Attacks
 - [Whip (weapon type 17): Julius's stroke pick, RB lash and held whip](../attacks/weapon-type/whip-julius.md) (weapon-type)

@@ -31,3 +31,4 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: falls from an air cast; a cast against a wall bursts at once; independent of Soma.
 - [x] 11. Docs: FACTS "DLC souls from shot DLLs" (2026-11-21); build item SO-D2.
 - [x] 12. Render + test: Built 2026-11-21 (SO-D2): test `godot/tests/characters/soma_souls_1121_test.gd`; render `godot/tests/tools/soma_souls_render.gd` (phase `kung_fugu`: both facings, level 1 / 9, tick 22 / 60 / 110, looked at); free test `godot/tests/characters/soma_souls_1121_free_test.gd` (every object ends once Soma is removed).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

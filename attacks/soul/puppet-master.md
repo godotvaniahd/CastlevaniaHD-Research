@@ -20,6 +20,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: owner unable to act / already teleporting -> no answer -> vanish after 0.25 s; landing on spikes -> vanish; during the swap the owner is hidden and frozen (below); co-op: the owner only.
 - [x] 11. Docs: FACTS "Puppet Master soul" line; build item SO-B2-9; PM-5 dropped.
 - [x] 12. Render + test: built 2026-11-21 (SO-B2-9): test `soma_souls_b2_test`, free test: none separate (inline free checks in the test; the render's 5 s empty world leaves 0 nodes); also `soma_puppet_test`, render `soma_souls_b2_state_render.gd` (swap both directions; found and fixed: the swap copies were drawn centre-offset below the point) looked at 2026-11-21 (both facings).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Read from the exe (2026-11-16, Opus, during the Survival RE: object, states and the switch read; draw and cell details open)
 - **Object**: soul dispatcher `0x82488ae8` case **4** (= soulset record index 4 = Puppet Master; the dispatcher switches on the record index) -> pool 0x1b8 -> ctor **`0x825354c8(obj, owner, cast point, facing flag, level, re-hit key)`**, vtable `0x821ef850`, name `ub03` (sprite `skill/ub/p_ub03.opd`). Base `0x82534a18(obj, "ub03", owner, category 0, row 4, 8, level)`. Earlier docs called `0x824f1360` "the Puppet Master soul": wrong, that is the Death soul (attacks/soul/death.md).

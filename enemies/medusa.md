@@ -18,6 +18,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at (all anims, both facings, weave, fade, death + 5 s) + effects-free-themselves test (2026-11-02; `medusa_render.gd` looked at)
 - [x] 12. Tests pass (2026-11-02)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus; ENEMY_AI row medusa): **no probes** (blx of `0x82243ac0` / `0x82243a78` / `0x82243b08` / `0x82243b90`: no call site in the class; scan: no `+0x125` / `+0x114` / `+0x1a8` / `+0x1ac` / `+0x1b0` store), so `+0x125` stays 0 from the base ctor: the base collision `0x82243ea8` never runs and there is no first-frame drop; no `+0x11d` write; base mover `0x82241f10` / Tick `0x822417e0`; vt+0xa4 = stub `0x825f4170`; no terrain query in the class (blx scan as for harpy). Godot has no terrain code for the head: matches, no change.
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 Result: **11 ticked + 1 partial (step 3)**. Open lines: ENEMY_ROUTINES.md "Medusa Head".
 

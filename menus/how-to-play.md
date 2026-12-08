@@ -23,6 +23,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: 0x35 legend A OK / B Back cells; 0x36 B Back cell + LB / RB tabs (ui_guid00 frames 3 / 4); 0x36 shows no frame hint
 - [x] 11. Docs: this file, FACTS
 - [x] 12. Render + test: help_options_test, how_to_play_render.gd (list looked at against menus_howtoplay_01.jpg 2026-11-28; no capture of 0x36)
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Fix list
 (none: read and built in one pass 2026-11-28)

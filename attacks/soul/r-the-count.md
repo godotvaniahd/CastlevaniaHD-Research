@@ -31,3 +31,4 @@ Registry (0, 0x4f) = `dllshotSoulFCdracula` (base `0x84480000`, decompile `re/dl
 - [x] 10. Edge cases: independent of Soma; no level scaling in the DLL.
 - [x] 11. Docs: FACTS "DLC souls batch 2 Part B" line; build item SO-B2-32.
 - [x] 12. Render + test: built 2026-11-21 (SO-B2-32): test `soma_souls_b2c_test`, free test `soma_souls_b2c_free_test`, render `soma_souls_b2c_render.gd` looked at 2026-11-21 (both facings).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

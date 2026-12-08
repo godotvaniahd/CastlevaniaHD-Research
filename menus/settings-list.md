@@ -23,6 +23,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: A / B cells + OK / Back; frame hint per row
 - [x] 11. Docs: this file, FACTS (Help & Options line)
 - [x] 12. Render + test: control_remap_test; render looked at 2026-11-28 (matches the menus_help_settings_01.jpg layout)
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Fix list
 (none: read and built 2026-11-28; Window / Screen Settings pages built 2026-11-29)

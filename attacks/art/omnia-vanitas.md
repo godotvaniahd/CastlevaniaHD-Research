@@ -35,6 +35,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: invulnerable 0 .. 0.7 s; hurt / death / petrify through `0x832ee650` (event 1 off first); dash over a gap stays level until 0.8 s (built: `fall_after_phase` false).
 - [x] 11. Docs: FACTS.md Julius arts line unchanged (values confirmed again).
 - [x] 12. Render + test (2026-11-10, Sonnet build session): render `godot/tests/tools/belmont_arts_render.gd` scene(s) `omnia` (both facings, the whole move incl. trail / dust, last column 5 s after) looked at; headless test `godot/tests/characters/belmont_arts_fx_test.gd` (Omnia Vanitas (trail on during the dash with ghosts, off at the 0.8 s end, air jump untouched)), plus the existing richter / jonathan / julius / guard tests re-run green.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ### Godot fix list (BUILT 2026-11-10, M2/22 build session)
 1. **Event-1 trail**: tackle.md fix 2 (on at `_enter`, off at the 0.8 s end and on a hurt; on the attack-request exit keep the exe's behaviour of not pushing an off: stop it when the lash ends, INFERRED).

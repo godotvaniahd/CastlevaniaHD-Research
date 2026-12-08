@@ -16,6 +16,7 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `Origins/dll/enemy/DLL_
 - [x] 11. Render looked at (`dll_fcbat_render.gd`: both variants, both facings, hang / swoop / fly / death flame; leaving the room blinks and removes it); effects-free test
 - [x] 12. Tests pass (`dll_fcbat_test.gd` 27 checks, `bat_exe_test`, `stage_empty_stages_load_test`)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; no lists, gravity 0 only (no effect); Godot: no lists; nothing to change)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; units px, seconds)
 Object fields: `+0x44c0` state, `+0x44d0` entered, `+0x44d1` done, `+0x44d2` damaged flag, `+0x44d3` death flag, `+0x44cc` dir (+-1), `+0x44c8` clock, `+0x44d4` phase, `+0x44d8` swoop time, `+0x44dc/e0` acceleration, `+0x44e8` variant (set.dat param bit 0, `vt+0x10` `0x88311588`), `+0x230` Hard, `+0x21f` home room, `+0x220` room at the target, `+0x221` room at the bat.

@@ -23,3 +23,4 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: one enchant slot (one enchant soul at a time); co-op: per player (each player's own block).
 - [x] 11. Docs: values in FACTS ("Enchant classes 4 / 6 / 7 / 8" line, 2026-11-21).
 - [x] 12. Render + test: per-soul stat test built 2026-11-21 (SO-G13, `godot/tests/characters/soma_enchant_stats_test.gd`: every class 3 / 4 / 6 row at L1 / 5 / 9 / 12). 2026-11-21 pass: stat-only enchant, no object to render; the only test is the generic class 3 / 4 `enchant_stats` check in `soma_souls_test`, no per-soul stat test yet: left unticked.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

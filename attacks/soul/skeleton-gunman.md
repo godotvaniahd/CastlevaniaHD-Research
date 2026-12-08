@@ -52,3 +52,4 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: the bullet does not depend on Soma after the push (no owner check), so it lives on if he dies or leaves; the trail effect outlives the bullet until its points expire (effect list, never culled); co-op: one bullet per cast per player.
 - [x] 11. Docs: FACTS "Skeleton Gunman soul" line (2026-11-21); build item SO-B2-2.
 - [x] 12. Render + test: built 2026-11-21 (SO-B2-2): test `soma_souls_b2_test`, free test: none separate (inline free checks in the test; the render's 5 s empty world leaves 0 nodes), render `soma_souls_b2_render.gd` looked at 2026-11-21 (both facings).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

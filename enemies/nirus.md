@@ -68,6 +68,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at (all anims, both facings, shots, death + 5 s) + effects-free-themselves test (`fleaman_render.gd`, `fleaman_exe_test`)
 - [x] 12. Tests pass (`fleaman_test`, `fleaman_exe_test`, shared enemy tests)
 - [x] 13. Terrain and base hooks (backfill 2026-12-04): on the shared base path (ENEMY_AI table: done): state 0 `0x82243b90` frame 6 box 0, `+0x11d` per mode, air step on the base mover + resolve `0x82243ea8`
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 ## Routines (coverage, 2026-10-31)
 From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe nirus` (vtable `0x821e4a08`: 10 own slots, 14 class-private functions, no child vtables). Status: **FAITHFUL** = read + replicated + tested; **INFERRED** = built, the named part guessed; **NOT BUILT** = why. Godot = `enemy_fleaman.gd`.
 

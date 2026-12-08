@@ -20,6 +20,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at (all anims, both facings, shots, death + 5 s) + effects-free-themselves test (`skeleton_gunman_render.gd`, `skeleton_gunman_exe_test`)
 - [x] 12. Tests pass (`skeleton_gunman_exe_test`, `skeleton_gunman_spawn_test`, `kick_hit_test`, shared enemy tests)
 - [x] 13. Terrain and base hooks (BT-3, 2026-12-04): Init foot probe (0, box bottom - 1 - pivot = 15) on `EnemyTerrain`, `+0x11d` = 1 (ctor), base fall / landing; no head / wall probes in the exe (`enemy_bt2_terrain_test`, `base_terrain_render.gd skeleton_gunman`)|
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Class and data (CONFIRMED)
 - Factory `0x822e2498` (0xf3e8 bytes), ctor `0x8223fbb0`, vtable `0x821e35a8` (44 slots). Own slots: +0x00 destructor `0x822e2440`, +0x08 Load = base (`0x82347750` -> `0x82240b88`: sprite load only), +0x4c set.dat param `0x822e2198`, +0x68 Init `0x822e2538`, +0x6c shot request `0x822e2768`, +0x70 Think `0x822e2838` -> `0x822e2840`, +0x88 OnDeath `0x822e3180`. No override of +0x30 / +0x58 / +0x84 / +0x9c (all base).

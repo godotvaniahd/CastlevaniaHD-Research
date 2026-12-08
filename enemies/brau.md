@@ -22,6 +22,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at (`brauner_render.gd`: wait, paint, curse / poison / stone shots, flight, both facings, death + after); effects-free test (shot freed with its owner)
 - [x] 12. Tests pass (`brau_exe_test` ALL PASS, `stage_00_05_load_test` with the boss placed)
 - [x] 13. Terrain and base hooks (BT-6, 2026-12-04): Think every update: state 0 = `+0x11d` 1 + frame 0 box 0 probes (feet y -1 at 0 / -8 / 8) on `EnemyTerrain`, base first-frame drop and base fall / landing (the man stands on the floor row); every other state clears the probes and gravity (he hovers, the flight's own fall `vy += 9.8` per frame and the 0x823c22c0 lift stay); the stand-in `drop_to_floor` is gone (`enemy_bt6_terrain_test`, `brau_exe_test`)
+- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 **Checklist 2026-11-14: 12 [x]** (step 6 closed by Stage F; history: 2026-11-09 11 [x] + 1 [~], 6 partial: ink state 4 BUILT 2026-11-12 (INK4, brau_ink_recall_test); the hit knock-back magnitude read 2026-11-13 (attacker `+0x18` = the attack's knock speed, int: **built 2026-11-13**, fix list INK5, `brau_ink_knock_test`; skill / sub-weapon shots do not pass their o08 yet, so they leave the ink at 0: open, same item as DLL_FcDracula); 3 / 4 / 7 ticked after the Stage D build). Spawns on stage 00_05; not seen in play.
 

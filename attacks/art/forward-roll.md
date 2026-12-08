@@ -37,6 +37,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: invulnerable 0 .. 0.3337 s; hurt / death / petrify through `0x8313bd08`.
 - [x] 11. Docs: FACTS.md art motion line corrected; jonathan.md table row to be read with this doc.
 - [x] 12. Render + test (2026-11-10, Sonnet build session): render `godot/tests/tools/belmont_arts_render.gd` scene(s) `forwardroll` (both facings, the whole move incl. trail / dust, last column 5 s after) looked at; headless test `godot/tests/characters/belmont_arts_fx_test.gd` (Forward Roll (dust kind 1 at the Enter, no trail, brake off at 0.3337 s, ends at the anim end, longer than 80 px)), plus the existing richter / jonathan / julius / guard tests re-run green.
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ### Godot fix list (BUILT 2026-11-10, M2/22 build session)
 1. **Motion**: row 8 "roll": at t >= 0.3337 (`"phase_time"`) set `decel = 0` (coast); end at the anim end (`t >= anim_s`, 28 t = 0.4667 s) -> idle, not at vx == 0 (vx still stops at 0 if it gets there, but with the brake off it does not).

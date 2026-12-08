@@ -82,3 +82,4 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: Soma gone -> the painter sits at (0, 0) and keeps its blobs; the guardian driver releases it on MP out / death (`+0x16d`) -> dissolve; co-op: one painter per player; a still-alive blob blocks its ring slot.
 - [x] 11. Docs: FACTS "Brauner soul" line (2026-11-21); build item SO-B2-3; unread: `+0x92c` (written, no reader in the class).
 - [x] 12. Render + test: built 2026-11-21 (SO-B2-3): test `soma_souls_b2_test`, free test: none separate (inline free checks in the test; the render's 5 s empty world leaves 0 nodes), render `soma_souls_b2_render.gd` looked at 2026-11-21 (both facings).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)

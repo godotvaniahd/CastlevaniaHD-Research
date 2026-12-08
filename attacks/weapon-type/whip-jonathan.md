@@ -173,6 +173,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: hurt / death end the lash and the hold (normal hit path); a landing cut ends the air lash without the hold (`0x83131e70`); floor lost in the stand hold -> air hold (anim 0xbd), in the crouch hold -> fall; landing with down -> idle; co-op: per-player state and effect object.
 - [x] 11. Docs: FACTS lines (whip lash, held whip) updated 2026-11-15; open items in roadmap M2/07 J2 and M2/22 (S2).
 - [x] 12. Render + test: `godot/tests/tools/jonathan_render.gd`, `jonathan_held_whip_render.gd`; tests `jonathan_whip_test`, `jonathan_held_whip_test`, `jonathan_held_whip_replay_test`. W1..W4: `jonathan_whip_fix_test` (2026-11-16).
+- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
 
 ## Sonnet fix list (whip, 2026-11-15)
 1. [x] **W1** `BelmontWhip._on_swing_start`: air body anim = `air_fall_anim` (0xc1) **only when down is held** at the lash start (`aim().y > 0`), else `air_rise_anim` (0xbd), whatever vy (dllJonathan `0x83131cd0`: `0xbd + 4 if obj+0x274 > 0`). Drop the `falling()` term for Jonathan. Richter / Julius have their own Enters: make it a per-character flag and keep their rules unless their docs say the same. Test: a falling air lash without down plays the OPD of 0xbd.
