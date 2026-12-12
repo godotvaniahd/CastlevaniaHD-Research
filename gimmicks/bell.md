@@ -56,8 +56,13 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (nothing saved, no online slot)
 - [x] 11. Docs (this doc + FACTS line)
 - [x] 12. Render + test (`gear_bell_test`, `bell_render`)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - Co-op: "local per peer (contacts of each peer's player); INFERRED": shipped each console rings its own bell from its own 0x204 contacts (`gimmick_bell.gd`, no relay). Xenon +0x74 is a stub (no online slot) and the 0x204 senders are standing local players (STAGES.md), which already matches.
+    - Swing sign tie (fix 3, CONFIRMED 2026-12-06): shipped `dir = 1 if fx > x else -1`, strict; contact x == bell x turns counter-clockwise.
+    - Swing curve: 0.8 s half-sine, 5 deg (`0x828f7538`), t += 1.25 dt: read, shipped as `sin(pi t) x dir x 5 deg`. Depth 20000.0 layer 3 shipped via DrawOrder. No `INFERRED` items.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class: **agrees, no mismatch.**
+    - PS3 twin: **`Gimic::Bell`** (31 slots; 8 own rows incl. 2 dtors): Initialize (3, `0x0032811c`) -> Xenon +0x08 Load (`initOpdSetting` `0x00326fd4`); Terminate (4, `0x0033c278`) -> +0x0c Unload; PreUpdate (5) -> +0x10 colliders (3 solid polygons); PostUpdate (8, `0x0033c010`, 616 B) -> +0x1c update (state 0 load, ring on a new contact, swing); Draw (10, `0x00336b40`, 308 B) -> +0x24 (frame 0 rotated); ReceiveMessage (17) -> +0x40 (0x204 queue); SetParameter (19, `0x0033404c`, 48 B) -> +0x48 Init (x, y only: the tiny size agrees). **No `NetReceiveMessage` override** = Xenon +0x74 stub, which settles the co-op "local per peer" row structurally.
+    - Helpers: `getFootInfo` / `clearFootQue` (`0x0033baac` / `0x0033bb2c`) = the contact queue `+0x100` and its first-entry read; no child / effect classes (Xenon: none).
+  - [x] c. More the demo can give for this file: a Ghidra read of `Bell::PostUpdate` (`0x0033c010`) and `clearFootQue` would give a named cross-check of the strict `contact x > bell x` compare and the 1.25 dt swing; none further (no data or shader).
+  - [x] d. Settled here: the co-op "local per peer" row is now backed by the PS3 class having no net slot (structure only, INFERRED PS3 naming; Xenon stub CONFIRMED). Left open (with reasons): none that the demo can settle (the swing sign and curve are already CONFIRMED from Xenon, the compare direction is a CPU listing read the demo can only re-confirm).

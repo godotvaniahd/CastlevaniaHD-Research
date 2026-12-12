@@ -55,11 +55,11 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: target lost after the build does not move the bolt (built once in state 0).
 - [x] 11. Docs: FACTS line 2026-11-15.
 - [x] 12. Render + test: **done 2026-11-20 (SH-R1)**: `godot/tests/tools/shanoa_glyph_render.gd -- <prefix> fulgur` (Fulgur with a dummy enemy and without one, white main strand + blue second strand, orb at 0.12 / 0.2 / 0.6 s) looked at (both facings, two variants); `godot/tests/characters/shanoa_glyph_free_test.gd` casts at level 1 and 9, removes the owner 0.15 s in and checks that no node of the cast is left within its exe life (and none after 11 s).
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. None open. FU-J1 settled vertex jitter and SH-P1-3 settled target order within a search ring. Both are built.
+  - [x] b. Agrees at the hook level. `ShotToni` (`vtables.tsv` rows 198938–198969) matches the Fulgur shot named in the [Maze audit](../../enemies/maze.md). `Initialize`, `UpdateSerial`, `UpdateParallel` and `Draw` correspond to setup, target selection and bolt simulation/draw in `ShanoaGlyphShot._build_bolt`, `_fulgur_step` and `_fulgur_parts`. `SetAttackCollision` matches `_fulgur_boxes` and Xenon `0x824fffa0`. The callback hooks match the hit-routing path. Contact causes no separate shot reaction, consistent with the Xenon candle trace. The strand, orb and impact are parts of one Godot bolt.
+  - [x] c. `ShotCreate::Glyph::CreateFulgur` (`all_symbols.tsv` row 14353), `ShotToni::SearchNearEnemy` (11608) and `SetTargetPosition` (10963) name the creation and targeting path. The Xenon pass 5 supplies the search order.
+  - [x] d. No inferred item remains open. Xenon passes 4 and 5 settle the effect geometry and target order.
 
 ## Sonnet fix list (Fulgur)
 Pass 4 (2026-11-20) items FU-V1 / FU-S1 / FU-O1 / FU-E1: characters/shanoa.md "Sonnet fix list (attacks, 2026-11-20)".

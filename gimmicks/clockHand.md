@@ -28,7 +28,6 @@ CONFIRMED from `re/xe_decompiled.c` (exe 0.0.2.4) unless tagged.
 
 **Effects / sounds**: none. **Save / online**: nothing saved; each console uses its own clock (two players can see different hand positions and platforms; no sync).
 
-
 ### Open (roadmap M4/09)
 - Corner pairing read 2026-11-16 (see "Platform quad corners"): rectangle +-2 across the hand, pivot to 96 / 56 along it; Sonnet fix 6 built 2026-11-16. Re-checked 2026-12-06 (Opus batch 2): `gimmick_clock_hand.gd` `quad()` uses exactly P1..P4 with the y-down rotation, so nothing is left for the corner pairing; the roadmap line was stale. No new fix.
 
@@ -59,8 +58,10 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (RE done: none; per-console clock)
 - [x] 11. Docs (this doc + FACTS line; open item on the roadmap)
 - [x] 12. Render + test (built 2026-11-14: test green, render looked at; not seen in play)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - None INFERRED. One **unread** source (not INFERRED): the title clock struct `[0x8291d9c8]+0x70` used when its flag `+0x80` is set; shipped reads the system local time only (`time_override` is a test hook). Both clock faces, the hand maths, the +-2 px platform rectangles (read 2026-11-16, fix 6) and the one-way registration are CONFIRMED.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class: **agrees, no mismatch.**
+    - PS3 twin: **`Gimic::ClockHand`** (`_ZTVN5Gimic9ClockHandE`, 8 own rows incl. 2 dtors) on `Gimic::Base`; no child / effect classes. Own: 3 `Initialize` (`0x003b836c`) = Xenon Load `0x823be3f0` (texture + time + all geometry in one routine, as the doc says); 4 `Terminate` (`0x0033ad60`) = Unload `0x823bf080`; **5 `PreUpdate` (`0x003351bc`) = region slot `0x823bf0b8` (once)**; 8 `PostUpdate` (`0x0033ae2c`) = Update `0x823bf1d0` (state 0 only); 10 `Draw` (`0x003745f0`) = `0x823bf230`; 19 `SetParameter` (`0x003311c8`) = Init `0x823be368`. Slot shift as PushBox.md. No `ReceiveMessage` / `NetReceiveMessage` override = the Xenon message slot = base and no online slot (each console uses its own clock, as the doc says). Not breakable: no hit override.
+  - [x] c. More the demo can give for this file: `Gimic::ClockHand::Initialize` (`0x003b836c`) is a named structural cross-check of the time source: it should name the clock singleton behind the Xenon title-clock struct `[0x8291d9c8]+0x70` / flag `+0x80` and show whether the PS3 build reads anything but the system time (the one unread item). No shader / data.
+  - [x] d. Settled here: (1) PS3 class + method names for all 6 non-dtor overrides (INFERRED PS3 names by slot - 1, agreed by the Xenon routines; recorded in b). Left open with a reason: **title-clock struct `[0x8291d9c8]+0x70` / flag `+0x80`** (a Xenon read: find the writer of the flag; the PS3 `Initialize` can only name it; shipped system time is right whenever the flag is clear, which is every ordinary play).

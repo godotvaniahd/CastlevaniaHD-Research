@@ -28,11 +28,11 @@ Steps from METHOD.md "Stage checklist" (V 2026-11-01, roadmap M4/09); ticked onl
 - [x] 11. Lobby and map: map picture, level list entry, boss-room marker
   - 2026-11-15: always listed last in the lobby (`LevelRegistry`, level 999, unlock 1); no map picture, no boss-room marker.
 - [x] 12. Render + playthrough test: a render of every room and a headless walk through the stage (spawn, objects, enemies placed on the floor, exit reached)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped -- **PS3 audit 2026-12-12: none (no INFERRED / INFERRED / GAP / by-eye text; the level is debug code by design).**
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix -- **NO-TWIN: `TestLevel` / `test_mp` / `Multiplayer Test` searched in the PS3 symbol index (all_symbols.tsv): no match; no shipped PS3 chapter class. Our own debug level, built on shared exe-checked code (zones, chests, co-op) already audited in 00_00 and the enemies / gimmicks areas.**
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why -- **none, no PS3 class: searched `TestLevel|test_mp|MultiTest|Multiplayer Test|MpTest|StageTest` in game/ps3demo/index/all_symbols.tsv.**
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason -- **no INFERRED items (a debug level with no original data); nothing for the demo to settle.**
   - 2026-11-15: `godot/tests/stage/test_level_test.gd` = the playthrough (2 players in one co-op session, zombie dies / respawns 3..5 s in the zone, 3 chests open, boss chest ends the level: 15 PASS, 0 fails, run 2026-11-15). Render 2026-11-15 (Sonnet): `godot/tests/tools/test_level_render.gd` (windowed; `-- <out_prefix>` writes `_0.png` the start with both players and `_1.png` player 1 beside the gold chest with the "Open chest" prompt and the zombie in the zone): the plain rectangle room, 2 players, 3 chests and the zombie all draw as described; no walk-test row (no set.dat, no start / footSwitch route: `test_level_test` is the walk). Nothing missing.
 
 ### Sonnet fix list

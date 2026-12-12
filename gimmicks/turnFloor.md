@@ -67,8 +67,12 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (RE done: none, no online sync; built): what survives a room change, death or restart; what is synced online
 - [x] 11. Docs (RE done: this doc + FACTS line; built): values tagged and in FACTS.md; no INFERRED value without a roadmap line
 - [x] 12. Render + test (built): a render of every state, a test per rule, effects free themselves when the object is removed
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - No INFERRED / INFERRED value in this doc (only checklist wording). Shipped, all CONFIRMED: delay p0 (f32) when > 0 else 0.15 s, one-way 32 x 8 platform (room-object kind 1), depth 5065.536 in layer 3, SE 0xf6, woody0 OPD, only players trigger via 0x204 contact messages; Hard sets use p0 0.1.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix:
+    - **agrees, no mismatch.** PS3 `Gimic::TurnFloor` overrides: ~dtor pair, Initialize (3 = Xenon +0x08 load), Terminate, PreUpdate (5 = region slot +0x10, the room-object rect), PostUpdate (8 = Update `0x823ab2a0`, states 0..), Draw (10 = `0x823ab400`), ReceiveMessage (17 = `0x823ab500`, 0x204 contact), SetParameter (19 = init, delay p0). Extra methods `clearFootQue()` = the contact queue `+0x100` emptied at the end of every Update, `isRidePlayer() const` = "queue count > 0" (stood on since last update), `initOpdSetting` = state 0 OPD / depth. No NetReceiveMessage override = no online slot, matching the Xenon class. Godot `gimmick_turn_floor.gd` (`StageMover`, delay, flip states, SE) covers each.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why:
+    - none: the class is small and fully read on Xenon; the PS3 names `clearFootQue` / `isRidePlayer` only label the contact queue and its read (INFERRED names). No shader or extra data.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason:
+    - no INFERRED value open; nothing to settle.

@@ -42,11 +42,11 @@ The "ending" is a **staff roll in the book**: 0x3e is a riffle page that loads t
 - [x] 10. Glyphs and help bar: none on either page (no hint text, no glyph cells; the Start skip has no prompt). Nothing to build.
 - [x] 11. Docs: this file (2026-12-03); FACTS.md lines 2026-12-03; PAGE_INVENTORY 0x3e / 0x3f settled; RESULTS.md / results.md "INFERRED ending" now CONFIRMED by this page.
 - [x] 12. Render + test: `ending_test` (list order / merge / pictures / durations / start / skip / end targets), `ending_render.gd` (entries 0, 1, 21, 23, 34, end fade; looked at 2026-12-03).
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped -- INFERRED items: vertical centring of the text block (exe flag `+0x7c`), merge when a run has fewer entries than pages, BGM_007 loop (plays once through 243 s, no loop point in the bank); line metric 43 vs Godot 38 (MN-ending-7)
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix -- agrees: 0x3e loader / closer riffle = `Credit_Wait` (`BookMenu::WaitMenu` base, vtable slot 8 `isReqSelected`, same as Xenon riffle base `0x823db4c0` + ready vt+0x1c) and 0x3f credit entry = `Credit_Root` (`MenuBase` page); 8-slot vtable per shared-widgets map (slots 0/1 dtors, 2 SetPos, 3 SetColor, 4 onSelect, 5 onUpdate, 6 onDrawPaper, 7 onDrawFront; Xenon slot N = PS3 N+1); the two-page roll (loader / entry) lines up 1:1
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why -- more from the demo: `Credit_Root::onUpdate` 0x00420d54 / `onDrawFront` 0x0041eeec and `Credit_Wait::onDrawFront` 0x0043dc0c can be Ghidra-read for the centring / merge / line metric; no `Credit` data in the symbols otherwise
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason -- INFERRED left open: centring, merge rule, loop (values live in the Credit_* bodies, needs a Ghidra read of the PS3 ELF, not run here)
 
 ## Exe data (CONFIRMED 2026-12-03)
 

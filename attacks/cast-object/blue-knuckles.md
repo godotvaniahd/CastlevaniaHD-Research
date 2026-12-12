@@ -23,11 +23,11 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: follows the owner point; ends at 0.2 s.
 - [x] 11. Docs: FACTS rows.
 - [x] 12. Render + test: a render, a test, effects free themselves when the owner is removed. Done 2026-11-19: render `godot/tests/tools/alucard_attacks_render.gd` (kit-built Alucard, both facings, snapshots, leftover nodes after 6 s = 0, PNGs looked at) + `godot/tests/characters/alucard_attacks_free_test.gd` (cast from the kit: ends by itself, and with the player removed mid-flight nothing is left in the world). Rendered: faint blue disc over the fist.
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. The INFERRED note is a comparison of the curved path. `AlucardBlueKnuckles` ships the Xenon-read standing and crouching paths, hit square and additive trailing discs. Its header still calls the crouch target and draw depth inferred. The topic confirms the 8 px crouch target and identifies the draw depth source.
+  - [x] b. **CLEAN.** EBOOT `Wp_BlueKnuckle` (`vtables.tsv:193641`, 8 own slots including both destructors) aligns with Xenon `0x821f2ea0`. `UpdateParallel` (slot 27) calls `Player::GetWorldBottomPosition`, `AddCircle` and `UpdateCircle`. `Draw` (slot 10) calls `DrawCircle`, and `SetAttackCollision` (slot 31) is the square-box routine at Xenon `0x825800f8`. `AlucardBlueKnuckles.step`, `_draw` and `hit_rects` cover the owner-relative trail and box.
+  - [x] c. EBOOT names the individual trail helpers `AddCircle`, `UpdateCircle` and `DrawCircle`. They are methods of the cast object.
+  - [x] d. The fan note supplies no shipped value. The crouch target is already Xenon-confirmed. Symbol names identify the draw routine but do not establish the numeric depth or the Godot layer mapping.
 
 ## Also from `docs/roadmap/M2/06-Alucard.md` checklist: Alucard (migrated 2026-11-01, verbatim)
 ## Facts (verbatim)

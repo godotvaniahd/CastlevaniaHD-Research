@@ -142,11 +142,18 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (nothing saved; remote open = each console rolls its own loot, checked against net_session)
 - [x] 11. Docs (this doc + FACTS lines; open items in roadmap M4/09)
 - [x] 12. Render + test (`chest_state_test.gd`, `chest_render.gd`)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - No open INFERRED value remains in the rows: the old INFERRED items were read and rebuilt (Appear burst count trunc((fall time + 2) x 20), Appear burst objects anim 0x1f / 0x1b / 0x23 / 0x24 palette 6, ring trail colour byte-lerp truncation, prompt lapse rule 2026-12-05).
+    - Glint wait: 3.0 s (0.5 s while the unread flag `[0x8291d9cc]+0x10` is set, stays unread; doc "Effects"), toggles every 0.05 s, back after 0.2 s.
+    - Online roll: pool built at load from the local player's character, ring / LCK cache (Thief Ring, Soul Eater Ring, LCK 0..300); drop roll `0x823aa6d8` per STAGES.md, 0x104 message relayed to the opener; shipped as the exe's rule with Godot's RNG draws.
+    - Frame cost note (`frame_cost.gd` 45 us per call) is a tool artifact, not behaviour.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix:
+    - **agrees, no mismatch.** PS3 `Gimic::TreasureBox` overrides: ~dtor pair, Initialize (3), Terminate (4), PreUpdate (5 = region / prompt slot), PostUpdate (8 = Xenon update `0x823a8f78`, states 0..9), Draw (10), ReceiveMessage (17 = 0x209 open, 0x215 boss-done), SetParameter (19), NetReceiveMessage (30). Extra methods line up with doc sections: `makeLotItemList` / `AddmakeLotItemList` = the pool (valid pairs `0x823aa600`, set groups `0x823a9cd0`, state 1), `getRareRank(Player*)` / `getSoulRank(Player*)` = the Thief Ring / Soul Eater Ring counts, `calcOdds` + `execLotItem` = the roll `0x823aa6d8`, `setOpenerObject` = opener `+0x168`, `addAppearEffect` / `addCenterAppearEffect` = the boss-chest appear ring + burst emitter (state 2), `initOpdSetting` = OPD depth (state 0). Godot `GimmickChest` states 2..9 + `ChestAppearRing` + `FxBurst` cover each.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why:
+    - more from the demo: names for the roll internals (`calcOdds`, `execLotItem`, `getRareRank`, `getSoulRank`, `LotItem` struct in a `std::vector<LotItem*>`) and the appear effects (`addAppearEffect` / `addCenterAppearEffect`). A later Xenon-side cross-check of the odds formula against `0x823aa6d8` / STAGES.md could use the PS3 `calcOdds` as a named structural read (optional, shipped roll is already CONFIRMED from Xenon).
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason:
+    - nothing INFERRED for the demo to settle. Glint 0.5 s flag `[0x8291d9cc]+0x10` stays unread: an engine global with no PS3 method name tied to it (runtime state, not compiled data).
 
 ### Build notes: performance (2026-12-04)
 `frame_cost.gd` lists the chest at ~45 us per call x 16-18 chests (~0.7-0.85 ms per frame). That is an artifact: the tool calls `_physics_process` outside an engine physics frame, where `press_target_cached` falls back to the uncached `press_target`. Real frames use the per-frame cache. Checked by switching the chests' physics process off: wall per frame 00_00 4.07 / 4.02 -> 3.99 / 3.99 ms, 00_02 8.22 / 8.27 -> 8.16 / 8.21 ms (noise). No code change.

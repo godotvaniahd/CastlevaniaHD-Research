@@ -12,7 +12,7 @@ Migrated 2026-11-01 from `docs/SHANOA.md`: facts copied verbatim, tags kept.
   - **State 3 (spent)**: no movement, `0x3b8` keeps shrinking (= 1 - 0.5 t, the merge factor is dropped: pass 4), 0.5 s (`+0x3ac`), then state 4. **State 4**: the timer runs, the object is removed at **t > 1.0 s**.
   - **Box** (`0x82538c78`): exists in states 1 / 2 / 3 while **0.1 s <= t < 1.3 s** (`0x3c4` 1.6 - 0.3); half-sizes `10 x scale` (`0x82103b00`, splat at sp+112) and `50 x scale` (`0x821c4524`, splat at sp+128) (scale = `0x3b8`); the pairing with the axes was first guessed as (50, 10) (a wide strip at the body height) and is **CONFIRMED (10, 50) = 20 s wide, 50 s tall** from the VMX ops (routines row "box", PN-B1): it happens in VMX128 ops at `0x82538d70..0x82538e20` that the decompiler shows only as stack reads (Ghidra's `y - fStack_a0` would read sp+128 = 50 for y, but that is a lane guess, not an instruction); the region is stored at `+0x3d8` / `+0x3e0`, so a live read (`spell_log.py ... dump=400`) settles it. Power = `+0x110` (weapon ATK), **x 1.2 once merged** (`0x821c0710`). Re-hit `+0x114`.
   - **After-hit** (`0x82538ef0`, only in states 1 / 2): hit count `+0x398` += 1; unmerged: the first hit zeroes the velocity and heading and sets `0x3cd` (the object goes to state 3); merged: only the **third** hit does.
-  - **Merge** (`0x82537980`, hit-test slot): an object in state 2 with `t < 0.15 s` (or whose partner is already merged), not merged, finds an object of the **other hand flag** and the same owner overlapping its region -> both get `+0x351 = 1`, `0x3b4 = 2.0`. In play this needs the X and Y Pneuma to overlap while one slides within 0.15 s of its start; since the swing lasts 38 ticks and a new press is refused meanwhile, it is rare (rule kept as coded).
+  - **Merge** (`0x82537980`, `ShotRepuken::PostUpdate`): an unmerged sliding Pneuma can merge when the first overlapping player attack is the same owner's opposite-hand Pneuma and either its own timer is below 0.15 s or the other is already merged. **Only the querying shot changes.** See “Merge query” below.
   - Gaps: ~~the `+0x394` (cast number, scales the spin only), the rotation / spin of the trail (`0x3bc`), the Y offset of the sprite, the state 0 floor placement, and the box pairing above~~: all read (box 2026-11-15, the rest pass 4 2026-11-20: `+0x394` = 0 from the player queue, angle rules, no body sprite, feet placement).
   - Godot (2026-10-29): `ShanoaWeaponShot._pneuma` / `_snap_floor` follow the probes above; `shanoa_test` checks the 2 px ride, the origin contact, the right-only wall stop and the Lapiste offsets / frames.
 
@@ -22,7 +22,7 @@ Migrated 2026-11-01 from `docs/SHANOA.md`: facts copied verbatim, tags kept.
 | ctor | `0x825373d8` | category 10 id 0x86, ram01 frame 7, 15 trail children | FAITHFUL (trail cosmetic) | `ShanoaWeaponShot._pneuma` |
 | states | `0x82537b28` | flight (250 dir, +125), slide, spent, removal (Facts) | FAITHFUL | same |
 | box | `0x82538c78` (VMX ops decoded 2026-11-15) | **region = (x - 10 s, y - 50 s) .. (x + 10 s, y)** (`+0x3d8` min, `+0x3e0` max; s = `+0x3b8`): **20 s wide, 50 s tall above the origin**, live in states 1 / 2 / 3 while 0.1 <= t < 1.3 s; power x 1.2 once merged | the INFERRED wide strip (50, 10) was wrong: PN-B1 | same |
-| after-hit / merge | `0x82538ef0` / `0x82537980` | hit count, merge rule | FAITHFUL | same |
+| after-hit / merge | `0x82538ef0` / `0x82537980` | hit count, merge rule | FAITHFUL after-hit, merge in PS3-pneuma-1 | same |
 
 Hit flags (category 10, weapon row 134): element `rec+8` = 1 -> 0x20, knock `rec+0x0c` = +200 (no 0x20000; |200| -> `+0x18`, a strong hit on a player): **0x80000022**; re-hit o28 byte 0 = **20 f**.
 
@@ -39,6 +39,13 @@ Hit flags (category 10, weapon row 134): element `rec+8` = 1 -> 0x20, knock `rec
 
 - **Candle contact (2026-11-23, CONFIRMED)**: counts a hit as on an enemy (`0x82538f58` -> `vt+0x84` `0x82538ef0`). Godot: CC-SH-2; [shared/subweapon-shot.md](../shared/subweapon-shot.md) 3 "Candle contact, every player shot".
 
+## Merge query (2026-12-12, CONFIRMED)
+
+- PS3 EBOOT `ShotRepuken` ctor `0x006a8194` passes category 10, id `0x86`, path kind 5 to `CShot_PlayerShot`, matching Xenon `0x825373d8` → `0x82534a18`. The two vtables agree after the destructor shift. PS3 slots 8, 27, 31 and 34 (`vtables.tsv` rows 196960, 196979, 196983, 196986) correspond to Xenon slots 7, 26, 30 and 33 at `0x821ef910`. Ghidra confirms the same query, box stores and hit counter at PS3 `PostUpdate` `0x0070cf7c`, `SetAttackCollision` `0x00649774` and `OnDamage` `0x00571bb8`. The weapon record supplies flags and re-hit, with no merge predicate.
+- `0x82538c78` caches a kind-1 shape at `+0x3d0` (min `+0x3d8`, max `+0x3e0`) and room byte `+0x3ce` when registering the attack. This is the **same 20 s × 50 s upright box**, where s is the scale. The ctor zeroes both corners. Outside the attack window the setter skips the writes. The query uses the stored shape without its own timer lower bound. Its partner must have a registered player attack. Box contact includes touching edges (`0x823c5528` → `0x823c58c0` → `0x826005e8`).
+- `0x82537980` submits that shape, room, shot handle and flags 8 to `Hit::Manager::TestCollision` (`0x823c5098`, mask `0x40000001`). The filter `0x823c4ec8` excludes self. Mask bit 0 selects player attacks and bit 30 suppresses hit messages. **The first overlap ends the search** before the shot-specific checks. A different attack can therefore block a merge. The query precedes `Shot::PostUpdate` (`0x824823a0`), which moves the shot and invokes `UpdateParallel` (`0x82537b28`). Check the existing timer and geometry before advancing either.
+- Resolve the other shot's handle and require its object flag `+8 & 8`, identical name pointer `+0xa0` (`0x821ef908` = `Repuken` in the patched Xenon image) and owner `+0xa4` (base ctor `0x82481d60`), and opposite hand `+0x350`. The caller must be in state 2 and unmerged. Require **caller t < 0.15** (`0x821c448c`) **or partner merged**. There is no partner slide requirement. Store `+0x351 = 1` and `+0x3b4 = 2.0` (`0x821d8f38`) on the caller alone. The partner may qualify in its own check even after the time limit.
+
 ## Player attack checklist
 Steps from METHOD.md; ticked only when read from the exe and replicated, the rest named with what was tried.
 
@@ -51,16 +58,17 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 7. Damage: weapon ATK, x 1.2 merged, re-hit 20 f; built.
 - [x] 8. Effects and draw: read whole 2026-11-20 (pass 4: 15 wisps of frames 9 / 10 + 15 companions, additive, layer 3 / 5, no body sprite); Built 2026-11-20 (PN-V1: 30 additive wisp / companion parts, no body sprite; layer 3 = z behind the player, layer 5 = FRONT).
 - [x] 9. Sounds: SE 0x1f1 at the spawn; built.
-- [x] 10. Edge cases: merge of the X and Y Pneuma; co-op per owner.
+- [x] 10. Edge cases: per-owner X and Y merge, see PS3-pneuma-1.
 - [x] 11. Docs: FACTS line 2026-11-15.
 - [x] 12. Render + test: **done 2026-11-20 (SH-R1)**: `godot/tests/tools/shanoa_glyph_render.gd -- <prefix> pneuma` (Pneuma ground cast (feet placement, tilted wisps + companions) and air cast (flight wisps, no companions) at 0.1 / 0.4 / 0.9 s) looked at (both facings, two variants); `godot/tests/characters/shanoa_glyph_free_test.gd` casts at level 1 and 9, removes the owner 0.15 s in and checks that no node of the cast is left within its exe life (and none after 11 s).
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. PN-B1 corrected the attack box. At audit time the merge check still used centred `(50, 10)` half-extents, excluded merged partners and forced both shots to merge.
+  - [x] b. `ShotRepuken` slots 27, 31 and 34 match `ShanoaWeaponShot._pneuma`, `hit_rects` and `on_hit` for motion, attack box and hit response. Slot 8 differs from `_merge_check` (PS3-pneuma-1). The [weapon glyph audit](../weapon-type/glyphs.md) covers the shared cast.
+  - [x] c. EBOOT names `ShotRepuken::SetWindEffect` (`0x00575bfc`) and the shot hooks. The ctor's weapon id and three hook bodies establish the match in “Merge query”.
+  - [x] d. CONFIRMED at Xenon `0x82537980` and `0x82538c78`. The merge uses the cached attack box and a merged partner bypasses the time limit. Only the querying shot gets the boost.
 
 ## Sonnet fix list (Pneuma)
 Pass 4 (2026-11-20) items PN-V1 / PN-A1 / PN-P1 / PN-S2 / PN-S3: characters/shanoa.md "Sonnet fix list (attacks, 2026-11-20)".
 1. [x] **PN-B1** box = Rect2(x - 10 s, y - 50 s, 20 s, 50 s) (s = the scale field), replacing the (50, 10) strip.
 2. [x] SH-F1 flags 0x80000022.
+3. [x] **PS3-pneuma-1** (built `26d5688`, `shanoa_test`) Check the first overlapping player attack with the cached upright hit box before advancing the shot. Apply the hand, name, owner and timer gates above. Change only the querying shot. Test vertical contact and horizontal separation, the 0.15 s boundary with and without a merged partner, a non-sliding partner, wrong hand / owner and an intervening attack.

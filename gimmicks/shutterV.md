@@ -69,8 +69,11 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (nothing saved, no online slot)
 - [x] 11. Docs (this doc + FACTS line)
 - [x] 12. Render + test (`shutter_test`, `shutter_v_render.gd`)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - "Player view (INFERRED; V to confirm)": a 16 px metal grating blocks the passage, the switch slides it up 96 px in one second, again drops it back; shipped as described (values from the exe, only the wording is player-view).
+    - SE point (fix 5, CONFIRMED 2026-12-05): SE 0xef / 0xee played at the collider centre (x + 7.5, y + 1 + (h - 34) / 2); shipped as read.
+    - No `INFERRED` / `GAP` item.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix: **agrees, no mismatch.** PS3 twin `Gimic::ShutterV` (9 own rows incl. 2 dtors): Initialize (3) = Xenon +0x08 Load (shutter0.dds; `releaseTexture()` = +0x0c destroy `0x823a5418`); Terminate (4); PreUpdate (5) = +0x10 collider registration `0x823a5450` (PS3 `updateHitRect()` = solid box + two end hurt boxes; Godot `rect` / `EndBox` in `so.bones`); PostUpdate (8) = +0x1c Update states 0..3 (SE 0xef / 0xee, 0x20b / 0x20c; Godot `step`); Draw (10) = +0x24 (Godot `Sprite2D` / `_draw`); ReceiveMessage (17) = +0x40 (0x20a byte != direction -> request); SetParameter (19) = +0x48 Init. Xenon +0x74 stub = no NetReceiveMessage row: agrees. `lockSwitchObject()` / `unlockSwitchObject()` = parent lever lock (0x20b / 0x20c). No UpdateSerial row (unlike ShutterH): ShutterV does not carry riders, matches the Godot solid `rect`. Child classes: none.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why: more from the demo: names only: `lockSwitchObject`, `unlockSwitchObject`, `updateHitRect`, `releaseTexture`; no values.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason: the "Player view" wording is V-confirmation (gameplay description, not a value); nothing else INFERRED.

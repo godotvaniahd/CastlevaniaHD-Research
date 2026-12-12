@@ -46,11 +46,11 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: follows the caster; co-op per owner.
 - [x] 11. Docs: FACTS line 2026-11-15.
 - [x] 12. Render + test: **done 2026-11-20 (SH-R1)**: `godot/tests/tools/shanoa_glyph_render.gd -- <prefix> nitesco` (Nitesco open and blocked by a wall 11 px ahead (squeezed start cap, tip sparkles) at 0.4 / 1.0 / 1.2 s) looked at (both facings, two variants); `godot/tests/characters/shanoa_glyph_free_test.gd` casts at level 1 and 9, removes the owner 0.15 s in and checks that no node of the cast is left within its exe life (and none after 11 s).
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. The squeeze formula is confirmed and shipped. `block_at` implements the signed cut distance and holds the scan for 0.1 s on a breakable-shot hit. Guard contact now uses the touched shield shape.
+  - [x] b. `ShotBeam` (`vtables.tsv` rows 198421–198458) matches setup, update, draw and attack collision in `ShanoaGlyphShot._nitesco_step`, `BeamBody` and `_nitesco_boxes`. The PS3 `OnHitCallback` maps to Xenon `0x8250df58` (see the [Piercing Beam audit](../spell/piercing-beam.md)). PS3-nitesco-1 built in Godot `12d3b64`. `CharacterSpells` dispatches guard contact (flag `0x10`) to `_on_solid`, which uses the touched guard shape. `shanoa_fx_test` covers the immediate cut and scan delay. `block_at` already sets `reach = absf(cx - position.x) / _beam_len()` on the contact frame.
+  - [x] c. PS3 `ShotCreate::Glyph::CreateNitesco` names variant 3 of `ShotBeam` (shared with Piercing Beam and the Nova Skeleton soul). `ShotBeam::AddEffect` spawns the tip sparkle, corroborated by the Piercing Beam audit. Godot's flashes and streaks are local beam parts.
+  - [x] d. No inferred formula remains open. Xenon pass 4 already determines the contact cut and squeeze. The same cut now applies to guards and breakable projectiles.
 
 ## Sonnet fix list (Nitesco)
 Pass 4 (2026-11-20) items NI-W1 / NI-K1 / NI-G1 / NI-B1 / NI-A1 / NI-C1 / NI-S1: characters/shanoa.md "Sonnet fix list (attacks, 2026-11-20)" (shared object: the fix applies to Charlotte's Piercing Beam too).

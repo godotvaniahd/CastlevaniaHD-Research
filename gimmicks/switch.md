@@ -60,8 +60,12 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (nothing saved; press relayed online: built as world events)
 - [x] 11. Docs (this doc + FACTS line)
 - [x] 12. Render + test (`lever_prompt_test`, `lever_draw_test`, `lever_render`)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - Lever rotation sign: INFERRED. Shipped: angle = progress x -pi/2 (0 off, -pi/2 on), applied in the y-up renderer, so a quarter turn clockwise on screen; pivot = sprite origin; lever frame 1 (p0 != 0) or 7, base frame 0 (read and CONFIRMED).
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix:
+    - **agrees, no mismatch.** PS3 `Gimic::Switch` overrides: ~dtor pair, Initialize (3), Terminate (4), PreUpdate (5 = Xenon +0x10 use-box check, message 0x106), PostUpdate (8 = Xenon update +0x1c, states 0..4), Draw (10 = +0x24, base + rotated lever), ReceiveMessage (17 = +0x40), SetParameter (19 = init, p0 set), NetReceiveMessage (30). Extra methods `setActionObject(uint,int)` / `getActionObject` / `clearActionObject` / `notifySwitchValue()` = the child link and the "send to children" routine `0x823a82..`; `initOpdSetting` = the OPD / depth setup in state 0. Godot `LeverSwitch` (`gimmick_lever.gd`: `_update_prompt`, `_physics_process` states, draw) covers each; the children (sluice, elevator, drawBridge, shutterH, hammer) are their own docs.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why:
+    - none beyond names: the demo gives no rotation convention. The lever angle is a float passed to the sprite draw; the sign depends on the engine's screen convention, which only the Xenon draw routine (`0x823a8048` -> OPD +0x38) and a render comparison can settle.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason:
+    - open item: the lever rotation sign stays INFERRED. The PS3 Draw() body is PowerPC code using the same engine call (names only), so it adds no value; settling it needs V's Xenia look or a Xenon sprite-rotation read (CAMERA / sprite renderer doc), not the demo.

@@ -34,11 +34,11 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: no owner use after the init; no life cap (it always ends through state 4 -> 5).
 - [x] 11. Docs: roadmap M2/22 line.
 - [x] 12. Render + test: `shanoa_dlc_glyph_render.gd` (looked at 2026-11-18: yellow disc + sprite, two lights orbiting), tests in `shanoa_fx_test.gd` (LU-1..3, freeing) and `shanoa_test.gd` (cast).
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. None open. LU-4 resolved the disc blend as additive and the Godot disc uses additive blending.
+  - [x] b. Agrees at the hook level. `Shot_Dll_GlyphLuminatio` (`vtables.tsv` rows 136192–136219) overrides `Initialize`, `PostInitLoading` and `UpdateParallel`, matching setup and the light's lifecycle in `ShanoaLuminatio._ready` and `_physics_process`. `ShanoaDlcShot.make_cast` creates two instances of the same light, matching the documented Xenon init `0x84e91ad8`. The collision callbacks are inherited, consistent with the Xenon stubs and the absence of Godot collision reactions. The custom `Draw` matches the Xenon light-disc draw and Godot `_Disc._draw`.
+  - [x] c. The PS3 draw override and `CalcWorldMatrix` overloads (`all_symbols.tsv` rows 118950–118952) name the custom draw path. Lifecycle slots 6/7/11 align with Xenon slots 4/5/9. The custom `Draw` is paired by its role. Xenon `0x84e92210` and the mesh record provide the disc details.
+  - [x] d. No inferred item remains open. Xenon pass 3 settles the mesh layout and blend.
 
 ## Sonnet fix list (pass 2, 2026-11-18)
 1. [x] **LU-1** `ShanoaLuminatio` (new DLC glyph object): two objects per cast sharing the centre cast + (32 f, -8), a0 = -pi / 0; states 0..6 exactly as the update row (SE 7, 0xac, 0xac); position = centre + (f R cos(a + a0), R sin(a + a0)).

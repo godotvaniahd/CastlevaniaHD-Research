@@ -39,11 +39,11 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: three independent children; co-op per owner.
 - [x] 11. Docs: FACTS Shanoa glyph lines 2026-11-15.
 - [x] 12. Render + test: **done 2026-11-20 (SH-R1)**: `godot/tests/tools/shanoa_glyph_render.gd -- <prefix> ignis` (ignis fireball fan (both facings, open and wall 160 px ahead) at 0.3 / 0.6 / 1.0 s) looked at (both facings, two variants); `godot/tests/characters/shanoa_glyph_free_test.gd` casts at level 1 and 9, removes the owner 0.15 s in and checks that no node of the cast is left within its exe life (and none after 11 s).
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. None open in this document. The trail sign and probe offset are confirmed and shipped. Godot assigns a separate re-hit key to each fireball. The PS3 symbols identify the three child objects but do not describe the re-hit key.
+  - [x] b. Agrees at the hook level. PS3 `CShot_PluralsCreate::CreateIgnis` (`all_symbols.tsv` row 14275) and `ShotIgnis` (`vtables.tsv` rows 200055–200089) align with the Xenon container and child. `ShanoaGlyphs._push` creates three `ShanoaGlyphShot` instances. The child has `Initialize`, `PostInitLoading`, `UpdateParallel`, `SetAttackCollision`, `OnHitObject` and `OnDamage`, matching setup, `_ignis_step`, `_ignis_boxes`, tile reaction and `on_hit`. The hit callbacks match the shared hit routing and use-counter paths. `ShotIgnis::AddEffect` is consistent with the separate sparks from `_ignis_sparks`.
+  - [x] c. `CShot_PluralsCreate` (`vtables.tsv` rows 197035–197062) names the fan spawner and `ShotIgnis::AddEffect` (`all_symbols.tsv` row 11754) names the spark helper. Xenon provides the trail, fade and probe values.
+  - [x] d. No inferred behavior remains open in the topic. The PS3 vtable cannot settle the per-child re-hit key recorded in the source comment. That requires the shared hit registration path.
 
 ## Sonnet fix list (Ignis)
 1. [x] (2026-11-16: no change needed) **IG-T1** trailing sprites at -c and -2c along the velocity (behind the head), all three rotated by -A (Godot rotation = the velocity angle in y-down if Godot's sign is the opposite convention: check in the render that the flame points along the flight).

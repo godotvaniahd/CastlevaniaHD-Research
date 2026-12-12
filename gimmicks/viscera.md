@@ -88,8 +88,13 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (RE done: none)
 - [x] 11. Docs (this doc + FACTS line; open item on the roadmap)
 - [x] 12. Render + test (`viscera_test`, `viscera_render` looked at)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - Light-vector lane order: shipped `light_vec()` = (cos a sin b, -sin a, cos a cos b), a = (pi/6) cos(pi t / 2), b = -(pi/6) sin^2(pi t / 2); angles CONFIRMED, lane order strong INFERRED (same unnamed VMX128 step as cellController).
+    - Vertex colour byte order: p6 / p7 (0x333333ff) shipped as RGBA (`build_arrays`, "RGBA byte order INFERRED").
+    - Light colour `+0x154` (= 1.0): shipped as not applied. The decoded shader reads only `MaterialParams[0].xyz`; `Material_2` / `MaterialParams[1..3]` are unreferenced, so with 1.0 it changes nothing (INFERRED: unused).
+    - Mesh formula, x = r cos theta (CONFIRMED 2026-12-05), 2 pi / 5000 constants, layer 2 depth 5000, shader body (CONFIRMED [PS3] + Xbox cross-check) are not INFERRED.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class: **agrees, no mismatch.**
+    - PS3 twin: **`Gimic::Viscera`** (`_ZTVN5Gimic7VisceraE`, 7 own rows incl. 2 dtors) on `Gimic::Base`; no child / effect classes. Own: 3 `Initialize` (`0x003307b4`) = Xenon Load (both textures); 4 `Terminate` (`0x00348c2c`) = unload; 8 `PostUpdate` (`0x003633a0`) = Update `0x823bd540` (scroll, wobble, clock, light); 10 `Draw` (`0x00375188`) = `0x823bd910` (mesh); 19 `SetParameter` (`0x003371dc`) = Init (p0..p9). No `PreUpdate` / `ReceiveMessage` / `NetReceiveMessage` = the Xenon class has no region slot, no message handler, no online slot (purely visual, no collision, as the doc says). Slot shift as PushBox.md.
+  - [x] c. More the demo can give for this file: the named PS3 `Viscera::PostUpdate` (`0x003633a0`) is a structural cross-check of the light-vector matrix build / lane order (candidate for the blocked VMX step; INFERRED until Xenon agrees), and `Viscera::Draw` (`0x00375188`) of the colour byte order and the unused light colour. The shader body is already decoded from the PS3 RSX copy ("Shader" in this doc). No other data left.
+  - [x] d. Settled here: (1) PS3 class + method names for all 5 non-dtor overrides (INFERRED PS3 names by slot - 1, agreed by the Xenon routines; recorded in b). (2) Shader body: already CONFIRMED [PS3] + Xbox cross-check (2026-12-07, built). Left open with reasons: **lane order** (known blocked item: unnamed VMX128 forms, only the shading direction); **RGBA byte order** (no visible difference to check without Xenia / a play compare, the p7 colour 0x333333ff is grey so R = G = B and only the alpha position could matter, ff at the end); **light colour unused** (the shader proves it cannot reach the pixel).

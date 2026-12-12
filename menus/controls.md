@@ -23,11 +23,11 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: B cell of err_card0 + Back; the frame hint stays "View the game's controls."
 - [x] 11. Docs: this file, FACTS
 - [x] 12. Render + test: help_options_test, controls_overlay_render.gd (looked at against menus_help_controls_01.jpg 2026-11-28)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped **Audit 2026-12-12:** INFERRED: the B cell's y (quad y from `0x824739e8` unread; shipped centred on the Back line). Nothing INFERRED.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix **Audit 2026-12-12:** page class `OptionMenu_Control`, 8-slot vtable per the shared-widgets map (0/1 dtors, 2 SetPos, 3 SetColor, 4 onSelect = Xenon input, 5 onUpdate, 6 onDrawPaper, 7 onDrawFront); methods match `Internal::Initialize / createText / redrawText / Select / Update / DrawPaper / DrawFront / destroyText`; no cursor, no arrow, no slider (display-only page) = our `ControlsOverlay`; `BookMenu::SaveData::GetButtonFromFunc` + `DrawAccept_Paper` / `DrawCancel_Paper` give the button lookup and legend pair. Note the Xenon page 0x37 vtable is unread; the overlay object `0x825a8570` is the matched part (INFERRED). CLEAN.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why **Audit 2026-12-12:** more from the demo: names, `OptionMenu_Control::onSelect` `0x0042bf34`, `onUpdate` `0x00420eb0`, `onDrawPaper` `0x004243a4`, `onDrawFront` `0x0043e214`; `redrawText` = the per-button text refresh. The B cell quad y is a value, not in symbols.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason **Audit 2026-12-12:** B cell y stays INFERRED: the demo gives no values; settling needs the Xenon quad `0x824739e8`. Left open.
 
 ## Layout and behaviour (Opus read 2026-11-28; CONFIRMED unless tagged)
 - Picture `data/menu/controller00.dds` (976 x 656: parchment panel, pad drawing and the leader lines in one picture), scale 1.5 about its centre at (1180, 610) (`0x821f96a0`) = top-left (448, 118), size 1464 x 984 (1080p). Picture and texts share the alpha `+0x244`.

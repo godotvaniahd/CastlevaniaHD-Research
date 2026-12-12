@@ -30,11 +30,11 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: the main object follows the owner; flames stay where spawned.
 - [x] 11. Docs: FACTS line 2026-11-15.
 - [x] 12. Render + test: a render, a test, effects free themselves when the owner is removed. Done 2026-11-19: render `godot/tests/tools/alucard_attacks_render.gd` (kit-built Alucard, both facings, snapshots, leftover nodes after 6 s = 0, PNGs looked at) + `godot/tests/characters/alucard_attacks_free_test.gd` (cast from the kit: ends by itself, and with the player removed mid-flight nothing is left in the world). Rendered: cyan flame stream (row 0x19).
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. No INFERRED / INFERRED / GAP entries. `AlucardStream` and `AlucardStreamChild` ship the owner-following emitter, the press-gated diagonal and the rising, timed flame hitboxes for row `0x19`.
+  - [x] b. **CLEAN.** EBOOT `Wp_Laevatein` and `Wp_LaevateinFire` (`vtables.tsv:193354` and `193313`, 7 own slots each including the destructors) match the Xenon parent/child split. Parent `UpdateSerial` calls the flame constructor and `RandFloatRange`, and `UpdateParallel` reads the owner centre. The parent's `SetAttackCollision` is a 4 B stub. The child has activation animation and sound, update and attack collision hooks. Godot puts the box on the spawned flame and uses the emitter for the follow and queue.
+  - [x] c. PS3 names the flame child directly in parent `UpdateSerial` (`0x0068df18`) and distinguishes the child's `PostInitLoading` (`0x006001d4`) from its attack collision routine.
+  - [x] d. No inferred item to settle. The direction gate, child cadence, lifetime and attack window have Xenon evidence.
 
 ## Sonnet fix list
 1. [x] **LV-B1** (built 2026-11-16; the pi/4 condition built as down held; read 2026-11-27: crouch + down + left / right, AL-I-4) new `AlucardLaevatain` (main + flame children) as above; hook to beam row 0x19 in `AlucardAttack`.

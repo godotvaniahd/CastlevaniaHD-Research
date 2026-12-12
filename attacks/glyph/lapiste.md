@@ -36,8 +36,8 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: tracks the owner; co-op per owner.
 - [x] 11. Docs: FACTS line 2026-11-15.
 - [x] 12. Render + test: **done 2026-11-20 (SH-R1)**: `godot/tests/tools/shanoa_glyph_render.gd -- <prefix> lapiste` (Lapiste slash, X and Y hand, both facings at 0.1 / 0.3 / 0.5 s) looked at (both facings, two variants); `godot/tests/characters/shanoa_glyph_free_test.gd` casts at level 1 and 9, removes the owner 0.15 s in and checks that no node of the cast is left within its exe life (and none after 11 s).
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. None open. The shipped owner tracking, alpha ramp and attack window use the Xenon routines above.
+  - [x] b. PS3 `ShotRockPunch` slots 26, 27 and 31 (`vtables.tsv` rows 196895, 196896, 196900) are `Update`, `UpdateParallel` and `SetAttackCollision`. Xenon vtable `0x821efa78` slots 25, 26 and 30 give `0x8253abc0` (owner tracking), `0x8253aec8` (timeline) and `0x8253b5c0` (alpha gate). These match `ShanoaWeaponShot._lapiste` and `hit_rects`. The [weapon glyph audit](../weapon-type/glyphs.md) covers the shared cast.
+  - [x] c. The index names `ShotRockPunch::Create` at `0x006a7a7c` and `OnHitCallback` at `0x0058aa8c` (slot 13, Xenon slot 12 at `0x8253b620`). There is no `OnDamage` override. The shot pierces.
+  - [x] d. CONFIRMED (2026-12-12). PS3 EBOOT `ShotRockPunch` ctor `0x006a7924` calls `CShot_PlayerShot` with a null path, category 10, id `0x85`, path kind 5 and final byte 0. Xenon `0x8253a900` passes the same arguments to `0x82534a18`. No gameplay value changed.

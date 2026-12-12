@@ -76,8 +76,13 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (nothing saved, no online slot)
 - [x] 11. Docs (this doc + FACTS lines; open items in roadmap M4/09)
 - [x] 12. Render + test (`boss_door_test`, `boss_door_fix_test`, `boss_door_render`)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - Room scope: the Init room check (`+0xf4`: room at (x, y) = room at the far end) and the room-scoped collider are not modelled; shipped a `StageHit` mover box (`BossDoorCollider`) over fc x 64 px plus the 16 px tile cells.
+    - Collider flag `0x10000000` meaning (Open reads 2026-11-16: skipped by horizontal wall probes `0x82458530`, how a closed door still stops walking is not traced): shipped solid for everything ("keep the door solid, V's play").
+    - Runtime depth `[0x82921bdc]` = 20196.608 (read from the static-init chain `0x827e8268`), shipped above characters, below enemy bone shots. No `INFERRED` items.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class: **agrees, no mismatch.**
+    - PS3 twin: **`Gimic::BossDoor`** (31 slots; 8 own rows incl. 2 dtors): Initialize (3, `0x00324408`) -> Xenon +0x08 Load; Terminate (4, `0x00327c40`) -> +0x0c Unload; PreUpdate (5, `0x0033a904`, 600 B) -> +0x10 region slot (collider + tile cells + forced-open); PostUpdate (8) -> +0x1c Update; Draw (10) -> +0x24; ReceiveMessage (17, `0x00336568`, 108 B) -> +0x40 (0x20a request); SetParameter (19) -> +0x48 Init. No `UpdateSerial` / `NetReceiveMessage` override = Xenon has no +0x14 / +0x74 (stub, "no online slot").
+    - Named helpers match the Xenon helpers: `initSetting` (`0x0031f8d4`), `updateHitRect` (`0x0031f8d8`, 404 B) = shape rewrite `0x82380be0`, `getHitBlockNum(float)` (`0x0031fa78`) = n = floor(fc x 64 / 16) for the tile cells, `changeValue` (`0x0031fa6c`) = req_closed flip. No child / effect classes.
+  - [x] c. More the demo can give for this file: `updateHitRect` (`0x0031f8d8`) names the collider shape update: a Ghidra read of it and of `Hit::HitRect` can show whether PS3 even has the 0x10000000 flag word and where the horizontal wall sweep gets the door (the one open item). `PreUpdate` names the forced-open flag read.
+  - [x] d. Settled here: nothing new. Left open (with reasons): collider flag `0x10000000` and the push path (a PS3 Ghidra read of `updateHitRect` is the one thing the demo may settle, otherwise Xenon `0x82461f50` / `0x824626f0`; shipped solid door matches play); room scope (Godot movers are not room-scoped, a documented model gap); depth 20196.608 is a CONFIRMED Xenon init-chain value.

@@ -47,7 +47,7 @@ SE 0xe8 `SE_GM_SWITCH_PUSH` on the press and on the release (state 1 -> 2, 3 -> 
 - Whether remote player copies press it online (M5; the local 0x204 sender is read: STAGES.md).
 - The snap: exe snapFloor `0x82377178(x, y, 64)` (CONFIRMED in the Init listing, re-checked 2026-12-06) from a point inside a floor returns the floor's top surface (the tile probe returns a negative offset and climbs up to 2 rows); built 2026-11-16 as the shared `StageObjects.snap_floor` (fix 3), 00_07 #113 lands on the same row. Nothing left.
 
-### Godot fix list (Sonnet; `godot/gimmicks/gimmick_switch.gd`): 1, 2, 4, 5 APPLIED 2026-11-14; 3 open (the shared snap helper)
+### Godot fix list (Sonnet; `godot/gimmicks/gimmick_switch.gd`): 1, 2, 4, 5 APPLIED 2026-11-14; 3 built 2026-11-16 (the shared snap helper)
 1. Graphics: `p_hd_sw00` frame 4 (base) at (x, y) and frame 5 (plate) at (x, y + offset), offset -4 up / 0 down with the 0.1 s linear ramps of states 2 / 4; layer 5 (FRONT), plate one depth step in front of the base. Bake the OPD if missing.
 2. Contact: a body resting on the box (x - 16 .. x + 16, top y) counts (players only: 0x204 senders read 2026-11-15, [STAGES.md](../STAGES.md) "Room-object contact 0x204": standing local players only, weight 1, FAITHFUL; the solid box adds nothing to the grid, the floor tile is already there).
 3. Snap: switch to the shared snap helper once it follows the exe (then drop the 00_07 special case).
@@ -69,8 +69,16 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (nothing saved, no online slot)
 - [x] 11. Docs (this doc + FACTS lines; open items in roadmap M4/09)
 - [x] 12. Render + test (`foot_switch_test`, `boss_door_test`, `foot_switch_render`)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - Contact test: shipped `FootSwitch.is_contact` tests players' feet within 2 px of y and |dx| <= 16 (the exe uses a 0x204 room-object contact message from the solid box); ~99% gap, not INFERRED but not 1:1.
+    - Remote players pressing it online (M5; the local 0x204 sender is read, STAGES.md): shipped counts only the players in `StageObjects`; open.
+    - p0 = 0 mode (0x209 on the press only, `pressed` signal): built and tested, but no placed switch uses it, so never seen in play.
+    - No `INFERRED` / INFERRED values left in the RE sections. Doc fix (stale): the 'Godot fix list' heading still says '3 open (the shared snap helper)'; fix 3 was built 2026-11-16 (checklist step 2).
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix:
+    - **agrees, no mismatch.** PS3 twin (EBOOT): **`Gimic::FootSwitch`** (`_ZTVN5Gimic10FootSwitchE`, 31 slots, base `Gimic::Base`). 9 own slots incl. 2 dtors: Initialize 3 (`0x003280a4`), Terminate 4 (`0x00327bb0`), PreUpdate 5 (`0x0038824c`), PostUpdate 8 (`0x00360c14`), Draw 10 (`0x003324ac`), ReceiveMessage 17 (`0x003a787c`), SetParameter 19 (`0x0035d200`); **no `NetReceiveMessage` override (slot 30 = `Gimic::Base`)** = the doc's 'no online slot' (+0x74 stub). Xenon slot N = PS3 slot N + 1 for N >= 1 (docs/re/ps3_demo_symbols.md step 3): Load `0x82392660` = Initialize, Unload `0x82392698` = Terminate, region slot `0x823926a0` (kind-3 box) = PreUpdate, Update `0x82392850` (states 0..4) = PostUpdate, Draw `0x82392b08` = Draw, message `0x82392bf8` (0x204 queue) = ReceiveMessage, Init `0x823925f0` = SetParameter.
+    - Named helpers match: `clearFootQue()` = contact-queue clear `0x8238afb8`, `isFootPlayer()` = the contact test, `notifySwitchValue(bool)` = child messages `0x82392c40` (0x20a {byte} / 0x209), `initOpdSetting()` = the OPD setup (layer 5, depths). INFERRED names; the shipped states / timings / SE 0xe8 came from Xenon. No child / effect classes.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why:
+    - Names only: `isFootPlayer()` suggests the contact test is a player-only check on the queued senders (consistent with 'players only, weight 1', STAGES.md). A Ghidra read of `FootSwitch::isFootPlayer` / `PreUpdate` would name the queue fields; nothing numeric left unread.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason:
+    - Left open (demo cannot settle): remote players pressing it online (M5): PS3 `FootSwitch` has no net override either, so it depends on whether the remote player copy sends 0x204 (player-side, M5/34). The 2 px / 16 px contact approximation is a Godot collider choice (exe contact comes from the room-object solid box), not an unread exe value.

@@ -90,8 +90,13 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (nothing saved, no online slot: deterministic path)
 - [x] 11. Docs (this doc + FACTS lines; open items in roadmap M4/09)
 - [x] 12. Render + test (`move_floor_test`, `move_floor_render`)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - Room scope of the collider (moveFloor = room at its position, moveFloor2 = room 0): not built, decided 2026-12-04 after a data check (`tools/mover_room_scope.mjs`); shipped = global `StageHit.movers`, equivalent on all shipped data.
+    - Runtime depth global `[0x82922ae8]` = 5065.536 (was open, CONFIRMED 2026-11-16): shipped = layer 3 band behind enemies / players.
+    - 0x204 contact senders beyond players: open on the roadmap (M4/09 "0x204 contact sender"); shipped = players only.
+    - No `INFERRED` items.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class: **agrees, no mismatch.**
+    - PS3 twin: **`Gimic::MoveFloor`** (11 rows incl. 2 dtors + slot 31) and **`Gimic::MoveFloor2`** (dtors + `isSetRoomNo`): Initialize (3, 40 B) -> Xenon +0x08 Load; Terminate (4; `releasePointList`) -> +0x0c Unload; PreUpdate (5, 496 B; `updateHitRect`) -> +0x10 collider slot; **UpdateSerial (6, 1736 B) -> +0x14 move step** (`updateNextIndex` = next target `0x8239ca60`, `notifyVelocity` = the 0x205 (dx, dy) to riders, `clearFootQue` = the rider queue); PostUpdate (8, 948 B) -> +0x1c Update; Draw (10, 536 B) -> +0x24; ReceiveMessage (17, 3644 B) -> +0x40 (0x204 / 0x209 / 0x20a; `setActive` / `isActive`); SetParameter (19) -> +0x48 Init. **Slot 31 `isSetRoomNo() const` = Xenon +0x78**, and **MoveFloor2 overrides only `isSetRoomNo`** = the Xenon "moveFloor2 is moveFloor with only slot +0x78 changed". Godot `gimmick_move_floor.gd` (one class for both, `StageMover`) lines up except the intentional room-scope shortcut.
+  - [x] c. More the demo can give for this file: names: `isSetRoomNo` for slot +0x78, `updateNextIndex`, `notifyVelocity`, `clearFootQue`. The 3644 B ReceiveMessage is much larger than the three Xenon cases (0x204 / 0x209 / 0x20a); a Ghidra read could show whether PS3 handles more messages (`setActive` / rider handling) than the Xenon handler `0x8239c918`.
+  - [x] d. Settled here: nothing new. Left open (with reasons): room-scope equivalence (a data check over all shipped sets, not something the demo can settle); other 0x204 contact senders (the Xenon senders are the authority, the PS3 `ReceiveMessage` read above could name them: left open on M4/09).

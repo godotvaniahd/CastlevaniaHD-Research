@@ -53,8 +53,11 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (nothing saved, no online slot)
 - [x] 11. Docs (this doc + FACTS line)
 - [x] 12. Render + test (`rotate_needle_test`: rotation step, rate 0 freeze, slot 3, rod only, draw order; `rotate_needle_render.gd`)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - Contact damage (code value 10) and knockback: read from the exe (`0x823a3cd0` hit registration, 0x30081, 10 %, 0.5 s) and shipped as such; the doc still has a "V: confirm" line, no in-play check yet.
+    - On-screen turn direction: counter-clockwise, V-OBSERVED 2026-10-24 (Godot draws and hits at -angle); not read from a compiled value.
+    - No `INFERRED` / `INFERRED` value otherwise (rod polygon, period, slot spacing, depth chain all CONFIRMED).
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix: **agrees, no mismatch.** PS3 twin `Gimic::RotateNeedle` (8 own rows incl. 2 dtors): Initialize (3) = Xenon +0x08 Load (`build`); Terminate (4) = +0x0c Unload; PreUpdate (5) = +0x10 hit registration `0x823a3cd0` (PS3 helper `updateHitRect()` = the arm polygons, 0x30081; Godot `hits_rect` / `stage.bones`); PostUpdate (8) = +0x1c Update states 0..2 (angle += rate x dt; Godot `_physics_process`); Draw (10) = +0x24 (per-slot frame at the hub; Godot sprites); SetParameter (19) = +0x48 Init (p0 start angle, p1 period, per-arm frames; PS3 `initSetting()`, vector of `NeedleInfo` = the arm slots, value 3 = no hitbox). Xenon +0x74 stub = no PS3 NetReceiveMessage row (slot 30 absent): agrees (no online slot). `isLoadComplete()` / `releaseResource()` = state 0 wait / unload. Child classes: none.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why: more from the demo: names only: `NeedleInfo` (per-arm record), `initSetting`, `updateHitRect`, `isLoadComplete`, `releaseResource`; nothing that changes a value.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason: the contact damage / knockback check and the CCW direction are V-play items, not demo-settleable (damage is a compiled value already read from the Xenon exe). Nothing else open.

@@ -25,11 +25,11 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: frame hint per row, OK / Back legend with A / B cells read; built 2026-11-29
 - [x] 11. Docs: this file (2026-11-29), FACTS lines, PAGE_INVENTORY corrected
 - [x] 12. Render + test: `screen_settings_test` (2026-11-29, OK), render looked at
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped **Audit 2026-12-12:** none: 'Built from guesswork' says nothing; no INFERRED / INFERRED items in the doc. The save prompts are a separate object, not on this page.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix **Audit 2026-12-12:** page class `OptionMenu_ScreenSetting`, 8-slot vtable per the shared-widgets map (0/1 dtors, 2 SetPos, 3 SetColor, 4 onSelect = Xenon input, 5 onUpdate, 6 onDrawPaper, 7 onDrawFront); methods match direct `CreateCursor`, `CreateMessage`, `UpdateMessage`, `CreateOpd`, `WaitOpd`, `DrawOpd`, `onSelect` `0x004e8430`, `onUpdate` `0x0047fd08`, `onDrawPaper` `0x00479fa4`, `onDrawFront` `0x0043d9d0` = Xenon ctor `0x82427bd8` + texture group 5 (`screen_l0` / `screen_r0`), input `0x82427ea0`, update `0x82427db8`, draw `0x824284e0`, draw 2 `0x82428740`; no gauge on the PS3 class (matches: this page has choices, not a slider). CLEAN. The PS3 page exists, so it is not PC-only.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why **Audit 2026-12-12:** more from the demo: names only (`CreateMessage` / `UpdateMessage` = the description line). The save prompts (16/404 etc.) have no class here: they are not `OptionMenu_*`; `BookMenu::AutoSave` is the save indicator only, `BookMenu::Dialog` the popup. No values.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason **Audit 2026-12-12:** no INFERRED item here; nothing to settle.
 
 ## Fix list
 Sonnet builds these from this doc alone. Positions are 1080p (tables `0x828fc6c4..` copied by the static inits `0x82812560` / `0x828125b0`, multiplied by 2/3 at creation as on the other pages). CONFIRMED unless tagged.

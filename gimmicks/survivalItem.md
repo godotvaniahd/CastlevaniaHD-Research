@@ -53,8 +53,13 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (RE done: online take sync; built 2026-11-15): what survives a room change, death or restart; what is synced online
 - [x] 11. Docs (this doc + FACTS line): values tagged and in FACTS.md; no INFERRED value without a roadmap line
 - [x] 12. Render + test (`survival_item_test`, `survival_item_net_test`; invisible: no render)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - No INFERRED / INFERRED value is open in this doc (the only INFERRED hit is the checklist wording). Shipped, all CONFIRMED from the exe: invisible spawner (draw slot = empty stub `0x825f4170`, no box, no sound; the pickup is the normal item pickup `0x82373940`, flags 1), item id from p0 (setItem packing), first delay p1 (<= 0: spawn at once), respawn p2.
+    - Online transport shipped = world event `take` through `StageObjects.act` / `net_take` (exe: gimmick message 0x20f -> packet kind 6 {object id, host byte, 0, 0}, receive only while an item is out): same behaviour, Godot's own transport. No `INFERRED` items.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix:
+    - **agrees, no mismatch.** PS3 `Gimic::SurvivalItem` overrides: ~dtor pair, Initialize (slot 3 = Xenon +0x08), Terminate, PreUpdate (5), PostUpdate (8 = Xenon update), ReceiveMessage (17 = Xenon +0x40, 0x217 from the pickup), SetParameter (19 = Xenon init, p0..p2), NetReceiveMessage (30 = Xenon +0x74 `0x823a7920`, packet kind 6 take) and NO Draw override (slot 10 inherited) = Xenon's empty draw stub, i.e. an invisible spawner. Extra methods `setItem()` (= p0 item packing) and `notifyBroken()` (= the pickup-taken notification 0x217 -> `+0x100`). Godot `gimmick_survival_item.gd`: spawner, respawn timers, `_on_collected` -> `act("take")`, `net_take` all map 1:1; no child / effect class exists in PS3 either.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why:
+    - none: no further names or data. The class has no shader, model or effect object (invisible spawner); the PS3 method names `setItem` / `notifyBroken` only label routines already read (INFERRED names).
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason:
+    - no INFERRED value open, nothing to settle; the `notifyBroken` name stays INFERRED (a label only, the Xenon routine `0x823a7948` already read and CONFIRMED by the 2026-12-06 listing).

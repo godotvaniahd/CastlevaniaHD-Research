@@ -38,8 +38,13 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (nothing saved, no online slot)
 - [x] 11. Docs (this doc + FACTS line)
 - [x] 12. Render + test (`chapter1_breakables_test` incl. the re-hit cool-down and power 0; nothing to render)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - Update slot `0x823b8e88` (rated INFERRED fix 1, built): shipped `take_hit` accepts any player attack box incl. power 0, cool-down = the hitting region's re-hit time (hit record `+0x1c`), 0.5 s when <= 0; re-arms after the timer (`gimmick_attack_switch.gd`).
+    - Hit record `+0x18 >= 0` test and `+0x1c` = the attack's hit time: shipped as above (the doc's naming of `+0x1c` is a read from the listing, not a symbol).
+    - 0x209 target = vt+0x70 parent handle (was INFERRED, settled by the base routine `0x82372200` = `+0xe0`): shipped `triggered` -> `GimmickHammer.hit_gear` via `StageObjects._link_children`. No `INFERRED` items.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class: **agrees, no mismatch.**
+    - PS3 twin: **`Gimic::AttackSwitch`** (31 slots; own rows: 2 dtors, Initialize `0x00321828` (4 B stub), Terminate `0x00327950` (36 B), PostUpdate (8), Draw `0x0032182c` (4 B stub), SetParameter (19)). PostUpdate (8) -> Xenon +0x1c Update; SetParameter (19) -> +0x48 Init; the two 4-byte stubs = Xenon "no load, no draw". `notifyAction()` (`0x0032b208`, 156 B) is the named twin of the 0x209 send to the parent. No `ReceiveMessage` / `NetReceiveMessage` override = Xenon "no message, no online slot". `CreateObj` `0x003419cc` = `0x823b8bb8`.
+    - One cosmetic difference: PS3 overrides Terminate (36 B) where the Xenon doc lists +0x0c as the shared base unload `0x82392698` (n/a); an unload / clear, no behaviour a player can see.
+  - [x] c. More the demo can give for this file: a Ghidra read of `AttackSwitch::PostUpdate` + `notifyAction` (`0x0032b208`) gives the named hit-record fields (the `+0x18` / `+0x1c` meaning) and confirms the 0x209 goes to the parent on PS3; no value is blocked on it.
+  - [x] d. Settled here: nothing new. Left open (with reasons): the exact PS3 names of hit-record fields `+0x18` / `+0x1c` (the Xenon routine is read and the shipped cool-down is playable; only a Ghidra pass would name them, optional).

@@ -82,8 +82,15 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (RE done: none, no online slot; built (nothing to save))
 - [x] 11. Docs (this doc + FACTS line)
 - [x] 12. Render + test (built 2026-11-14, pass 2)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - Per-index depth step: exe depth `+0x10c` = (handle % 10) x 6.5536 + 20393.216; shipped `20393.216 + (index % 10) x 6.5536` in layer 2 (set index stands in for the runtime object handle; INFERRED as one z band, doc line 12).
+    - No online sync: each console swings its own blade from its own load time (CONFIRMED absence of a sync path; how far blades drift in practice not observed); shipped the same (no packet).
+    - No `INFERRED` items; regions (3 axis-aligned boxes), draw, default length 64, angle sign, SE 0x103 are CONFIRMED Xenon values (pass 2). Not seen in play.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix:
+    - **agrees, no mismatch.** PS3 twin (EBOOT): **`Gimic::PendulumGuillotine`** (31 slots, base `Gimic::Base`; `NeedleCeilingGuillotine` is the unrelated falling-spike ceiling). 8 own slots incl. 2 dtors: Initialize 3 (`0x00324294`), Terminate 4 (`0x0033e324`), PreUpdate 5 (`0x00334bf0`), PostUpdate 8 (`0x003b600c`), Draw 10 (`0x0036d75c`), SetParameter 19 (`0x00343fb0`); **no ReceiveMessage / UpdateSerial / NetReceiveMessage override** = the doc's 'no message handler, no online slot'. Xenon slot N = PS3 slot N + 1 for N >= 1 (docs/re/ps3_demo_symbols.md step 3): Load `0x823a0b68` = Initialize, Unload `0x823a0be0` = Terminate (+ `releaseResource()`), region slot `0x823a0c20` = PreUpdate, Update `0x823a0d68` = PostUpdate (state 0 waits `isLoadComplete() const`), Draw `0x823a0f50` = Draw, Init `0x823a0a20` = SetParameter.
+    - Named helpers: `updateHitRect()` (3068 B) = the pose / region helper `0x823a1690` (three boxes), `initSetting()` = ctor defaults / texture setup, `isLoadComplete()` = the two-texture wait, `releaseResource()` = Unload. No child / effect class (no particle / effect method). INFERRED names; shipped values Xenon-read.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why:
+    - Names only: `updateHitRect()` (PS3 `0x003b5378`) is the named region routine; a PS3 Ghidra read of it and of `Draw` (`0x0036d75c`) would be a second source for the box constants (+-5 / +-10 around L + 32 / 36) and the two quad corners, already CONFIRMED from Xenon listings.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason:
+    - Left open (demo cannot settle): the per-index depth step (a): the PS3 depth is also derived from the runtime object handle, which is not stored in the file; an exact match would need the handle numbering of the stage, so Godot's set index stands in (only affects equal-depth order between overlapping blades; no gameplay effect).

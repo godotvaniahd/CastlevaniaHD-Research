@@ -59,8 +59,10 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (nothing saved, no online slot)
 - [x] 11. Docs (this doc + FACTS line; open items in roadmap M4/09)
 - [x] 12. Render + test (`magnet_hook_test`, `magnet_hook_render.gd`)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - No INFERRED / `INFERRED` items in the doc (all CONFIRMED). Shipped: one p_com00 anim 0x2f sprite per (x, y) pair in layer 2 at depth 20524.287 (`DrawOrder.BG_OBJECT - 1`, read 2026-11-16), `points_in_room` / `nearest` for the 0x40000000 anchors (read 2026-11-16, lanes 0.95 unused), static, stage-start gate.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class: **agrees, no mismatch.**
+    - PS3 twin: **`Gimic::MagnetHook`** (8 rows incl. 2 dtors): Initialize (3) -> Xenon +0x08 Load; Terminate (4) -> +0x0c Unload (frees the point list); PreUpdate (5) -> +0x10 region slot (registers one 0x40000000 shape per point); PostUpdate (8) -> +0x1c Update (state 0 layer / depth set); Draw (10) -> +0x24 (anim 0x2f per point); SetParameter (19) -> +0x48 Init ((x, y) pairs). No ReceiveMessage / NetReceiveMessage override = Xenon none (no messages, no online slot). Godot `GimmickMagnetHook` (`build`, `points_in_room`, `nearest`, draw) lines up. Child classes: none.
+  - [x] c. More the demo can give for this file: none: the doc is complete and CONFIRMED from the Xenon routines; the PS3 class has the same 5 own slots.
+  - [x] d. Settled here: nothing new. Left open (with reasons): nothing INFERRED to settle.

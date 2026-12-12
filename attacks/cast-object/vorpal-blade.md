@@ -35,11 +35,11 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: does not follow the owner; variant = accepted-attack count & 3 (read 2026-11-16).
 - [x] 11. Docs: FACTS row 2026-11-16.
 - [x] 12. Render + test: a render, a test, effects free themselves when the owner is removed. Done 2026-11-19: render `godot/tests/tools/alucard_attacks_render.gd` (kit-built Alucard, both facings, snapshots, leftover nodes after 6 s = 0, PNGs looked at) + `godot/tests/characters/alucard_attacks_free_test.gd` (cast from the kit: ends by itself, and with the player removed mid-flight nothing is left in the world). Fixed a draw bug first (P_ARSW01 anim table missing, see heavens-sword.md; frame 0 = the crescent: the static-frame loader `0x82483918`, CONFIRMED 2026-11-19 (init row)). The blade lives 0.1 s and is a dark crescent fading from 0.8 alpha, so it is hard to see in a PNG: the test checks that its sprite has a texture, all four variants are cast.
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. No INFERRED / INFERRED / GAP entries. `AlucardVorpalBlade` ships the static-frame slash, four flip/scale variants, fading flight and two timed attack regions. `AlucardAttack` supplies the accepted-request variant.
+  - [x] b. **CLEAN.** `Wp_SonicBlade` (`vtables.tsv:192862`, 8 own slots including both destructors) is the matching EBOOT shape. `Initialize` adds a static pattern, `Draw` is 456 B like `Wp_Hayawaza::Draw` (the two Xenon classes share `0x8258de98`), `PostInitLoading` plays the activation sound, and `UpdateParallel` and `SetAttackCollision` line up with Xenon `0x8258e1f0` and `0x8258e378`. `AlucardVorpalBlade._ready`, `_update` and `hit_rects` cover the launch, fade and collision roles. The class shows no separate child or contact override.
+  - [x] c. EBOOT lists this variant-based slash under `Wp_SonicBlade`. Its `Create` takes a direction plus unsigned variant argument at `0x00689c24`.
+  - [x] d. No inferred item to settle. The accepted-request counter and the variant-specific scale and box parameters already have Xenon evidence.
 
 ## Sonnet fix list
 1. [x] **VB-B1** (built 2026-11-16) new `AlucardVorpalBlade` for cast row 0x22: values above; P_ARSW01.OPD must be in the converted Alucard weapon sprites (check `godot/assets` for ar/P_ARSW01; add to `tools/rebuild_assets.mjs` if missing).

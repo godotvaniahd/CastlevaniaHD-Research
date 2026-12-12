@@ -83,8 +83,12 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (never restored, no online slot)
 - [x] 11. Docs (this doc + FACTS lines; open items in roadmap)
 - [x] 12. Render + test (`fafni_floor_test`; `tests/tools/fafni_floor_render.gd` intact / cracked / stomped, 2026-11-16)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - Nothing INFERRED remains: the dust values (once "INFERRED smoke puff") were read and built (fix 5 / 6), and the stale "layer 3 INFERRED" / "pivot centre here" gd comments were corrected in fix 6; no `INFERRED` items.
+    - (Noted ~99% gap, not INFERRED: the stomp pose uses the exe's hard-coded right end 504 (`0x821f98a0`) although the real floor width is 448..512; shipped the same constant.)
+  - [x] b. Shipped behaviour cross-checked against the PS3 class: **agrees, no mismatch.**
+    - PS3 twin: **`Gimic::FafniFloor`**. Own overrides: Initialize 3, Terminate 4, PreUpdate 5, PostUpdate 8, Draw 10, ReceiveMessage 17 (0x207 byte 0 / 1), SetParameter 19 (296 B). Slot map (PS3 slot N = Xenon slot N - 1, dtor shift as in PushBox.md): Initialize 3 = +0x08 Load, Terminate 4 = +0x0c Unload, PreUpdate 5 = +0x10, UpdateSerial 6 = +0x14, PostUpdate 8 = +0x1c Update, Draw 10 = +0x24, ReceiveMessage 17 = +0x40, SetParameter 19 = +0x48 Init, NetReceiveMessage 30 = +0x74. That is Xenon +0x08 load, +0x0c, **+0x10 collision driver = PreUpdate** (row tiles, box, the two stomp quads), +0x1c update, +0x24 draw, +0x40 message, +0x48 init (snap, wall scan). No NetReceiveMessage = the Xenon +0x74 stub (agrees).
+    - Helpers match the doc's two break kinds and the dust: `initFragData()` (1204 B) = the cracked / stomp piece setup `0x823b3e80` / `0x823b4360`; `updateFragData(float)` (760 B) = the fall step `0x823b4148`; `calcHalfBreakPos()` (1972 B) = the stomp tilt pose (L1 / L2, theta, angle +- pi/8); `generateSmoke(unsigned)` (712 B) = the dust `0x823b47c0` (the p_com00 anim 0x21 effect object has no own PS3 class in the index). Name matches INFERRED by role; Xenon was read independently.
+  - [x] c. More the demo can give for this file: names only. `calcHalfBreakPos` (`0x003bc3f0`) is a named cross-check of the hard-coded 504 right end / floor width and of the tilt angle ranges; `generateSmoke` (`0x0032ca5c`) of the dust value table (anim 0x21, 0x996633, jitter +-50). No shader or compiled data.
+  - [x] d. Settled here: no INFERRED value remains to settle; the 504 gap is an exe constant we replicate, and `calcHalfBreakPos` could confirm what the PS3 build used (PS3 != Xenon, so at most a difference note, not a value change).

@@ -37,8 +37,8 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: the children stay where spawned (no owner follow); owner removal does not end them.
 - [x] 11. Docs: FACTS rows 2026-11-16.
 - [x] 12. Render + test: a render (`godot/tests/tools/*_render.gd`), a test, effects free themselves when the owner is removed. Built 2026-11-16 (Sonnet): `godot/tests/characters/fuma_shots_test.gd` + render `godot/tests/tools/fuma_shots_render.gd`.
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. No INFERRED / INFERRED / GAP entries. `FumaAttack.fire_pulses` emits level + 1 `FumaPulse` children. Each uses the 0.46 s timer and ends at contact. `fire_pulses` masks `0x20000` as required by FU-F1.
+  - [x] b. **CLEAN.** `Shot_Dll_FChadouken` (`vtables.tsv:164156`, 14 own slots including both destructors) matches the Xenon DLL `0x84a01d48`. `Initialize` and `UpdateParallel` match the spawn and timer roles at `0x84a11aa0` and `0x84a11d80`. `OnHitObject`, `OnHitShild`, `OnHitVictim` and `OnDamage` each have 100 B symbols and match the four Xenon contact paths documented at `0x84a11e38`. `FumaPulse` and its `BelmontShot` base provide tile, guard and body contact paths including breakable shot contact.
+  - [x] c. The module names its timer and removal helpers `updateDeadTimer` and `broken`. Its vtable starts with `ReleaseShot` before the two destructors. The DLL pairs were checked by method role.
+  - [x] d. No inferred item to settle. The shared parent/child role and contact behaviour already have Xenon evidence.

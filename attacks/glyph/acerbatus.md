@@ -43,11 +43,11 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: tile / guard / 30 s -> end with the fast brake (x 4 per s).
 - [x] 11. Docs: roadmap M2/22 line.
 - [x] 12. Render + test: `shanoa_dlc_glyph_render.gd` (looked at 2026-11-18: skull body with echoes, canon end), tests in `shanoa_fx_test.gd` (AC-1..3, echoes freed with the owner) and `shanoa_test.gd` (cast).
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. None: grep found no `INFERRED`, `INFERRED`, `GAP`, or `by eye` items in this doc.
+  - [x] b. Agrees at the hook level. `Shot_Dll_GlyphAcerbatus` (`vtables.tsv` rows 26030–26057) has `Initialize`, `PostInitLoading` and `UpdateParallel` matching the Xenon init, one-time start and state update in the routines table. `ShanoaAcerbatus._ready` creates the parts, and `_physics_process` runs the start sound once and advances the state machine. `OnHitObject` and `OnHitShild` match the Xenon tile and guard callbacks (`0x84b12358`), implemented by `_tile_end` and `_on_solid`. `OnHitVictim` matches the Xenon contact callback (`0x84b12388`) and Godot `on_hit` in flight. `updateEffect` is a method of the shot itself. Godot casts one shot with three local echo sprite parts, consistent with Xenon `0x84b123d0` and the absence of a named child shot in the PS3 index.
+  - [x] c. The PS3 symbols name `updateEffect`, `broken`, `updateDeadTimer` and `checkState` (`all_symbols.tsv` rows 44646–44649). The DLC table starts with `ReleaseShot` before the two destructors. The six hooks above map from PS3 slots 6/7/11/16/18/19 to Xenon slots 4/5/9/14/16/17 by their roles. Their Xenon bodies provide the timing and trigger evidence.
+  - [x] d. No open inferred items. Pass 3 below confirms that the tile probe uses the object origin, and pass 5 confirms the echo phase and rotation from Xenon.
 
 ## Sonnet fix list (pass 2, 2026-11-18)
 1. [x] **AC-1** `ShanoaAcerbatus` (new DLC glyph object): cast + (24 f, -10); p_ram12 anim 0 once (alpha 200, mirrored when facing right), then anim 1 looped at alpha 0 with vx = 246.154 f braked by 189.349 f px/s^2 (floor 8 f) for 0.8 s; then anim 2 once at alpha 200 (hit off), then a 0.3 s fade of rgb and alpha; SE 0x162 at the start.

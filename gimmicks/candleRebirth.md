@@ -11,7 +11,7 @@ Built 2026-11-14 (Sonnet, fix list 1, **failed-roll shot NOT built**): `StageObj
 ## RE (Opus, 2026-11-13)
 CONFIRMED from `re/xe_decompiled.c` and `QF.py` (`0x82383788`) (exe 0.0.2.4); older notes in [ATTACK_AND_CANDLES.md](../ATTACK_AND_CANDLES.md) "2. Candles" (its "respawn timing GAP" is answered here).
 
-**Routines**: create `0x82383488` (alloc 0x1e4) -> base candle ctor `0x82380e90`, vtable `0x821e5cd0`, preloads shot class 0xb (`0x8248a828(0xb)`); differing slots: +0x00 dtor `0x82383528`, **+0x10 `0x82383600`** (base break check, or the failed-roll shot), **+0x1c tick `0x82383788`** (base tick `0x82381638` with state 4 changed), **+0x48 Init `0x82383580`**; vt+0x78 break `0x82383838`, vt+0x80 drop roll `0x823838a0`.
+**Routines**: create `0x82383488` (alloc 0x1e4) -> base candle ctor `0x82380e90`, vtable `0x821e5cd0`, preloads shot class 0xb (`0x8248a828(0xb)`); differing slots: +0x00 dtor `0x82383528`, **+0x10 `0x82383600`** (base break check, or the failed-roll shot), **+0x1c tick `0x82383788`** (base tick `0x82381638` with state 4 changed), **+0x48 Init `0x82383580`**; vt+0x7c break `0x82383838` (was written +0x78; the base table has death at +0x78, break hook +0x7c, PS3 `onBroken` slot 32, corrected 2026-12-12), vt+0x80 drop roll `0x823838a0`.
 
 **Init `0x82383580`**: the base candle Init (`0x82381100`: p0 snap, p1 variant index, p2 -> `+0xec`), then **break limit `+0x1d0` = p2**; when the params are longer than 0x13 bytes: **item id `+0x1d8`** = `0x821d4878`[p3 >> 16] + (p3 & 0xffff) (setItem packing) and **chance `+0x1dc` = p4 per mille**.
 
@@ -58,8 +58,14 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (RE done: base candle sync, built): what survives a room change, death or restart; what is synced online
 - [x] 11. Docs (this doc + FACTS line): values tagged and in FACTS.md; no INFERRED value without a roadmap line
 - [x] 12. Render + test (`candle_rebirth_test`; no render: base candle sprites): a render of every state, a test per rule, effects free themselves when the object is removed
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - Failed-roll shot (class 0xb = Grenade, burst vector x 0.5 start velocity, side from the burst sign, hit bits 30-31 cleared): shipped `StageObjects._candle_grenade` level-1 `BelmontGrenade` owner = the candle; the grenade's own re-hit time is not modelled (fix 3) and the owner-less blast has no enemy hit path (the exe blast never hurts enemies either).
+    - Blast targets (neutral list, flat power 10, strong hit): CONFIRMED read 2026-12-05; shipped `GimmickCandleRebirth.NeutralBlast` in `stage.bones`, players only.
+    - Drop roll defaults (500 per mille, item 7) and the 10 s re-arm until count > limit: CONFIRMED values, shipped as read. Class never placed in any shipped stage, so nothing was seen in play (low priority). No `INFERRED` items.
+    - Doc label: the break override is written "vt+0x78 break `0x82383838`" but the base table puts death at +0x78 and the break hook at +0x7c (PS3 `onBroken` = slot 32 -> Xenon +0x7c); corrected here to +0x7c.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class: **agrees, no mismatch.**
+    - PS3 twin: **`Gimic::CandleRebirth`** (34 slots), own rows: 2 dtors, PreUpdate (5) -> Xenon +0x10 (`0x82383600` failed-roll shot / base break check), PostUpdate (8) -> +0x1c tick (state 4 re-arm), SetParameter (19) -> +0x48 Init (`0x82383580`), `onBroken` (32) -> +0x7c break (`0x82383838`, count + limit), `itemDrop` (33, `0x00331008`, 188 B) -> +0x80 drop roll (`0x823838a0`). `onEnd` (31) is not overridden = state 4 "dead as the base candle". Exactly the 4 differing slots the Xenon doc lists plus the dtor.
+    - **Doc label slip fixed**: Xenon doc wrote the break as vt+0x78; the PS3 override pattern (onBroken 32 = Xenon +0x7c, base table candle.md +0x7c "break hook") puts `0x82383838` at +0x7c (+0x78 is the base death). Text only, no behaviour change. `Candle::rebirth()` (`0x00326f58`, 124 B) is the base-class helper this class uses.
+  - [x] c. More the demo can give for this file: a Ghidra read of `CandleRebirth::PreUpdate` / `itemDrop` and `Candle::rebirth` would name the grenade-spawn call (the class 0xb factory row) and the re-arm; the Grenade row is already read from Xenon. Never placed, so nothing remains blocking.
+  - [x] d. Settled here: the +0x7c vs +0x78 break slot label (PS3 slot map + Xenon base table). Left open (with reasons): grenade re-hit time and enemy path of the blast (Xenon-read, never placed, a Godot modelling gap not an unknown); every value is CONFIRMED from Xenon so nothing the demo needs to settle.

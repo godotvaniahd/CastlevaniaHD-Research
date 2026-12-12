@@ -17,11 +17,31 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Camera and HUD hooks: camera targets and limits, gauges, status icons the character drives. **Section "Body ..."** (audit).
 - [x] 11. Co-op and edge cases: N players, simultaneous hits, state interrupts, cancel rules. **Section "Body ..."** (audit; vt+0x268 = warp painting pose, vt+0x244 has no caller: CONFIRMED 2026-11-15, CHARACTERS.md "Host slots").
 - [x] 12. Docs, render and test: values tagged and in FACTS.md; a render of every anim; a test for each rule. **Done 2026-11-01:** `godot/tests/tools/maria_render.gd` (all 47 OPD anims, both facings, body boxes; checked by eye: feet on the line, box on the body, mirror lines up), `maria_char_test` (record, boxes, sprite origin, dive kick, double jump / slide + SE 5 / back-dash / look-up PROVOC 3.42 s / death / petrify anims, voices), FACTS lines.
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    - OPD pivot / foot offset (INFERRED to match Richter): shipped at 31 px body.
+    - Beast and Hymn host objects: factory case 7 by count (INFERRED): shipped.
+    - Bai Hu ground follow and wall probe (INFERRED): shipped; descent probe open (M2/17).
+    - Cast point = host position + (0, 5.5) (INFERRED, 2026-10-31): shipped.
+    - Qing Long and Bai Hu use the same cast point (INFERRED): shipped.
+    - Copies held = beast level (INFERRED): shipped; `o08 / o0a / o0c / o26` meaning open.
+    - Doves re-hit second byte and anchor point (INFERRED): shipped as built; open.
+    - Hymn off-screen cull and enemy hit (INFERRED): shipped; open.
+    - Bai Hu ribbon and Zhu Que trail not built: gap (M2/17).
+    - Doves damage ignores the weapon-skill growth: gap (M2/17).
+    - Slope slide anim 0x1b at pi/8 (INFERRED): shipped (`Player.slope_slide`).
+    - INFERRED `PlayerController_Maria` copy of the Richter-like controller: nothing taken.
+    - Shared core gaps (M2/23): not Maria's own.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    - agrees (class overrides): PS3 `DllMaria` (`_ZTV8DllMaria`, 23 own slots incl. dtors; the rest `PlayerDll_DllBase::`) against the Xenon class vtable table ("Routines table"). Slot rule: PS3 slot = Xenon vt/4 + 2 up to vt+0x464; from vt+0x46c the anchors sit at +1 (vt+0x470 anim table = 285, vt+0x47c = 288 `GetKickVoiceID`; Xenon vt+0x468 has no PS3 twin). Names only, INFERRED until the Xenon routine agrees. Anchors: GetID / GetCharacter (145 / 146) = vt+0x23c / 0x240 char id 9; GetName (147) = vt+0x244 (no caller); IsFemale (148) = vt+0x248 / 0x24c (slide SE 5, vacuum gate: `slide_se2`); IsDLC (149); GetDllInfo (153) = vt+0x25c spawn offset -21 (`sprite_origin` (0, -22)); GetOpdFileName (154) = vt+0x260; GetOpdAnimeTable (155 / 285) = vt+0x264 / 0x470; GetOpdPatternNo (156) = vt+0x268 warp pose 0x14 / 0x25; GetDefaultCollision (166) = vt+0x290 body rect -4,-10,4,21 (low -4,7,4,21); IsUseEquipWeaponData (265) = vt+0x41c (weapon sound `rec+2e` gate: Maria never plays the host weapon sound, PLAYER_SYSTEMS.md); GetSoundLoadPath / Label / VoiceStrLabel (276..278) = vt+0x448 / 0x44c / 0x450 `VX_MARIA` + cue table; CheckAttackPosition (284) = vt+0x46c = Hymn refused in the air (`MariaSpells`); GetCleanerDamageVoiceID (287) = vt+0x478 = 0x46 (the doc's row calls it a weapon-sprite draw parameter: stale label; Godot plays it: `Player.VACUUM_VOICE` Maria 0x46). No IsEnableKick override (dive kick allowed, shared `PlayerActionBase_Kick`).
+    - agrees (action vtables): all 28 `MariaAction_*` classes map onto the Xenon state table: Stand / Walk(Start, End) / TurnAround / Sit(Start, End) = 1..9, 0x15; BackDash = 6; Sliding = 0xa; Jump* = 0xb..0xe; Fall / FallSmall = 0xf / 0x10; Land* = 0x11..0x14; AttackStand / Sit / Air = 0x17..0x19 (Doves / beasts / Hymn casts); GenbuStand / GenbuAir = RB Xuan Wu 0x25 / 0x27 (xuan-wu.md already settled that PS3 has no sit twin vs Xenon 0x26); GuardianKnuckle = the art state that no DLL path can start (guardian-knuckle.md); Pose = host-driven poses (INFERRED by name). No Hymn / beast action class: those are host objects (attack docs). 0x1d (vacuum) is the shared `PlayerActionBase_DamageCleaner`.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    - names for the class and the 28 states (Genbu = Xuan Wu, Guardian Knuckle state exists in source), plus the real names of the voice / gate getters. No values: the demo index has no data tables, so the beast / Doves / Hymn numbers stay with their attack docs.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    - OPD pivot / foot offset (INFERRED to match Richter): stays INFERRED; the PS3 `GetDefaultCollision` and the DllInfo spawn offset are the same data the Xenon DLL already gives (CONFIRMED -22 from record +0x10 / vt+0x25c), nothing new.
+    - Beast / Hymn host objects, Bai Hu probes, cast point, copies = beast level, Doves re-hit / anchor, Hymn cull, slope slide anim: stay INFERRED; they are cast-object and move values owned by the attack docs (misc-doves, bound / beast docs), with no `DllMaria` override carrying them.
+    - Missing Bai Hu ribbon / Zhu Que trail and Doves growth: gaps, not INFERRED values; unchanged (M2/17).
+    - INFERRED controller copy and shared-core gaps (M2/23): nothing to settle here.
 
 ## Attacks
 - [Doves (weapon type 20, Misc): Maria's X cast](../attacks/weapon-type/misc-doves.md) (weapon-type)
@@ -197,7 +217,7 @@ Class vtable `0x83482ca8`, the slots that differ from Yoko's `0x833f2cb0` (every
 | vt+0x448 / 0x450 | `\data\sound\VX_MARIA` / `VXJ_MARIA` (`0x8348202c`) / cue-name table `0x83482a08` (0x72 entries) | own | voice bank, variant -> cue (step 9) | `SePlayer.VOICE_PREFIX["Maria"]` |
 | vt+0x45c | `li r3, 0` | Yoko: asks the host for a cast voice | no per-cast host voice (her casts push their own, section 6) | none |
 | vt+0x46c | `0x834913f0`: kinds 2..5 with posture (vt+0x28c) not 0 / 1 return **0 for row 4** | Yoko `li r3, 1` | cast gate: **Hymn refused in the air** (CONFIRMED) | `MariaSpells` air refusal |
-| vt+0x478 | `li r3, 0x46` | Yoko 0x4a | weapon-sprite draw parameter (host weapon draw) | doves doc |
+| vt+0x478 | `li r3, 0x46` | Yoko 0x4a | PS3 `GetCleanerDamageVoiceID` = 0x46, the voice when Persephone's vacuum catches her (built, `Player.VACUUM_VOICE` Maria 0x46); not a draw parameter | doves doc |
 | vt+0x480..0x498 | own | own | cast states | attack docs |
 
 ## Stats and growth (checklist step 2, 2026-11-01)

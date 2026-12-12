@@ -93,8 +93,13 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (built 2026-11-14)
 - [x] 11. Docs (this doc + FACTS line; INFERRED items on the roadmap)
 - [x] 12. Render + test (built 2026-11-14: lightning_weather_test, lightning_weather_render)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - Runtime depth globals `[0x82922848]` = 15000 / `[0x82922888]` = 30000 (were INFERRED, CONFIRMED 2026-11-16): shipped = clouds + flash 15100 / 15200 in layer 0, silhouette 30000 in layer 5.
+    - Stage flags 0x1000 (SE enable) and 0x20 (intro running) (were INFERRED, CONFIRMED 2026-12-06, fix 7 comment only): shipped = `sound_on` true for the gimmick's life, `_intro_flag()` = camera `intro_state != 6`.
+    - Pattern RNG (rand % n x 0.1 steps) and cloud mover (per frame, no dt): values CONFIRMED, RNG draws are Godot's.
+    - No `INFERRED` items.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class: **agrees, no mismatch.**
+    - PS3 twin: **`Gimic::LightningWeather`** (8 rows incl. 2 dtors): Initialize (3) -> Xenon +0x08 Load (shared, textures state 1); Terminate (4) -> +0x0c release (7 textures, rain loop stop); PostUpdate (8) -> +0x1c Update (states 0..2, pattern steps, cloud mover, rain loop); Draw (10) -> +0x24 (clouds, flash, bolts, silhouette); ReceiveMessage (17) -> +0x40 (0x209 -> active off); SetParameter (19) -> +0x48 Init (no params in the data). No PreUpdate, UpdateSerial, NetReceiveMessage override = Xenon none (no region slot, no online slot). Godot `gimmick_lightning_weather.gd` states 0 / 1 / 2 + step list + `stop()` agree. Child classes: none (steps are plain structs).
+  - [x] c. More the demo can give for this file: none: every routine and value is already read from the exe (patterns, step kinds, cloud mover, depths, SE ids); the PS3 class only repeats the slot set.
+  - [x] d. Settled here: nothing new. Left open (with reasons): nothing INFERRED left that the demo could settle; remaining items are Godot RNG draws only.

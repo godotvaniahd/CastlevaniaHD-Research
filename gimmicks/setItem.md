@@ -45,8 +45,10 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (pickups never expire; online copies per console, local player only)
 - [x] 11. Docs (this doc + FACTS line)
 - [x] 12. Render + test (`set_item_test`; nothing of its own to render)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - No `INFERRED` / `INFERRED` item in the doc (all CONFIRMED from the decompile, "Checklist RE run").
+    - Shipped difference to note: online each console keeps its own pickup copy, collectable by its local player only (`Pickup.local_only_of`, no world event), as the exe (no online slot, collect handler `0x82374ed0` applies to the local player); solo keeps the first-touch rule.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix: **agrees, no mismatch.** PS3 twin `Gimic::SetItem` (5 own rows incl. 2 dtors, the smallest gimmick class): Initialize (3) = Xenon +0x08 Load (Init slot, then dead flag `+0x16` = 1: removes itself); Terminate (4) = unload; SetParameter (19) = +0x48 Init (12-byte triples {x, y, packed}, id = BASE[packed >> 16] + (packed & 0xffff); Godot `entries` / `add_to` spawning pickups). No PreUpdate / PostUpdate / Draw / ReceiveMessage / NetReceiveMessage rows = Xenon "other: stubs" (no update, draw, region, message, online slot): agrees. Godot `RefCounted` helper (no node) matches the self-removal. Child classes: none (the pickup is the shared item object).
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why: none: the PS3 class has no helper methods beyond the five overrides (no named spawn helper in `all_symbols.tsv`); the pickup it spawns is the shared item class (COMBAT.md "Pickups").
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason: none open: nothing INFERRED in this doc.

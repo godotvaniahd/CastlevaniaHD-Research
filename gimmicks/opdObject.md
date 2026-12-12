@@ -62,8 +62,11 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (RE done: nothing saved, no sync)
 - [x] 11. Docs (this doc + FACTS line)
 - [x] 12. Render + test (built 2026-11-14: opd_object_test, opd_object_render)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - p5 anim start offset unit (seconds) and p8 angle unit (radians): "INFERRED, kept open" in the Godot header; shipped = p5 in seconds, max(p5, 0) as the anim clock; rotation = -p8 radians (no placement uses an angle: all p8 = 0).
+    - Flip code bits (value 1 = vertical, 2 = horizontal mirror): were INFERRED, CONFIRMED 2026-12-06 via the frame draw `0x823d2648`; no placement uses one (all p6 = 0).
+  - [x] b. Shipped behaviour cross-checked against the PS3 class: **agrees, no mismatch.**
+    - PS3 twin: **`Gimic::OpdObject`** (7 rows incl. 2 dtors): Initialize (3, `0x00378cb0`) -> Xenon +0x08 Load (`p_opdobj%02d_%02d.opd`); Terminate (4) -> +0x0c release; PostUpdate (8) -> +0x1c Update (state 0 -> 1, part setup); Draw (10) -> +0x24 (looped anim at the set.dat point); SetParameter (19) -> +0x48 Init (9 params). No PreUpdate / ReceiveMessage / Net override = Xenon none (no region slot, base message handler, no online). Godot `gimmick_opd_object.gd` lines up. `Gimic::OpdCrashCtrl` (dtors only) is an unrelated shared break-piece helper (used by `CShot_GimicRock` etc.), not a child of this class.
+  - [x] c. More the demo can give for this file: none: a pure decoration class, fully read; the PS3 `SetParameter` (96 B class slot) only repeats the 9-param Init.
+  - [x] d. Settled here: nothing new. Left open (with reasons): p5 unit and p8 unit (no shipped placement uses an angle and every offset is 0..0.2 s; both are OPD time / rotation conventions of the shared anim code `0x823d1f10` / `0x823d31c8`, not decided by this class; a Ghidra read of the shared OPD draw would settle them, left open).

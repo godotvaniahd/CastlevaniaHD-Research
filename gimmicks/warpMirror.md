@@ -113,11 +113,16 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (nothing saved, no online slot)
 - [x] 11. Docs (this doc + FACTS lines; open items in roadmap)
 - [x] 12. Render + test (fix 5; `tests/gimmicks/warp_mirror_test.gd`, `tests/tools/warp_mirror_render.gd`)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - Only INFERRED hit is the routines-table row for update `0x823ae6c0` ("INFERRED until fixes 12-14": target point, scripted jump, camera mode); fixes 12-15 were BUILT 2026-12-05 (jump via `GameInput.forced_jump` / `Player.forced_jump`, camera glide mode -1 `0x82596ee8`, target point) so the tag is stale, not an open item.
+    - Shipped: layer-2 depth base 20458.752 (was an Open item, now built), blend passes normal / additive / normal, skeleton form via `SkeletonForm` swapping to `skl_pl` (same frames as the exe's second sprite), no online slot (each player warps on its own console).
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix:
+    - **agrees, no mismatch.** PS3 `Gimic::WarpMirror` overrides: ~dtor pair, Initialize (3 = Xenon +0x08 load, 3 textures + 2 shaders), Terminate (4 = unload `0x823ae0e8`), PreUpdate (5 = +0x10 per-frame reflection + action boxes `0x823ae168`), PostUpdate (8 = +0x1c update `0x823ae6c0`, states 2..6), Draw (10 = +0x24 `0x823aebf8`), ReceiveMessage (17 = +0x40 `0x823af7d0`, 0x209), SetParameter (19 = +0x48 init). No NetReceiveMessage override = the Xenon stub +0x74 (no online slot). Extra methods: `calcMirrorBackParam` / `calcMirrorPlayerParam` / `preUpdatePlayer` = the reflection and control (`0x823ae418`), `initMirrorSetting` / `initSetting` = the two-mirror setup, `MirrorInfo::isBusy` / `release` + `isBusy` / `isBusyMirror` = the per-mirror busy state (index 0 own, 1 target), `GetMsgSide`, `releaseResource`. Godot `gimmick_warp_mirror.gd` (`update_reflection`, `_physics_process`, `_warp`, `try_warp`, `add_to`) covers each.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why:
+    - none beyond names: shaders (`dchd_default`, `dchd_mask`) and the three wmirror00 textures are already read from the Xenon table; a PS3 shader read could only re-confirm the three-pass blend (normal / additive / normal) already CONFIRMED from `[0x82931b4c]` / `[0x82931b60]`.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason:
+    - no genuinely open INFERRED value (the update-row tag is stale, see a); nothing for the demo to settle. Optional: refresh the stale routines-table tag in a later docs pass (outside this audit).
 
 ### Godot fix list 3 (Sonnet, Opus batch 4 2026-11-16)
 7. Mirror rect + draw: lift by 8 px: `box(i)` = Rect2(mirror - Vector2(floor(W / 2), H + 8), Vector2(2 floor(W / 2), H)) and the three sprites at `pos - Vector2(W * 0.5, H + 8)` (`0x823af7f0`, `0x821c0328` = 8; the quad's y values in `0x823aebf8`); the reflection clip follows the box. Test: a player standing on the mirror's floor point is inside the box only if its rect reaches y - 8; the sprite bottom is at y - 8.

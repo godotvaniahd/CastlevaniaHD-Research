@@ -17,11 +17,24 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Camera and HUD hooks: camera targets and limits, gauges, status icons the character drives. **Section "Body ..."** (audit).
 - [x] 11. Co-op and edge cases: N players, simultaneous hits, state interrupts, cancel rules. **Section "Body ..."** (audit; vt+0x268 = warp painting pose, vt+0x244 has no caller: CONFIRMED 2026-11-15, CHARACTERS.md "Host slots").
 - [x] 12. Docs, render and test: values tagged and in FACTS.md; a render of every anim; a test for each rule. **Done 2026-11-01:** `godot/tests/tools/yoko_render.gd` (all 40 OPD anims, both facings, body boxes; checked by eye: feet on the line, box on the body, mirror lines up), `yoko_char_test` (record, boxes, sprite origin, no dive kick, double jump / slide + SE 5 / back-dash / look-up PROVOC 1.5 s / death / petrify anims, voices), FACTS lines.
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    - Holy Flames / Holy Lightning / Blue Splash host objects: link by count and category (INFERRED, as maria.md 3): shipped.
+    - Level byte `type` = copies held - 1 (INFERRED): shipped; sets the object count.
+    - Caster cast point = body centre `0x82448730`; vertical offsets (INFERRED from a garbled decompile): shipped.
+    - Re-hit = `o28` frames / 59.94 (unit INFERRED): shipped.
+    - Per-object re-hit keys (each blade / bolt a separate source, INFERRED): shipped as built.
+    - DLL entry type 7 -> factory case 6 map: never found (INFERRED); open.
+    - Cast voice per spirit (`vt+0x45c(7, row)`, INFERRED): shipped.
+    - Shared core gaps (M2/23): not Yoko's own.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    - agrees (class overrides, names only, INFERRED until the Xenon routine agrees): PS3 `DllYoko` (`_ZTV7DllYoko`, 24 own overrides) against the Xenon class vtable table above, anchors at PS3 slot = Xenon vt/4 + 2: GetID / GetCharacter (145 / 146) = vt+0x23c / 0x240 `char_id` 8; GetName (147) = vt+0x244 dead getter; IsFemale / IsDLC (148 / 149) = vt+0x248 / 0x24c `li 1` (slide SE 5, vacuum catch, DLC files); **IsEnableKick (152) = vt+0x258 = 0 = dive kick refused** (`dive_kick = false`; the name confirms the doc's "dive kick refused"); GetDllInfo (153) = vt+0x25c spawn offset 1.0; GetOpdFileName (154) = vt+0x260; GetOpdAnimeTable (155 / 285) = vt+0x264 / 0x470 anim table `0x833f21b0` (one extra Xenon slot from 285 on); GetOpdPatternNo (156) = vt+0x268 warp frames 0x52 / 0x62; GetDefaultCollision (166) = vt+0x290 body rect -4,-40,4,-1; IsUseEquipWeaponData (265) = vt+0x41c (Yoko: weapon sound never, FACTS "Weapon sound rec+0x2e"); GetSoundLoadPath / GetVoiceStrLabel (276 / 278) = vt+0x448 / 0x450 voice bank + cue table; GetSkillVoiceID (281) = vt+0x45c(7, row) cast voice per spirit (now named; still INFERRED per spirit, see d); **GetCleanerDamageVoiceID (287) = Xenon vt+0x478 `li 0x4a`** = the voice when Persephone's vacuum catches her (`VACUUM_VOICE["Yoko"] = 0x4a`, `player.gd`, built). The routines table cell "vt+0x44c / 0x478 ... weapon-sprite draw parameters" mislabels 0x478: it is this cleaner-damage voice, not a draw parameter (doc text fix only, the behaviour is already built; 0x44c = PS3 GetSoundLoadLabel is audio plumbing).
+    - agrees (action vtables): the 4 `YokoAction_*` classes = AttackStand / AttackSit / AttackAir = 0x17..0x19 (staff swing, spirit casts: YokoAttack / YokoSpells, audited in the attack docs) and **Sliding = state 0xa** (his own Update picks anim 0x18 or 0x1b by the floor angle `obj+0x50`, the doc's slide row `0x834016e0`). Every other state is the shared core, matching the doc's "1..0x16, 0x1a..0x24, 0x35 shared core"; the vacuum state 0x1d has no own class (shared `PlayerActionBase`-style, built as `Player._vacuum_step`). No mismatch.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    - names for the class and its 4 states plus the real name of vt+0x478 (`GetCleanerDamageVoiceID`) and vt+0x258 (`IsEnableKick`); no new values. The spirit cast voice table (vt+0x45c) would need a Ghidra read of the PS3 body, not available from names.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    - Cast voice per spirit (`vt+0x45c(7, row)`): stays INFERRED; the PS3 name `GetSkillVoiceID(PLAYER::WEAPON::TYPE, unsigned int)` fits (type 7, row) but gives no values without a Ghidra pass.
+    - Holy Flames / Lightning / Blue Splash host objects, level byte, cast point, re-hit unit, per-object re-hit keys, entry type 7 -> case 6 map: stay INFERRED / open; they belong to the spirit shot / cast objects (attack docs), no `DllYoko` method carries them. The INFERRED note is unchanged. Shared-core gaps: M2/23.
 
 ## Attacks
 - [Staff (weapon type 15): Yoko's staff swing](../attacks/weapon-type/staff.md) (weapon-type)
@@ -179,7 +192,7 @@ Class vtable `0x833f2cb0`, the slots that differ from Maria's `0x83482ca8` (ever
 | vt+0x290 | `0x834011b8` | own | body rect -4,-40,4,-1; low -4,-16,4,-1 (section 1) | `body_box`, `low_box` |
 | vt+0x3ac | `li r3, 1` | own | weapon OPD count (no weapon sprite, the staff is in her frames) | staff.md |
 | vt+0x448 / 0x450 | `\data\sound\VX_YOKO` (`VXJ_YOKO` by language) / cue-name table `0x833f2a10` (0x72 entries) | own | voice bank, variant -> cue (step 9) | `SePlayer.VOICE_PREFIX["Yoko"]` |
-| vt+0x44c / 0x478 | `li r3, 0` / `li r3, 0x4a` | own | weapon-sprite draw parameters in the host weapon draw | attack side (staff.md) |
+| vt+0x44c / 0x478 | `li r3, 0` / `li r3, 0x4a` | own | PS3 names: vt+0x44c = `GetSoundLoadLabel` (audio plumbing); vt+0x478 = `GetCleanerDamageVoiceID` = 0x4a, the voice when Persephone's vacuum catches her (built, `VACUUM_VOICE["Yoko"] = 0x4a`) | attack side (staff.md) |
 | vt+0x45c, 0x46c, 0x480..0x49c | own | own | cast voice ask (type 7), staff / cast states | attack docs |
 
 ## Stats and growth (checklist step 2, 2026-11-01)

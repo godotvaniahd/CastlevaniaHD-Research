@@ -23,11 +23,11 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: 0x35 legend A OK / B Back cells; 0x36 B Back cell + LB / RB tabs (ui_guid00 frames 3 / 4); 0x36 shows no frame hint
 - [x] 11. Docs: this file, FACTS
 - [x] 12. Render + test: help_options_test, how_to_play_render.gd (list looked at against menus_howtoplay_01.jpg 2026-11-28; no capture of 0x36)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped **Audit 2026-12-12:** INFERRED: topic body line pitch 48 (line spacing -6 only when `0x82931b84` is set, unread; we use the font default). Titles' x MEASURED (816). Other lines by eye / ours / not built per the doc.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix **Audit 2026-12-12:** page classes `ManualMenu_Root` (0x35 topic list: `Internal::Initialize / createText / redrawName / createCursor / setCursor / updateCursor / getNewCursor / Select / Update / DrawPaper / DrawFront / drawCursorPaper`) and `ManualMenu_Manual` (0x36 text page: `Internal::Initialize / createText / Select / Update / DrawPaper / DrawFront`, no cursor), both with the 8-slot vtable per the shared-widgets map; Root has cursor + name redraw, Manual has text only = our `HowToPlay` / `HowToPlayTopic` split. CLEAN. (`ManualMenu_Root::onSelect` `0x00468740`, `onUpdate` `0x00492218`; Manual `onSelect` / `onUpdate` named in all_symbols.)
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why **Audit 2026-12-12:** more from the demo: names only for the two pages; `redrawName` = the per-topic title refresh. The line pitch (-6 when `0x82931b84`) is a value, not in symbols.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason **Audit 2026-12-12:** line pitch stays INFERRED (no demo value; `0x82931b84` is a Xenon runtime flag the demo cannot name). Left open.
 
 ## Fix list
 (none: read and built in one pass 2026-11-28)

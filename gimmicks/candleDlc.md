@@ -57,8 +57,12 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (RE done: base candle break sync, built): what survives a room change, death or restart; what is synced online
 - [x] 11. Docs (this doc + FACTS line): values tagged and in FACTS.md; no INFERRED value without a roadmap line
 - [x] 12. Render + test (`candle_dlc_test`; no extra render: same sprites as the base candle)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - Glow quad count 1 for p5 != 0 (INFERRED: the base glow count is 1 or 3, the DLC Init writes only the on flag and size `+0x11c / +0x120`): shipped count 1; never visible, p5 is 0 on all 103 placements.
+    - Layer / depth p7 / p8 (front band vs BG band): shipped as `DrawOrder` band order ("one step behind the regular candles") rather than the exact float depth 20000.0 vs 20589.8 + index x 0.001; same visible order.
+    - Drop flags `(p9 >> 2) & 7` into the base `_drop`: shipped as the doc table (READ). No `INFERRED` items.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class: **agrees, no mismatch.**
+    - PS3 twin: **`Gimic::CandleDLC`** (34 slots), own rows **only** the 2 dtors and `SetParameter` (slot 19; 1 non-dtor override) = Xenon "compared slot by slot with candle's `0x821e5ba8` only +0x00 dtor `0x823832d0` and +0x48 Init `0x82383328` differ" (Xenon slot 18 = PS3 19). Everything else (load, region, update, draw, `onEnd` / `onBroken` / `itemDrop`, net receive) is inherited from `Gimic::Candle`, as in the Xenon vtable. `GetClassName` `0x0031fd3c`.
+  - [x] c. More the demo can give for this file: none: the class is two dtors + one `SetParameter`; a Ghidra read of `CandleDLC::SetParameter` would only re-name the p0..p9 decode (Xenon `0x82383328` already read, 10 words).
+  - [x] d. Settled here: nothing new. Left open (with reasons): glow count 1 for p5 != 0 (no placement uses it, the PS3 `SetParameter` decode could show whether the count is 1 but nothing is visible, low priority); depth values as band order (a Godot draw-order convention, not an exe unknown).

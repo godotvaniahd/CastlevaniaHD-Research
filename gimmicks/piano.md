@@ -72,8 +72,12 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (built 2026-11-14: none saved; the solved flag syncs through the gimmick var resync)
 - [x] 11. Docs (this doc + FACTS line; open items on the roadmap)
 - [x] 12. Render + test (built 2026-11-14: test green, render looked at; not seen in play)
-- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
-  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
-  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
-  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
+    - Draw depth `[0x82923e68]` = 20262.145 (runtime-global emulation as in gearobj.md "Runtime depths"): shipped = keys above the fg tiles, behind the candles (z via `DrawOrder`).
+    - Black-key boxes y 1505 (corrected 2026-12-05, fix 7), static, and white-key / black-key draw lanes (fix 6): CONFIRMED, shipped as read; reward item 0x1c9a at (2162, 1400) + SE 0x174 once; the reward drops again after a restart (nothing saved).
+    - Online: shipped = `net_vars_applied` for guests, the exe's 0x214 relay is a host-relayed Godot event (M5/30).
+  - [x] b. Shipped behaviour cross-checked against the PS3 class: **agrees, no mismatch.**
+    - PS3 twin: **`Gimic::Piano`** (11 rows incl. 2 dtors): Initialize (3, 1448 B) -> Xenon +0x08 Load (`pianokey.dds`, the 16 key records; `initTexture`, `releaseTexture`); Terminate (4) -> +0x0c; PreUpdate (5, 2356 B) -> +0x10 region slot (solid base + six one-way black boxes); **UpdateSerial (6, 204 B) -> +0x14 reward step**; PostUpdate (8, 1444 B) -> +0x1c Update (`updateKey` 1188 B = key steps `0x823b8480`, `checkFootQue` / `clearFootQue` = contacts -> keys `0x823b86e8`); Draw (10, 2096 B) -> +0x24 (16 quads); ReceiveMessage (17, 3956 B) -> +0x40 (0x204 contacts); SetParameter (19) -> +0x48 Init (p0 item); **NetReceiveMessage (30) -> +0x74 online receive** (kind 0xc). Helpers: `pushKey(KeyInfo const&)` (4828 B) = note `0x823b88f0` (SE + the last-8 melody check); `notifySuccess()` = the 0x214 relay. Child / message class: `GimicPianoSuccessMsg` (dtors only). Godot `gimmick_piano.gd` (key press / release 0.05 s, melody queue, reward + SE once, `net_vars_applied`) lines up.
+  - [x] c. More the demo can give for this file: names: `pushKey`, `updateKey`, `checkFootQue`, `notifySuccess`, `GimicPianoSuccessMsg`. Ghidra reads of `pushKey` (4828 B, melody table / history queue) and `ReceiveMessage` (3956 B) are optional named cross-checks of the melody rule (last 8 notes = keys 10, 4, 11, 10, 1, 10, 4, 11); the Xenon values are already CONFIRMED.
+  - [x] d. Settled here: nothing new. Left open (with reasons): draw depth 20262.145 (a runtime global of the Xenon static-init chain, not in the PS3 class data);
