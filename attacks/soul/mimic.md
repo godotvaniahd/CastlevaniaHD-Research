@@ -23,4 +23,8 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: one enchant slot (one enchant soul at a time); skipped in Survival (FACTS hurt gold line); co-op: per player (each player's own block).
 - [x] 11. Docs: values in FACTS ("Enchant classes 4 / 6 / 7 / 8" line, 2026-11-21).
 - [x] 12. Render + test: passive enchant, no object to render. Built 2026-11-21 (SO-P4): test `godot/tests/characters/soma_souls_1121_test.gd`.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; NO-TWIN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped: no INFERRED/INFERRED item open (values CONFIRMED from the exe)
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): NO-TWIN: no PS3 shot class; passive enchant soul (class o0c 8: +n coins dropped when hurt, `0x8245ede8` -> player +0xb70 -> hurt gold drop `0x82452df0`), value Xenon-CONFIRMED. Grepped `all_symbols.tsv` for HurtCoin / HurtGold / Soul Mimic (no hit); the only `Mimic` class in `vtables.tsv` is the chest enemy (`Mimic::Initialize / IsWalk / OnDead`), unrelated to the soul.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why: none: no player enchant code reachable by name; the enemy Mimic is a different object.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason: nothing to settle: no INFERRED item.

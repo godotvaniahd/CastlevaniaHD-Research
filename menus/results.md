@@ -36,7 +36,11 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [~] 10. Glyphs and help bar: the `ranktex_0` A cell (0, 32, 48, 48) at (972, 608), "Next" at (1008, 632.67); no X / "Save Film" (Replays cut). Built 32 px = own size (MN-results-7, 2026-11-27).
 - [x] 11. Docs: this file; FACTS.md lines 2026-11-22; RESULTS.md and SAVE.md corrected (Save Film is X, not Y).
 - [x] 12. Render + test: `results_page_test` (all green, solo and online), `results_render.gd` looked at (solo, online).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Exe data (CONFIRMED 2026-11-22)
 ### Widgets (`0x8241ef18`; ids `0x821cc888`, style `0x821cc8f0`, x / y `0x828fbf68`, scale x / y `0x828fc038`, align `0x821cc958` (0 left / 1 centre / 2 right), tracking `0x821cc9c0`; 1080p, y = text bottom; tracking px = v x 0.001 x 36 for style 0, x 24 for style 2)

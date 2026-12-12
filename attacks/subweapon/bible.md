@@ -112,7 +112,15 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: push at Enter, shots outlive the cast, the Bible waits for its last afterimage before removal (shared doc 5); Godot matches except the wait (BI-A1).
 - [x] 11. Docs: FACTS Bible line updated 2026-11-15; W and the quad size read 2026-11-17 (BI-P2).
 - [x] 12. Render + test: `godot/tests/tools/subweapon_render.gd` (both facings, levels 1 / 5 / 9, spawn -> end -> 5 s after: 0 leftovers in all 102 runs, images looked at 2026-11-17) and `subweapon_free_test` (thrower removed mid-flight, L1 / L9, both facings: everything frees itself).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    1. None open: no INFERRED / INFERRED / GAP / by-eye tag in this doc; vtable `0x821ee1e0` / ctor `0x8250e3b0` read from the exe. Shipped as documented (orbit, pierce).
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    **CLEAN**: agrees. PS3 `CShot_Bible` vtable = the shared game-object shot layout (`Initialize`, `PreUpdate`, `UpdateSerial`, `PostUpdate`, `Draw`, `OnHitCallbackRoot` / `OnHitCallbackCommon` / `OnHitCallback`, `OnHitObject`-style hit hooks, `Destroy` / `Finish`, `GetRecoverHP`) = the Xenon vtable slots already tabulated in the routines table (init / pre-step / update / draw / hit events). Paper effect twin `CEffect_BiblePaper` exists (visual child); our doc's paper / sprite handling matches an effect object separate from the shot. Values Xenon-CONFIRMED; no mismatch.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    Names: `CShot_Bible`, `CEffect_BiblePaper`. No value source beyond Xenon.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    Nothing open to settle; no INFERRED item.
 
 ## Page matrix axis order (Opus RE pass 2026-11-22, CONFIRMED)
 Read: page draw `0x8250f528` listing at `0x8250f7d8..0x8250f7ec`, `0x8228e288` listing, constant `0x82103838`. The last open part of the M2/22 "page spin / size globals" item (spin W = pi and the quad size were already read 2026-11-17).

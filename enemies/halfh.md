@@ -18,7 +18,11 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 11. Render looked at (all anims, both facings, lunge, death + 5 s) + effects-free-themselves test (2026-11-02; `halfh_render.gd` looked at)
 - [x] 12. Tests pass (2026-11-02)
 - [x] 13. Terrain and base hooks (BT-3, 2026-12-04): Init `0x82243b08(this, 0)` probes on `EnemyTerrain`, `+0x11d` = 1, base fall / landing / walls, own +5 airborne tail kept (`enemy_bt2_terrain_test`, `dead_warrior_test`, `base_terrain_render.gd dead_warrior`)|
-- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 14. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/c/d done 2026-12-11, Sonnet; b built 2026-12-11: PS3-halfh-1, see "PS3 audit fix list")
+  - [x] a. INFERRED / INFERRED items and what we ship: (1) piece anchor / origin / spin sign and the unmirrored position branch: shipped as read 2026-11-15 (Draw section; the "Open" list still named them, now fixed); (2) the unit of the spark velocity: shipped px/s, vel (0, -5), accel (0, -rand(100, 400)) (`_piece_puffs`, `enemy_dead_warrior.gd:355-359`); (3) the effect emitter's `vt+0x38(5)` argument is the render LAYER (not an anim): not applied, the sparks sit in the effect z band (already in front); (4) the lunge gating (only in the first 3 updates after a turn, never before the first turn) is read as written and not seen in play (V to confirm); (5) base wall / floor response: built (BT-3, 2026-12-04, step 13), so the "INFERRED: base wall / floor response" in the routines table and "Open" was stale and is fixed.
+  - [x] b. Cross-checked against the PS3 class `Halfh` (vtable map + ELF): **1 mismatch, fix `PS3-halfh-1`** (the landing sparks are additive). Own overrides vs Xenon vtable `0x821e42e8` (Xenon N = PS3 N+1, nine slots): 3 `Initialize` = +0x08 Load `0x823236c0`; 27 `PostInitLoading` = +0x68 Init `0x8232e910` (848 B vs 0x2bc = 700); 29 `UpdateParallel` = +0x70 Think `0x82323778` (3972 vs 0xdf4 = 3572); 34 `OnDamage` = +0x84 `0x82325660` (16 B vs 20); 35 `OnDead` = +0x88 `0x82325678` (744 vs 940); 40 `SetHitRect` = +0x9c `0x82325b20` (4192 vs 3840); 45 `Check(float x4)` = +0xb0 `0x82325130` (544 vs 616: the target-in-box test); 46 `Smoke` = +0xb4 skid dust `0x82324ef0` (652 vs 576; PS3 `UpdateParallel` calls it through slot 46, `lwz r8,184(r22)` at 0xfb080). Private: `AddBomb` (296 B, called three times in `OnDead`: 0xfc350 / 0xfc3f8 / 0xfc498) = the three death burst emitters `0x82325a28`; `AddSpark` (260 B) = the spark factory `0x82325398`; `SetBarabaraParts(int, float)` (2644 B, 10+ calls in `UpdateParallel`) = the piece update `0x82324570` (13 pieces); `CreateObj` (800 B) = the factory. No shot / child class on PS3, so rule 9 stays (nothing to break). Godot `enemy_dead_warrior.gd` read against the decompile: death bursts `FxSprite.spawn(par, 6 + rand(0..3))` (line 298; factory `0x8222e170` -> ctor `0x8222d5f8` writes no blend field, anims {6, 7, 8, 9}: normal blend, matches), dust `FxSprite.smoke` (line 244, `0x8222dd18`, normal: matches), piece landing blobs `FxBlob` (shared; `0x82325568` has no part blend call: matches), **landing sparks (line 357): mismatch**. Not checked: the `AddSpark` call site inside `SetBarabaraParts` on PS3 (name match only).
+  - [x] c. more from the demo: the names `AddBomb` / `AddSpark` / `SetBarabaraParts` / `Smoke` / `Check` for the stripped Xenon helpers, and the confirmation that the skid dust is a virtual slot (46) called from the Think. No shader / data.
+  - [x] d. INFERRED items the demo cannot settle: the lunge gating (needs V in play), the spark velocity unit (the PS3 symbol gives no field layout), the unmirrored piece position branch (already read from the Xenon listing 2026-11-15; kept tagged in "Open" until a render of the unmirrored burst is compared with Xenia). Nothing newly CONFIRMED; no FACTS.md change.
 
 Result: **11 ticked + 1 partial (step 4)**. Open lines: ENEMY_ROUTINES.md "Dead Warrior".
 
@@ -75,8 +79,13 @@ Result: **11 ticked + 1 partial (step 4)**. Open lines: ENEMY_ROUTINES.md "Dead 
 | 0xab | SE_EN_FIRE_OUT | death sub 0 | `0x82599310` |
 
 ## Open (INFERRED, roadmap lines in ENEMY_ROUTINES.md)
-- Piece anchor / origin / spin sign, the unmirrored position branch (step 4, partial); base wall / floor probes; spark velocity unit; the effect emitter's `vt+0x38(5)`.
+- Piece anchor / origin / spin sign, the unmirrored position branch (step 4, partial; read 2026-11-15, see Draw); spark velocity unit; the effect emitter's `vt+0x38(5)` (= the render layer 5, PS3 audit 2026-12-11). Base wall / floor probes: built (BT-3).
 - **Not seen in play.** The attack gating (lunge only right after a turn) is read as written; V should confirm it feels like the game.
+
+## PS3 audit fix list (2026-12-11, Sonnet; for a Sonnet builder; Xenon code is the value source)
+**BUILT 2026-12-11 (PS3-halfh-1):** godot `f1d0d39`, test `fx_spark_test` (material / anim table / source scan) + `dead_warrior_test`.
+
+**PS3-halfh-1 piece landing sparks are additive** (Xenon spark factory `0x82325398` -> `0x8222d4d0(f1 = 0x821df724, mem, type 0)`: after the base ctor and `0x82233740` it writes `+0x5b` = 1 and the sprite's `+0x8c` = 1 = **additive blend** (the same ctor and field as PS3-ent-1 in ent.md), anim = table[0] = 0 (`ani_fire00`); then vt+0x1c velocity (0, -5) `0x821d8f54`, vt+0x20 acceleration (0, -frand(100, 400)) `0x821c4464` / `0x821eb7e0`; no layer call). Godot now: `enemy_dead_warrior.gd:357` `FxSprite.spawn(par, 0, q)` (normal blend). Build: `FxSprite.spark(par, 0, q)` (`fx_sprite.gd:68`, added for PS3-ent-1; it is uncommitted in the working tree at audit time) keeping the vel / accel assignments. The three death burst sprites (`0x8222d5f8`, line 298) and the dust smoke stay normal blend. Test: the spawned spark's material is the additive one (add to `dead_warrior_test`); look at `halfh_render.gd` death + 5 s.
 
 ## Routines (step 1)
 Generated by `tools/enemy_routines.mjs halfh`: class `halfh`, factory 0x82323670, ctor 0x823234f8, vtable 0x821e42e8 (46 slots; base 0x821e1500 = enemy base). Status: FAITHFUL = read + replicated + tested, INFERRED = built, the guessed part named.
@@ -86,7 +95,7 @@ Generated by `tools/enemy_routines.mjs halfh`: class `halfh`, factory 0x82323670
 | +0x0 | Destructor | 0x82323618 | 0x58 | node free | FAITHFUL (children free with the node; effects are stage children and free themselves) |
 | +0x8 | Load | 0x823236c0 | 0xb8 | `setup` | FAITHFUL (frame parts 14, 17..29 hidden) |
 | +0x68 | Init | 0x8232e910 | 0x2bc | `_init_state` + `EXE_DROP` | FAITHFUL (mirror = inverted facing, first-frame drop) |
-| +0x70 | Think | 0x82323778 | 0xdf4 | `_think` `_walk` `_turn` `_lunge` `_death` | FAITHFUL; INFERRED: base wall / floor response |
+| +0x70 | Think | 0x82323778 | 0xdf4 | `_think` `_walk` `_turn` `_lunge` `_death` | FAITHFUL (base wall / floor response built, BT-3 2026-12-04) |
 | +0x84 | Damaged but alive | 0x82325660 | 0x14 | `_on_hit_alive` | FAITHFUL |
 | +0x88 | OnDeath | 0x82325678 | 0x3ac | `_on_death` | FAITHFUL |
 | +0x9c | Register boxes | 0x82325b20 | 0xf00 | `boxes` `hurt_boxes` `contact_boxes` | FAITHFUL (generic rule) |

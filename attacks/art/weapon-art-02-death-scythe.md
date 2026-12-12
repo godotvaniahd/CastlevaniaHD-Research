@@ -27,7 +27,15 @@ So the open blades glide forward 32 px in 0.3 s (decelerating from 213 px/s), sn
 - [x] 10. Edge cases: the object keeps flying if Soma is hit.
 - [x] 11. Docs: FACTS row 2026-11-18.
 - [x] 12. Test + render (Sonnet 2026-11-20): `weapon_arts_soma_test.gd` green; render `godot/tests/tools/weapon_arts_render.gd -- <prefix> Soma` (both facings, 0.05 / 0.25 / 0.5 / 0.8 s, leftover nodes after 5 s = 0, looked at: matches the doc, no new draw gap beyond step 8); free test `weapon_arts_soma_free_test.gd` (the art object frees itself with its owner gone, and the whole art through a real Soma removed 0.25 s in leaves nothing scripted 6 s later, both facings).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    None open: no INFERRED / INFERRED / GAP tag in this doc.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    **CLEAN (names only, no Ghidra body)**: agrees: action twin `SomaAction_WeaponSkill` (Soma; vtable `Initialize`, `Update`, `onFinishAnime`), data twin `PLAYER::WeaponSkillSet` (see art/weapon-art-00-claimh-solais.md b); object = `Shot_WpDeathScythe` (EBOOT: `Create`, `Initialize`, `PostInitLoading` (2.4 KB: the two-blade load), `UpdateParallel`, `SetAttackCollision`, `Draw`) = our art object `0x825607e8` (two p_wp67 blades, ctor / load / update / boxes / draw slots). Name mapping INFERRED-by-name (no PS3 body read); values stay Xenon-CONFIRMED. Not the Charlotte spell (that is `Shot_Dll_LearningFCdeath`, see spell/r-deathscythe.md).
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    Object-class name `Shot_WpDeathScythe` for `0x825607e8`; cast-object cross-ref: spell/r-deathscythe.md is a different object (Charlotte spell).
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    Nothing to settle: no INFERRED item is open here. All values Xenon-CONFIRMED, FACTS.md unchanged; no INFERRED item left for the demo to settle.
 
 ## Sonnet fix list
 1. **WA-02** `DeathScytheArt`: as above (normalise box corners: the y ranges are written top -> bottom); Soma 0x25 row 2 shows the scythe swing sprite without a hit box (mode 1).

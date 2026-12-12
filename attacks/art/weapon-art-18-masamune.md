@@ -34,7 +34,15 @@ The interval, the five offsets, the colour table and the three running sums are 
 - [x] 10. Edge cases: follows the owner; effects live on after the object (own life, class `0x821f2400`).
 - [x] 11. Docs: FACTS row 2026-11-18.
 - [x] 12. Test + render (Sonnet 2026-11-20): `weapon_arts_soma_test.gd` green; render `godot/tests/tools/weapon_arts_render.gd -- <prefix> Soma` (both facings, 0.05 / 0.25 / 0.5 / 0.8 s, leftover nodes after 5 s = 0, looked at: matches the doc, no new draw gap beyond step 8); free test `weapon_arts_soma_free_test.gd` (the art object frees itself with its owner gone, and the whole art through a real Soma removed 0.25 s in leaves nothing scripted 6 s later, both facings).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    None open: the one "INFERRED small turn" was read from the exe in pass 3 (2026-11-22, AL-P3-5, step 8); no INFERRED / INFERRED / GAP tag is open.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    **CLEAN (names only, no Ghidra body)**: agrees: action twin `SomaAction_WeaponSkill` (Soma) / `AlucardAction_WeaponSkill` (Soma / Alucard; vtable `Initialize`, `Update`, `onFinishAnime`), data twin `PLAYER::WeaponSkillSet` (see art/weapon-art-00-claimh-solais.md b); object (`0x82571768`, base category 4 row 0x12) = NO-TWIN-by-name: no PS3 class is named for a group slash burst (the `Shot_Wp*` / `Wp_*` names in the index are other weapons' objects; `Wp_Hayawaza` and `Shot_WpRush` exist but nothing ties them to this art, so they are not claimed). Alucard's twin is `AlucardAction_WeaponSkill` (vtable in `dllalucard.ppu.sprx`: `Initialize`, `Update`, `onFinishAnime`) = our Alucard state 0x27 case 0xc. Values (0.02 s interval, offsets table, p_com00 slash frame 0x1f5, 60 x 60 box) Xenon-CONFIRMED.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    Names only: the two action twins and the data twin. No object-class name; cast-object cross-ref: none (the p_com00 slash effect class `0x821f2400` is described in this doc).
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    Nothing to settle: no INFERRED item is open here. All values Xenon-CONFIRMED, FACTS.md unchanged; no INFERRED item left for the demo to settle.
 
 ## Sonnet fix list
 1. **WA-18** `MasamuneArt`: 60 x 60 box 0.05..0.5 s on the owner point, slash sprites as above; Soma 0x25 row 0x12 (anim 0x9d + 0xa1) and Alucard 0x27 row 0x12 (anim 0x79 + 0x7d).

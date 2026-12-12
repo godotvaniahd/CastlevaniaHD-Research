@@ -29,7 +29,11 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: a cut cast releases the holder early (fewer shots); the holder follows the cast point while held; each shot ends on its first enemy / guard / tile contact; 20 s cap on an unreleased holder; co-op: one holder per player.
 - [x] 11. Docs: values tagged and in FACTS.md; no INFERRED value without a roadmap line.
 - [x] 12. Render + test: a render (`godot/tests/tools/*_render.gd`), a test, effects free themselves when the owner is removed.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped: no INFERRED/INFERRED item open: the one INFERRED text (build's 'passes through enemies') was already corrected in the body (water shot is removed on contact, CONFIRMED); tick line 11 is the template wording
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees: PS3 `CShot_SplashNeedle` (holder) + `CShot_SplashNeedle_Needle` (the shots), spawned by `StdEnemy_Merman::Update` (`CShot_SplashNeedle::Create`) (see enemies/fm68.md b; the soul runs the enemy's holder and shot classes unchanged). Holder overrides Initialize, UpdateSerial, Draw (the water glow, no sprite), PostInitLoading, UpdateParallel (held follow, release, 20 s cap); needle overrides Initialize, UpdateSerial, Draw, PostInitLoading, UpdateParallel, OnHitObject(uchar) (= tile slot +0x6c), SetAttackCollision, OnShieldHitCallback (= guard slot +0x90), OnNoneShieldHitCallback (= enemy body slot +0x94): the three slots all = `0x8249c280` removal, agrees with 'removed on contact, hits one enemy'.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why: none beyond enemies/fm68.md c; no shader or data.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason: nothing to settle: no INFERRED item left open.
 
 ## Also from `docs/SOULS.md`: Soma (migrated 2026-11-01, verbatim)
 ## Table rows (from the character doc)

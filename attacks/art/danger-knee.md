@@ -41,7 +41,15 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: invulnerable 0 .. 0.5 s; hurt / death / petrify through `0x8313bd08` (Guard factor > 0 never happens here); the switch happens once.
 - [x] 11. Docs: FACTS.md (art motion line corrected), jonathan.md motion table corrected.
 - [x] 12. Render + test (2026-11-10, Sonnet build session): render `godot/tests/tools/belmont_arts_render.gd` scene(s) `dangerknee, dangerknee_hit` (both facings, the whole move incl. trail / dust, last column 5 s after) looked at; headless test `godot/tests/characters/belmont_arts_fx_test.gd` (Danger Knee (voice WAZA17, jump press ignored, hit flag turns it, touch-down dust kind 0 + SE, end in the air spends the air jump)), plus the existing richter / jonathan / julius / guard tests re-run green.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    None open: no INFERRED / INFERRED / GAP tag in this doc; every value (state 0x25, anim 0xda, v / a, hit-flag cancel) is Xenon-CONFIRMED.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    **CLEAN (names only, no Ghidra body)**: agrees. Action twin: `JonathanAction_Knee` (vtable in `dlljonathan.ppu.sprx`: `Initialize`, `Update`, `onFinishAnime`, `PlayerAction::IsEnableAttack`, `CancelAttack`) = our Jonathan state 0x25 (Enter `0x83132ac8`). The art is a plain player action with the box carried by the action's anim frame; no separate object class. Command / MP / ATK % come from the DLL table (Xenon-CONFIRMED).
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    Names only: the `JonathanAction_Knee` method set. No values or object class (the index carries no data tables).
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    Nothing to settle: no INFERRED item, FACTS.md unchanged.
 
 ### Godot fix list (BUILT 2026-11-10, M2/22 build session)
 1. **Backward switch trigger**: `JonathanArts` row 4: add `"back_on_hit": true`; `BelmontArts._run` "knee": drop `_jump_pressed()` (shared with Richter's Spin Kick, spin-kick.md fix 1).

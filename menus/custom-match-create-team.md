@@ -100,7 +100,11 @@ Row hints (`0x824051e8`): 16/578, 16/577, 16/519, 16/579 "Search with the criter
 - [x] 10. Glyphs and help bar: hint per row (frame hint), legend A / B cells (0x7 on the left page at (600, 948) / (840, 948)); Godot `set_buttons(.., "row_left")` for arrow pages.
 - [x] 11. Docs: this file (2026-12-03); FACTS.md lines.
 - [x] 12. Render + test: `tests/ui/online_menu_test.gd`, render `tests/tools/online_pages_render.gd` (scratchpad `render/online_03_create_team.png`, `online_03b_create_team_survival.png`, `online_04_custom_match.png`).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Fix list (Sonnet; values above)
 - **MN-custom-match-create-team-1 (tables as data):** add `create_team` (0x821d1748 / 0x821d17a8 / 0x828facb0 / 0x828fad70 / 0x821d1808 / 0x821d1868, n 24; patches: 1..4 x 816, 7 / 10 / 13 / 16 / 19 x 1520) and `custom_match` (0x821d15b8 / 0x821d1600 / 0x828fae68 / 0x828faef0 / 0x821d1648 / 0x821d1690, n 17; patches: 1..3 x 816, 8 / 11 / 14 x 1520) to `tools/menu_tables.mjs` (builder) and draw both pages from `MenuWidgetTable`: labels at the exe y (Create a Team 253 / 375 / 497 / 619 / 741 / 924, Custom 375 / 497 / 619 / 802), values arrab 1.5 centred at x 1520, red copy on the cursor row, the country value 20 px lower when it wraps; hint texts 16/577 etc. Our extra rows (Team Type, Port: DECISIONS) go into the hidden rows' slots: Team Type in the Private Slots slot (y 375), Port in the Country slot (y 497), so the exe y of Difficulty / Chapter / Create Team stay. **Built 2026-12-03.**

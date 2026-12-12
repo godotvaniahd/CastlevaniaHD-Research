@@ -40,7 +40,11 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: A / B `ranktex_0` cells 32 px at (400, 651.33) / (560, 651.33) with "OK" / "Back" mlscv 25.33 px (MN-grimoire-top-1, built 2026-11-27).
 - [x] 11. Docs: this file; FACTS.md lines 2026-11-27; the raw notes of the partial pass are folded in.
 - [~] 12. Render + test: `grimoire_test` (layout / format / trial / pen-check / sort-save asserts) and `grimoire_render.gd` (top page, lobby / stage, any character) done and looked at 2026-11-27; not compared with a Xenia capture (V captures).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Exe data (CONFIRMED 2026-11-27)
 ### Widgets (`0x823ee488`; ids `0x821d2e90`, style `0x821d2f98`, x / y `0x828f9488`, scale `0x828f9690`, align `0x821d30a0` (0 left, 1 centre, 2 right), tracking `0x821d31a8`; y = text bottom; all black unless noted)

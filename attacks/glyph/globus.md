@@ -51,7 +51,11 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: cast inside a wall -> ends at once only when the ball point and the point 10 px ahead lie in different rooms (pass 5, 2026-11-22; to build SH-P1-5), else it flies and the > 4 bounce frames rule ends it; owner not used after the init (the balls live on).
 - [x] 11. Docs: roadmap M2/22 line.
 - [x] 12. Render + test: `shanoa_dlc_glyph_render.gd` (looked at 2026-11-18: two balls with trail, bounces with sparks, fade), tests in `shanoa_fx_test.gd` (GL-1..3, freeing) and `shanoa_test.gd` (cast: 2 objects, flags, MP).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Sonnet fix list (pass 2, 2026-11-18)
 1. [x] **GL-1** `ShanoaGlobus` (new DLC glyph object, beside the base glyph shots): two objects per cast at cast + (28 d, -10) (d = +1 facing right), directions (cos a d, sin a) with a = +pi/12 and -pi/12, speed 400 px/s from the second update; parts: p_ram13 static frames 8 and 9 + anim 1 looped, alpha 127/255; afterimage trail (life 0.3, every 0.02 s, alpha 0.8).

@@ -28,7 +28,15 @@ So the spear thrusts for 0.29 s (its own frame boxes), then a horizontal beam fi
 - [x] 10. Edge cases: follows the owner; a wall right ahead gives L = 0 (no beam box beyond 48..72 px).
 - [x] 11. Docs: FACTS row 2026-11-18.
 - [x] 12. Test + render (Sonnet 2026-11-20): `weapon_arts_soma_test.gd` green; render `godot/tests/tools/weapon_arts_render.gd -- <prefix> Soma` (both facings, 0.05 / 0.25 / 0.5 / 0.8 s, leftover nodes after 5 s = 0, looked at: matches the doc, no new draw gap beyond step 8); free test `weapon_arts_soma_free_test.gd` (the art object frees itself with its owner gone, and the whole art through a real Soma removed 0.25 s in leaves nothing scripted 6 s later, both facings).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    None open: no INFERRED / INFERRED / GAP tag in this doc (the beam-texture source was read in pass 8, 2026-11-23).
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    **CLEAN (names only, no Ghidra body)**: agrees: action twin `SomaAction_WeaponSkill` (Soma; vtable `Initialize`, `Update`, `onFinishAnime`), data twin `PLAYER::WeaponSkillSet` (see art/weapon-art-00-claimh-solais.md b); object = `Shot_WpGungnir` (EBOOT: `Create`, `Initialize`, `PostInitLoading`, `UpdateParallel`, `SetAttackCollision`, `Draw`, plus `SearchEnemy(float, unsigned int, Point2 const&, Point2&)` and `SearchWall(float, Point2 const&, Point2&)`). Those two = our wall probe `0x825626d0` and the first-enemy probe along the beam, and `Draw` = the spear + beam draw `0x82562e78`; our object (`0x82561ba8`, base category 4 row 1) agrees structurally with that twin by name (Xenon routine and PS3 name agree: the beam probes exist in both). INFERRED-by-name mapping only (no PS3 body read); values stay Xenon-CONFIRMED.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    Object-class name `Shot_WpGungnir` (and its `SearchEnemy` / `SearchWall` method names) for the Xenon objects `0x82561ba8` ... `0x82562e78`; cast-object cross-ref: none.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    Nothing to settle: no INFERRED item is open here. All values Xenon-CONFIRMED, FACTS.md unchanged; no INFERRED item left for the demo to settle.
 
 ## Sonnet fix list
 1. **WA-01** `GungnerArt`: as above; wall probe = `StageHit` solid tiles every 8 px along y - 31; enemy probe = first enemy hurt box crossing the line (Survival: also players); min-of-two-frames length; beam drawn from the beam texture of p_com00 / the art's own sheet (render to check which frames: the draw slot uses the object's mesh, texture source not decoded - name it in the render notes).

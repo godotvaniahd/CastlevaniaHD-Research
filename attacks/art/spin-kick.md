@@ -50,7 +50,15 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: hurt dispatch every frame (no invulnerability window, `vt+0x218` never set); death / petrify as Tackle; the switch happens once (`+0x14`); a hit flag left over from a lash is cleared at the Enter. No co-op branch.
 - [x] 11. Docs: FACTS.md (Richter arts and hit-flag lines corrected); roadmap M2/22 holds the open trail gate.
 - [x] 12. Render + test (2026-11-10, Sonnet build session): render `godot/tests/tools/belmont_arts_render.gd` scene(s) `spinkick, spinkick_hit` (both facings, the whole move incl. trail / dust, last column 5 s after) looked at; headless test `godot/tests/characters/belmont_arts_fx_test.gd` (Spin Kick (jump press does not turn it, hit flag does, dust kind 0 x2 + landing SE 8, air end spends the air jump, floor lost after touch-down -> fall without spending)), plus the existing richter / jonathan / julius / guard tests re-run green.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    None open: no INFERRED / INFERRED / GAP / by-eye tag in this doc; all values read from the exe (Xenon-CONFIRMED).
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    **CLEAN (names only, no Ghidra body)**: agrees. Action twin `RichterAction_SpinningKick` = Richter's spin kick state. Values Xenon-CONFIRMED; no mismatch.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    Names only (class name and vtable slot layout in `vtables.tsv`); the PS3 symbol index carries no data tables, so no new values.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    No INFERRED item to settle; FACTS.md unchanged.
 
 ### Godot fix list (BUILT 2026-11-10, M2/22 build session)
 1. **Backward switch trigger**: drop `_jump_pressed()` from the "knee" branch of `BelmontArts._run`; switch only on the hit flag. Model the flag as the exe does: cleared at `_enter`, set when one of the art's boxes damages / hits a target (enemy hurt box, candle, breakable wall, attack switch, breakable shot: `hit_landed` or `hit_done` non-empty, as now), read on the next update; switch once. Same change for Jonathan's Danger Knee (shared code path, row key `back_on_hit` true for both; remove the jump path entirely).

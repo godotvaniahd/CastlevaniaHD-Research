@@ -39,7 +39,11 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: three independent children; co-op per owner.
 - [x] 11. Docs: FACTS Shanoa glyph lines 2026-11-15.
 - [x] 12. Render + test: **done 2026-11-20 (SH-R1)**: `godot/tests/tools/shanoa_glyph_render.gd -- <prefix> ignis` (ignis fireball fan (both facings, open and wall 160 px ahead) at 0.3 / 0.6 / 1.0 s) looked at (both facings, two variants); `godot/tests/characters/shanoa_glyph_free_test.gd` casts at level 1 and 9, removes the owner 0.15 s in and checks that no node of the cast is left within its exe life (and none after 11 s).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Sonnet fix list (Ignis)
 1. [x] (2026-11-16: no change needed) **IG-T1** trailing sprites at -c and -2c along the velocity (behind the head), all three rotated by -A (Godot rotation = the velocity angle in y-down if Godot's sign is the opposite convention: check in the render that the flame points along the flight).

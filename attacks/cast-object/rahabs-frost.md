@@ -35,7 +35,11 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: the main object follows the owner; crystals stay where spawned and end by their own timers.
 - [x] 11. Docs: FACTS row 2026-11-15.
 - [x] 12. Render + test: a render, a test, effects free themselves when the owner is removed. Done 2026-11-19: render `godot/tests/tools/alucard_attacks_render.gd` (kit-built Alucard, both facings, snapshots, leftover nodes after 6 s = 0, PNGs looked at) + `godot/tests/characters/alucard_attacks_free_test.gd` (cast from the kit: ends by itself, and with the player removed mid-flight nothing is left in the world). Rendered: snowflake crystals (row 0x20).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Sonnet fix list
 1. [x] **RF-B1** (built 2026-11-16) new `AlucardRahabsFrost` for beam row 0x20 (main + crystal children, same frame as `AlucardLaevatain` LV-B1): main follows the owner, queues a crystal every 0.025 s while life < 0.2 s, removed at 0.4 s; crystal at main position + (240 cos a x t f, 240 sin a x t + rand(-10, 10)), p_sp06 anim from {2, 4, 6, 8, 10}, next update anim + 1 looping, scale 0.6, layer 5, vy -8, spin rand(-pi/2, pi/2) rad/s, SE 0xbf, 8 x 8 box for 0.18 s, then 0.3 s alpha fade and free. p_sp06.opd must be extracted / converted if Godot does not have it yet.

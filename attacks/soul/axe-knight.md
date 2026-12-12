@@ -29,7 +29,11 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: no owner read after the launch; enemy hits do not stop it (passes through, re-hit 0.417 s); a player-side axe has no breakable path; co-op: one axe per cast per player.
 - [x] 11. Docs: values tagged and in FACTS.md; no INFERRED value without a roadmap line.
 - [x] 12. Render + test: a render (`godot/tests/tools/*_render.gd`), a test, effects free themselves when the owner is removed.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped: (1) no INFERRED / INFERRED tag open: lob (70 s, -300), spin SE 0x53, launch SE 0x1f vs the enemy 0x54 (`+0x192`), afterimage (0.5, 1.0, 0.1) and no-breakable-path are CONFIRMED and built (`SomaSoulAxe`, SO-G9a).
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix: agrees: same class `ShotAxe` (Xenon axe `0x8249a140`) audited in enemies/axe_am.md (b: agrees, no fix; OnHitCallback / OnHitObject / OnHitShild / OnDamage / OnHitVictim / PreUpdate overrides match); soul form = player owner (`+0x192` = 0: SE 0x1f, passes through enemy hits, re-hit 0.417 s, no shield / breakable path). The NEEDS-RE left in axe_am.md is the host shield-vs-body hit order, which a soul axe (no shield) does not use.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why: names `ShotAxe` (and `ShotAxe::OnHitShild` etc.); `Shot_Dll_FCaxe` is the R. Axe Man soul, a different soul; no data or shader.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason: nothing to settle: no INFERRED item here.
 
 ## Also from `docs/SOULS.md`: Soma (migrated 2026-11-01, verbatim)
 ## Table rows (from the character doc)

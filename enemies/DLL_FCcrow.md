@@ -16,7 +16,11 @@ DLC enemy class built 2026-11-06 from `Origins/dll/enemy/DLL_FCcrow.dll` (base `
 - [x] 11. Render looked at (perched both facings: beak toward the facing; swoop / charge / death flame)
 - [x] 12. Tests pass (`dll_fccrow_test.gd` 18 checks, bat test after the base-class refactor)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; no lists, gravity 0 only (no effect); Godot: no lists; nothing to change)
-- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 14. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. No INFERRED / INFERRED / GAP items.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees (2026-12-11): PS3 `DLL_FCcrow` overrides Initialize / PostInitLoading / PreUpdate / UpdateParallel / Terminate / OnDamage / OnDead / GetOpdPath / ReleaseEnemy (no SetCreateShotParamList, no SetInitParameter) = Xenon `vtable 0x88481da0` +0x8 Load, +0xc Init, +0x14 `0x88491790`, +0x1c Think `0x884917c0`, +0x28 (`0x88491780`), +0x7c / +0x80, +0x170, +0x4cc; +0x4 / +0x10 are the base default (no shots, no set.dat param), as in Godot. No shots (rule 9: none).
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why: none beyond method names: the logic is fully read from the Xenon DLL and the class has no shots, param or online hook.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason: none (no INFERRED items).
 
 ## Behaviour (CONFIRMED from the DLL; px, seconds)
 - **Think `0x884917c0`**: death flag -> state 4; damaged flag while in state 0 -> state 1 with previous state 0. States: 0 perch, 1 hover, 2 swoop, 3 charge, 4 death.

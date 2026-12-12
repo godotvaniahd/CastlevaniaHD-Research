@@ -74,7 +74,11 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (RE done 2026-11-16: not saved; 0x210 batches read; build = M5, fix 6)
 - [x] 11. Docs (this doc + FACTS line; open items on the roadmap)
 - [x] 12. Render + test (cell_test, cell_render)
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ### Godot fix list 5-6 (Sonnet; `gimmick_cell_controller.gd`, from the 2026-11-16 read)
 5. **BUILT 2026-11-16 (cell_test; a freed cell counts as dead: matches the exe, read 2026-12-05)** End rule: each frame after the sway, count the cells of the grid: when **all are broken** stop the sway (`step` returns at once; the cells' light vector keeps its last value); when **all are dead** (the burst finished) `queue_free` the controller. Test with one 1 x 1 grid: break the cell, sway stops; after its burst the controller is freed.

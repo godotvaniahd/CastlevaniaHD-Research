@@ -17,7 +17,11 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Camera and HUD hooks: camera targets and limits, gauges, status icons the character drives. **Section "Body ..."** (audit).
 - [x] 11. Co-op and edge cases: N players, simultaneous hits, state interrupts, cancel rules. **Section "Body ..."** (audit; vt+0x268 = warp painting pose, CONFIRMED 2026-11-15, CHARACTERS.md "Host slots"; co-op combo 0x24 open, shared).
 - [x] 12. Docs, render and test: values tagged and in FACTS.md; a render of every anim; a test for each rule. **Done 2026-11-02:** `godot/tests/tools/soma_render.gd` (all 104 OPD anims, both facings, body / low boxes; checked by eye: feet on the line, mirror lines up, the low anims inside the low box), `soma_char_test` (47 checks: record, boxes, sprite origin, anim table incl. the unplayed walk / crouch ids, double jump / slide + SE 4 / back-dash / look up PROVOC, dive kick + voice 3, hit types 1 / 3 / 4 / 5 and the 0x1b low flinch, voices, soul cast voice without SE, death), FACTS lines; regression: hurt, soma_sounds, soma_souls, soul_fire_ch1, landing, air_states, julius_char tests pass.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Attacks
 - [Skeleton (local 0x17)](../attacks/soul/skeleton.md) (soul)

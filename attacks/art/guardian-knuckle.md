@@ -26,4 +26,12 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: none.
 - [x] 11. Docs: FACTS line 2026-11-15.
 - [x] 12. Render + test: nothing to render (no behaviour).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    None open: no INFERRED / INFERRED / GAP tag; the doc's finding (not usable in the game, CONFIRMED by absence) is Xenon-read.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    **CLEAN (names only, no Ghidra body)**: agrees. Action twin: `MariaAction_GuardianKnuckle` (vtable in `dllmaria.ppu.sprx`: `Initialize`, `Update`, `onFinishAnime`, `IsEnableAttack`, `CancelAttack`): the state exists in the source, matching the Xenon state that has no way to start (dllMaria base ctor never wires the art); the PS3 name does not contradict "not usable", it only shows the action was written and left unreachable. No behaviour shipped, nothing to mismatch.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    Names only: the `MariaAction_GuardianKnuckle` method set (confirms the state exists in the source). No values.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    Nothing to settle: no INFERRED item, FACTS.md unchanged.

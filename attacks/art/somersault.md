@@ -43,7 +43,15 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: invulnerable 0 .. 0.2 s only when not started from the Sliding Kick; hurt / death / petrify as Tackle; an attack request mid-flip ends it into the fall with the air lash / throw this frame.
 - [x] 11. Docs: FACTS.md Richter arts line; open trail gate in roadmap M2/22.
 - [x] 12. Render + test (2026-11-10, Sonnet build session): render `godot/tests/tools/belmont_arts_render.gd` scene(s) `somersault` (both facings, the whole move incl. trail / dust, last column 5 s after) looked at; headless test `godot/tests/characters/belmont_arts_fx_test.gd` (Somersault (trail, landing SE 8, air jump not spent by the art)), plus the existing richter / jonathan / julius / guard tests re-run green.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    None open: no INFERRED / INFERRED / GAP / by-eye tag in this doc; all values read from the exe (Xenon-CONFIRMED).
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    **CLEAN (names only, no Ghidra body)**: agrees. Action twin `RichterAction_Somersault` = Richter's somersault state. Values Xenon-CONFIRMED; no mismatch.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    Names only (class name and vtable slot layout in `vtables.tsv`); the PS3 symbol index carries no data tables, so no new values.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    No INFERRED item to settle; FACTS.md unchanged.
 
 ### Godot fix list (BUILT 2026-11-10, M2/22 build session)
 1. **Touch-down SE**: on the landing exit push SE 8 + floor kind (default 8 `SE_PL_LAND_1`), as Spin Kick fix 6.

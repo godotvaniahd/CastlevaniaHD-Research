@@ -29,7 +29,11 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: the skull follows Soma's cast point while the owner lookup (`0x8245cd58`) succeeds, else it keeps its last place; flames are independent once made; co-op: one skull per cast per player.
 - [x] 11. Docs: values tagged and in FACTS.md; no INFERRED value without a roadmap line.
 - [x] 12. Render + test: a render (`godot/tests/tools/*_render.gd`), a test, effects free themselves when the owner is removed.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped: no INFERRED/INFERRED item open (grep INFERRED|INFERRED|GAP|by eye finds only this box's own text); all values Xenon-CONFIRMED
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees: PS3 `CShot_SpittleBone / CShot_SpittleBoneFire` (see enemies/boosk.md b); `CShot_SpittleBone` = the skull emitter (`0x82546448`), `CShot_SpittleBoneFire` = the flame particle (`0x82546bc8`), player-shot base `CShot_PlayerShot::PreUpdate`; same two classes Boosk audited as agrees
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why: names only: `CShot_SpittleBone`, `CShot_SpittleBoneFire` names; no data or shader
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason: nothing settled: no INFERRED item open; names confirm structure only
 
 ## Also from `docs/SOULS.md`: Soma (migrated 2026-11-01, verbatim)
 ## Table rows (from the character doc)

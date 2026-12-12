@@ -36,7 +36,11 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: none (no legend widget; read).
 - [x] 11. Docs: this file; FACTS.md line 2026-11-22; HARD_MODE.md's "stage loading screen" for `0x82422420` is wrong (it is page 0x24): reported to the main session (other account's file).
 - [x] 12. Render + test: `loading_page_test` (MN-loading-1 / -2 / -3); `game_text_test` updated (no difficulty label on the loading page); no render image taken.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Fix list (BUILT 2026-11-22 by Sonnet: MN-loading-1..3, `loading_page_test`; values above)
 - **MN-loading-1 (text):** `loading_page.gd`: draw the menu frame's book (wall, cards and pages as `MenuFrame` draws them) and "Loading..." centred (horizontally and vertically) on (544, 394.67), mlscv at 38 px (scale 1.5 x 2/3 of the 38 px font), tracking -2.4 px, black (0, 0, 0). Remove the difficulty label (it is page 0x24's data; HARD_MODE H9 note to be fixed by its owner). Test `godot/tests/ui/loading_page_test.gd`: label text, centre, colour; no difficulty label.

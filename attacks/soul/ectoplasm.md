@@ -23,4 +23,10 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: one enchant slot (one enchant soul at a time); co-op: per player (each player's own block).
 - [x] 11. Docs: values in FACTS ("Enchant classes 4 / 6 / 7 / 8" line, 2026-11-21).
 - [x] 12. Render + test: passive enchant, no object to render. Built 2026-11-21 (SO-P2): test `godot/tests/characters/soma_souls_1121_test.gd`.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (NO-TWIN, 2026-12-12: passive enchant, no PS3 shot class; values Xenon-CONFIRMED)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    1. Ectoplasm (curse resist, S+0x50): shipped `SomaSouls.enchant_stats` (class 6), value v = o22 + (o24 - o22) x (L - 1) / (cap - 1), by level 5, 10, ..., 45 (CONFIRMED from the exe, not INFERRED / INFERRED).
+    2. Open gap (not INFERRED): none beyond the generic per-soul stat test `soma_enchant_stats_test` (item 12).
+  - [x] b. **NO-TWIN**: no PS3 shot class; passive enchant, applied in the Xenon enchant switch `0x8245ede8` (item kind 6); PS3 has only data accessors (`PLAYER::SoulSet::Get*`, `PlayerStatus::SetBase*` / `SetRevise*`), no behavioural class; values Xenon-CONFIRMED. Enchant value and stat target are CONFIRMED from the Xenon exe (shipped `SomaSouls.enchant_stats` / `GrimoireStats.compute`). Nothing behavioural to cross-check.
+  - [x] c. none of its own: the demo gives data-getter names only (`PLAYER::SoulSet`, `PlayerStatus` setters), no shot / effect class, no shader / compiled data for a passive enchant.
+  - [x] d. nothing the demo settles: the value is a compiled soul-table read already Xenon-CONFIRMED.

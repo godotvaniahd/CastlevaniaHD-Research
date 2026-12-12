@@ -16,7 +16,12 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `The_Legend_of_Fuma/dll
 - [x] 11. Render looked at (`dll_fusimon_render.gd`: both facings, approach, whip extended, death explosion, nothing left after 5 s); effects-free test
 - [x] 12. Tests pass (`dll_fusimon_test.gd` 23 checks, `stage_dlc_dll_load_test`)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; Init rect, gravity Load 1 / `0x88f11ed0` 0; Godot matches; nothing to change)
-- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 14. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. Open items:
+    - whip power (state 2): shipped as built in the doc table (INFERRED; since CONFIRMED, see d)
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees (2026-12-11, Sonnet). PS3 `DLL_FuSimon` self-overrides (slots 0/1 dtor, 3 Initialize, 4 PostInitLoading, 6 PreUpdate, 8 UpdateParallel, 11 Terminate, 32 OnDamage, 33 OnDead, 93 GetOpdPath, 308 ReleaseEnemy) map by Xenon slot N = PS3 N+1 onto the shipped vtable `0x88f01d98` (`tools/dll_vt.mjs`): +0x8 Load `0x88f11578` (Initialize), +0xc Init `0x88f11668` (PostInitLoading), +0x1c Think `0x88f11828` (UpdateParallel), +0x28 `0x88f11810` (Terminate; `ppcdis`: a tail call into vt+0x4cc, no state), +0x7c / +0x80 `0x88f12118` / `0x88f12128` (OnDamage / OnDead), +0x170 `0x88f114b8` (GetOpdPath, 2 paths). PS3 PreUpdate has no shipped body (Xenon +0x14 = `0x88f11820` = `blr`), PS3 has no Update / SetCreateShotParamList override, matching the shipped class having no shots (rule 9: none). Godot `enemy_dll_fusimon.gd` builds every shipped override (Load, Init, Think + 4 states, flags); no missing branch.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why: names only (the six overrides above carry real C++ names; the state functions are DLL-internal and unnamed in the vtable map). No shader / data in this class, nothing more to take.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason: whip power (`vt+0x260` = host ATK `+0xa8`, the DLL never calls the setter `vt+0x230`) is CONFIRMED from the Xenon DLL + host (step 5, 2026-11-08); the "INFERRED" tag in step a / the routines table is stale and now reads CONFIRMED. Still INFERRED: the Godot `removed = true` after the death state (the host never removes a set.dat DLL enemy; same on screen); the demo cannot settle it (no Xenon-agreeing PS3 body).
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; units px, seconds)
 Speed 40 (Hard 64). Walker on the host base resolve (gravity on in Load).
@@ -38,7 +43,7 @@ DLL object 0x44e0 bytes; vtable `0x88f01d98` (own overrides read with `tools/dll
 | +0x8 | Load: probes, gravity | `0x88f11578` | `_load_state` | FAITHFUL |
 | +0xc | Init: dir, body rect | `0x88f11668` | `_init_state` | FAITHFUL (depth / layer / palette from the part record, 2026-11-08) |
 | +0x1c | Think | `0x88f11828` | `EnemyDllBase._think` + `_run` | FAITHFUL |
-| states 0 / 1 / 2 / 3 | patrol / approach / whip / death | `0x88f118b0` / `0x88f11a08` / `0x88f11cd8` / `0x88f11ed0` | `_patrol`, `_approach`, `_whipping`, `_dying` | FAITHFUL (whip power INFERRED) |
+| states 0 / 1 / 2 / 3 | patrol / approach / whip / death | `0x88f118b0` / `0x88f11a08` / `0x88f11cd8` / `0x88f11ed0` | `_patrol`, `_approach`, `_whipping`, `_dying` | FAITHFUL (whip power CONFIRMED = host ATK) |
 | helpers | direction setter, in-range test | `0x88f12040`, `0x88f120a0` | `_set_dir`, `_in_range` | FAITHFUL |
 | +0x7c / +0x80 | damaged-alive / death flags | `0x88f12118` / `0x88f12128` | `_on_hit_alive`, `_on_death` | FAITHFUL |
 | host | wrapper class `0x821e1960`, effect spawner `0x82259bf0` | exe | `EnemyDllBase`, `spawn_effect` | read in outline (DLC_ENEMIES.md) |

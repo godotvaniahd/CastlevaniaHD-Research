@@ -126,7 +126,15 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: hit or death mid-cast, petrify, co-op / N players, target loss. **Done 2026-11-10 (Opus): push at Enter, shots outlive the cast, extras removed with the first knife on a forced removal (shared doc 5); Godot matches.**
 - [x] 11. Docs: values tagged and in FACTS.md; no INFERRED value without a roadmap line. **Done 2026-11-10: FACTS.md lines (Knife, shared damage, new Knife sound / extras lines); the open items of then (room cull, enemy / solid flags) were read 2026-11-10 (no cull; 8 = bodies and breakable shots, 0x10 = guard regions).**
 - [x] 12. Render + test: `godot/tests/tools/subweapon_render.gd` (both facings, levels 1 / 5 / 9, spawn -> end -> 5 s after: 0 leftovers in all 102 runs, images looked at 2026-11-17) and `subweapon_free_test` (thrower removed mid-flight, L1 / L9, both facings: everything frees itself).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    1. None open: no INFERRED / INFERRED / GAP tag open; vtable `0x821ef2f8` / ctor `0x8252b158`, slots read 2026-11-10, flags (8 / 0x10) read.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    **CLEAN**: agrees. PS3 `CShot_Knife` vtable = the shared game-object shot layout (`Initialize`, `PreUpdate`, `UpdateSerial`, `PostUpdate`, `Draw`, `OnHitCallbackRoot` / `OnHitCallbackCommon` / `OnHitCallback`, `OnHitObject`-style hit hooks, `Destroy` / `Finish`, `GetRecoverHP`) = the Xenon vtable slots already tabulated in the routines table (init / pre-step / update / draw / hit events). Extra-knife handle list (`+0x188`) / collision event follow the same shot base. Values Xenon-CONFIRMED; no mismatch. (`ShotHarpyKnife` / `Shot_GurukaKnife` are enemy knives, not this row.)
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    Names: `CShot_Knife`.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    Nothing open to settle; no INFERRED item.
 
 **Build status (Sonnet, 2026-11-10):** fix 1 (M-K1, SE 0xb4 for every knife) and 3 (K-S1, probe off after a solid bounce) built; fix 4 (G-F1) built; tests `jonathan_knife_test` updated. **Open:** 2 (K-T1 trail), 5 (breakable shot -> `_on_enemy`, shared fix 2), 6 (render + free test).
 

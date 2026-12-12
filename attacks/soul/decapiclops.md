@@ -25,4 +25,11 @@ Registry (0, 0x56) = `dllshotSoulFumaDokugan` (base `0x85200000`, decompile `re/
 - [x] 10. Edge cases: independent of Soma; the ball's mode scales with the level.
 - [x] 11. Docs: FACTS "DLC souls batch 2 Part B" line; build item SO-B2-38.
 - [x] 12. Render + test: built 2026-11-21 (SO-B2-38): test `soma_souls_b2c_test`, free test `soma_souls_b2c_free_test`, render `soma_souls_b2c_render.gd` looked at 2026-11-21 (both facings).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (CLEAN, 2026-12-12: shot = `Shot_Dll_SoulFumaDokugan` (Xenon `dllshotSoulFumaDokugan`), audited in enemies/DLL_FuDokugan.md)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    1. Head / ball / fragment / pillar modes (init `0x85211af8`, update `0x85212270`): shipped as read from the DLL, CONFIRMED from the exe / DLL.
+    2. Ball y offset +16, head y -56, ball velocity (dir, 0.5), fragments +-36 / +-72 deg 200 px/s gravity 460, pillar at level 9: shipped, CONFIRMED.
+    3. Rule 9 (ball and pillar unbreakable, fragments breakable): shipped, from the DLL flags. No INFERRED / INFERRED value left in the doc text.
+  - [x] b. **CLEAN**: class `Shot_Dll_SoulFumaDokugan` audited in enemies/DLL_FuDokugan.md (overrides OnHitObject / OnHitShild / OnHitVictim / OnDamage = the Xenon contact + attack slots; modes 2 / 4 OR flags with 8, matching breakable fragments + rain skull, ball + pillar not breakable). Soul form = the same shot DLL with a player owner and the soul row (ATK 12 .. 96, MP 12, re-hit 20 f, element 136), head hit off, y -56.
+  - [x] c. names: `updateDokugan` / `updateDokuro` / `updatePillar` / `updatePart` / `updateFire` / `updatePaletteAnime` / `broken` name the five modes of the shot; already used in the enemy doc, nothing new here.
+  - [x] d. nothing newly CONFIRMED: values stay Xenon-CONFIRMED; no FACTS.md change.

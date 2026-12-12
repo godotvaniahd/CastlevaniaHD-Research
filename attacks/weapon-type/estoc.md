@@ -32,7 +32,15 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: the lunge ends at vx 0 or with the state; hurt leaves the swing state.
 - [x] 11. Docs: FACTS row 2026-11-16.
 - [x] 12. Test: `alucard_attack_fix_test` (lunge vx 200 braked to 0, about 50 px, flag ends at 0.5088 s, weapon clock capped at 0.0834 s then runs on, crouch = stand lunge, cancel). Render open.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    1. None open: no INFERRED / INFERRED / GAP / by-eye tag in this doc (grep checked). Rows come from `weaponset_named.json` (CONFIRMED) and the Xenon routines named above; shipped = the shared swing (`SomaAttack` / `AlucardAttack`, `SomaWeaponTable`).
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    **CLEAN (names only, no Ghidra body)**: agrees: shared swing twin = `SomaAction_AttackStand` / `AttackSit` / `AttackAir` and `AlucardAction_Attack*` with `Player::ReqMainWeaponAtk(bool)` creating `WeaponNormal` / `PlayerWeapon` (see [weapon-type/sword.md](sword.md) b and [shared/weapon-swing.md](../shared/weapon-swing.md)); per-type values Xenon-CONFIRMED from `weaponset_named.json`; the type is the enum `PLAYER::WEAPON::TYPE`. Lunge = swing-state movement, no type-specific PS3 class. The estoc lunge (row 0x73) is Alucard swing-state movement inside the shared `AlucardAction_Attack*` path; the cast / beam rows listed in this doc are cast objects covered in their own cast-object docs.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    Names only: the class / accessor names in sword.md b (no new values; the PS3 symbol index carries no data tables).
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    Nothing to settle: no INFERRED item here; all values already Xenon-CONFIRMED, FACTS.md unchanged.
 
 ## Sonnet fix list
 1. [x] (2026-11-16) **ES-B1** in `AlucardAttack`: row 0x73 stand / air swing plays body 0xdf with recovery anim 0x7d (obj+0x1c, CONFIRMED 2026-11-17), sets vx = 200 x facing and accel -400 x facing until vx reaches 0; crouch on ground uses the stand lunge, crouch in the air goes to idle; keep the lunge flag until 0.5088 s of the anim.

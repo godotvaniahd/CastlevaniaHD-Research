@@ -46,7 +46,11 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: gear A / B cells at (400, 651.33) / (560, 651.33); list A / B (400 / 560, 650.67), X + "Sort" only when the list is not empty and the chooser is closed, Y + "Unequip" while the chooser is closed; all cells 32 px (built 2026-11-27, `_draw_legend`).
 - [x] 11. Docs: this file; MENU_REFERENCE "Equipment pages by data" corrected (quantity alignment, Enchant rule, sort label, icon size, chooser B); FACTS.md lines 2026-11-27.
 - [~] 12. Render + test: `grimoire_test` extended with MN-equipment-pages-1, -3..-6 asserts; `grimoire_render.gd` renders Offensive and the list (menu_ok presses) and was looked at 2026-11-27. Not compared with a Xenia capture.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Exe data (CONFIRMED 2026-11-27)
 ### Gear pages: art, icons, pen

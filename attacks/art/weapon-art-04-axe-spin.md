@@ -24,7 +24,15 @@ Invulnerability: turned on at the Enter, never turned off inside state 0x25; **e
 - [x] 10. Edge cases: hurt ends it at once (alpha reset by the state change, `+0x31c` = 1.0 at state changes, `0x830a1088`).
 - [x] 11. Docs: FACTS row 2026-11-18.
 - [x] 12. Test + render (Sonnet 2026-11-20): `weapon_arts_soma_test.gd` green; render `godot/tests/tools/weapon_arts_render.gd -- <prefix> Soma` (both facings, 0.05 / 0.25 / 0.5 / 0.8 s, leftover nodes after 5 s = 0, looked at: matches the doc, no new draw gap beyond step 8); free test `weapon_arts_soma_free_test.gd` (the art object frees itself with its owner gone, and the whole art through a real Soma removed 0.25 s in leaves nothing scripted 6 s later, both facings).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    None open: the one "INFERRED" in the fix list (WA-04b, the axe swing drawn at the hop offset) was built in pass 2 (2026-11-18) and read / settled in passes 4 and 8 (steps 5, 8 above); no INFERRED / INFERRED / GAP tag is open.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    **CLEAN (names only, no Ghidra body)**: agrees: action twin `SomaAction_WeaponSkill` (Soma; vtable `Initialize`, `Update`, `onFinishAnime`), data twin `PLAYER::WeaponSkillSet` (see art/weapon-art-00-claimh-solais.md b); object = none by design (no art object: the axe's weapon swing object from 0.3 s), so NO-TWIN-by-name for an art object; the hop (draw offset -70 sin(pi t / 0.6), invulnerable until the next state change) is Soma-state logic inside `SomaAction_WeaponSkill`, not an object. Values Xenon-CONFIRMED.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    Names only: the action / data twin accessors above. No object class for the art; cast-object cross-ref: shared/weapon-swing.md (the axe swing object).
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    Nothing to settle: no INFERRED item is open here. All values Xenon-CONFIRMED, FACTS.md unchanged; no INFERRED item left for the demo to settle.
 
 ## Sonnet fix list
 1. **WA-04** Soma 0x25 row 4: no gravity, vy = -70 sin(pi t / 0.6) for 0.6 s, anim 0x1c -> 0x93 (speed 1.5, loop) at 0.3 s with the axe hit object in art mode -> 0x91 at 0.6 s + SE 0x100; body alpha ramp; invulnerable for the state.

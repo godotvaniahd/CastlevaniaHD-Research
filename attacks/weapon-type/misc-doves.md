@@ -54,7 +54,15 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: the bird follows its owner and is removed when the owner is gone (`0x8245cd58` null -> state 2); co-op: per owner. Built (`_update` removes without a thrower).
 - [x] 11. Docs: FACTS Doves lines updated 2026-11-15.
 - [x] 12. Render + test (Sonnet 2026-11-19): `godot/tests/tools/maria_yoko_attacks_render.gd -- maria` (Doves, the four beasts, Hymn, Xuan Wu: level 5, both facings, a hit dummy, snapshots 0.1 s .. 3 s, leftover nodes after 8 s = 0, looked at) + `maria_yoko_attacks_free_test.gd` (level 1 / 9 / air, both facings, caster removed mid-flight: nothing left; Xuan Wu = state, no object; its half damage / no flinch stay in `maria_fix_test`). Fixes: Zhu Que afterimage trail never freed (now stops with the bird and frees itself), Hymn notes called a freed spell host after the caster was removed (bound method).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    None open: no INFERRED / INFERRED / GAP / by-eye tag. Shipped: the cast (state `0x8349…` stand 20 t / air 19 t, no swing box), one dove per cast (class `0x82588f40` update: sink, phase 0 -> 1 at 0.4 s with the sprite flip, DV-F1 done), re-hit 20 f, ATK 1 / 38.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    **CLEAN (names only, no Ghidra body)**: agrees. The dove = PS3 `Wp_Pigeon` (`Create`, `Initialize`, `PostInitLoading`, `Preload`, `UpdateSerial` / `UpdateParallel`; a pure mover, no own `OnHitObject` override, matching our base-class hit with the owner's weapon ATK / re-hit), spawned from Maria's `MariaAction_AttackStand` / `AttackSit` / `AttackAir` (request kind 0 = X hand). Our exe class (base ctor `0x82534a18`, category 10, id 0x4d, `p_wpa5`) is that twin. No mismatch.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    Names only: the class name `Wp_Pigeon` (the exe class is anonymous); no data tables on PS3.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    Nothing to settle: no INFERRED item; FACTS.md unchanged.
 
 ## Sonnet fix list (Doves)
 1. [x] **DV-A1** `MariaDoves._anchor`: thrower feet + (0, -1) + (0, -24) (body-rect bottom centre, exe `0x82448998`).

@@ -35,7 +35,11 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [~] 10. Glyphs and help bar: legend texts / positions built (x 885.33, bottoms 624.67 / 656.67, 25 px); legend A / B are the real `ranktex_0` cells via `ButtonPrompts` (2026-11-28) at text position - (36, 24.67), 32 px (the Results rule, INFERRED for this page).
 - [x] 11. Docs: this file; FACTS.md lines added 2026-11-22; MENU_REFERENCE "Flow from the code" note added.
 - [x] 12. Render + test: `main_menu_test` (MN-main-menu-1..5) + `title_flow_test` updated (MN-main-menu-6); no render image taken.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Exe data (CONFIRMED, 2026-11-22)
 ### Widgets (`0x8243ead0`; tables: ids `0x821ca7f0`, style `0x821ca868`, x / y `0x828fdd58`, scale x / y `0x828fde00`, align `0x821ca8c0`, tracking `0x821ca918`; 1080p units, x 2/3 for 720p, y = bottom of the text line)

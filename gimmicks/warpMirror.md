@@ -113,7 +113,11 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (nothing saved, no online slot)
 - [x] 11. Docs (this doc + FACTS lines; open items in roadmap)
 - [x] 12. Render + test (fix 5; `tests/gimmicks/warp_mirror_test.gd`, `tests/tools/warp_mirror_render.gd`)
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ### Godot fix list 3 (Sonnet, Opus batch 4 2026-11-16)
 7. Mirror rect + draw: lift by 8 px: `box(i)` = Rect2(mirror - Vector2(floor(W / 2), H + 8), Vector2(2 floor(W / 2), H)) and the three sprites at `pos - Vector2(W * 0.5, H + 8)` (`0x823af7f0`, `0x821c0328` = 8; the quad's y values in `0x823aebf8`); the reflection clip follows the box. Test: a player standing on the mirror's floor point is inside the box only if its rect reaches y - 8; the sprite bottom is at y - 8.

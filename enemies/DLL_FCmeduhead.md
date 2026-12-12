@@ -28,4 +28,8 @@ None: the DLL pushes no shot spec. Nothing to break.
 - [x] 11. Render looked at, effects free themselves
 - [x] 12. Tests pass
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; no lists, gravity 0 only (no effect); Godot: no lists; nothing to change)
-- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 14. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. No INFERRED / INFERRED / GAP items.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class `DLL_FCmeduhead` (2026-12-11, vtable map + symbol index, Xenon decompile as the judge): **agrees, no fix.** Overrides: Initialize / PostInitLoading = Init `0x88811650` / Load `0x88811588`, PreUpdate (4-byte stub) = no spawn drop, UpdateParallel = Update `0x88811848`, postUpdateParallelProcess (40 B) = part 1 copying part 0's `+0x40/+0x44` offset after every Update, OnDamage / OnDead = vt+0x7c / vt+0x80 `0x88811f90` / `0x88811fa0`, **OnRebirth = Reset vt+0x144 `0x88811fb0`** (built), no SetCreateShotParamList (no shots). States 5 for 5 (PS3 stateWait / Appear / Move / Disappear / Dead = Xenon 0..4), helpers: updateUpDown = weave `0x88811ec8`, isOutGeneratorWidth = the past-the-far-edge test in state 2, setAttackEnable = flags `0x40008009` / `0x40000008` (Xenon decompile lines 163 / 343 / 381 / 420). **Rule 9**: no shots, no child objects; nothing to break
+  - [x] c. More the demo can give for this file: **names only** (updateUpDown for the weave, isOutGeneratorWidth, stateAppear / stateDisappear for blink-in / out); no values, no shader or compiled data
+  - [x] d. none: no INFERRED items (step a), nothing to settle

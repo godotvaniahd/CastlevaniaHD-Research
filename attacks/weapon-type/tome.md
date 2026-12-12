@@ -44,4 +44,12 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: hit or death mid-cast, petrify, co-op / N players, target loss.
 - [x] 11. Docs: values tagged and in FACTS.md; no INFERRED value without a roadmap line.
 - [x] 12. Render + test (Sonnet 2026-11-19): `godot/tests/tools/maria_yoko_attacks_render.gd -- charlotte` (book swing stand / crouch / air, both facings, hit dummy 30 px ahead hit in all six, snapshots 0.1 s .. 3 s, leftover nodes after 8 s = 0, looked at) + `maria_yoko_attacks_free_test.gd -- charlotte` (swing accepted in all stances, caster removed: nothing left). The book set rule and swing boxes are covered by `charlotte_test`.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    Tag scan: no INFERRED / INFERRED / GAP / by-eye tag. Two partial lines (`[~]` in the book-swing summary): 8 (book set rule I, effects) and 9 (the attack voice pick `Function_831C15F8` is vt+0x464, called only from the Bound Spells absorb, corrected 2026-11-18, so not part of the swing; not built). Neither is an inferred value.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    **CLEAN (names only, no Ghidra body)**: agrees. PS3 has no tome / book weapon class (the only "Book" symbols are `BookMenu::*` UI): the book is a plain melee type on the shared path `CharlotteAction_AttackStand` / `AttackSit` / `AttackAir` -> `Player::ReqMainWeaponAtk(bool)` -> `WeaponNormal` / `PlayerWeapon` ([shared/weapon-swing.md](../shared/weapon-swing.md)), with the skill-sum set pick in the data accessors (`Player::GetNormalWeaponAttack`, `GetWeaponAnimeID` family). Crouch weapon y 20, sum rule and rows are Xenon-CONFIRMED. No mismatch.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    Names only: `CharlotteAction_Attack*` (and the `C` / `D` / `EEvN` clones) name the three states we read in dllCharlotte (`0x831c16a0` / `0x831c17c8` / `0x831c1920`). No tome-specific data on PS3.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    Nothing to settle: no INFERRED item; FACTS.md unchanged.

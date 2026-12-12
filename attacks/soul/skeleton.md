@@ -29,7 +29,11 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: no owner read after the launch; enemies do not stop it (vt+0x80 stub); co-op: one bone per cast per player.
 - [x] 11. Docs: values tagged and in FACTS.md; no INFERRED value without a roadmap line.
 - [x] 12. Render + test: a render (`godot/tests/tools/*_render.gd`), a test, effects free themselves when the owner is removed.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped: no INFERRED/INFERRED item open (grep INFERRED hits only checklist step 1 / 11 wording; boxes read 2026-11-22 SO-P5-7)
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees: PS3 `SkeltonBone` (see enemies/ya_skl.md b; the soul uses the enemy bone class `0x8249dc40`, vtable `0x821ea5f0`): PreUpdate / UpdateParallel (spin, gravity) / OnHitObject (bounce) / OnHitCallback (hit by a player) / SetAttackCollision (quad boxes) / OnHitShild = Xenon +0x10 / +0x68 / +0x6c / +0x30 / +0x78 / +0x7c; no `OnDamage` on the bone, so only the OnHitCallback path (rule 9 per ya_skl.md); the ya_skl audit fixes `PS3-ya_skl-1` / `-2` (additive p_com00 bursts) concern the enemy body, not the soul shot; no mismatch with the shipped build
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why: names only: `SkeltonBone` method names for the routines table; no values (PS3 != Xenon), no shader / compiled data
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason: nothing settled: no INFERRED item open; Xenon routines stay the source of truth
 
 ## Also from `docs/SOULS.md`: Soma (migrated 2026-11-01, verbatim)
 ## Table rows (from the character doc)

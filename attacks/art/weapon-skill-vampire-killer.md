@@ -49,7 +49,15 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: the shot is not tied to Simon after the spawn; hurt / fall end the pose before 0.1835 s (no shot).
 - [x] 11. Docs: FACTS row 2026-11-16.
 - [x] 12. Render + test: `godot/tests/characters/simon_fireball_test.gd` (end rules, mirror, breakable shot, outlives the owner) + render `godot/tests/tools/simon_attack_render.gd`. Built 2026-11-16 (Sonnet, SI-F1 / S1 / D1).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    None open: no INFERRED / INFERRED / GAP tag in this doc.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    **CLEAN (names only, no Ghidra body)**: agrees: action twin `SimonAction_WeaponSkill` (Simon; vtable `Initialize`, `Update`, `onFinishAnime`), data twin `PLAYER::WeaponSkillSet` (see art/weapon-art-00-claimh-solais.md b); object = the Vampire Killer shot `dllshotFCvkshot` (Xenon object 0x32c B, factory `0x83c918e8`) = PS3 `Shot_Dll_FCvkshot` (module `dllshotfcvkshot.ppu.sprx`: `Initialize`, `PostInitLoading`, `GetResourcePath`, `ReleaseShot`, `ShotDLL_CreateShot`); same module name, so the mapping is direct. Gate twin: `DllSimon::IsEnableWeaponSkill(unsigned int)` (dllsimon.ppu.sprx) = our `0x835b1320` (id == 25). Only the module-level names exist for the shot (the symbols carry no per-method body), values Xenon-CONFIRMED.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    Names only: `SimonAction_WeaponSkill`, `DllSimon::IsEnableWeaponSkill`, `Shot_Dll_FCvkshot`. No values from the demo; cast-object cross-ref: none.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    Nothing to settle: no INFERRED item is open here. All values Xenon-CONFIRMED, FACTS.md unchanged; no INFERRED item left for the demo to settle.
 
 ## Sonnet fix list (attacks, 2026-11-16)
 1. **SI-F1** `SimonFireball`: end like the timeout (stop, SE 0x37, anim 27, free at its end) on the first enemy hit, on a solid tile at its point and on a guard region (flag 0x10); keep the 1.0 s timeout. Today it pierces.

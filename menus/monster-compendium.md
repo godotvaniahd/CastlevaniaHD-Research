@@ -42,7 +42,11 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: list B cell and entry B cell at the exe positions, LB / RB `ui_guid00` frames 3 / 4 when a known spread lies that way; built 2026-12-03 (MN-monster-compendium-2, -3).
 - [x] 11. Docs: this file (2026-12-03); FACTS.md lines 2026-12-03; PAGE_INVENTORY 0x1b / 0x1c settled; MENU_REFERENCE "Godot compendiums" INFERRED notes superseded here.
 - [x] 12. Render + test: `tests/ui/compendium_test.gd` (index order, rate formulas, stars, page graph A / B / LB / RB, `???` refusal, list kept after the riffle) and `tests/tools/compendium_render.gd` (list, spread with stars / numbers, unknown spread; 2026-12-03).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Exe data (CONFIRMED 2026-12-03)
 

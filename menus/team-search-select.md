@@ -118,7 +118,11 @@ Pictures: `matching_l0` (464, 144), `custom1_r0` (`+0x1f0`) at (1168, 144). Lege
 - [x] 10. Glyphs and help bar: page 9 hint "Select a team." and A OK / B Back cells; the riffle pages have none (only the popup's own buttons).
 - [x] 11. Docs: this file (2026-12-03); FACTS.md lines; PAGE_INVENTORY 0xa / 0xb.
 - [x] 12. Render + test: `tests/ui/team_search_test.gd`, `online_menu_test.gd`; render `tests/tools/online_pages_render.gd` (scratchpad render `online_05_select_team_0.png`, `online_05b_select_team_3.png`, `online_05c_select_team_8_yes_no.png`).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Fix list (Sonnet; values above)
 - **MN-team-search-select-1 (search pages):** Quick Match / Begin Search open a riffle page (`PageRiffle`, 0.1 s leaves, SE 6 each) with a `LobbyPopup` "Searching for teams..." type 3 (B = cancel the server query, SE 8, back to Match Setup); when the query ends, stop the riffle once page time >= 0.56 s and go on: Custom with teams -> Select a Team; Quick -> join the chosen team -> client waiting; nothing found -> "Unable to find any teams." type 3, B -> SE 8 -> Match Setup. The network-error trigger (MN-network-error-1) stays silent while these pages run. **Built 2026-12-03.**

@@ -139,7 +139,11 @@ Chapter number = first u32 of the stage-list record (`0x82592710(save +3)`); `& 
 - [~] 10. Glyphs and help bar: legend cells, LB / RB arrows, "Change Filter"; not built.
 - [x] 11. Docs: this file; FACTS.md line; online-results-extras.md blacklist row fixed.
 - [ ] 12. Render + test: nothing built (cut).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Fix list (Sonnet; only if main reverses the cut, Q14)
 - **MN-leaderboards-1 (keep the cut documented):** nothing to build now; DECISIONS keeps Leaderboards cut. If Q14 brings them back, build 0x30..0x33 from the tables above through `MenuWidgetTable` (ask the `tools/menu_tables.mjs` owner for `lb_mode`, `lb_filter`, `lb_survival`, `lb_table` with the addresses above and the 0x31 x = 1520 patch).

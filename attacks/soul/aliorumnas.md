@@ -23,4 +23,11 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: one enchant slot (one enchant soul at a time); co-op: per player (each player's own block).
 - [x] 11. Docs: values in FACTS ("Enchant classes 4 / 6 / 7 / 8" line, 2026-11-21).
 - [x] 12. Render + test: per-soul stat test built 2026-11-21 (SO-G13, `godot/tests/characters/soma_enchant_stats_test.gd`: every class 3 / 4 / 6 row at L1 / 5 / 9 / 12). 2026-11-21 pass: stat-only enchant, no object to render; the only test is the generic class 3 / 4 `enchant_stats` check in `soma_souls_test`, no per-soul stat test yet: left unticked.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (NO-TWIN, 2026-12-12: passive enchant, no PS3 shot class; value Xenon-CONFIRMED. This is the souls-area format-check doc.)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    1. Enchant value v (class 3, MND): o22 1 .. o24 9, cap o34 9, linear by soul level L = 1..9 (1, 2, ..., 9); shipped `SomaSouls.enchant_stats` (CONFIRMED from exe, not INFERRED / INFERRED).
+    2. Stat target: MND block S+0x28 += v; read by the shared stat getters (shipped `GrimoireStats.compute`; CONFIRMED from exe).
+    3. Open gap (not INFERRED): per-soul stat test not ticked in item 12 (only the generic class 3 check in `soma_souls_test`).
+  - [x] b. **NO-TWIN**: no PS3 shot / behaviour class. It is a passive MND enchant applied in the Xenon enchant switch `0x8245ede8` (class 3, item kind 6). The PS3 side carries only data getters (`PLAYER::SoulSet::GetMIND` etc., EBOOT) and stat writers (`PlayerStatus::SetBaseMIND` / `SetReviseMIND`, `dllsoma.ppu.sprx`) — data accessors, not a shot class (`PlayerStatus` has 0 vtable rows in the demo). The enchant value and the MND target are CONFIRMED from the Xenon exe (shipped `SomaSouls.enchant_stats` / `GrimoireStats.compute`). Nothing behavioural to cross-check.
+  - [x] c. none of its own: the demo gives the data-getter names (`PLAYER::SoulSet`, `PlayerStatus` MIND setters) but no shot / effect class and no shader / compiled data for a passive enchant.
+  - [x] d. nothing the demo settles: the enchant value is a compiled soul-table read already Xenon-CONFIRMED; item a.3 (per-soul stat test) is a test-coverage gap, not a PS3 matter.

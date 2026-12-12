@@ -23,4 +23,8 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: one enchant slot (one enchant soul at a time); co-op: per player (each player's own block).
 - [x] 11. Docs: values in FACTS ("Enchant classes 4 / 6 / 7 / 8" line, 2026-11-21).
 - [x] 12. Render + test: passive enchant, no object to render. Built 2026-11-21 (SO-P5): test `godot/tests/characters/soma_souls_1121_test.gd`.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; NO-TWIN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped: no INFERRED/INFERRED item open (grep INFERRED|INFERRED|GAP|by eye finds none; shipped values read from the Xenon DLL / soul tables)
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): NO-TWIN: no PS3 shot class; passive enchant soul (soulset type 22, slot word 13, no dispatcher object, no registry entry (0, 0x3f)) adds a stat bonus by level, value Xenon-CONFIRMED; grepped vtables.tsv / all_symbols.tsv for Shot_Dll_ / SoulFC classes and found no Dragon Cannon twin (`Shot_Dll_SoulFC*` list has no matching class)
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why: none: no PS3 class to name, nothing compiled to read; the value tables are Xenon-only
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason: nothing settled: no INFERRED item open; value already CONFIRMED from the Xenon enchant reader `0x8245ede8`

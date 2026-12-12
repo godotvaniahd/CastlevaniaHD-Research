@@ -15,7 +15,12 @@ Built 2026-11-06 on `EnemyDllBase` (walker), source `DLL_FCzombi.dll` (decompile
 - [x] 11. Render looked at (`dll_fczombi_render.gd`)
 - [x] 12. Tests pass (`dll_fczombi_test.gd`)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; Init rect, gravity Load 1 / Update death 0 / reset vt+0x144 1; Godot matches; nothing to change)
-- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 14. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    - Box scale during the rise (was INFERRED unscaled): shipped = box scaled by the part y scale 0 -> 1 about the feet point (read 2026-11-09).
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix. **Agrees (2026-12-11)**: PS3 `DLL_FCzombi` overrides (destructor rule, Xenon slot N = PS3 N+1) Initialize = Load `+0x8`, PostInitLoading = Init `+0xc`, PreUpdate = `+0x14` spawn drop, UpdateParallel = Update `+0x1c`, OnDead = `+0x80` (death state 4), OnRebirth = `+0x144` Reset, GetOpdPath = `+0x170`, plus Terminate / ReleaseEnemy / DrawOpdVertex; every Xenon own slot in the routines table has its PS3 twin and PS3 has no OnDamage, as the Xenon `+0x7c` is the base. Nothing in PS3 without a shipped Xenon branch; the box-scale item is read from the Xenon host registration (step 5), not from PS3.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why: names only. Xenon slots named: `+0x14` = PreUpdate (the spawn drop), `+0x1c` = UpdateParallel, `+0x80` = OnDead, `+0x144` = OnRebirth; PS3 also has DrawOpdVertex (slot 9, a PS3 vertex-draw hook; the Xenon draw is the host part draw, step 4) and Terminate / ReleaseEnemy (free). No shader or data to read.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason: the one a-item (box scaled by the rise) is already CONFIRMED from the Xenon host registration `0x82256b88` -> `0x8225d078` -> `0x823d3700` (step 5, read 2026-11-09); PS3 adds nothing to it, no item left INFERRED.
 
 ## Routines (checklist step 1)
 | slot | role | function | Godot | status |

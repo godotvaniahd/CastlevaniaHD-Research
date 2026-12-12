@@ -43,7 +43,11 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: tile / guard / 30 s -> end with the fast brake (x 4 per s).
 - [x] 11. Docs: roadmap M2/22 line.
 - [x] 12. Render + test: `shanoa_dlc_glyph_render.gd` (looked at 2026-11-18: skull body with echoes, canon end), tests in `shanoa_fx_test.gd` (AC-1..3, echoes freed with the owner) and `shanoa_test.gd` (cast).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Sonnet fix list (pass 2, 2026-11-18)
 1. [x] **AC-1** `ShanoaAcerbatus` (new DLC glyph object): cast + (24 f, -10); p_ram12 anim 0 once (alpha 200, mirrored when facing right), then anim 1 looped at alpha 0 with vx = 246.154 f braked by 189.349 f px/s^2 (floor 8 f) for 0.8 s; then anim 2 once at alpha 200 (hit off), then a 0.3 s fade of rgb and alpha; SE 0x162 at the start.

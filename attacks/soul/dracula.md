@@ -29,4 +29,12 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: a cut before the push loses the cast (MP paid); the objects do not depend on Soma after the push (no owner removal path, DLC_ENEMIES.md "Owner point"); co-op: per-player re-hit lists; slot key `+0x9f` shared by all objects of one cast.
 - [x] 11. Docs: FACTS "Soul classes shared with Charlotte's spells" (2026-11-21); build item SO-S10.
 - [x] 12. Render + test: Built 2026-11-21 (SO-S10): test `godot/tests/characters/soma_souls_1121_test.gd`; render `godot/tests/tools/soma_souls_render.gd` (phase `dracula`: both facings, level 1 / 9, tick 22 / 60 / 110, looked at); free test `godot/tests/characters/soma_souls_1121_free_test.gd` (every object ends once Soma is removed).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (CLEAN, 2026-12-12: object = `ShotDraDarkInferno`, audited in attacks/spell/dark-inferno.md and enemies/x1dr00.md)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    1. Object states / speeds (40 px/s, accel +5 per tick to 160, 3 s, 1 s fade, boxes while alpha >= 0.8, glow at 1.5x): shipped as dark-inferno.md (CONFIRMED).
+    2. Spawn (cast point + (25 s, 0)), soul row id 3 (12 .. 72, element 136, knock -200, flags 0x80021102, re-hit 20 f): CONFIRMED.
+    3. Orb look from V's Xenia screenshots (GAP, no vtable log, dark-inferno.md); vertical wobble sin(20 t) x 10: built DI-V1 2026-12-12.
+    4. No INFERRED item.
+  - [x] b. **CLEAN**: class `ShotDraDarkInferno` (PS3 `ShotCreate::Soul::CreateDarkInferno` constructs it) audited in attacks/spell/dark-inferno.md (UpdateParallel states, SetAttackCollision alpha >= 0.8, depth, one mismatch = the sin(20 t) x 10 wobble, built DI-V1) and enemies/x1dr00.md (`ShotDraDarkInferno`, `Dracula00::statusDarkInferno`). Soul form = the same object (`0x824beaf0`) with Soma's cast point and the soul row 16 values; no soul-specific PS3 class.
+  - [x] c. names `ShotCreate::Soul::CreateDarkInferno` (the soul spawn helper, 0x6eb298) and `ShotDraDarkInferno`; nothing new beyond the spell doc.
+  - [x] d. nothing newly CONFIRMED by the demo; the orb-look GAP is a render question (no shader read here), left to dark-inferno.md. No FACTS.md change.

@@ -16,7 +16,13 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `Origins/dll/enemy/DLL_
 - [x] 11. Render looked at (`dll_fcbonep_render.gd`: both facings (pixel-checked mirror), flash, fireballs both ways, Hard 3-shot spread, death flame; nothing left after 5 s) + effects-free test
 - [x] 12. Tests pass (`dll_fcbonep_test.gd` 34 checks; all `dll_*_test`, `enemy_terrain_test`)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; Init rect, gravity Load 1 / `0x88111e88` 0; Godot matches; nothing to change)
-- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 14. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    - Fireball host tile / player-hit response (shared with FCbigbat): shipped popped on both (CONFIRMED after 37c7405)
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): the class agrees (2026-12-11: PS3 `DLL_FCbonep` overrides SetCreateShotParamList / Initialize / PostInitLoading / PreUpdate / UpdateParallel / Terminate / OnDamage / OnDead / GetOpdPath / ReleaseEnemy = Xenon `vtable 0x88101d98` +0x4, +0x8, +0xc, +0x14 (`0x88111970` spawn-drop flag), +0x1c, +0x28 (`0x88111960` tail call to `vt+0x4cc`), +0x7c / +0x80, +0x170, +0x4cc; no SetInitParameter on either side). agrees after 37c7405: fireball pops on tile per Xenon `0x83a12018`.
+    - [x] **PS3-dll-fcbonep-1** (**built** in godot commit `37c7405`; test dll_fcbonep_test 34 PASS / 0 FAIL) (same change as PS3-dll-fcbigbat-1): the fireball shot (`dllshotFCfireball`, vtable `0x83a01d98`) `vt+0x38` (tile) = `+0x40` = `+0x44` = `+0x48` = `0x83a12018` (latch `+0x329`, `+0x328` = 1 -> pop next Update, v = 0, hit box off), so a tile contact **pops** it. Godot `godot/godot/enemies/dll_common/dll_shot_fireball.gd:134` removes it (`dead = true; queue_free()`): change to `_pop()`. Breakable (flags `0x4000010a` bit 3) built; rule 9 ok.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why: names only (`PostInitLoading`, `GetOpdPath`, `SetCreateShotParamList`, `ReleaseEnemy`); nothing structural beyond the Xenon DLL already read.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason: the fireball tile / player-hit response (Open 1) is settled from the Xenon shot vtable (tile = pop, CONFIRMED, built 37c7405); palette row / draw depth stay open (exe wrapper values, not demo data).
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; px, seconds)
 Fields: `+0x44c0` state, `+0x44c4` previous, `+0x44c8` fire phase, `+0x44cc` timer, `+0x44d0` dir, `+0x44d4` entered, `+0x44d5` done, `+0x44d6` spawn drop done, `+0x44d7` damaged, `+0x44d8` death, `+0x44dc` lost timer, `+0x44e0` fireballs fired.
@@ -47,8 +53,8 @@ DLL object 0x44e4 bytes; vtable `0x88101d98` (`node tools/dll_vt.mjs _scratch/dl
 | states | wait / aim / fire / death | `0x88111a78` / `0x88111b30` / `0x88111d28` / `0x88111e88` | `_wait`, `_aim`, `_fire_state`, `_dying` | FAITHFUL |
 | helper | fire | `0x88111f50` | `_fire` | FAITHFUL |
 | +0x7c / +0x80 | damaged / death flags | `0x88111f30` / `0x88111f40` | `_on_hit_alive`, `_on_death` | FAITHFUL |
-| shot | (8, 0x17) dllshotFCfireball | shot DLL `0x83a11ab8` / `0x83a11e88` | `DllShotFireball` | FAITHFUL (host tile / hit response INFERRED) |
+| shot | (8, 0x17) dllshotFCfireball | shot DLL `0x83a11ab8` / `0x83a11e88` | `DllShotFireball` | FAITHFUL (tile / hit response CONFIRMED pop) |
 
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
-1. Fireball host response to a tile contact / player hit (shared with FCbigbat, INFERRED pop / removal).
+1. (closed 2026-12-11) Fireball tile contact / player hit pop: CONFIRMED (Xenon `0x83a12018`), built 37c7405.
 2. Palette row (`+0x5c` = host `+0x11a`, here 0) and draw depth `+0x43fe` (shared wrapper read).

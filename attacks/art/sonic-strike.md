@@ -42,7 +42,15 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: invulnerable from the dash start to 0.2669 s (none during the wind-up); hurt / death / petrify through `0x8313bd08` also in the wind-up; floor gone -> fall.
 - [x] 11. Docs: FACTS.md art lines; `obj+0x2c` in roadmap M2/22.
 - [x] 12. Render + test (2026-11-10, Sonnet build session): render `godot/tests/tools/belmont_arts_render.gd` scene(s) `sonicstrike` (both facings, the whole move incl. trail / dust, last column 5 s after) looked at; headless test `godot/tests/characters/belmont_arts_fx_test.gd` (Sonic Strike (SE 0x20 only at the dash start, dust kind 2 at the anim switch, no trail)), plus the existing richter / jonathan / julius / guard tests re-run green.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    Two open, both outside what a names-only index settles: (1) state slot 2 = the anim-end callback that starts the dash (INFERRED); shipped: dash starts when anim 0xe0 ends (phase 0 -> 1, vx 400, SE 0x20, body hidden). (2) The second body box (`+0x27d`) shape = the default body rect (INFERRED); shipped: default body rect. Other tags in the doc (`obj+0x2c`, hidden body) are already CONFIRMED.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    **CLEAN (names only, no Ghidra body)**: agrees. Action twin `JonathanAction_SonicAttack` = Jonathan's state 0x26 (wind-up, dash, afterimage / dust, hidden-body window). No shot or effect class: the move spawns none (item 4); `Wp_SonicBlade` in the EBOOT is the unrelated Sonic Blade weapon, not this art. Values Xenon-CONFIRMED; no mismatch.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    Names only (class name and vtable slot layout in `vtables.tsv`); the PS3 symbol index carries no data tables, so no new values.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    Nothing the demo can settle: the two INFERRED items are Xenon-internal semantics (state-slot role, box shape) that class names do not give; left open, no invented fix. Reading them needs the Xenon / PS3 Ghidra body (not asked here).
 
 ### Body hidden in the first 0.1335 s of the dash (read 2026-11-27, Opus; CONFIRMED)
 - The wind-up end `0x831336c0` loads the owner (`lwz r11, 4(r3)` = state object `+4` = the player DLL object) and stores 1 to **player `+0x2c`** (`0x831336fc`); the dash update clears it at timer >= 0.1335 s (`0x83133548`, the same block that sets anim 0xe2); the DLL state-change reset `0x831369cc` clears it for every new state except 0x20 (so a hurt, a fall or the 0.5 s end in the window also clears it).

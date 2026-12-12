@@ -96,7 +96,11 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (2026-11-15: none, no online slot; the lever relays 0x20a): what survives a room change, death or restart; what is synced online
 - [x] 11. Docs (2026-11-15: RE section, FACTS line, roadmap build line): values tagged and in FACTS.md; no INFERRED value without a roadmap line
 - [x] 12. Render + test (fix 9; `tests/gimmicks/elevator_test.gd`, `tests/tools/elevator_render.gd`; the sparks free themselves): a render of every state, a test per rule, effects free themselves when the object is removed
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 9. **(built 2026-11-16, elevator_test; the Godot stand-in already was anim 1 "ele end", now read from the OPD)** End ornament: anim 1 of `p_hd_elev0` (not the "ele end" frame stand-in), played from the end of state 2 until the anim ends (state 3 then waits for that end), `+0x104` back to 0. Rope depth 5065.536 (layer 3). Test: state 3 lasts the anim length.
 
 ### Godot fix list 3 (Sonnet, Opus batch 4 2026-11-16)

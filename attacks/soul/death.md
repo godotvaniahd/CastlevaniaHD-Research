@@ -20,7 +20,16 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: no target -> the target point is half the screen size (`0x82592800` / `0x82592868` x 0.5, as compiled); released holder -> scythes live on; Survival: other players are targets and their attacks burst it (vt+0x84 with 0x80000000); player scythes pass walls.
 - [x] 11. Docs: FACTS "Death soul" line; build items DS-5, DS-6 (soma.md "souls batch 2", SO-B2-8).
 - [x] 12. Render + test: built 2026-11-21 (SO-B2-8): test `soma_souls_b2_test`, free test: none separate (inline free checks in the test; the render's 5 s empty world leaves 0 nodes); also `soma_death_soul_test`, render `soma_souls_b2_render.gd` looked at 2026-11-21 (both facings).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (CLEAN, 2026-12-12: scythe = `ShotSmallSickle` (Death-soul variant 1), audited in attacks/spell/deathscythe.md and enemies/death.md)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    1. Initial heading (DS-5): shipped target direction rotated by -(a -+ pi), no facing mirror (CONFIRMED 2026-11-21, replaced the INFERRED mirror).
+    2. Homing speed from 0 (+48 / s up to 96): CONFIRMED (was INFERRED). Homing turn sign toward the target: CONFIRMED 2026-11-22 from the listings.
+    3. Burst on first enemy body / breakable shot / guard (DS-6): shipped, break effect = p_com00 type 0 spark + SE 0x177 (DS-F1 2026-12-12 replaced the HitSpark stand-in).
+    4. Holder = p_gs16 frame 0 (YABA_00) at the stage origin with a 13 x 26 Death-row box: CONFIRMED, built 2026-11-22.
+    5. Spin direction (ROT-1): built, `spin_spr.rotation -= r`. No INFERRED item.
+  - [x] b. **CLEAN**: the soul scythe is the same Xenon object as Charlotte's Death Scythe (`0x824eff68`, vtable `0x821ecf58`, variant 1), PS3 class `ShotSmallSickle` (spawner `Shot_LearningSickle`), cross-checked in attacks/spell/deathscythe.md (own overrides vs Xenon slots, `getTargetPos` = the DS-2 homing, `createEffect` = burst `0x824f0a80`, the one mismatch fixed) and enemies/death.md (`ShotSmallSickle` / `ShotMiddleSickle` split). Soul form differs only in the owner (Soma), the holder (guardian, `0x824f1360`) and the soul row values (6 .. 36, re-hit 20 f); no PS3 class of its own for the holder (the PS3 guardian souls are `Shot_LearningSickle` driven). The inventory twin `Shot_WpDeathScythe` is a weapon-type class, not this soul.
+  - [x] c. names `ShotSmallSickle` (`getTargetPos`, `createEffect`, `OnHitCallback` / `OnDamage` = Survival break), `Shot_LearningSickle`, `ShotCreate::Learning::CreateDeathSickle`; nothing new for this file beyond the spell doc.
+  - [x] d. nothing newly CONFIRMED by the demo: the items above are already CONFIRMED from the Xenon exe; the PS3 names only confirm the structure. No FACTS.md change.
 
 ## Read from the exe (2026-11-16, Opus, during the Survival RE; CONFIRMED unless tagged)
 Found while checking the Survival player-target attacks: the soul dispatcher `0x82488ae8` switches on the **soulset record index** (case 1 = Gergoth, 0x17 = Skeleton, so **case 2 = record 2 = Death**). The Survival "nearest other player" target that SURVIVAL.md first filed under the Puppet Master soul belongs to this soul.

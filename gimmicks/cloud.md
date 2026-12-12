@@ -59,7 +59,11 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 10. Save / persistence (nothing saved; random per console)
 - [x] 11. Docs (this doc + FACTS line; open items in roadmap)
 - [x] 12. Test (`cloud_test`, 0 fails 2026-11-16; the on-screen size is CONFIRMED 2026-11-17: a render goes with fix 7-9)
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ### Perspective layer camera read (Opus batch 5, 2026-11-16; `0x82471b10` layer setup + `0x8238b8d8` listing; resolves the size question)
 - **The cloud's draw matrix is the identity**: `0x8238b8d8` builds the 4 x 4 stack matrix from (0, 0, 0, 1) and lane inserts (identity rows) and copies it into the draw item (`0x827567d0(item, r1+0x50, 0x40)`), so the vertices of `0x8238bee0` go straight into the layer's camera. Item depth `+0x19c` = **100.0** absolute (`0x821c4464`; not "+100 of a base").

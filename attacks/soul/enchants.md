@@ -27,7 +27,14 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. (no object, stat only; SO-G13 covers the per-soul values) Edge cases: hit or death mid-cast, petrify, co-op / N players, target loss.
 - [x] 11. Docs: values tagged and in FACTS.md; no INFERRED value without a roadmap line. Class 3 table re-read 2026-11-21 (gap pass 2): o0e **0x24 -> S+0x1c, 0x25 -> +0x20 (INT), 0x26 -> +0x24, 0x27 -> +0x28 (MND), 0x28 -> +0x2c (LCK), 0x29 -> +0x08, 0x2a -> +0x0c**; the value v = o22 + (o24 - o22) x (L - 1) / (cap - 1) is computed and added as a **float** (L = level capped by `0x823cace0`; cap 0 or L 0 -> 0, cap 1 -> o22); class 4 o0e 0x2b -> +0x60, 0x2c -> +0x64 ...
 - [x] 12. (SO-G13 built 2026-11-21: `soma_enchant_stats_test`, every class 3 / 4 / 6 row) Render + test: a render (`godot/tests/tools/*_render.gd`), a test, effects free themselves when the owner is removed. Stat-only enchant, no object to render; the per-soul test is `soma_enchant_stats_test` (the 2026-11-21 "left unticked" note was before SO-G13). Persephone's heal writer is read and built (SO-G12, persephone.md "Heal").
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (NO-TWIN, 2026-12-12: shared passive enchant doc (classes 3 / 4 / 6 / 11), no PS3 shot class; values Xenon-CONFIRMED)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    1. Class 3 / 4 / 6 stat tables and values (Minotaur, Bone Pillar, Zombie, Ectoplasm, Succubus, Mimic, The Creature, Treant ...): shipped `SomaSouls.enchant_stats` + `GrimoireStats.compute`, all read from `0x8245ede8` (CONFIRMED, tests `soma_enchant_stats_test`).
+    2. Peeping Eye (class 11): shipped `SomaSouls.reveals_walls`, breakable-wall reveal flag `+0x1b0` read from `0x8237ba10` (CONFIRMED; gimmick side in docs/gimmicks/attackBreakWall.md).
+    3. No INFERRED / INFERRED item left in this doc; the old guesses (Zombie slot, Ectoplasm slot meaning) are corrected and CONFIRMED in the text.
+  - [x] b. **NO-TWIN**: no PS3 shot class; passive enchant, applied in the Xenon enchant switch `0x8245ede8` (item kind 6); PS3 has only data accessors (`PLAYER::SoulSet::Get*`, `PlayerStatus::SetBase*` / `SetRevise*`), no behavioural class; values Xenon-CONFIRMED. Class 11 (Peeping Eye) is a flag read by the breakable-wall gimmick, a gimmick class not a shot. Nothing behavioural to cross-check.
+  - [x] c. none of its own: only the data-getter names (`PLAYER::SoulSet`, `PlayerStatus` setters); the wall gimmick belongs to its own doc.
+  - [x] d. nothing the demo settles: every value is a compiled soul-table read already Xenon-CONFIRMED.
 
 ## Also from `docs/SOULS.md`: Soma (migrated 2026-11-01, verbatim)
 ## Facts (verbatim)

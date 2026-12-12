@@ -28,7 +28,11 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: none.
 - [x] 11. Docs: FACTS line 2026-11-15.
 - [x] 12. Render + test: a render, a test, effects free themselves when the owner is removed. Done 2026-11-19: render `godot/tests/tools/alucard_attacks_render.gd` (kit-built Alucard, both facings, snapshots, leftover nodes after 6 s = 0, PNGs looked at) + `godot/tests/characters/alucard_attacks_free_test.gd` (cast from the kit: ends by itself, and with the player removed mid-flight nothing is left in the world). Rendered: faint blue glow dots round the body (rows 0x10 / 0x87).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Sonnet fix list
 0. [x] (built 2026-11-18: `AlucardAttack.sparkle_dy`, `alucard_fx_test`) **AS-S2** (2026-11-18): wire the +29 y: when the swing was pressed crouching (posture 1) with left or right held (`CharacterAttack` press snapshot), the sparkle start y += 29 (rows 0x10 / 0x87 are not in the exe's exclusions 0xe / 0x73 / 0x4b, type is not knuckles). Test: crouch + forward = +29, crouch alone / standing = 0.

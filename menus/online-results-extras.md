@@ -51,7 +51,11 @@ ids `0x821cc820`, style `0x821cc82c`, align `0x821cc838`, tracking `0x821cc844` 
 - [~] 10. Glyphs and help bar: none on either page.
 - [x] 11. Docs: this file, FACTS.md lines 2026-12-03, PAGE_INVENTORY 0x24 / 0x25.
 - [x] 12. Render + test: `tests/ui/chapter_page_test.gd`, `tests/net/stage_end_wait_test.gd`; render `tests/tools/online_pages_render.gd` (`online_06_chapter_page.png`).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Fix list (for Sonnet)
 - **MN-online-results-extras-1 (0x24 page):** after Loading (solo and online) show the chapter page for **2.0 s**, then close the book and start the stage: book pictures map2_l (464, 144) / map2_r (1168, 144), the chapter map at (1264, 400) and the boss marker at (1264 + marker x, 400 + marker y), the same draw code as Select a Chapter (reuse its map / boss_icon parts); widgets from the table above (difficulty, "Chapter N", title +20 px y with 2 lines), black. Test: page shows 2.0 s, texts and positions, then the stage request.

@@ -42,7 +42,15 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: busy window leftovers read 2026-11-20 (above: crouch state 8 path, the `0x8246c098` cap, idle fidget timer, step counter + lag CONFIRMED); built 2026-11-21: lag, SW-B1 (crouch swing actions), SW-B2 (body cap), SW-B3 (idle stale state + fidget); `alucard_sword_busy_test`. Idle entry anim and the return after a fidget read 2026-11-27 ("Idle entry", SW-B4 built 2026-11-27).
 - [x] 11. Docs: FACTS rows.
 - [x] 12. Render + test: a render, a test, effects free themselves when the owner is removed. Done 2026-11-19: render `godot/tests/tools/alucard_attacks_render.gd` (kit-built Alucard, both facings, snapshots, leftover nodes after 6 s = 0, PNGs looked at) + `godot/tests/characters/alucard_attacks_free_test.gd` (cast from the kit: ends by itself, and with the player removed mid-flight nothing is left in the world). Rendered: Alucart Sword swing (row 47).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    None open as INFERRED: tag scan finds no INFERRED / INFERRED / GAP / by-eye tag in this doc (Tonfa, Takemitsu, Baselard, Bare Knuckles, Blue Knuckles, Valmanway rows traced and built; busy window and in-place cast CONFIRMED code 2026-11-08). Weapon-art state 0x27 is the M2/22 art side, out of scope.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    **CLEAN (names only, no Ghidra body)**: agrees. Alucard's melee = `AlucardAction_AttackStand` / `AttackSit` / `AttackAir` via `Player::ReqMainWeaponAtk` -> `WeaponNormal` (shared swing, [shared/weapon-swing.md](../shared/weapon-swing.md)). Special rows have named PS3 twins: Alucard Sword = `Wp_AlucardSword` + `Shot_WpAlucardSword`, Valmanway = `Wp_Valmanway`, Blue Knuckles = `Wp_BlueKnuckle`, Heaven's Sword = `Wp_HeavensSword` (own doc); weapon arts = `AlucardAction_WeaponSkill` (state 0x27, out of scope, M2/22). Cast rows (`0x83012070`, cooldown table) are DLL data Xenon-CONFIRMED. No mismatch.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    Names only: the `Wp_*` / `Shot_Wp*` list above names the cast objects already read; the PS3 index has no data tables.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    Nothing to settle: no INFERRED item; FACTS.md unchanged.
 
 ## Also from `docs/roadmap/M2/06-Alucard.md` checklist: Alucard (migrated 2026-11-01, verbatim)
 ## Facts (verbatim)

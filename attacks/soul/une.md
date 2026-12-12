@@ -29,7 +29,11 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: independent of Soma after the spawn; a guard / shield region ends the plant early (vt+0x90); enemies are pierced; co-op: one seed per cast per player; a cast cut before the push loses it.
 - [x] 11. Docs: values tagged and in FACTS.md; no INFERRED value without a roadmap line.
 - [x] 12. Render + test: a render (`godot/tests/tools/*_render.gd`), a test, effects free themselves when the owner is removed.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped: no INFERRED/INFERRED item open (every value CONFIRMED from the exe / DLL; the only INFERRED line is a cost cross-check, not a shipped value)
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees: PS3 `CShot_Une` (a `CShot_PlayerShot` subclass; the Une plant seed) own overrides: `Initialize`, `PostInitLoading`, `UpdateSerial`, `UpdateParallel`, `OnHitObject`, `OnShieldHitCallback` (= the guard / shield region ending the plant early, vt+0x90 here); everything else inherited from `CShot_PlayerShot` / `Shot` (`OnHitCallback`, `Destroy`, `Finish`), which matches the doc: independent seed, candle contact = shot-base no-op, enemies pierced. The enemy-side twin `Une` / `CShot_Une` was already audited in enemies/sf_une.md b (its fix PS3-sf_une-1, the additive puff sparks, is built and shared with the soul's end puff). No mismatch (see enemies/sf_une.md; vtable map + method names, no Ghidra)
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why: names only (the PS3 class and override names above); no data / shader in this class
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason: nothing to settle, no INFERRED item open; name-level matches stay INFERRED and the Xenon values stay CONFIRMED
 
 ## Also from `docs/SOULS.md`: Soma (migrated 2026-11-01, verbatim)
 ## Table rows (from the character doc)

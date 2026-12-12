@@ -38,7 +38,11 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: one B cell 32 px at (466.67, 648.67) with "Back" at (502.67, 673.33) (built 2026-11-27).
 - [x] 11. Docs: this file; FACTS.md line 480 corrected (exe values) 2026-11-27.
 - [x] 12. Render + test: `martial_arts_page_test` rewritten to the exe values (widget positions, command strings, wrap, SEs); `martial_arts_render.gd` looked at 2026-11-27 (Jonathan). Not compared with a Xenia capture of the new layout.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Exe data (CONFIRMED 2026-11-27)
 ### Widgets (`0x823ecd20`; ids `0x821d3358`, style `0x821d3410`, x / y `0x828f91a8`, scale `0x828f92f0`, align `0x821d34c8`, tracking `0x821d3580`; y = text bottom; all black, red copies red)

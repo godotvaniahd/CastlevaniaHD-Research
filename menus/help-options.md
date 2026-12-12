@@ -23,7 +23,11 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: A / B cells + OK / Back (below); frame hint per row
 - [x] 11. Docs: this file, FACTS
 - [x] 12. Render + test: help_options_test, pause_menu_test, help_options_render.gd (looked at 2026-11-28)
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Widget table as data (read 2026-12-04, Opus; CONFIRMED)
 - Layout `0x82427790` walks **14** widgets (loop end 0x70 / 8): ids `0x821cc364`, style `0x821cc39c`, xy `0x828fc598`, scale `0x828fc608`, align `0x821cc3d4`, tracking `0x821cc40c`. Record layout as every page table (shared-widgets.md section 11): six parallel arrays indexed by widget k: text id u32 (cat << 16 | index) at ids + 4k, font style u32 (0 mlscv, 1 arrab) at style + 4k, alignment u32 (0 left, 1 centre, 2 right) at align + 4k, tracking s32 at tracking + 4k (x the font unit: style 0 `0x821cba8c`, else `0x821cba90`, through `0x823dc5c0`), position f32 x, y at xy + 8k, scale f32 x, y at scale + 8k (1080p; the loop multiplies by 2/3 `0x821db770`).

@@ -35,7 +35,15 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: invulnerable 0 .. 0.7 s; hurt / death / petrify through `0x832ee650` (event 1 off first); dash over a gap stays level until 0.8 s (built: `fall_after_phase` false).
 - [x] 11. Docs: FACTS.md Julius arts line unchanged (values confirmed again).
 - [x] 12. Render + test (2026-11-10, Sonnet build session): render `godot/tests/tools/belmont_arts_render.gd` scene(s) `omnia` (both facings, the whole move incl. trail / dust, last column 5 s after) looked at; headless test `godot/tests/characters/belmont_arts_fx_test.gd` (Omnia Vanitas (trail on during the dash with ghosts, off at the 0.8 s end, air jump untouched)), plus the existing richter / jonathan / julius / guard tests re-run green.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    One INFERRED: the event-1 body trail when the attack-request exit ends the state (tackle.md fix 2): the exe pushes no "off" there; we stop the trail when the lash ends. Shipped as such.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    **CLEAN (names only, no Ghidra body)**: agrees. Action twin: `JuliusAction_SikisokuZeku` (Shikisoku-zeku = Omnia Vanitas; vtable in `dlljulius.ppu.sprx`: `Initialize`, `Update`, `onFinishAnime`, `JuliusAction_SikisokuZeku::IsEnableAttack` override, `CancelAttack`) = our Julius state 0x25 (Enter `0x832e2758`); the `IsEnableAttack` override matches the doc's X / Y / B request -> stand lash exit. No object class: a plain action with the trail effect on event 1.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    Names only: `JuliusAction_SikisokuZeku` method set and the real source name (Sikisoku Zeku). No values.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    Left open (reason): the trail-off-on-attack-exit rule stays INFERRED: it is an effect-list behaviour inside the DLL / host, not named in the PS3 index, and needs a Ghidra read of the PS3 `Update` / `IsEnableAttack` bodies, which are not worth it for a trail cosmetic.
 
 ### Godot fix list (BUILT 2026-11-10, M2/22 build session)
 1. **Event-1 trail**: tackle.md fix 2 (on at `_enter`, off at the 0.8 s end and on a hurt; on the attack-request exit keep the exe's behaviour of not pushing an off: stop it when the lash ends, INFERRED).

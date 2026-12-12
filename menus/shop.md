@@ -42,7 +42,11 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [~] 10. Glyphs and help bar: A / B `ranktex_0` cells at the exe positions with "OK" / "Back" (built 32 px = own size, MN-shop-9 built 2026-11-27); LB / RB from `ui_guid00`; X cell next to "Sort" a real `ButtonPrompts` cell at (844, 616.67) = text - (36, 24.67), CONFIRMED 2026-12-03 (`0x824334f8`: three cells A / B / X at label - (54, 37) from widgets 78 / 79 / 80 = (602, 973), (842, 973), (1266, 925); X only while `+0x1c1` = sort key count >= 2); missing: marker art.
 - [x] 11. Docs: this file; FACTS.md lines 2026-11-22; DATA_TABLES 8 / M3/07 INFERRED notes superseded here (sell list rule, sell popup).
 - [~] 12. Render + test: `shop_test` (rules, widget positions, colours, wrap / LT / RT / tabs, SEs, count-up, sort, Hunter Skills gate) 0 fails; `tests/tools/shop_render.gd` looked at (top, catalog, Buy Weapons); not compared with a Xenia capture.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Exe data: top page 0x3b (CONFIRMED 2026-11-22)
 ### Widgets (`0x82437870`; ids `0x821cb230`, style `0x821cb280`, x / y `0x828fd528`, scale `0x828fd5c0`, align `0x821cb2d0`, tracking `0x821cb320`; 1080p, y = text bottom; all black except widget 16 red (255, 0, 0, 255))

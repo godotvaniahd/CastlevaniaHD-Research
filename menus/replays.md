@@ -105,7 +105,11 @@ Detail panel and the row's chapter / name only for a used slot whose header has 
 - [~] 10. Glyphs and help bar: legend cells, LB / RB arrows; not built.
 - [x] 11. Docs: this file; FACTS.md line; PAGE_INVENTORY corrected (was INFERRED).
 - [ ] 12. Render + test: nothing built (cut).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Fix list (Sonnet; only if main reverses the cut, Q16)
 - **MN-replays-1 (keep the cut documented):** nothing to build now. If Q16 brings films back: the page from the tables above (41 widgets, 7-row window over 20 slots, two tabs), states and input as read, local storage instead of Xbox content (20 films per tab, slot = cursor + 100 x tab + 1).

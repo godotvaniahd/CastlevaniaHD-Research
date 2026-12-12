@@ -24,7 +24,15 @@ The weapon hit object uses the weapon's own OPD swing anim and boxes (shared/wea
 - [x] 10. Edge cases: hurt ends it (weapon object cancelled, phase 3).
 - [x] 11. Docs: FACTS row 2026-11-18.
 - [x] 12. Test + render (Sonnet 2026-11-20): `weapon_arts_soma_test.gd` green; render `godot/tests/tools/weapon_arts_render.gd -- <prefix> Soma` (both facings, 0.05 / 0.25 / 0.5 / 0.8 s, leftover nodes after 5 s = 0, looked at: matches the doc, no new draw gap beyond step 8); free test `weapon_arts_soma_free_test.gd` (the art object frees itself with its owner gone, and the whole art through a real Soma removed 0.25 s in leaves nothing scripted 6 s later, both facings).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    None open: no INFERRED / INFERRED / GAP tag in this doc.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    **CLEAN (names only, no Ghidra body)**: agrees: action twin `SomaAction_WeaponSkill` (Soma; vtable `Initialize`, `Update`, `onFinishAnime`), data twin `PLAYER::WeaponSkillSet` (see art/weapon-art-00-claimh-solais.md b); object = none by design (this art spawns no art object: the hand's weapon hit object deals art damage, shared weapon swing), so NO-TWIN-by-name for an art object; the PS3 index has a `Shot_WpRush` class but nothing ties it to this art, so it is not claimed. Values Xenon-CONFIRMED (anim, 100 px/s braked at 300, invulnerable 0.2 s, 160 %).
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    Names only: the action / data twin accessors above. No object class for the art; cast-object cross-ref: shared/weapon-swing.md (the weapon swing object).
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    Nothing to settle: no INFERRED item is open here. All values Xenon-CONFIRMED, FACTS.md unchanged; no INFERRED item left for the demo to settle.
 
 ## Sonnet fix list
 1. **WA-03** Soma 0x25 row 3 in `WeaponArts`: anim by weapon type (5 -> 0x85 else 0x8b) at speed 2, vx 100 f, brake 300 to 0, invulnerable 0.2 s, dust kind 1 once, weapon hit object with art power / flags / re-hit (WA-G2), no art object.

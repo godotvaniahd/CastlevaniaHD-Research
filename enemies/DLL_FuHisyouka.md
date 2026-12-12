@@ -16,7 +16,14 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `The_Legend_of_Fuma/dll
 - [x] 11. Render looked at (`dll_fuhisyouka_render.gd`: both facings, crouch, stretched jump, death explosion, nothing left after 5 s); effects-free test
 - [x] 12. Tests pass (`dll_fuhisyouka_test.gd` 22 checks, `stage_dlc_dll_load_test`)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; Init rect, gravity Load 1, Init 1, `0x88f919e8` / `0x88f91ad0` 1, `0x88f91bd0` / `0x88f91df8` 0; Godot `_enter_pose` matches; nothing to change)
-- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 14. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. Open items:
+    - dead hidden object removal: shipped removed (INFERRED)
+    - draw depth / palette row: shipped via the shared wrapper reads (INFERRED)
+    - host box registration: shipped via the shared wrapper reads (INFERRED)
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees (2026-12-11): PS3 overrides map onto the Xenon vtable `0x88f81d88`: Initialize `+0x8`, PostInitLoading `+0xc`, PreUpdate `+0x14` spawn drop `0x88f918c8`, UpdateParallel `+0x1c` Think `0x88f91920`, Terminate `+0x28`, OnDamage / OnDead `+0x7c` / `+0x80`; PS3 SetInitParameter and Update are 4-byte blr = the Xenon `+0x10` / `+0x18` stubs. PS3 states stateWait / stateGround / stateJump / stateDead = Xenon 0 wait (`isTargetNear` = |dx|, |dy| < 128 and same room) / 1 crouch / 2 jump / 4 death; updateNearTargetTimer + isTargetInMyRoom = the lost timer (5 s). PS3-only `isSafePosition` (88 bytes): the shipped jump `0x88f91bd0` (decompile read) has only the wall / ceiling probes and the airborne test, no such branch, so nothing shipped is missed. No shots. No mismatch.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why: names only (INFERRED): state 1 = stateGround, `0x88f919e8` = stateWait; no shader / data.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason: none settled. Dead-object removal, draw depth / palette row and host box registration stay INFERRED: they are host wrapper reads (shared), nothing in the DLL class to cross-check and the PS3 `stateDead` / `ReleaseEnemy` bodies are unread.
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; units px, seconds)
 - **Load `0x88f91588`**: wall probes (-10, -12) / (10, -12), ceiling probe (0, -35), floor probe (0, 1), event masks `+0x44a0 = 0x24012`, `+0x44a4 = 0x4002`, gravity on (host walker gravity).

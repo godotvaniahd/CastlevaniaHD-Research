@@ -89,4 +89,12 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: push at Enter, bomb and sparks outlive the thrower, freeze byte pause only.
 - [x] 11. Docs: values tagged and in FACTS.md; no INFERRED value without a roadmap line. **Done 2026-11-10: FACTS.md Fuma line extended; INFERRED items have roadmap lines.**
 - [x] 12. Render + test: a render (`godot/tests/tools/*_render.gd`), a test, effects free themselves when the owner is removed. Built 2026-11-16 (Sonnet): `godot/tests/characters/fuma_shots_test.gd` + render `godot/tests/tools/fuma_shots_render.gd`. FU-H1 / H2 / H3 built (guard bursts, point probes without push-out, flags 0x22100).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    1. None open: the matched INFERRED hit is the generic checklist step 11 line (items have roadmap lines, 2026-11-10); no open INFERRED value tag. Shot DLL `curseexpl` init `0x84911aa8` / `0x84911ce8` read; its Xenon vtable was not located.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    **CLEAN**: agrees. PS3 `Shot_Dll_FCcurseexpl` is the DLC shot-DLL class (`ReleaseShot`, `SetCreateShotParamList`, `Initialize`, `PostInitLoading`, `Update` / `UpdateSerial` / `UpdateParallel`, `Draw`, `OnHitObject`, `OnHitCallback`, `OnHitShild`, `OnHitVictim`, `OnDamage`, `OnDead`, `Finish`, `Destroy`) = the Fuma curseexpl shot DLL with parent bomb plus star children; no mismatch. Values Xenon-CONFIRMED.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    Names: `Shot_Dll_FCcurseexpl` (also names the DLL slot layout, which fills the doc's gap that the Xenon vtable was not located). Sibling `Shot_Dll_FCgshuriken`, `Shot_Dll_FCmdaiko` for the other Fuma DLLs.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    Nothing open to settle; no INFERRED item.

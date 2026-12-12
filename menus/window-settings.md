@@ -23,7 +23,11 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 10. Glyphs and help bar: frame hint per row, OK / Back legend with A / B cells read; built 2026-11-29
 - [x] 11. Docs: this file (2026-11-29), FACTS lines, SAVE.md 0x0c line
 - [x] 12. Render + test: `window_settings_test` (2026-11-29, OK), render looked at against `menus_window_01.jpg` (pictures 153 / 154 drawn at their OPD origin (16, 128) / (48, 128))
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Fix list
 Sonnet builds these from this doc alone. Positions are 1080p (the tables are absolute 1080p values; the exe multiplies by 2/3 into its 720p widget space; Godot draws 1080p x 2/3 as the other pages). CONFIRMED unless tagged.

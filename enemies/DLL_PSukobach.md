@@ -16,7 +16,16 @@ DLC enemy class (`DLL_*`), built 2026-11-07 from the DLL `Lord_of_Flies/dll/enem
 - [x] 11. Render looked at (`dll_psukobach_render.gd`: both facings, both start directions, bounce, death slide + puffs + fade, nothing left after 5 s); effects-free test; re-rendered 2026-11-09 after the additive glow: both facings, the orange flame glows over the green body, nothing wrong
 - [x] 12. Tests pass (`dll_psukobach_test.gd`)
 - [x] 13. Terrain and base hooks (RE 2026-12-04, Opus, [ENEMY_AI](../ENEMY_AI.md) "DLL enemies: terrain registration and the vt+0xa4 forward": wrapper vt+0xa4 `0x8225ab80` -> DLL vt+0x64 = `blr` and no fling requests (`+0x2d4`), so no part-contact hook; no lists, gravity Load 0 (no effect); Godot: no lists; nothing to change)
-- [ ] 14. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 14. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    - Flame hit box scales with the part scale (INFERRED): shipped scaled (`dll_shot_ps_ukobach.gd` `box_local`)
+    - Flame tile contact = the shot point inside a solid tile (INFERRED): shipped one `is_solid(position)` test (`dll_shot_ps_ukobach.gd:128-129`)
+    - Removal of the dead spirit (no `vt+0x29c`, INFERRED): shipped hidden + `removed` after state 3
+    - Preload record `vt+0x4` (type 0, id 0x37): record only
+    - (stale lines fixed 2026-12-11: the glow blend mode and draw depths are built, step 4)
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees (2026-12-11, Sonnet): PS3 `DLL_PSukobach` overrides onto vtable `0x88781d98`: 2 SetCreateShotParamList (136 B) = vt+0x4 `0x88791648`, 3 Initialize / 4 PostInitLoading = Load `0x887916f8` / Init `0x88791950`, 5 SetInitParameter (40 B) = vt+0x10 `0x887919e8` (the dir-y param), 6 PreUpdate / 7 Update = `blr` `0x88791a20`, 8 UpdateParallel (304 B) = Update `0x88791a28` (glow flicker + state dispatch), 11 Terminate = vt+0x28 `0x88791a10`, 32 / 33 = vt+0x7c / +0x80 `0x88791c08` / `0x88791c18`, 93 GetOpdPath = vt+0x170 `0x887915a0`. execMove (976 B) = bounce + shoot `0x88791c28`, execDead (1108 B) = death `0x88791f60` (3 sub-states), setFlip = face `0x88791b28`, initWall = the four Load probe slots. I read `enemy_dll_psukobach.gd` against the doc and found the bounce rules (wall / floor / ceiling turn signs, home-room latch, shot timer reset in other rooms), the slide x 0.9, 10 puffs and the 0.8 s fade as written. Shot class `Shot_Dll_PSukobachfire` (broken, updateDeadTimer, OnHitObject, OnHitShild, OnHitVictim, OnDamage; shot-class slot rule derived from the vtable map (Xenon shot vt+0x38 / 0x3c / 0x40 / 0x44 / 0x48 = PS3 slot 16 OnHitObject / 17 OnHitCallback / 18 OnHitShild / 19 OnHitVictim / 20 OnDamage, checked on `Shot_Dll_RegionFire` / `Shot_Dll_RegionHuman` against the documented Xenon handlers)) = the one shrink handler `0x83c11da8` bound to tile / contact / attack plus `0x83c11df8` (vt+0x44); rule 9 as shipped: breakable YES (`hurt_rect` + `take_player_hit`, `dll_shot_ps_ukobach.gd:90-93`).
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why: names only: execMove / execDead, setFlip, initWall, the shot's broken / updateDeadTimer. No values to take.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason: tile contact = pop: the PS3 shot overrides `OnHitObject` (= Xenon `vt+0x38`, handler `0x83c11da8` = the shrink), as already read from the Xenon vtable (no change in status). Left INFERRED, with reasons: the flame hit box scaling with the part scale and 'tile contact = the shot point inside a solid tile' are host-side (hit-region scale / the shot shell's tile test), which the PS3 DLL names do not reach; removal of the dead spirit: the DLL never requests it, PS3 `ReleaseEnemy` = `vt+0x4cc` is not a removal.
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; units px, seconds, f1 = dt)
 - **Init `0x88791950`**: face(+0xbc) (`0x88791b28`: >= 0 -> dir x +1, parts flip 2; < 0 -> -1, flip 0); heading = dir x < 0: +3pi/4 when dir y > 0 else -3pi/4; dir x > 0: +pi/4 when dir y > 0 else -pi/4 (y is down); home room = own room (`+0x221`), home point = own point.
@@ -36,7 +45,7 @@ DLL object 0x44f4 bytes; vtable `0x88781d98` (`tools/dll_vt.mjs _scratch/dllpe2/
 |---|---|---|---|---|
 | factory | `Create(alloc, free)`, name "DLL_PSukobach" | `0x887914e0` | `STATIC_CLASSES` | FAITHFUL |
 | +0x4 | preload spec (type 0 id 0x37) | `0x88791648` | - | RECORD ONLY (the shot DLL is built: `DllShotPsUkobach`) |
-| +0x8 / +0xc / +0x10 | Load / Init / set.dat param | `0x887916f8` / `0x88791950` / `0x887919e8` | `_init_state` | FAITHFUL (blend mode, depths not replicated) |
+| +0x8 / +0xc / +0x10 | Load / Init / set.dat param | `0x887916f8` / `0x88791950` / `0x887919e8` | `_init_state` | FAITHFUL (glow additive blend and depths built, step 4) |
 | +0x1c | Update | `0x88791a28` | `_think` | FAITHFUL |
 | states | bounce + shoot / death | `0x88791c28` / `0x88791f60` | `_bounce`, `_die` | FAITHFUL |
 | helper | face | `0x88791b28` | `_face` | FAITHFUL |
@@ -44,4 +53,4 @@ DLL object 0x44f4 bytes; vtable `0x88781d98` (`tools/dll_vt.mjs _scratch/dllpe2/
 
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
 1. The preload record `vt+0x4`; the shot's tile-contact response and hit-box scaling (INFERRED, see "Shots").
-2. Removal of the dead spirit (no `vt+0x29c`, INFERRED); the glow part's blend mode (`vt+0x2e4`); draw depths / box registration (shared wrapper reads).
+2. Removal of the dead spirit (no `vt+0x29c`, INFERRED). (The glow blend mode (additive, CONFIRMED 2026-11-09), draw depths and box registration are closed: steps 4 / 5.)

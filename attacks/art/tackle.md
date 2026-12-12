@@ -40,7 +40,15 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: hurt dispatch `0x8337ba00` every frame: dead flag (`physics+0x134`) -> 0x1f; a pending hit (`obj+0x2b4`) -> 0x1a / 0x1b / 0x1c / 0x1d by type, 0xb / 0xc -> petrify 0x1e; inside 0 .. 0.5 s the host refuses hits (vt+0x218 byte `obj+0x2b8`). No co-op branch in the state (puppets skip the voice write via vt+0xa8). Godot: `PlayerDamage` + `invulnerable()`.
 - [x] 11. Docs: values in the tables above and FACTS.md (Richter arts line); open items in roadmap M2/22 (trail gate `+0x4c`).
 - [x] 12. Render + test (2026-11-10, Sonnet build session): render `godot/tests/tools/belmont_arts_render.gd` scene(s) `tackle` (both facings, the whole move incl. trail / dust, last column 5 s after) looked at; headless test `godot/tests/characters/belmont_arts_fx_test.gd` (tackle (richter section: air Tackle, trail blue 0.4/0.1 with ghosts, ends into the fall with the air jump spent, trail stopped; owner removal frees trail + dust)), plus the existing richter / jonathan / julius / guard tests re-run green.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    None open: no INFERRED / INFERRED / GAP / by-eye tag in this doc; all values read from the exe (Xenon-CONFIRMED).
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    **CLEAN (names only, no Ghidra body)**: agrees. Action twin `RichterAction_Tackle` = Richter's tackle state. Values Xenon-CONFIRMED; no mismatch.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    Names only (class name and vtable slot layout in `vtables.tsv`); the PS3 symbol index carries no data tables, so no new values.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    No INFERRED item to settle; FACTS.md unchanged.
 
 ### Godot fix list (BUILT 2026-11-10, M2/22 build session)
 1. **Air-jump flag**: when the Tackle ends into the fall (phase 1, no floor), set `player.air_jump_used = true` (exe `obj+0x256 = (obj+0x2d4 == 0)`; `obj+0x2d4` = unlimited air jumps, Godot has none -> always true). `BelmontArts._finish` needs a per-row "spend_air_jump" key (Tackle, Uppercut, Spin Kick, Danger Knee: yes; Somersault, Sliding Kick, Omnia Vanitas: no).

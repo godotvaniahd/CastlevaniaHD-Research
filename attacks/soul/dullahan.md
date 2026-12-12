@@ -29,4 +29,11 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: a cut before the push loses the cast (MP paid); the objects do not depend on Soma after the push (no owner removal path, DLC_ENEMIES.md "Owner point"); co-op: per-player re-hit lists; slot key `+0x9f` shared by all objects of one cast.
 - [x] 11. Docs: FACTS "Soul classes shared with Charlotte's spells" (2026-11-21); build item SO-S12.
 - [x] 12. Render + test: Built 2026-11-21 (SO-S12): test `godot/tests/characters/soma_souls_1121_test.gd`; render `godot/tests/tools/soma_souls_render.gd` (phase `dullahan`: both facings, level 1 / 9, tick 22 / 60 / 110, looked at); free test `godot/tests/characters/soma_souls_1121_free_test.gd` (every object ends once Soma is removed).
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (CLEAN, 2026-12-12: object = `ShotGhost`, audited in attacks/spell/ghost-chaser.md and enemies/dula00.md)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    1. Spline path, re-pick within 250 px, ribbon width 24, dissolve / pull terms: shipped as ghost-chaser.md (CONFIRMED; old INFERRED quadratic and life cap replaced).
+    2. Spawn: cast point + (20 s, -10); soul row 0x33 (12 .. 72, element 640 -> 0x1000 | 0x2000, knock -300, flags 0x80023002, re-hit 30 f): CONFIRMED.
+    3. Ribbon normal (GC-W2): built 2026-12-12. No INFERRED item.
+  - [x] b. **CLEAN**: class `ShotGhost` (PS3 `ShotCreate::Soul::CreateCurseChaser` 0x7409d8 constructs it, as the Learning variant and the Dullahan / Dracula01 enemies) audited in attacks/spell/ghost-chaser.md (own overrides vs Xenon `0x821ec108`, `CatmullRom`, `getNextSplinePoints`, `CanReach`; one mismatch, the ribbon normal, built GC-W2) and enemies/dula00.md (ghost head not breakable, rule 9). Soul form = the same object with Soma's spawn offset (20, -10) and the soul row 0x33 values.
+  - [x] c. names `ShotCreate::Soul::CreateCurseChaser` (soul spawn helper) and `ShotGhost`; nothing new beyond the spell / enemy docs.
+  - [x] d. nothing newly CONFIRMED by the demo: all values already Xenon-CONFIRMED. No FACTS.md change.

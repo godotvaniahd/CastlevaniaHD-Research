@@ -73,6 +73,26 @@ Other commands: `list <pkg>`, `extract <pkg> <substr> <outdir>`, `unself <self> 
 - `dllfcdracula.ppu.sprx`: ELF64 MSB, OSABI 0x66, machine 21, `e_type 0xffa4`, 54 sections, `.symtab` 2,714 entries, `.debug_info` 0x1ab2, `.debug_str` 0xd71; 1,079 functions. `DLL_FcDracula::think_1stForm(float)` at `.text`+0x1938, 776 bytes, first words `f821ff61 7c0802a6 f80100b0 fbe10098` = `stdu r1,-160(r1); mflr r0; std r0,0xb0(r1); std r31,0x98(r1)`: a normal PPC64 prologue.
 - `EBOOT.BIN`: ELF64 MSB, OSABI 0x66, machine 21, `ET_EXEC`, 44 sections, `.symtab` 67,784 entries, `.debug_info` 0x8ea1, `.debug_str` 0x37bd; 27,144 functions. `main` at 0x007753bc, 1,816 bytes, first words `f821fe01 7d4802a6 f8810158 f9410210` (`stdu r1,-512(r1); mflr r10; std r4,..; std r10,..`).
 
+## Vtable / class-method map (M8/02, 2026-12-10)
+
+```
+tools_ext/node-v22.11.0-win-x64/node.exe tools/ps3demo_vtables.mjs game/ps3demo/elf
+```
+
+About a minute. Reads every `_ZTV` symbol in the carved ELFs (EBOOT + all sprx) straight from `.data.rel.ro`, so no Ghidra ctor reading is needed. Writes (git-ignored) into `game/ps3demo/index/`:
+- `vtables.tsv`: `module  vtable_symbol  class  slot_index  slot_ps3_off  kind  value  func_addr  demangled  section  note`, one row per slot. `kind` is FUNC, OFFSET_TO_TOP or RTTI (headers have slot -2 / -1).
+- `vtables_hierarchy.tsv`: `module  class  class_mangled  kind  bases  bases_mangled  source  match_slots`. `source` = `zti` when a `_ZTI` names the base (SDK classes), else `slots` (base guessed from the longest identical inherited slot run, INFERRED).
+
+First run: 119 modules, 8,270 class vtables, 184,464 function slots, 0 unresolved.
+
+Layout (CONFIRMED from the ELFs): the `_ZTV` value is the start of the group: u32 offset-to-top, u32 RTTI (0: the game is built `-fno-rtti`), then u32 `.opd` descriptor pointers. Slot i = `_ZTV + 8 + 4*i`; the ctor stores `_ZTV + 8`. Multiple inheritance adds secondary `[offset-to-top][RTTI][slots]` groups after the primary slots, and they are labelled in the file. Every DLL module repeats the shared `EnemyDll_DllBase` / `DraHD_Dll` classes, so per-module class counts overlap.
+
+Using it to name a Xenon vtable:
+1. Find the Xenon vftable (the address the ctor stores at `this+0`). MSVC slot i = `vt + 4*i` (there's no header in front). It lines up with the PS3 index, apart from the destructor shift in step 3.
+2. `grep -P "\t_ZTV\d+<Class>\t" game/ps3demo/index/vtables.tsv`: slot i's `demangled` names the Xenon function at `vt + 4*i`. The `<Class>::` prefix marks an override; a base prefix (`Enemy::`, `EnemyDll_DllBase::`, `agcs::GameObject::`) marks an inherited slot.
+3. Check two or three slots by shared strings, constants or call shape (Workflow step 4). **Destructor shift (CONFIRMED 2026-12-11 on `CShot_AuraBlast` / `CShotAuraBlastChild`, M8/04):** GCC PS3 puts two destructors in slots 0-1 (`D1Ev` complete-object dtor in slot 0, `D0Ev` deleting dtor in slot 1); MSVC Xenon has ONE scalar deleting destructor in slot 0 (e.g. `0x8250a060`: calls the dtor body `0x8250a0b8`, then `operator delete` when `flags & 1`). So **Xenon slot N = PS3 slot N + 1 for every N >= 1** (Xenon slot 0 = PS3 slots 0+1 merged). Verified on all six parent / ray overrides (Load/Initialize, spawn/UpdateSerial, Draw, Init/PostInitLoading, Update/UpdateParallel, Region/SetAttackCollision).
+4. Names stay **INFERRED (PS3 demo vtable slot N)** until the Xenon routine is read and agrees.
+
 ## Workflow: naming a stripped Xbox 360 DLL
 
 1. Find the PS3 twin: `grep -i dllfcdeath game/ps3demo/index/modules.tsv` (Xbox `re/dllFCdeath_decompiled.c` <-> `elf/.../dllenemy/dllfcdeath.ppu.sprx`). Base-game enemies: grep the class name in `index/EBOOT.BIN.syms.txt`.
@@ -85,6 +105,6 @@ Other commands: `list <pkg>`, `extract <pkg> <substr> <outdir>`, `unself <self> 
 
 Checking the PS3 twin is a default RE step, not optional (CLAUDE.md rule 3). Beyond naming a single `FUN_`:
 
-- **Vtable / class-method map (roadmap M8/02).** Every enemy / object is a C++ class; the stripped Xbox binary holds the vtables as unnamed address arrays. The PS3 ctor stores the same vtable, so matching slot order names every Xenon virtual method at once (Initialize / Update / think_* / OnHit / Draw / death) and shows which methods a class overrides — a fast key for the 13-step enemy / boss checklist.
+- **Vtable / class-method map (roadmap M8/02, built: see "Vtable / class-method map" above).** Every enemy / object is a C++ class; the stripped Xbox binary holds the vtables as unnamed address arrays. The PS3 ctor stores the same vtable, so matching slot order names every Xenon virtual method at once (Initialize / Update / think_* / OnHit / Draw / death) and shows which methods a class overrides — a fast key for the 13-step enemy / boss checklist.
 - **Structural cross-check in Ghidra (roadmap M8/03).** PS3 (Cell PPE) and Xbox 360 (Xenon) are both big-endian PowerPC compiled from one C++ source. Addresses, registers and inlining do not transfer, but the *named* PS3 decompile shows the same logic shape, struct field offsets and call order — load the PS3 ELF (`PowerPC:BE:64:default` / Cell) beside the Xenon decompile to untangle a confusing routine. Values stay Xenon-sourced (INFERRED until the Xenon routine agrees).
 - **Shaders / compiled data read directly (roadmap M8/01).** The Xbox `.gsp` shaders are Xenos microcode with no in-toolchain disassembler, but the demo ships the *same Cg shaders* compiled to RSX `.fpo` / `.vpo`, which `tools/rsx_fp_dis.py` decodes (see [rsx_fragment_programs.md](rsx_fragment_programs.md)). A directly-read compiled program, cross-checked against its Xbox counterpart, is **CONFIRMED [PS3]** (METHOD.md exception) — not merely INFERRED. `dchd_normalmap` was recovered this way (2026-12-07); the OPD palette shaders are next.

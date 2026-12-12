@@ -23,7 +23,11 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [~] 10. Glyphs and help bar: frame hint per row / choice and OK / Back legend built; A / B cell positions INFERRED (stack values, MN-camera-settings-1)
 - [x] 11. Docs: this file (2026-11-29), FACTS lines, CAMERA.md pointer
 - [x] 12. Render + test: camera_settings_test, camera_settings_render.gd (rows + zoom list, looked at 2026-11-29; the zoom pen nib touches the choice text, as the table puts the pen at the text x)
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [ ] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
+  - [ ] a. INFERRED / INFERRED items here listed, each with what we shipped
+  - [ ] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+  - [ ] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+  - [ ] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
 
 ## Fix list
 Sonnet builds these from this doc alone. Positions are 1080p (the exe adds (464, 144) for the left page or (1168, 144) for the right page to its tables and then multiplies by 2/3 into its 720p widget space; Godot draws 1080p x 2/3 as the other pages). CONFIRMED unless tagged.

@@ -39,7 +39,15 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 10. Edge cases: invulnerable 0 .. 0.25025 s (hit refused by the host); hurt dispatch every frame after it; death / petrify as every art (spin-kick.md / tackle.md). No co-op branch.
 - [x] 11. Docs: FACTS.md (art motion / voice lines); open trail gate in roadmap M2/22.
 - [x] 12. Render + test (2026-11-10, Sonnet build session): render `godot/tests/tools/belmont_arts_render.gd` scene(s) `uppercut` (both facings, the whole move incl. trail / dust, last column 5 s after) looked at; headless test `godot/tests/characters/belmont_arts_fx_test.gd` (Uppercut (Richter invulnerable 0.25025 + air jump spent; Jonathan voice VX_JON_WAZA16; Julius air jump spent)), plus the existing richter / jonathan / julius / guard tests re-run green.
-- [ ] 13. PS3 demo pass: used the demo for this item’s unfinished / INFERRED parts, or said why it is not plausible (CLAUDE.md rule 3, roadmap M8)
+- [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included (a/b/c/d done 2026-12-12, Sonnet; CLEAN, no fix)
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
+    None open as a behaviour value. The one INFERRED mention (line 50) is the stale `se_player.gd` comment "INFERRED cue = <prefix>WAZA<art + 1>" that the voice fix (Jonathan `voice 0x23` -> `VX_JON_WAZA16`) removes; it is an existing fix-list item, not a PS3 question.
+  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix
+    **CLEAN (names only, no Ghidra body)**: agrees. Action twin `JonathanAction_Upper` / `JuliusAction_Upper` / `RichterAction_Upper` = the Jonathan / Julius / Richter uppercut states (all three characters named by this doc have the twin). Values Xenon-CONFIRMED; no mismatch.
+  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
+    Names only (class name and vtable slot layout in `vtables.tsv`); the PS3 symbol index carries no data tables, so no new values.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
+    No INFERRED item to settle; FACTS.md unchanged.
 
 ### Godot fix list (BUILT 2026-11-10, M2/22 build session)
 1. **Air jump spent**: the fall at the apex / ceiling sets `player.air_jump_used = true` (exe `obj+0x256`), for all three rows (Richter's `RichterArts` row 0, `JonathanArts` row 0, `JuliusArts` row 1).
