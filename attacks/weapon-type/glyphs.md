@@ -48,4 +48,4 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
   - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
     The EBOOT constructors at `0x006a7924 / 0x006a8194` call `CShot_PlayerShot` with category 10 and weapon ids `0x85 / 0x86`, matching Xenon `0x8253a900 / 0x825373d8` and the slot maps in the two shot audits.
   - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
-    The two host shot names are CONFIRMED in FACTS.md. `Shot_WpRapier` remains an INFERRED name. No value depends on it.
+    The two host shot names are CONFIRMED in FACTS.md. `Shot_WpRapier` remains an INFERRED name. No value depends on it. Name-only pairing, no value depends; INFERRED name retained, closed for C.3 (M8/05).

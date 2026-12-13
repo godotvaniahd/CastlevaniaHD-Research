@@ -19,8 +19,13 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `Origins/dll/enemy/DLL_
 - [x] 14. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
   - [x] a. No INFERRED / INFERRED / GAP items.
   - [x] b. Shipped behaviour cross-checked against the PS3 class: **agrees** (2026-12-11, shipped Xenon decompile `re/dllFCaltair_decompiled.c` is the source of truth; PS3 names only a guide). PS3 `DLL_FCaltair` overrides (Initialize / PostInitLoading / PreUpdate / UpdateParallel / Terminate / OnDamage / OnDead / GetOpdPath / ReleaseEnemy + dtors) line up with our Load / Init / Update / damaged / death hooks by slot; no shot / child / effect classes on either side. Xenon facts read: (1) **state 2 is unreachable**: in Update `0x889917a8` the only writes to the state word (`+0x44c0`) are 0 -> 1 (damaged while state 0, lines 241-243), state 3 (death flag, line 250), and the state-0 init pass -> 1 (line 270); the dispatch (lines 274-281) calls `0x88991ac0` for state 2 but nothing in the file stores 2, so PS3 `stateDisappear` = our `_leave`, kept as read, correct. (2) State 0 / 1 match: state 0 = one pass (v = 0, home room = own room via `vt+0xa4`, then state 1 in the same update, lines 261-272) and state 1 `0x889918c0` = hover / fly sub-states with the Normal 1.0 s / 0.5 s timers, Hard (`vt+0x40`) never leaves fly, room-turn timer (lines 364-383, flip 0 / 2), vx = dir x 130 (line 384); PS3 stateMove / stateWait = fly / hover. (3) **No terrain probe or chase**: `0x889917a8`, `0x889918c0`, `0x88991ac0`, `0x88991b80` contain no wall probe, no target-distance test and no flip-to-target; the room-turn compares only home room `+0x21f` vs own room `+0x221`. PS3 `isTargetNear` / `isTouchWall` / `setCheckWall` / `changeFlipToTarget` have no Xenon counterpart (dead or dev-only helpers), so "no terrain probes, no chase" is correct. No fix needed.
-  - [x] c. More from the demo: PS3 names for our fields / states (STEP_ID enum Move / Wait / Disappear / Dead; helpers `switchFlip`, `changeFlipToTarget`, `isOutRoom`, `isTargetNear`, `isTouchWall`, `setCheckWall`, `setHitEnable`, `setAttackEnable`, `initHit`), `GetOpdPath` (0xd2c, shows which OPD the class loads, can confirm the FCnomi OPD share), `PostInitLoading` (0x490, 276 B: part / rider link setup), and the Ghidra structural cross-check in b. No shader / compiled data in this class.
+  - [x] c. More from the demo: PS3 names for our fields / states (STEP_ID enum Move / Wait / Disappear / Dead; helpers `switchFlip`, `changeFlipToTarget`, `isOutRoom`, `isTargetNear`, `isTouchWall`, `setCheckWall`, `setHitEnable`, `setAttackEnable`, `initHit`). **CONFIRMED** by the PS3 ELF and Xenon DLL checks below. The eagle uses FCnomi sprites. Its initializer sets up the two parts and leaves the link to the rider. No fix needed.
   - [x] d. INFERRED items the demo can't settle: none - no open INFERRED items (sub-step a: none; the one open item, palette row / draw depth, is a shared wrapper read, not a demo question).
+
+## OPD selection and rider link (M8/05 A4, CONFIRMED)
+
+- `GetOpdPath(int)` at Xenon `vt+0x170` = `0x889914b8` (PE vtable `0x88981d60`, routine absent from the C dump). The unsigned comparison with 1 returns `data/enemy/DLL_FCnomi/p_FCnomi.opd` for index 0 (`0x88981d00`), `data/enemy/DLL_FCcommon/p_FCcommon.opd` for 1 (`0x88981d24`) and null otherwise. PS3 `dllfcaltair.ppu.sprx` slot 93 at `0xd2c` returns the same strings at `0x524f0` and `0x52518`. This confirms the list order used by Load and the shared sprite behind Godot's `_anim(3, 1.0)`.
+- PS3 `PostInitLoading()` (slot 4, `0x490`) matches Xenon `vt+0xc` (`0x88991660`) by the palette copy to part 0, depth calculation, hidden part 1, random flip and layer 5 on both parts. Neither routine looks up a rider. FCnomi's state 4 pre-think helper `0x888925a0` calls host `+0x4474` with `DLL_FCaltair` (`0x88881dd4`), the rider point minus 26 on Y (`0x88881cf8`) and output handle `+0x44e8`. Godot's `enemy_dll_fcnomi.gd` makes the same `find_enemy` call.
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; px, seconds)
 Fields: `+0x44c0` state, `+0x44c4` previous state, `+0x44c8` sub-state, `+0x44cc` timer, `+0x44d0` dir, `+0x44d4` entered, `+0x44d5` done, `+0x44d6` damaged, `+0x44d7` death, `+0x44d8` blink toggle, `+0x44dc` room-turn timer, `+0x21f` home room.
@@ -42,13 +47,14 @@ vtable `0x88981d60` (`node tools/dll_vt.mjs _scratch/dllpe/DLL_FCaltair.pe 88980
 | factory | `Create(alloc, free)` | `0x889913e8` (ctor, "DLL_FCaltair") | `STATIC_CLASSES` | FAITHFUL |
 | +0x0 | destructor | `0x88991508` | free | FAITHFUL |
 | +0x8 | Load | `0x88991578` | `setup` (`set_gravity(false)`) + `_init_state` | FAITHFUL |
-| +0xc | Init | `0x88991660` | `_init_state` | FAITHFUL (palette row / depth host-side, not replicated) |
+| +0xc | PostInitLoading | `0x88991660` | `_init_state` | FAITHFUL (palette row / depth host-side, not replicated) |
 | +0x10 / +0x14 / +0x18 | param / pre-update / pre-think | `0x889917a0` (no-op) | - | n/a |
 | +0x1c | Update | `0x889917a8` | `_think` | FAITHFUL |
 | state 1 | patrol | `0x889918c0` | `_patrol` | FAITHFUL |
 | state 2 | blink-out (unreachable) | `0x88991ac0` | `_leave` | FAITHFUL (as read) |
 | state 3 | death | `0x88991b80` | `EnemyDllBase._dying` | FAITHFUL |
 | +0x7c / +0x80 | damaged / death flags | `0x88991c28` / `0x88991c38` | `_on_hit_alive`, `_on_death` | FAITHFUL |
+| +0x170 | GetOpdPath | `0x889914b8` | `DLC_SPRITES` + FCcommon | FAITHFUL |
 
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
 1. Palette row (`+0x5c`) / draw depth (`+0x14`): shared wrapper read ("Wrapper reads", as every DLL enemy).

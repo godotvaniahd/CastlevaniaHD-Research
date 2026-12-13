@@ -117,3 +117,14 @@ Class-private functions:
 | 0x82325b20 boxes | `boxes` | FAITHFUL |
 
 Child object vtables: `0x821e0810` burst emitter (`FxBurst`, EFFECTS.md), `0x821e10ac` / `0x821e10c0` hit-region classes of the box registration (generic, `HitCheck`): FAITHFUL.
+
+## M8/05 C.2 triage (2026-12-13)
+PS3 class `Halfh` (overrides Initialize, PostInitLoading, UpdateParallel, OnDamage, OnDead, SetHitRect, `Check(float x4)`, `Smoke`; private `AddBomb` EBOOT `0xf7ca0`, `AddSpark` `0xf7dc8`, `SetBarabaraParts` 2644 B). This table supersedes earlier INFERRED labels for the items marked STALE or SETTLED.
+
+| open tag | verdict |
+|---|---|
+| (1) piece anchor / origin / spin sign and the unmirrored position branch | STALE. Read from the Xenon listing 2026-11-15 (Draw section), shipped as read; the "Open" bullet and the FACTS "Dead Warrior" row tag "(piece anchor / spin sign INFERRED)" are replaced by "read 2026-11-15". Only a render of the unmirrored burst against Xenia would add confidence: MOVED to M4/11 (live Xenia). |
+| (2) unit of the spark velocity | STALE. EFFECTS.md "p_com00 effect object": base update `0x822285a8` does `pos += vel dt; vel += accel dt` (px/s, px/s^2); the spark is `0x8222d4d0` type 0 and the same record (0, -5) / (0, -frand(100, 400)) is CONFIRMED for disk00 / axe_am. Shipped px/s is right. |
+| (3) emitter `vt+0x38(5)` argument | STALE. Value read: it is the draw LAYER (5), FACTS "mesh effects built on the effect base keep their draw LAYER in `+0x30`, set by vt+0x38"; not applied in Godot because the sparks already sit in the effect z band (gap documented, no value open). |
+| (4) lunge gating (first 3 updates after a turn) | MOVED to M4/11 (V in play): read as written from `0x82323778`, the PS3 `Check` / `UpdateParallel` cannot show feel. |
+| (5) base wall / floor response | already built (BT-3); the tag was stale text, fixed 2026-12-04. |

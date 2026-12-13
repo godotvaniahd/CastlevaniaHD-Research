@@ -11,7 +11,7 @@ Pages 4 / 5 / 8 / 0xa / 0xb are **riffle pages without widgets**: the book riffl
 | Godot today | `online_menu.gd`: `NetSession.quick_match` / `join_online`, `Page.RESULTS` (rows "Name n/max", layout ours), `busy_text` instead of the popup; no riffle pages |
 | Test | `godot/godot/tests/ui/online_menu_test.gd` |
 | M3 task file | M3/14 (build: MN-team-search-select-1..8); M5/32 (server), M5/33 (WebRTC) |
-| Built from guesswork | the whole result list page (ours), busy text, Quick Match fallback (create a team) |
+| Built from guesswork | none left for page 9 and the riffle pages (built 2026-12-03 from the exe); Quick Match fallback (create a team) is ours (DECISIONS) |
 
 ## Routines (step 1)
 | Routine | Exe | What it does | Godot | Status |
@@ -23,7 +23,7 @@ Pages 4 / 5 / 8 / 0xa / 0xb are **riffle pages without widgets**: the book riffl
 | result filter | `0x82410388` | table "Search result filter" below | server `list` | ours |
 | popup helper | `0x824108e8(text, type)` | replaces the lobby popup `+0x14` (`0x823ddba0`), shown | `MenuPopup` | partly |
 | 4 / 5 / 8 draw | vt+0x18 `0x8240fd60` | riffle leaves `0x823db7a0` + popup `0x823dcd28`; no widgets | none | NOT BUILT |
-| 0xb ctor | `0x8240f870` | search base, `+0xa0` = 1 (busy), state `+0xa4` = 0; session reset `0x82402278`; save `+0xfb8` = 1 (Co-op) / 2 (Survival) (INFERRED: the play mode); session properties {Survival, Hard, country, own country, chapter} `0x82442168`; slots: private = min(`+0xdc`, 6), public = `+0xd8` lowered so public + private <= 6, public 0 -> public 1 and private - 1; create (`0x826139e8`, `0x82613a58(1)`), `0x824796c8`; session `+0` = 0xb; **player cards mode 1** (`0x82401300(1)`: the lobby cards slide in here) | `NetSession.host` | ours |
+| 0xb ctor | `0x8240f870` | search base, `+0xa0` = 1 (busy), state `+0xa4` = 0; session reset `0x82402278`; save `+0xfb8` = 1 (Co-op) / 2 (Survival) (the play mode: 1 Co-op, 2 Survival, CONFIRMED, FACTS); session properties {Survival, Hard, country, own country, chapter} `0x82442168`; slots: private = min(`+0xdc`, 6), public = `+0xd8` lowered so public + private <= 6, public 0 -> public 1 and private - 1; create (`0x826139e8`, `0x82613a58(1)`), `0x824796c8`; session `+0` = 0xb; **player cards mode 1** (`0x82401300(1)`: the lobby cards slide in here) | `NetSession.host` | ours |
 | 0xb update / next | `0x8240fa38`, `0x8240f9d8` | state 0: wait until the session call is done (`[0x82903500]` and `[0x8290351d]`), error `[0x829036a4]` -> 3 else 1; 1: once the local player id exists (`0x82441b00`): save `+0xfc4` = 0, own member record `0x82401f10(session, id, char +0xfc1, colour +0xfc2, country, unlocked mask 0x822252d0, 0, 0)`, done; 3: done on A (no popup drawn; the session task's error page normally takes over first, INFERRED order). Done and page time >= **0.56 s** (`0x821dd6a4`) -> riffle stop -> page **0xe** (host waiting) | none | NOT BUILT |
 | 0x9 vtable | `0x821e8678` | dtor `0x8240d730` (frees `0x8240da88`), vt+0xc `0x8240d798` -> input `0x8240dbd8`, vt+0x10 `0x8240d7a0` -> update `0x8240dfb8`, vt+0x14 `0x8240d7a8` -> draw-prep `0x8240e298`, vt+0x18 `0x8240d7b0` -> draw `0x8240e4f8` | `Page.RESULTS` | ours |
 | 0x9 object | `0x8240d7b8`, `0x8240d890` | 12 widgets `+0..+0x2c` (`0x8240e600`), two `ui_obj00` sprites `+0x30` / `+0x34` (layer 10), pen `+0x38`, slot `+0x3c`, draw key `+0x40`, Yes / No cursor `+0x44`, current `+0x48`, draw `+0x49`, leaving `+0x4a`, 7 card slots `+0x4c..+0x64` (`0x8240e850`), slide mode `+0x68` (0 in, 1 out), slide offsets `+0x6c..+0x84` (start -512), list cursor `+0x88`, top row `+0x8c`, ring head `+0x90`, records `+0x98..+0xa4` (`0x8240ee00`), mode `+0xa8` (0 browse, 1 "Join this team?", 2 leaving with B, 3 joining); session `+0` = 9 | none | NOT BUILT |
@@ -141,3 +141,7 @@ Pictures: `matching_l0` (464, 144), `custom1_r0` (`+0x1f0`) at (1168, 144). Lege
 - **Q6** Quick Match: settled (DECISIONS 2026-11-17 and 2026-12-04): ours joins the server's best waiting team and otherwise creates a public team.
 - **Q7** A refused join (team full / started between search and join): the exe shows no message and waits for A (page 0xa) or leaves "Searching for teams..." up (pages 4 / 5); ours shows a reason text. Keep our text?
 - **Q8** Result-card data the server does not have: country flag (console country) and signal bars (QoS ping to the host). Draw no flag and no bars, or measure a ping through the server?
+
+## M8/05 C.1 value pass (2026-12-13)
+- Page 9 layout, cards, riffle pages and timings are read and built (MN-team-search-select-1..6, -9, -10); the "stand-in result list" note in step 13 is out of date. Save `+0xfb8` = play mode is CONFIRMED (`0x8240f870`, `0x8240fda8`). No fix.
+- **M5 (held):** join answer timing against our server, the order of create-error page and "done on A" (`0x8240fa38` state 3), and the session index quirk of page 9 -> 0xa: online behaviour, not settled here.

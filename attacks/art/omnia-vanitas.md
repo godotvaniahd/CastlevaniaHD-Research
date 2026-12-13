@@ -30,7 +30,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 5. Object state machine: n/a.
 - [x] 6. Boxes: `o1c` 0: no damage (power 0), hits nothing; rule 9: no attack.
 - [x] 7. Damage: none.
-- [x] 8. Effects and draw: event 1 body trail on at the Enter, off at the end / on a hurt (tackle.md fix 2, built: the attack-request exit stops the trail when the lash starts, INFERRED, the exe pushes no off there). No dust. Both facings = mirror (the facing really flips at 0.2 s). Built 2026-11-10 (M2/22 build session).
+- [x] 8. Effects and draw: event 1 body trail on at the Enter, off at the end / on a hurt (tackle.md fix 2, built). On the attack-request exit the exe pushes no off; **settled 2026-12-13 (CONFIRMED Xenon): the destination lash state re-sets the trail from host `vt+0x424(2)` at its Enter and every frame — the art never clears it** (see "Trail off on attack-exit (settled)" below; was INFERRED). No dust. Both facings = mirror (the facing really flips at 0.2 s). Built 2026-11-10 (M2/22 build session).
 - [x] 9. Sounds: voice 0x48 `VX_JUL_ETC3` at every Enter (built, `"voice": 0x48`); no SE.
 - [x] 10. Edge cases: invulnerable 0 .. 0.7 s; hurt / death / petrify through `0x832ee650` (event 1 off first); dash over a gap stays level until 0.8 s (built: `fall_after_phase` false).
 - [x] 11. Docs: FACTS.md Julius arts line unchanged (values confirmed again).
@@ -43,11 +43,23 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
   - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why
     Names only: `JuliusAction_SikisokuZeku` method set and the real source name (Sikisoku Zeku). No values.
   - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
-    Left open (reason): the trail-off-on-attack-exit rule stays INFERRED: it is an effect-list behaviour inside the DLL / host, not named in the PS3 index, and needs a Ghidra read of the PS3 `Update` / `IsEnableAttack` bodies, which are not worth it for a trail cosmetic.
+    **Settled 2026-12-13 (CONFIRMED Xenon, read from `re/dllJulius_decompiled.c`)** — see "Trail off on attack-exit (settled)" below. The art itself never pushes a trail-off on the cancel path; the destination attack state re-evaluates the trail. One residual stays host-side (the boolean value of host `vt+0x424(2)` for the plain lash), which is an ability/effect-enable query (FACTS.md line "Jonathan ability bits ... host vt+0x424 callers"), not read here; it is cosmetic and does not change the shipped result materially.
+
+### Trail off on attack-exit (settled, CONFIRMED Xenon 2026-12-13)
+The body trail is DLL **"event 1"**, a persistent on/off command pushed onto the host effect queue by `Function_832EEAE8(obj, 1, on/off, 0, 0)` (queue at DLL `+0x184/+0x188/+0x18c`). Tracing the Julius DLL:
+- Omnia Vanitas Enter `0x832e2758` pushes **event 1 ON** (`Function_832EEAE8(param_1,1,1,0,0)`).
+- Its Update `0x832e2888` pushes **event 1 OFF** (`...,1,0,0,0`) at the 0.8 s phase-2 end **and** on a hurt (both reach `0x832e28a8`; the hurt is `Function_832EE650`).
+- The **attack-request cancel** branch (`host[0x8b]==1 && host[0x97]!=6` -> `vt+0x158(0x17,0)`, set `+0x260=+0x25c`) does **NOT** push event-1 off. CONFIRMED.
+- Instead the destination stand-attack (lash) state **owns** the trail: its generic Enter `0x832e8670` and per-frame Update `0x832e99f0` both set **event 1 = `host->vt+0x424(this, 2) != 0`**, re-evaluating it at the lash Enter and every frame. So the art never needs to clear the trail — the next attack state re-establishes it from the host ability/effect query.
+
+**When/how it turns off:** on the attack cancel, the trail is turned off (or kept) by the lash state's own re-evaluation of `vt+0x424(2)` at its Enter, not by Omnia Vanitas. If that host query is false for the plain lash, the trail stops at the lash's first frame (one frame after the cancel); if true, it continues through the lash. The exact host boolean is host-side and not read (cosmetic). Godot's shipped "stop the trail when the lash ends" is a close visual approximation of this; the only possible difference is the trail lingering to the lash end vs. being re-set at the lash start. See fix PS3-omnia-1 (optional).
 
 ### Godot fix list (BUILT 2026-11-10, M2/22 build session)
-1. **Event-1 trail**: tackle.md fix 2 (on at `_enter`, off at the 0.8 s end and on a hurt; on the attack-request exit keep the exe's behaviour of not pushing an off: stop it when the lash ends, INFERRED).
+1. **Event-1 trail**: tackle.md fix 2 (on at `_enter`, off at the 0.8 s end and on a hurt; on the attack-request exit keep the exe's behaviour of not pushing an off: stop it when the lash ends).
 2. Nothing else: every motion value, the turn, the window and the attack cut match the exe.
+
+### PS3-omnia fix list (2026-12-13, Opus; optional cosmetic)
+1. **PS3-omnia-1 (optional, cosmetic)**: the exe hands the body trail (event 1) to the destination attack state on the X/Y/B cancel — the stand-lash state re-sets the trail from the host query `vt+0x424(2)` at its Enter and every frame (`0x832e8670` / `0x832e99f0`), rather than Omnia Vanitas carrying it to the lash end. To match exactly, re-evaluate the trail on the lash's Enter instead of stopping it at the lash end. Hold until the host `vt+0x424(2)` boolean for the plain lash is read (it decides whether the lash itself shows a trail); until then the shipped approximation is kept. Purely visual; no gameplay effect.
 
 ## Also from JONATHAN: Julius (migrated 2026-11-01, verbatim)
 ## Table rows (from the character doc)

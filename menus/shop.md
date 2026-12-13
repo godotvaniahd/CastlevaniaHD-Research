@@ -19,7 +19,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 |---|---|---|---|---|
 | top init | `0x82436a88` | loads `p_ui_equip0.opd`; widgets; two pens (`+0x50` top rows, `+0x54` catalog); Gold widget 6 = save `+0x348c` (`%d`); shared `+0x14` / `+0x15` computed; previous page (book `+0x84`) 0x3c -> row Buy, 0x3d -> row Sell, both with the catalog open on `+0x10`; any other -> row Buy, catalog closed, `+0x10` = 0, `+0x16` = 0 | `_enter(Mode.MAIN)` | BUILT (re-entry state: modes) |
 | top input | `0x82436c38` | modes `+0xac`: 0 rows, 1 catalog, 2 exit, 3 save request, 4 save wait, 5 leave (below) | `_on_confirm`, `_on_back` | INFERRED |
-| top layout | `0x82437a28` | hint per row, pen positions, red copy (widget 16) of the cursor row, catalog row pitch (7 or 8 rows) | `_draw_pages` | INFERRED (by eye) |
+| top layout | `0x82437a28` | hint per row, pen positions, red copy (widget 16) of the cursor row, catalog row pitch (7 or 8 rows) | `_draw_pages` | [Catalog coordinates](#catalog-coordinates), [pens and selected text](#pens-and-selected-text) CONFIRMED |
 | top draw-prep | `0x82437530` | widget visibility (Hunter Skills hidden unless enabled), A / B glyphs, page pictures, pens, catalog icons | `_draw_pages` | INFERRED |
 | list init | `0x824326f0` / `0x824386e8` | loads `ui_guid00.opd` + `p_ui_equip0.opd` x 2; widgets; up / down markers; pen; gold; owner inventory (character record `+0x9cc`, else a new 0x28 inventory `0x82458fe0`); category = `+0x10` clamped 0..7; list, info box, rows | `_enter(Mode.LIST)` | INFERRED |
 | list input | `0x82432928` / `0x82438a78` | states `+0x210` 0 list / 1 quantity popup; navigation, LB / RB category, LT / RT page, X sort, A buy / sell, B back (below) | `_on_confirm`, `qty_input` | INFERRED |
@@ -48,6 +48,20 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
   - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why **Audit 2026-12-12:** more from the demo: real names for the shop internals above (e.g. `isBefitEquipKind` = category filter, `resetNameColor` = list colours, `Camp::SortItemList(vector<uint>&, Camp::SORT_TYPE)` 0x004af9f4 3576 B + `Camp::GetSortTextId` / `GetSortSelString` = the sort modes), usable to name the Xenon `FUN_` of the list rule `0x8243b540` / `0x8243b5a0` and sort routine; popup look can be checked against `BookMenu::NumDialog::drawBaseTexture` / `drawNumTexture`.
   - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason **Audit 2026-12-12:** INFERRED items left open: rest left open: names-not-values, the PS3 class gives method names but no values, so each INFERRED row stays INFERRED until the Xenon routine itself is read; 'by eye' layout values = M3/14, not a PS3 mismatch.
 
+## Pens and selected text
+
+**CONFIRMED 2026-12-13.** Xenon `0x82437a28` and PS3 `ShopMenu_Root::Internal::setCursor(int)` at `0x004618b8` use the following offsets before scaling to 720p. Godot `50b1978` preserves these values through the final row of both catalog sizes.
+
+- Main pen (argument 0). Xenon indices 2, 3, 4 at `0x821cb204` select (600, 368), (600, 453), (600, 538) from `0x828fd528`. Subtract (20, 16) from the row position (`0x820f8cdc`, `0x821bdd38`). PS3 `0x00461910` uses the same indices and offsets.
+- Catalog pen (argument 1). Cursor 3 through 10 selects a stored pair beginning at `+0x64`. Subtract (120, 16) (`0x821c3110`, `0x821bdd38`). PS3 `0x00461d04` agrees.
+- Only the active mode at `+0xac` updates widget 16. The main source is row + 2 and the catalog source is cursor + 5. Both paths copy the string and both scales. They subtract 1 from each **720p** position component (Xenon `0x82102fdc`, common tail `0x82437d44`, PS3 `0x00461c2c` through `0x00461cd0`). PS3 `ShopMenu_Root::Internal::createText()` sets all 19 widgets to opaque black and then sets widget 16 to opaque red (`0x003f9414` through `0x003f949c`).
+
+## Catalog coordinates
+
+**CONFIRMED 2026-12-13.** Xenon `0x82437a28` tests the byte at `+0xc0` and places widgets starting at 8. Both loops store x = 1420 and start y at 368 (`0x821dfa50`, `0x821df9f0`). With the flag clear, seven rows use pitch 74 (`0x821d670c`). With it set, eight use the float at `0x821dfa54` (63.42856979370117). Both end at y = 812 in single precision. The widget call scales y by 2/3 (`0x821db770`). Round the table below for display only.
+
+PS3 `ShopMenu_Root::Internal::setCursor(int)` at `0x004618b8` tests the same flag at `0x00461a20`. Its eight-row path at `0x00461a2c` and seven-row path at `0x00461db8` use precomputed coordinates spanning 368 to **812.5**. The first and last widget y arguments are approximately 245.3333 and 541.6666 (`0x00e33f50`, `0x00e33f6c`). Keep the Xenon endpoint of 541.3333 at 720p.
+
 ## Exe data: top page 0x3b (CONFIRMED 2026-11-22)
 ### Widgets (`0x82437870`; ids `0x821cb230`, style `0x821cb280`, x / y `0x828fd528`, scale `0x828fd5c0`, align `0x821cb2d0`, tracking `0x821cb320`; 1080p, y = text bottom; all black except widget 16 red (255, 0, 0, 255))
 | # | Text | style | 1080p x, y | scale | align | 720p |
@@ -58,7 +72,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 | 5 | "Gold" 0x100001 | 1 | 790, 705 | 1.5 | left | (526.67, 470) |
 | 6 | gold `%d` (save `+0x348c`) | 1 | 1064, 705 | 1.5 | right | right edge 709.33 |
 | 7 | "Catalog" 0x1001a4 | 0 | 1250, 268 | 1.5 | left | (833.33, 178.67) |
-| 8..15 | Item 0x10001d, Weapons 0xc005f, Head 0x100018, Chest 0x100023, Legs 0x100016, Back 0x100021, Accessories 0x100013, **Hunter Skills 0x1000e2** | 0 | x 1420 (946.67 at 720p), y re-laid by `0x82437a28`: **368 + 74 k** when Hunter Skills is hidden (7 rows), **368 + 63.43 k** (`0x821dfa54`) with it (8 rows) | 1.35 x 1.5 | left | bottoms 245.33 + 49.33 k / 245.33 + 42.29 k |
+| 8..15 | Item 0x10001d, Weapons 0xc005f, Head 0x100018, Chest 0x100023, Legs 0x100016, Back 0x100021, Accessories 0x100013, **Hunter Skills 0x1000e2** | 0 | x 1420 (946.67 at 720p), y re-laid by `0x82437a28`: **368 + 74 k** when Hunter Skills is hidden (7 rows), **368 + 63.42856979370117 k** (`0x821dfa54`) with it (8 rows) | 1.35 x 1.5 | left | bottoms 245.33 + 49.33 k / 245.33 + 42.29 k |
 | 16 | red copy of the cursor row (text + position (-1, -1) in 720p widget units) | 0 | | 1.5 | left | |
 | 17 / 18 | "OK" 0x10011f / "Back" 0x100126 | 1 | 656, 1010 / 896, 1010 | 1.5 | left | (437.33, 673.33) / (597.33, 673.33) |
 Tracking -120 for all: style 0 = -120 x 0.001 x 36 = -4.32 px at 1080p (-2.88 at 720p), style 1 = -120 x 0.001 x 24 = -2.88 px (-1.92 at 720p). Hints (widget 0, `0x82437a28`): Buy 0x1001a1 "Purchase weapons, armor, and items.", Sell 0x1001a2 "Sell your possessions.", Exit Shop 0x1001a3 "Return to the Hunters' Camp.".

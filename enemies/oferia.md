@@ -30,10 +30,10 @@ Body alpha = cos(clock) x 51 + 153 (`0x821dfc44`, `0x821dfe90`; clock `+0xf584` 
 - **Ice needles** = spawner `0x824cfba0(owner, pos, flip, 1)`, the **same object as Charlotte's Ice Needle** (characters/charlotte.md 3c, `CharlotteIceNeedle`): 4 needles ring for 2.75 s, then fly ahead at 800 px/s. vt+0x6c sets flags `0x40000001` and damage = ATK on it. Spawn point = **part 0 point + (30 x dir, 0)** (`0x821bfa84`, `0x821f8ad0`; VMX lanes read from the listing `0x82340c90..0x82340dd8`, CONFIRMED). The needle ctor `0x824cfe48` keeps that point as the ring centre `+0x168` with owner offset `+0x170` = 0 (the shade passes 0); `0x824d01c8` moves the centre to owner + offset only for a **player** owner, so the shade's needles ring the spawn point and do not follow the shade (CONFIRMED). Godot: `EnemyIceNeedle` (`_centre()` = the spawn point; needles join `stage.bones`).
 - **Rule 9: the ice needles are breakable** by the player's attacks. The spawner copies its `+0xb0` into each needle (`0x824cfd00`), but the needle's load slot `0x824cff68` (vtable `0x821ec030` +0x08, called after the ctor, not by it) then sets `+0xb0` = `0x82533088(0, 0x28, ..)` **| 8** (the target bit, as the Acidic Bubble and the Grando glyph) and its damage = `0x82533878(0, 0x28, ..)`; a hit runs the needle's hit response (`0x824d0ce0`: cue 0x17c, hit off, bounce back, fade). CONFIRMED flag; the call order of the load slot after the copy INFERRED. Godot: `EnemyIceNeedle.hurt_rect()` / `take_player_hit()` (shatter), test.
 - **Breath particles: not breakable** (class `0x824dc3f0`: flags `0x40000002` from the base shot ctor `0x82481d60` | `0x200`, no target bit 8, no hurt slot; CONFIRMED 2026-11-09; the earlier evidence was the Spittle Bone particle's, a different class).
-- Note: the damage the shade writes on the spawner (`+0x110` = ATK) is not copied to the needles; their damage comes from the load slot's `0x82533878(0, 0x28, owner)` (INFERRED = ATK for an enemy owner, as for the other shared shots).
+- Note: the damage the shade writes on the spawner (`+0x110` = ATK) is not copied to the needles; their damage comes from the load slot's `0x82533878(0, 0x28, owner)` (CONFIRMED = ATK for an enemy owner, see C.2).
 
 ## Gaps (Godot)
-- A needle hitting a player does not shatter (player_damage does not call `on_hit`).
+- A needle that damages a player shatters through `on_player_hit` (see C.2).
 - Breath particle wall push: which probe value the negative-motion branches use is INFERRED (as the Spittle Bone particle).
 
 ## Enemy checklist
@@ -77,3 +77,12 @@ From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe oferia` (vtable 
 | `0x8249ab60` (emitter kind 1) | smoke puff every 100 frames at the emitter, v = dir x 25 | `EnemySpray._smoke_puff` | FAITHFUL (2026-11-09) |
 | `0x824dc3f0` (vtable `0x821ec690`): load `0x824dc628`, update `0x824dc668`, box `0x824dd2b0`, hit-off `0x824dd4a0` | breath particle (kind 1): oferia anim 5, 120 px/s, scale 3 t, fade past 60 px, +-5 box, ice | `FrozenBreathParticle` | FAITHFUL (2026-11-09); INFERRED: wall-probe branch values |
 | `0x824d01c8` (needle) | ring centre follows player owners only | `EnemyIceNeedle._centre` | FAITHFUL since 2026-10-31 (the shade's needles followed its body centre + (30, -5)) |
+
+## M8/05 C.2 triage (2026-12-13)
+This table supersedes earlier INFERRED labels for the items marked STALE or SETTLED.
+
+| open tag | verdict |
+|---|---|
+| needle power | SETTLED. PS3 `Oferia::Update` (`0x12832c`) corresponds to the emitter driver `0x82340788`. Xenon needle load `0x824cff68` stores `0x82533878(0, 0x28, owner, type)` at +0x110. A valid enemy owner (+8 bit 2) selects owner ATK +0xa8. |
+| needle shatter, emitter anchor | STALE. `player_damage.gd` calls `hit_by.on_player_hit()` after damage. `EnemyIceNeedle.on_player_hit` calls `_shatter` on the child (`0x824d0ce0`). The +5 dir, -7 emitter offset is already covered by `0x82340788`. |
+| float loop, breath and needle load order | NEEDS-RE. Compare the part +0x4a test in `0x82340ec8` (`Oferia::UpdateParallel`) with the wrap check, verify anim 5 looping and negative probes in `0x824dc668` and trace the host load call relative to `0x824cfd00` copying flags. The Spittle Bone probe result alone cannot settle this separate particle class. |

@@ -59,6 +59,13 @@ DLL object 0x454c bytes; vtable `0x88a81de8` (`node tools/dll_vt.mjs _scratch/dl
 | net | message `0x88a92200`, queue `0x88a92100` | online only | - | NOT BUILT (M5) |
 | host | player record list (wrapper Think `0x82252e88`), target handle `vt+0x4ac` | exe | `EnemyDllBase._fill_players` | FAITHFUL |
 
+## Net state-sync (M5; PS3 names, 2026-12-12, M8/05 A4)
+This class uses the **shared FC enemy net state-sync model** also used by FCdeath, FCfranc and FCmummy (and distinct from FcDracula's action-packet model). Three parts, named from `dllfcbigbat.ppu.sprx`:
+- **`ReceiveCallback(unsigned short, void const*, unsigned short, unsigned int)`** = Xenon `vt+0x14c` `0x88a92100` (PS3 vtable slot 84 = Xenon slot 83 via the +1 dtor shift; base `EnemyDll_DllBase::ReceiveCallback` is a 4-byte stub). The net intake: pushes the received message onto the class's queue.
+- **`sendSyncData(DLL_FCbigbat::STEP_ID, DraHD_Dll::Vector, DraHD_Dll::Vector)`** = the host-side pack (the `0x88a92200` message builder) — sends step id + two vectors.
+- **`stateSyncWait(float)`** = the client puppet's wait/interpolation state = Xenon **state 6** `0x88a92020` (offline a fixed `+0x4530` wait; online it interpolates toward the received point).
+**Godot: lacks these hooks** (no `ReceiveCallback`/`sendSyncData`/`stateSyncWait` in `enemy_dll_fcbigbat.gd`; grep clean). This is the existing **M5** gap (Open 4): online currently runs the boss on the host and streams host->puppet via the generic enemy stream (COOP.md "Enemies"), which covers what these messages synchronise. Not a new fix item.
+
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
 1. (closed 2026-12-11) Fireball tile contact and player hit both pop: CONFIRMED from the Xenon shot vtable `0x83a01d98` (`0x83a12018`), built 37c7405.
 2. Variant 1 re-hit floor 0.33 s on the hit records it takes (`vt+0x2a8/+0x2ac`, host `0x82254240`): not built.

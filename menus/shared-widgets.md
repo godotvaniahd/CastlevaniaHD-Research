@@ -55,7 +55,7 @@ Pieces every book page uses, read once (Opus, 2026-11-27) so the screen docs and
 - **Backward** (back = 1): both current leaves get direction 1 (the left leaf restarts at t = 0.01 dir 1 = turning right); the new page's **right half shares the current left leaf**, its left half gets a new leaf t = 0, dir 0 (flat left).
 - **Fresh open** (fresh != 0, no current page): forward: left = new leaf turned at once (t 0.99, dir 0), right = new leaf flat right; backward: left = flat left, right = new leaf t 0.01 dir 1.
 - Old page removal: once it is no longer current and both its leaves rest (t = 0 or 1), `+0x9a` = 1 and it stops updating (`0x823d9fb0`); the book deletes it.
-- Page content is drawn only while no flip is between 0.2 and 0.8 (pages check their leaf t against `0x82103d38` 0.2 / `0x821c497c` 0.8; e.g. main menu, results).
+- Page content (widget text) is hidden when the page's left leaf has dir 0 and t >= 0.2, or its right leaf has dir 1 and t <= 0.8 (`0x8241e3c8`, constants `0x82103d38` 0.2 / `0x821c497c` 0.8; e.g. main menu, results; `BookView.content_hidden`, PS3-results-3). A fresh forward open (left t 0.99) is hidden from the first frame; a resting page is visible.
 - Book background (`0x82417bb0`, called by the book draw `0x82417850` in states 4 / 5 / 6 only): `wallTest2` (book `+0x188`) on layer 8 at depth 10000, alpha = 255 x clamp(4 tau, 0, 1) with tau = book `+0xc` (state 4), 0.25 (5), 0.25 - `+0xc` (6): a 0.25 s fade.
 - **Book states** (byte `+0x394`, update `0x824172f8`, a jump table Ghidra drops; CONFIRMED 2026-11-28 from the listing): 0 -> 1; 1 waits for the 12 loads at `+0x354`, `+0x39c` = 1, -> 2; 2 resets the 4 page slots (`+0x320`, timers -1), `+0x340` / `+0x344` = -1, -> 3; **3 closed**: on the open flag `+0x395` -> 4, `+0xc` = 0; **4 opening**: `+0xc` += dt, at 0.25 (and no load pending `+0x31c`) calls `0x82416fc8` (pad repeat 100 ms) -> 5; **5 open**: runs the page (`0x82417a60`); closes when the page asks for page 1 (`0x82417a60` returns 0), on the close flag `+0x396`, or when the owner player's vt+0x9c is true -> 6, `+0xc` = 0, the current page gets `+0x99` = 1; **6 closing** (`0x824176f4`): the page still runs; each live page slot is placed at (1168 - 208 f, 144 - 144 f) (1080p; the spine top at rest), scale 1 + f x 4 / 11 (`0x821e01f8`), alpha 255 (1 - f), f = clamp(4 `+0xc`, 0, 1); `+0xc` += dt; at 0.25 calls `0x82417208` (repeat back to 20 ms, menu mode off) -> 2. So opening = wall fade only; closing = the pages zoom toward the top centre to 15 / 11 while they and the wall fade out, 0.25 s.
 - Godot: `MenuFrame.wall_fade(true)` on a fresh open; when the last frame leaves with nothing linked below, `MenuFrame._close_book` adds a `BookClose` overlay (the page's last picture + the wall) that plays `close_pose` for 0.25 s over what is below (stage, title) and frees itself. The page picture is the flat page target (the book's rest curve is not redrawn during the close).
@@ -176,6 +176,9 @@ One owner of every button glyph. Static class `ButtonPrompts` (not an Autoload: 
 - [x] **MN-shared-13 (Sonnet), BUILT 2026-12-03 (`DefaultPages`, `menu_frame_test`):** `MenuFrame` picks each new page's left / right default pictures as above (one random bit, never the previous page's index; start index 0, CONFIRMED 2026-12-04 from the book ctor: only the comment in `default_pages.gd` still says INFERRED). Test: 100 page changes never repeat the previous index and use all three files.
 
 ## 10b. Draw order inside a layer (read 2026-12-04, Opus; CONFIRMED)
+
+PS3 cross-check (M8/05 B.3, 2026-12-12). The demo EBOOT function `gs::Renders::Packet::SortFunc` at `0x007ffcb8` loads a float from each packet at `+0xa8` and returns 1 only for strict less-than (`fcmpu`, `blt` at `0x007ffccc`). Xenon partition `0x8261b8f0` compares the two `+0x19c` floats in both directions. Equal keys have no tie-break here. The menu helpers take their key per draw. This comparison supplies no shared menu depth constant.
+
 - Every draw packet carries a key at `+0x19c`; the menu helpers `0x823da0c8` / `0x823da2d0` / `0x823dae00` put their f1 there (`0x82471558`), the book leaf its w x 3000 + bias + max z (section 1), the result splash 1000 + task order (game-over.md). Each render list (4 offscreen lists `VIEWPORT_OFFSCREEN0..3` set up by `0x82470e80`, 11 scene layers by `0x82471b10`; both clear the list's "keep order" flag bit 0) is drawn by `0x8261ae30`: copy, **std::sort ascending by `+0x19c`** (`0x8261b770`, introsort with heap fallback `0x8261bda0`, comparator `<`; not stable: equal keys come out in any order), then each packet in that order (`0x8261b508`). So **a larger key is drawn later = on top**, independent of the call order. Keys seen in the screen docs: 1.0 (Controller Settings highlight), 1.1 (pictures, `ranktex_0` legend cells), 1.2 (the selected leaderboard tab) (controller-settings.md, select-chapter.md, leaderboards.md).
 - [x] **MN-shared-14 (Sonnet, 2026-12-04; BUILT 2026-12-04 with MN-controller-settings-11, no other mismatch found):** where two menu items overlap, the Godot node / draw order must follow the exe keys (lower first). Known case: Controller Settings highlight 1.0 under the picture 1.1 (MN-controller-settings-11, Godot draws it on top today). When a screen doc lists f1 values for overlapping items, check the order in its Godot page; no other mismatch is known (equal keys: any order).
 
@@ -188,7 +191,7 @@ One owner of every button glyph. Static class `ButtonPrompts` (not an Autoload: 
 - Pages pass their list-row widgets (and the red cursor copies) through it after creating them (14 callers: Online Play, Match Setup, the lobby pages, ...). It sets the text engine line gap `+0x48` = floor(60 / (sy x 1.5) - h + 0.5) (h = the font's line metric, font vt+0x14 = kbf byte 0x0c, 43 for mlscv / 38 for arrab; a **60 px 1080p line pitch** at the row's y scale), the anchor field `+0x7c` = 0, and moves the widget up by (ascent + descent) x sy x 1.5 x 2/3 (`0x82371880`: font vt+0x1c + vt+0x20 = kbf bytes 0x10 + 0x11: mlscv 17 + 17, arrab 15 + 15). CONFIRMED (code); INFERRED meaning: `+0x7c` 0 = top anchor, so the move keeps a one-line row where the table puts it (y = text bottom) and lets a wrapped row grow downward. Godot: `MenuWidgetTable` (y = text bottom) needs no change for one-line rows.
 
 ## PS3 twins (M8/04 audit)
-PS3 dev demo (`game/ps3demo/index/`, symbols + vtable map, EBOOT.BIN addresses are file `code_addr`). **Every name is INFERRED until the Xenon routine agrees** (METHOD.md); nothing here is a value source. Structure: the whole menu system is namespace **`BookMenu`** (page widgets, page base `MenuBase`) + **`CampMenu`** (the book manager; "camp" = the book hub) + one class per screen (`TitleMenu_Root`, `SingleMenu_Root`, `ShopMenu_*`, `CampMenu_*`, `OptionMenu_*`, `MatchingMenu_*`, `RankingMenu_*`, `ReplayMenu_*`, `SelChara*`, `SelStage_*`, `GameMenu_*`, `ErrorMenu_*`, `ManualMenu_*`). The `BookMenu::MENU` enum (page ids) has no symbol names; each screen ctor takes `(BookMenu::MENU, uint, PaperGrid*, PaperGrid*)`, i.e. the page id and the two flip leaves are **arguments**, matching the Xenon factory handing a page its leaves.
+The PS3 debug demo names the shared widgets and page base `BookMenu::MenuBase`, the manager `CampMenu::Internal` and the page classes below. Names matched only by role or signature remain **INFERRED**. The [factory cross-check](#page-factory-cross-check) confirms the page mappings from both binaries. The constructor arguments `(BookMenu::MENU, uint, PaperGrid*, PaperGrid*)` carry the **previous** page ID (zero on a fresh open), viewport index and two leaves. Both factories load the previous ID from the old page at `+0x80` (PS3 `0x001d6070` or `0x001d61fc`) and write the requested ID to the new page at `+0x80` after construction (PS3 `0x001d5fdc`, Xenon factory tail).
 
 **Vtable rule (Xenon slot N = PS3 slot N + 1, destructor shift, ps3_demo_symbols.md).** Every PS3 page vtable has the same 8 slots, `MenuBase` defaults overridden per screen: 0 / 1 dtors, 2 `SetPos(VECTOR3 const&, float)`, 3 `SetColor(uint)`, 4 `onSelect(float)`, 5 `onUpdate(float, float)`, 6 `onDrawPaper()`, 7 `onDrawFront()`; `WaitMenu` adds slot 8 `isReqSelected()`. That lines up with the Xenon page vtable: vt+4 set pos / scale (`0x823d9f48`), vt+8 set colour (`0x823d8b20`), vt+0xc input (the timer slot of the riffle, `0x823db268`), vt+0x10 update, vt+0x14 own draw into the page target (paper, §1), vt+0x18 draw after the half meshes (front), vt+0x1c "ready" (= `WaitMenu::isReqSelected`). Screen classes also use a pimpl: `<Class>::Internal` holds `Initialize`, `createText`, `createCursor`, `setCursor(int, int)`, `Select(float)`, `Update`, `DrawPaper`, `DrawFront`, `createDialog`.
 
@@ -196,7 +199,7 @@ PS3 dev demo (`game/ps3demo/index/`, symbols + vtable map, EBOOT.BIN addresses a
 |---|---|---|
 | Page base `0x823d9de8` / vtable `0x821e82c4` | `BookMenu::MenuBase` (vtable above; `SetPos` `0x003eb67c`, `Select(float)` `0x003eb6d8`, `DrawPaper()` `0x00429078`, `ForceSelected` `0x004186cc`) | slot order + `SetPos(pos, scale)` = vt+4 pos / scale |
 | Book manager `0x82416d10` / `0x82417a60` / `0x82417cf8` | `CampMenu::Internal` (ctor `0x001d3f34`, `update(float)` `0x001db0c4` 3200 B, `updateMenu` `0x001d733c`, `draw` `0x001d8c70`, `drawMenu` `0x001d3158`, `isBusy` `0x001d47a4`), singleton `CampMenu::getInstance` | one object, update / draw split |
-| Page factory `0x82417e48` (id, back, fresh) | `CampMenu::Internal::setNewMenu(BookMenu::MENU, BookMenu::Result::DIR, bool)` `0x001d5a30` (6412 B, the big switch); `searchMenuTable()` (page table lookup, address in all_symbols.tsv); open flag ~ `open(OPENMENU, uint)` `0x001d3294` / `OpenMenu`; close ~ `ForceCloseMenu` `0x001d42c8`, `forceChange(CHANGEMENU)` `0x001d78ec` | size + (MENU, DIR = back, bool = fresh) signature |
+| Page factory `0x82417e48` (id, back, fresh) | `CampMenu::Internal::setNewMenu(BookMenu::MENU, BookMenu::Result::DIR, bool)` `0x001d5a30` (6412 B, the big switch); `searchMenuTable()` (page table lookup, address in all_symbols.tsv); open flag ~ `open(OPENMENU, uint)` `0x001d3294` / `OpenMenu`; close ~ `ForceCloseMenu` `0x001d42c8`, `forceChange(CHANGEMENU)` `0x001d78ec` | **CONFIRMED** factory switch and constructor arguments below |
 | Book wall / background fade `0x82417bb0` | `CampMenu::Internal::drawBG(float)` `0x001d4680` | name + float alpha arg |
 | Texture groups `0x82419f88` / `0x8241a118` (§6) | `CampMenu::Internal::freeDdsGroup(LOAD_TEX, ..)` `0x001d4a30`, `waitDds`, `isDdsReady`, `createOpd` / `destroyOpd` / `waitOpd` | group load / free by enum |
 | Menu music `+0x51c..` (§9) | `CampMenu::PlayBgm(MENU_BGM_ID, float)` `0x001d2020`, `Internal::playBgm` `0x001d1f8c`, `updateBgm` `0x001d2374`, `stopBgm(float)` `0x001d2664`, `isMenuBgmBusy`, `GetLastBgmId` | cue + fade-time (float) request |
@@ -219,4 +222,84 @@ PS3 dev demo (`game/ps3demo/index/`, symbols + vtable map, EBOOT.BIN addresses a
 
 Extra PS3 classes with no Xenon-routine row above: `BookMenu::AutoSave` (the autosave indicator: `Start`, `Update`, `DrawPaper` / `DrawFront`), `BookMenu::Result::DIR`, `BookMenu::PaperGrid` use in every screen ctor.
 
-**What this means for the 34 screen docs.** Every screen is a `MenuBase` subclass whose structure (vtable, methods, widget classes) is shared with the PS3 build, so the per-screen audit only has to find the screen's own `<Class>_<Name>` twin, check it has the same pimpl methods and the same widget classes as the Xenon page, and look for features the PS3 class has that the screen doc lacks. **Open for the 34 screens:** the page id <-> PS3 class table (needs the `setNewMenu` switch `0x001d5a30` read once in Ghidra, M8/03; until then a twin is matched by name and role only), and the `BookMenu::MENU` / `SOUND_ID` / `OPENMENU` / `LOAD_TEX` enum values (names only in the demo's debug info if at all).
+### Page factory cross-check
+
+**CONFIRMED (M8/05 A1, 2026-12-12).** `CampMenu::Internal::setNewMenu` selects 55 distinct page classes for 62 page IDs. Both builds agree on the dispatch for 61 IDs. At 0x1f Xbox opens a biography and the demo opens a tutorial. The table covers the book pages in [PAGE_INVENTORY.md](PAGE_INVENTORY.md). Of the 34 screen checklists, [title flow](title-flow.md), [pause](pause.md) and [Game Over](game-over.md) are separate sequences or stage overlays. The main menu after the title is 0x27. The notice pages are in the book, while the platform save dialogs are separate.
+
+- **Xenon** `0x82417e48`, Ghidra `re/xe_decompiled.c` lines 605661–607718 and patched PE at `0x82418068..0x824180a4`. For unsigned `id - 2 <= 0x3d`, the target is `0x824180a8 + u16be(0x821df3b0 + 2 * (id - 2))`. The Grimoire entry 0x11 and the default both go to `0x82419488`. The update at `0x82417a60` handles a request for 1 by closing the book.
+- **PS3** `USRDIR/EBOOT.BIN` at `0x001d5a30`, Ghidra PowerPC 64 BE listing. The decompiler missed the indirect switch. At `0x001d5be8..0x001d5c0c` the code bounds the unsigned ID at 0x3f and loads the table pointer from `r2 - 0x29e4` (TOC `0x00e32e60`). Each target is `0x001d5c10 + s32be(0x001d5c10 + 4 * id)`. Slots 0, 1, 0x11 and the out-of-range branch all go to `0x001d5d10`. Follow the branches to the constructor calls and resolve their destinations in `game/ps3demo/index/all_symbols.tsv`. All 55 dispatched classes have entries in `vtables.tsv`.
+- **Reading the table.** The Xenon column gives the constructor, or the final vtable (`vt`) where the factory builds the derived page inline. The next columns give the PS3 case entry and the constructor it reaches. Matching cases confirm page identities. They do not establish which callers request each page, UI coordinates, network behavior, or enum member spellings.
+
+| ID | Screen | Xenon ctor or vt | PS3 case | PS3 class and ctor |
+|---|---|---|---|---|
+| 0x02 | Online Play | `0x82409320` | `0x001d6428` | `MatchingMenu_Mode` `0x00499530` |
+| 0x03 | Match Setup | `0x8240cc50` | `0x001d63f4` | `MatchingMenu_Root` `0x004aad1c` |
+| 0x04 | Join invite | vt `0x821e86cc` | `0x001d62e8` | `MatchingMenu_WaitSearch` `0x00456b20` |
+| 0x05 | Quick Match search | vt `0x821e86cc` | `0x001d6348` | `MatchingMenu_WaitSearch` `0x00456b20` |
+| 0x06 | Custom Match | `0x82404480` | `0x001d638c` | `MatchingMenu_Custom` `0x0049e53c` |
+| 0x07 | Create a Team | `0x824031d8` | `0x001d654c` | `MatchingMenu_Create` `0x00494e98` |
+| 0x08 | Custom Match search | vt `0x821e86cc` | `0x001d6358` | `MatchingMenu_WaitSearch` `0x00456b20` |
+| 0x09 | Select a Team | vt `0x821e8678` | `0x001d64e4` | `MatchingMenu_Select` `0x004f8b74` |
+| 0x0a | Join team | vt `0x821e86e8` | `0x001d6518` | `MatchingMenu_WaitConnect` `0x00456108` |
+| 0x0b | Create team | `0x8240f870` | `0x001d64b0` | `MatchingMenu_WaitCreate` `0x00457a74` |
+| 0x0c | Host preparations | vt `0x821e85ec` | `0x001d666c` | `MatchingMenu_LobbyP` `0x004d194c` |
+| 0x0d | Client preparations | vt `0x821e85d0` | `0x001d6580` | `MatchingMenu_LobbyC` `0x004d6eb0` |
+| 0x0e | Host waiting | `0x8240b2a0` | `0x001d6628` | `MatchingMenu_RecruitP` `0x004d5234` |
+| 0x0f | Client waiting | `0x82409dd0` | `0x001d6710` | `MatchingMenu_RecruitC` `0x004d2f48` |
+| 0x10 | Leave team | vt `0x821e8704` | `0x001d6ab4` | `MatchingMenu_WaitTerm` `0x0045704c` |
+| 0x11 | Grimoire top (default) | `0x823ed5a8` | `0x001d5d10` | `CampMenu_Root` `0x004ae91c` |
+| 0x12 | Offensive gear | `0x823f3010` | `0x001d6a44` | `CampMenu_Weapon` `0x004a56f8` |
+| 0x13 | Defensive gear | `0x823e5260` | `0x001d6a7c` | `CampMenu_Armor` `0x0049250c` |
+| 0x14 | Martial arts | `0x823ec468` | `0x001d6964` | `CampMenu_Martial` `0x004abfa0` |
+| 0x15 | Sound settings | vt `0x821e848c` | `0x001d699c` | `CampMenu_Sound` `0x004cfaa4` |
+| 0x16 | Window settings | `0x823f4c50` | `0x001d69d4` | `CampMenu_Window` `0x004acac8` |
+| 0x17 | Controller settings | `0x823e6af8` | `0x001d6a0c` | `CampMenu_Config` `0x0049b478` |
+| 0x18 | Equipment list | vt `0x821e83e8` | `0x001d6754` | `CampMenu_Equip` `0x004c3e70` |
+| 0x19 | Monster list | `0x823f93d8` | `0x001d678c` | `DicEnemy_Root` `0x004bca9c` |
+| 0x1a | Monster spread | `0x823f7340` | `0x001d67c4` | `DicEnemy_Enemy` `0x0044b378` |
+| 0x1b | Return to list | `0x823fa5a8` | `0x001d67fc` | `DicEnemy_Wait` `0x0044a9f0` |
+| 0x1c | Open spread | `0x823fa5a8` | `0x001d6854` | `DicEnemy_Wait` `0x0044a9f0` |
+| 0x1d | Item Compendium | `0x823fadf0` | `0x001d68ac` | `DicItem_Root` `0x004bbce8` |
+| 0x1e | Select character | vt `0x821e8750` | `0x001d68f4` | `SelChara` `0x0048fc54` |
+| 0x1f | Biography on Xbox, tutorial on PS3 | `0x824137a0` | `0x001d692c` | `SelCharaTut` `0x001d1884` |
+| 0x20 | Select chapter | vt `0x821e8798` | `0x001d6e68` | `SelStage_Root` `0x004cce34` |
+| 0x21 | Confirm chapter | `0x824163f8` | `0x001d6e9c` | `SelStage_Select` `0x00449dc8` |
+| 0x22 | Load game | `0x82422a10` | `0x001d6ed0` | `GameMenu_WaitStage` `0x0045262c` |
+| 0x23 | Load replay | `0x82422a10` | `0x001d6ed0` | `GameMenu_WaitStage` `0x0045262c` |
+| 0x24 | Chapter after loading | `0x82421e78` | `0x001d6f38` | `GameMenu_Stage` `0x00449928` |
+| 0x25 | Before results | `0x8241f778` | `0x001d6f6c` | `GameMenu_WaitResult` `0x00453054` |
+| 0x26 | Results | vt `0x821e8e8c` | `0x001d6b34` | `GameMenu_Result` `0x004fc9e4` |
+| 0x27 | Main menu | `0x8243d938` | `0x001d7008` | `TitleMenu_Root` `0x004a79a4` |
+| 0x28 | Solo lobby | `0x8243cad0` | `0x001d7090` | `SingleMenu_Root` `0x001e5004` |
+| 0x29 | Riffle to 0x2a | `0x823db4c0` | `0x001d712c` | `BookMenu::WaitMenu` `0x00448d10` |
+| 0x2a | Return-to-title notice | `0x8241dd60` | `0x001d7274` | `ErrorMenu_Title` `0x00449a98` |
+| 0x2b | Riffle to 0x2c | `0x823db4c0` | `0x001d7220` | `BookMenu::WaitMenu` `0x00448d10` |
+| 0x2c | Network error | vt `0x821e8e50` | `0x001d7240` | `ErrorMenu_Menu` `0x00449c30` |
+| 0x2d | Saved films | `0x82432310` | `0x001d7164` | `ReplayMenu_Root` `0x001e027c` |
+| 0x2e | Save own film | `0x82432310` | `0x001d719c` | `ReplayMenu_Root` `0x001e027c` |
+| 0x2f | Save download | `0x82432310` | `0x001d71bc` | `ReplayMenu_Root` `0x001e027c` |
+| 0x30 | Leaderboard mode | vt `0x821e9000` | `0x001d71dc` | `RankingMenu_Root` `0x00496668` |
+| 0x31 | Chapter filter | vt `0x821e901c` | `0x001d6c40` | `RankingMenu_Single` `0x004e3c84` |
+| 0x32 | Survival filter | `0x8242efc0` | `0x001d6c74` | `RankingMenu_Survival` `0x004a1960` |
+| 0x33 | Ranking table | `0x824297d0` | `0x001d6ca8` | `RankingMenu_Ranking` `0x004b6610` |
+| 0x34 | Help & Options | `0x82426c78` | `0x001d6cdc` | `OptionMenu_Root` `0x004d0050` |
+| 0x35 | How to Play topics | `0x82423868` | `0x001d6d98` | `ManualMenu_Root` `0x004a0014` |
+| 0x36 | How to Play text | `0x82422d00` | `0x001d63c0` | `ManualMenu_Manual` `0x004497e8` |
+| 0x37 | Controls | vt `0x821e8f68` | `0x001d6e00` | `OptionMenu_Control` `0x00449620` |
+| 0x38 | Settings | `0x82428b20` | `0x001d6e34` | `OptionMenu_Setting` `0x004af4c8` |
+| 0x39 | Screen settings | `0x82427bd8` | `0x001d6b68` | `OptionMenu_ScreenSetting` `0x004ec738` |
+| 0x3a | Camera settings | `0x824244f0` | `0x001d6b9c` | `OptionMenu_Camera` `0x004eda68` |
+| 0x3b | Shop | vt `0x821e9114` | `0x001d6bd0` | `ShopMenu_Root` `0x004a28d0` |
+| 0x3c | Buy | vt `0x821e90f8` | `0x001d6c08` | `ShopMenu_Buy` `0x004c560c` |
+| 0x3d | Sell | vt `0x821e9130` | `0x001d6afc` | `ShopMenu_Sell` `0x004c5b6c` |
+| 0x3e | Staff roll transition | vt `0x821e8e30` | `0x001d6fa0` | `Credit_Wait` `0x00453a54` |
+| 0x3f | Staff roll entry | `0x8241c560` | `0x001d6dcc` | `Credit_Root` `0x0049cf04` |
+
+#### Shared cases and exceptions
+
+- **Search and replay.** 0x04 and 0x05 run different setup before reaching the 0x08 constructor. Xenon installs `0x821e86cc` after the shared `0x8240f2a8` base. Joining (0x0a) and leaving (0x10) install their own vtables after that same base. Loading 0x22 and replay loading 0x23 share a single case. For 0x2d–0x2f, both builds pass modes 0, 1, 2 in order to one replay constructor (Xenon join `0x824193d0`, PS3 `0x001d7180`).
+- **Compendia.** Both factories pass book `+0x388` to the monster list and spread. Both riffles use the same class and set the next page to 0x19 or 0x1a (Xenon `0x824183b4`, inner `+0x3dc`, PS3 `DicEnemy_Wait::SetNextMenu` calls at `0x001d6848` and `0x001d68a0`). The item page receives book `+0x38c` after construction (`0x823fb078` and `DicItem_Root::SetData` at `0x004c2b5c`). The earlier name search missed the `DicEnemy` and `DicItem` prefixes.
+- **Character biography.** Xenon `0x82418a74` allocates 0xa0 bytes for `0x824137a0` (vt `0x821e876c`). Its structural twin is **`SelCharaExp`**. The PS3 ctor `0x00449f50` and initializer `0x004284c8` match the 0x30-byte internal object at `+0x9c`, owner at internal `+0x28`, common data at `+0x24`, text creation (`0x82413c68` / `0x0040d6f8`) and final stores to `+0x10` and `+0x14`. The demo factory instead allocates 0x180 bytes and calls `SelCharaTut` at `0x001d6958`. No case calls `SelCharaExp`. Keep the Xbox biography.
+- **Notices.** 0x29 and 0x2b both use the generic `BookMenu::WaitMenu`. Xenon sets 0x2a or 0x2c before `0x82418d38`. PS3 sets the target at `0x001d7140` or `0x001d7234` and joins at `0x001d7148`. The 0x2a `ErrorMenu_Title` constructors share the 0x24-byte internal object, owner at `+0x1c` and two cleared flags. The Xbox sign-in and storage triggers remain platform-specific. Page 0x2c uses `ErrorMenu_Menu`. The matchmaking waits belong to other IDs.
+
+**Scope.** The class map resolves the factory question. The switch contains no member names for `BookMenu::MENU`, `SOUND_ID`, `OPENMENU` or `LOAD_TEX`. No Godot fix follows from the factory comparison.

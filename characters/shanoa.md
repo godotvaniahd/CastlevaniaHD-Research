@@ -158,7 +158,7 @@ Class vtable `0x83242d50`, the slots that differ from Soma's `0x83092e50` (every
 | vt+0x448 / 0x450 | `\data\sound\VX_SHANOA` / `VXJ_SHANOA` (`0x832420b4` / `0x832420cc`) / cue-name table `0x83242a90` (0x72 entries) | Soma's | voice bank, variant -> cue (step 9) | `SePlayer.VOICE_PREFIX["Shanoa"]` (fixed) |
 | vt+0x44c | `li r3, 0x12` | 0xc | weapon-sprite draw parameter (host weapon draw) | attack side |
 | vt+0x45c | `0x832513a8`: kind 1 rows 0x85 / 0x89 / 0x8a -> 0x1e, 0x86 -> 0x1f; kind 6 rows 0..3 -> 0x20..0x23 | own | cast voice (the state 0x17 Enter `0x83251680` asks it, then `0x8325b908` clears the voice slot and sets it on `rand % 100 < 30`): Lapiste `VX_SHA_WAZA11`, Pneuma WAZA12, Ignis / Grando / Fulgur / Nitesco WAZA13..16 | WAZA13..16 played (`shanoa_glyphs.gd` SH-V1, 30 %); Lapiste / Pneuma WAZA11/12 still open (attack side, roadmap M2/23 Shanoa) |
-| vt+0x17c, 0x3a8, 0x460, 0x464, 0x478, 0x47c | stubs (0) | own | weapon-skill kind gate, weapon draw, air spell gate, weapon draw extra (0x47c: Soma 3) | attack side |
+| vt+0x17c, 0x3a8, 0x460, 0x464, 0x478, 0x47c | stubs (0) | own | weapon-skill kind gate, weapon palette rows per colour (0x3a8), use voice (0x460), 0x464 (older label "air spell gate", not rechecked), hurt-type 0xd voice (0x478), dive-kick voice (0x47c: Soma 3, Shanoa 0; corrected 2026-12-13, FACTS "dive-kick Enter") | attack side |
 | vt+0x46c | `li r3, 1` | 1 | cast gate: always | none needed |
 | vt+0x90 / 0x94 / 0x98, 0x3e0 | own | own | MP read / pay and weapon draw parameters (same shape as Soma's, other data) | shared |
 | vt+0x480..0x49c | own | own | weapon / cast states | attack docs |

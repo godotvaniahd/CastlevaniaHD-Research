@@ -109,7 +109,7 @@ x 19..83, y -41..-33 until tick 34. Body and whip anims are both 35 ticks. Power
   - **Press (from a limp rope, 4 distinct presses x 2 holds, identical shapes):** in the press frame the normal step runs first, then an impulse is added to the link positions and the chain is
     re-constrained; the timer restarts. **Up:** dy = -min(8 (i+1), 48) px per link (the rope flips up, the tip half folds back down, v = -8 (i+1) .. -48); **Right:** dx = 3.97, 7.87, 11.63, 15.18, 18.42,
     21.26, 23.62, 25.45, 26.77, 27.61, 28.04, 28.12, 27.91, dy = -3.52, -6.62, -9.27, -11.42, -13.08, -14.26, -15.03, -15.47, -15.70, -15.79, -15.81, -15.81, -15.82 (post constraint; the rope
-    is flung up and forward; the formula behind the table is not found); **Left** = Right mirrored in x (checked at frame 2); **Down** on a hanging rope changes nothing (the Godot Down = mirror of Up, INFERRED).
+    is flung up and forward; the formula behind the table is not found); **Left** = Right mirrored in x (checked at frame 2); **Down** on a hanging rope changes nothing (the Godot Down = mirror of Up, INFERRED; the Xenon press routines below agree it is the sign-mirror of Up, only a live Xenia capture of Down on a rope would close it fully -> M4/11 (live Xenia capture)).
   - **Residual of the rebuild** (`jonathan_held_whip_replay_test`, max error over links 4 / 7 / 13 vs the log, px): hold start 0.0 (n=2), 0.1 (5), 1.0 (10), 2.8 (15), 5.8 (20), 7.1 (30), 8.6 (60); right press
     0.4 (2), 4.0 (5), 3.2 (10), 0.9 (15), 10.9 (30), 5.9 (45), 1.5 (90); up 3.5 (15), 7.1 (20), 25 (30, fold), 4.0 (60), 1.4 (110). The fling is chaotic (small frame-time jitter), so the free tip
     can differ by ~10 px for a few frames; the settled rope matches to ~1-3 px, the limp frame to the step.

@@ -14,8 +14,8 @@ Origin X,Y = (112, 8) (`this[0x23]`, `this[0x24]`, ctor `0x825a45a8`). Textures 
 | Part | Texture / source | Position (relative X,Y) | Notes |
 |---|---|---|---|
 | Frame | `ui_hpgage0` (496x192) | (0,0) | back layer (depth +700) |
-| Face | character record string +0x185 = `g_face%02d` with id-1 (`0x8245cdd8(slot,3)`, `0x8245d4a8` formats): Soma `g_face00`, Alucard 01, Jonathan 02, Shanoa 05, Charlotte 06 (144x144) | (16, 0) | depth 0, in front of the frame disc |
-| Skull overlay | `ui_hpgage10` (176x128) | (0,0) | depth 0 |
+| Face | character record string +0x185 = `g_face%02d` with id-1 (`0x8245cdd8(slot,3)`, `0x8245d4a8` formats): Soma `g_face00`, Alucard 01, Jonathan 02, Shanoa 05, Charlotte 06 (144x144) | (16, 0) | depth +701, in front of the frame disc |
+| Skull overlay | `ui_hpgage10` (176x128) | (0,0) | depth +702 |
 | HP bar | rect | x X+240 .. X+240+208*ratio, y Y+64 .. Y+76 | ratio = clamp(cur/max); max < 1e-5 -> 0.5 |
 | MP bar | rect | same x, y Y+85 .. Y+97 | |
 | HP numbers | font OPD `p_hd_hpfont0` frames 0-9 (16x24, origin bottom centre, frames 10-14 = `: + - * bone`) | digit i at x = X + [155.5, 178, 200.5, 223] (truncated to int), baseline y = Y+77 | scale **1.5**, up to 4 digits, leading zeros blank, > 9999 shows 9999 (`0x825a54b8`) |
@@ -52,14 +52,26 @@ Traced 2026-11-17 (decompile + `ppcd.py` / `vmx128.mjs` listings of `0x825ae580`
 - **Draw** (`0x825adc08`; while loaded, enabled and not closed): draw point = (int x, int(y - (1 - t) x 24 s)) (`0x821cba90`: the box drops 24 s into place while it opens). Back quad: black, alpha 192, 50 s x 50 s t (`0x821c4524`), centred on the draw point, depth -0.01. Then anim 0 **WIN1 = frame window0** (80x64, origin (-40, -32)) at depth 0 and anim 2 **ARROW** (32x32, origin (23, -16): right of the box, pointing right) at +0.01, both scale (s, s t) about the draw point (table `0x821037a0` = {0, 2}); the arrow sprite's angle `+0x38` = `+0x24`. Layers 7..10 skip the y flip of the sprite matrix (`0x823d69e0`), so a positive angle turns clockwise on screen: the arrow points at the anchor. **window1 (anim WIN2) is never used by the marker.** Markers of later player slots are drawn on top (marker depth = slot x 10 + `[0x829313a8]`, the local player's `[0x829313ac]`; both runtime values).
 - **Contents = the comrade's own body sprite** (`0x825ae620`, called by the player draw `0x824476b8` instead of the normal sprite draw when the player has a marker): while `+0x34` is set, the player's body sprite `host+0x2c` (current anim frame, palette, flip, alpha) is drawn on layer 7 at the marker point minus the anchor offset (so the feet are 24 s below the marker centre), at its own scale x s (**not** x t: it appears at once while the box opens and goes at once on hide, when it is drawn back in the world), depth +0.02 (in front of the box), angle `+0x38` negated (layer 7 turns the other way). Not a portrait: no `g_face`, no bust frame, no slot number or player colour. Only the body sprite: weapons, spell objects and effects are separate objects and stay in the world.
 - **Hidden contents**: the player draw skips both the clamp and the sprite while the DLL reports the player down (vt+0xa0: death state 2); the marker keeps its last state, so an open box stays open and empty until the respawn. A skeleton is drawn like any body sprite. No per-character test: a character without a bust frame (Fuma) still shows its body.
-- **Godot** (`hud.gd` `_step_markers`, `_clamp_marker`, `_draw_marker_quad` / `_draw_marker_box`, `_place_marker_sprite`): one `_Marker` per comrade; the comrade sprite is a `Sprite2D` copying the player's `spr` (texture of the current frame, flip, palette material, modulate) with transform = (marker - anchor) x the on-screen transform of the player's sprite. Markers draw above the comrade panels (z_index 1): the exe's depth order between the HUD panels and the markers is not read. The local player's own marker (the exe makes one for every player) is not built: its camera keeps it on screen. Test `tests/ui/hud_marker_test.gd`; render `tests/tools/hud_marker_render.gd`.
+- **Godot** (`hud.gd` `_step_markers`, `_clamp_marker`, `_draw_marker_quad` / `_draw_marker_box`, `_place_marker_sprite`) creates one `_Marker` per comrade. The comrade sprite is a `Sprite2D` copying the player's `spr` (texture of the current frame, flip, palette material, modulate) with transform = (marker - anchor) x the on-screen transform of the player's sprite. The local player's own marker is not built. See `tests/ui/hud_marker_test.gd` and `tests/tools/hud_marker_render.gd`.
+
+### Marker and panel draw order (M8/05 B3, 2026-12-12)
+
+**CONFIRMED. All markers draw behind the HUD panels.** The OPD gives the window and arrow art. Their priorities come from the executable. Layer 7 sorts smaller depths first (`0x8261b770`, `0x8261ae30`, [STAGES.md](STAGES.md#draw-order-render-layers-and-depth-2026-10-23)). Each surface adds a registration offset (`+0x18`, increment 0.0001 at `0x825a68e8..68fc`) to its priority (`+0x1c`, initially zero at `0x825a839c..83a0`).
+
+- **Marker.** Xenon static initializers `0x8286f708..f738` copy 200 from `[0x82902ccc]` to `[0x829313a8]` and add 90 (`[0x821dab1c]`) for `[0x829313ac]` = 290. Update `0x825ada70` writes 290 for the control player, otherwise 200 + 10 × player-list index for a valid comrade (up to 250). A null handle leaves 200 and a failed lookup returns index −1. Draw `0x825adc08` and body `0x825ae620` use the offsets above.
+- **Comrade panel.** Frame 700 (`0x825aaad0`, `[0x82902be8]`). Stores at `0x8286e120/140/160/180` set `0x82931138..1144` to 701 (bust), 702 (bar base), 703 (ring and voice), 699 (item). Bars add 1 for lag and 2 for current (`0x825aa598`).
+- **Local gauge and clock.** `[0x82902a54]` = 700. Initializers `0x8286ce98..cf30` set `0x82930efc..0f0c` to 701, 702, 703, 704 and 701. The frame, face and skull use 700, 701 and 702 (`0x825a4860`, texture indices 0, 2, 3). The bars add 1 and 2 to 703 (`0x825a5208`), digit sprites use 704, and the clock uses 700 and 701 (`0x825a5618`). The sort does not guarantee submission order at equal depth in large batches.
+- **PS3 cross-check, CONFIRMED.** `Surface::Player` slots 2/3 match Xenon slots 1/2 after the extra destructor. `onUpdate` (`0x754bb0`) calls `PLAYER::Manager::GetEntriedControlPlayerHandle` and `GetListIndexByHandle`. At `0x754da8..df0` the local word is `0x43910000` (290) and the other branch adds (index << 3) + (index << 1) to 200 (TOC `0xe32e60` + `0x45e4`). `onDraw` (`0x756f84`) tests enabled at +0x35 and reads both priority fields at `0x75715c..160`. `Surface::OthersGauge::Internal::Draw` loads 700 and 702 at `0xac00d0` and `0xac0370`.
+
+**Builder fix list**
+
+1. **PS3-HUD-1 built** (Godot `742df02`). The marker group uses z_index -1 beneath the panels and gauge. Slot order is unchanged. The relative z-index check in `hud_marker_test.gd` failed before the fix and all 29 checks passed after it.
 
 ## Gaps
 - Item id 0x927 icon / `host+0xa7c` / `+0x9c8->0x38` meaning (looks like a per-player counter shown as a small icon; not implemented).
 - Voice-chat speaker icon; member windows (`0x825b0d38`, see above); layout flag `0x8291d94e` source.
-- Marker depth vs the HUD panels (`[0x829313a8]` base set at runtime), and whether the local player's own marker ever shows (e.g. during the stage-intro pan).
+- Whether the local player's own marker ever shows (e.g. during the stage-intro pan).
 - Which player-list entry is "local" when two consoles differ (first slot assumed).
-- Draw depth order used: frame < bars < face/skull < digits (depths 700, +1/+2, 0).
 
 ## Visual artefacts pass (Oct 2026)
 - Fixed: the 1920x1080 design space was scaled to the viewport with nearest filtering (project default), giving jagged edges at any non-1:1 window size. The plain RGBA UI art (gauge frame, portrait, clock, panels) is now drawn with linear filtering; palette-indexed sprites (digits, comrade busts, markers) stay nearest so the palette index is never blended.

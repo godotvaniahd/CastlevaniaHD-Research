@@ -48,6 +48,22 @@ Stationary (the maze gives it velocity 0): alpha 0xcc for 0.5 s, then 255 - n wi
 - Not built: the petrified removal of the spell object (driver); online sync (vt+0x80 `0x82335408`, receive `0x82335140`, send `0x82335718` / `0x823357c0`).
 - Single body sprite for the body frame parts and the attack part (the anims 1..5 are played on it while the frame parts are hidden; same look).
 
+## M8/05 C.2 triage (2026-12-13)
+Verdicts for the open tags in this doc. Older INFERRED wording above (and in the M8/04 sub-step lists) is superseded where this table says STALE or SETTLED.
+
+| open tag | verdict |
+|---|---|
+| learn message player side `0x82460f40` | NEEDS-RE: pickup of the `Item::Manager::LotDrop` result, or a direct grant? `0x82460f40`, `0x823ca1e8`, `0x82230300` state 5; PS3 `Effect::Glyph::onUpdate` 0x002b9a00 |
+| orb hit event type | NEEDS-RE: which event reaches `0x824eb188` / `0x824eb280` on a player contact (PS3 `ShotMaze`) |
+| attack part anim loop, sub 2 speed easing | NEEDS-RE (small): `0x82332338` cast / attack subs |
+| ring white edge, spark +0x80 as angle | NEEDS-RE (cosmetic): `0x8224ff80` draw, `0x824eb7f0` |
+| Grando shatter on a player hit | left INFERRED (flag CONFIRMED; after-hit slot `0x824d5e10`, characters/shanoa.md 3a) |
+| glyph-shot owner power, target body centre | NEEDS-RE (small): `0x82331be8` objects (PS3 `ShotIgnis` / `ShotGrand` / `ShotToni`) |
+| petrified removal, online sync | M5 |
+| sprite palette wrap | V-OBSERVED (FACTS "Sprite palette row") |
+
+No difference from the shipped `.gd` found; no fix item.
+
 ## Enemy checklist
 Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse engineered from the exe, ticked only when read and replicated; name what is still unread after the step.
 

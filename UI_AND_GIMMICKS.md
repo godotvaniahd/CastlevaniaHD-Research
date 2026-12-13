@@ -19,6 +19,33 @@ Built by `tools/ui2godot.mjs` (rebuild step 5b; stage extras in step 5). All out
 From STAGES.md (INFERRED from the .rdata path strings next to each class vtable): attackBreakWall cemet00+bwall, balance libra, bell, bossDoor shutter, candle, chandelier chand, cloud, eraseWall ewall, firePillar fire00, footBreakFloor bbrock, footSwitch/switch switch, gearobj, gear0, ironMaiden ironma, light wpicture00, lightningWeather thunder, menuSwitch menu00, moveFloor movef00, ceilingEgypt/Guillotine/Pocky needleCeil (houtyo00, tenjo, toge), furiko, guillotine gilotine, PushBox box00, rotateNeedle rotatd, shutterV/H shutter, treasureBox coffer, turnFloor yuka0, warpMirror wmirror00, drawBridge bridge, elevator elev0, fafniFloor gyuka0, sluice, sluiceWater ahiru, piano, hammer, clockHand clockhand00, SearchLight search00. `opdObject` points at `opdobj`, which does not exist in `data/gimmick` (it loads an OPD named per object).
 Folders with no class found: `bijou0`, `cell0`, `icon` (item icons, used by menus/HUD), `laaob`, `maobj0`, `paobj` (names suggest boss/area objects; the `laaob`/`maobj0`/`paobj` classes are probably the 49 unmapped set.dat classes).
 
+## Shared gimmick dispatch
+
+**CONFIRMED (M8/05 A3, 2026-12-12).** The [57 factory entries](gimmicks/INDEX.md) share one update path across 54 class docs. The decoded stage sets give names, depth and parameters. The executables show where those objects run. `Gimic::Manager::entry` creates and links them. The `agcs::GameObjectManager` jobs and two jobs on each `agcs::GameObject` dispatch their callbacks.
+
+**Creation.** Xenon `0x82377770` and PS3 `0x00391578` strip leading `+` signs and count them as depth. For a child, search backward for the first object one level up, stopping at depth zero. Append the new object, call `Connect` with the parent's handle if found (Xenon vt+0x6c, PS3 +0x70), then call `SetParameter(x, y, params, bytes)` (+0x48 / +0x4c). The class docs call this last step “Init” and the later `Initialize` callback “Load”. The base constructors (`0x823722d8` / `0x00196608`) pass the handle and type `0x10000` to `agcs::GameObject` (`0x825bd588` / `0x007a0798` → `0x007a0708`), registering the handle with the shared manager.
+
+**Dispatch.** Offsets below are from the object's vtable. Addresses identify the callers. The last column counts factory classes whose slot does more than return immediately, including inherited implementations.
+
+| Callback | Xenon / PS3 offsets | Xenon caller | PS3 EBOOT caller | Classes |
+|---|---|---|---|---:|
+| UpdateSleep | +0x18 / +0x1c | 0x825bf488 | 0x007a3420 | 0 |
+| UpdateProcessFlag | +0x04 / +0x08 | 0x825bf488 | 0x007a3590 | 0 |
+| Initialize | +0x08 / +0x0c | 0x825bf680 | 0x007a36e4 | 52 |
+| PreUpdate | +0x10 / +0x14 | 0x825bef78 | 0x007a3858 | 44 |
+| UpdateSerial | +0x14 / +0x18 | 0x825bf068 | 0x007a3a2c | 13 |
+| PostUpdate | +0x1c / +0x20 | 0x825bd7d0 | 0x007a0a74 | 55 |
+| VisibleSetting | +0x20 / +0x24 | 0x825bd7d0 | 0x007a0a74 | 0 |
+| Draw | +0x24 / +0x28 | 0x825bd850 | 0x007a0b38 | 50 |
+| Terminate | +0x0c / +0x10 | 0x825beb60 | 0x007a3bbc | 57 |
+
+- `PreUpdateJob` (`0x825bf488` / `0x007a3ec0`) runs the sleep pass for objects with byte +0x16 set, then updates process flags and delivers messages. `SyncUpdateJob` (`0x825bf680` / `0x007a3f28`) runs three separate passes when dt > 0.00001 s (Xenon float `0x8210378c`). It sets byte +0x14 before the first `Initialize`, then runs `PreUpdate` and `UpdateSerial` for awake objects clear of removal, gated by masks 1 and 2 in the word at +0x0c.
+- Job registration (`0x825bf270` / `0x007a2948`) uses the object's own post-update and render jobs at +0x1c and +0x24. Mask 4 enables `PostUpdate` when awake, then `VisibleSetting` even when asleep. Mask 8 and visible byte +0x15 enable `Draw`. Both jobs skip objects marked for removal (+0x17). The PS3 calls `GameWork::IsDebugPauseNow` before serial and post-update. Its body at `0x0077681c` returns zero. Xenon omits that check.
+- `executeRelease` tests +0x17 before `Terminate`. For example, `SetItem::Initialize` (`0x823a5000` / `0x0033706c`) calls `Ready` and sets +0x16 to sleep. It leaves +0x17 clear. The sleeping object has no further gameplay callback of its own.
+- The gimmick manager separately checks `IsReady` (+0x54 / +0x58, `0x823770d8` / `0x0033f8d8`) and signals `GoSign` (+0x5c / +0x60, Xenon loop in `0x8247c3b0` / PS3 `0x00321ac4`) at stage start.
+
+**Slot check.** For every create function in the Xenon table at `0x821d7ac8`, follow the constructor's final vtable store. Compare slots 1–29 with EBOOT `vtables.tsv` slots 2–30 against the respective `Gimic::Base` tables (Xenon `0x821e5720`). Xenon slot 0 combines the two PS3 destructors (`0x823723c0` calls the destructor body then frees on flag bit 0). All 1,653 shared positions agree in method order and override pattern after accounting for 11 PS3 overrides consisting of a single `blr` (Xenon `0x825f4170`) and 17 `Terminate` wrappers that call the base cleanup (`0x82392698` → `0x823729f0` / `0x00194b94` → `0x00194840`). This confirms dispatch only. Per-class timings and draw details remain in the individual audits.
+
 ## Gaps / not converted
 - Palette selection for gimmicks follows the CSR cell tables like enemies; runtime recolours (if any) unknown.
 - `p_ui_select0` references `f_ui_select01.csr`, absent from the package: those parts are skipped (1 warning in the build).

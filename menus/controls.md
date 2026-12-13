@@ -8,11 +8,11 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 | Godot today | `godot/godot/ui/menus/controls_overlay.gd` (`ControlsOverlay`), from Help & Options row 1 |
 | Test | tests/ui/help_options_test.gd (Controls part), tests/tools/controls_overlay_render.gd |
 | M3 task file | M3/08 |
-| Built from guesswork | the B cell's y (centred on the Back line) |
+| Back prompt | [Xbox quad and texture coordinates](#back-prompt) confirmed |
 
 ## Checklist
 - [x] 1. Page and class: overlay object, not a book page (Help & Options 0x82427100 row 1 builds it, size 0x350, handle +0x4c)
-- [x] 2. Layout: below; the B cell's y INFERRED
+- [x] 2. Layout: see [Back prompt](#back-prompt) for the B cell's vertical placement
 - [x] 3. Texts and fonts: 15 texts below, font 1 (arrab) scale 1.5, title 2.25
 - [x] 4. Cursor and input: no cursor; B (the page sets +0x28c) starts the fade out
 - [x] 5. Transitions and timings: alpha 0 -> 255 at 1328.125 / s (0.19 s), the same back on B
@@ -24,10 +24,10 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 11. Docs: this file, FACTS
 - [x] 12. Render + test: help_options_test, controls_overlay_render.gd (looked at against menus_help_controls_01.jpg 2026-11-28)
 - [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped **Audit 2026-12-12:** INFERRED: the B cell's y (quad y from `0x824739e8` unread; shipped centred on the Back line). Nothing INFERRED.
+  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped **Audit 2026-12-12:** The original build centred B on the Back line. The [quad read](#back-prompt) resolves the position.
   - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix **Audit 2026-12-12:** page class `OptionMenu_Control`, 8-slot vtable per the shared-widgets map (0/1 dtors, 2 SetPos, 3 SetColor, 4 onSelect = Xenon input, 5 onUpdate, 6 onDrawPaper, 7 onDrawFront); methods match `Internal::Initialize / createText / redrawText / Select / Update / DrawPaper / DrawFront / destroyText`; no cursor, no arrow, no slider (display-only page) = our `ControlsOverlay`; `BookMenu::SaveData::GetButtonFromFunc` + `DrawAccept_Paper` / `DrawCancel_Paper` give the button lookup and legend pair. Note the Xenon page 0x37 vtable is unread; the overlay object `0x825a8570` is the matched part (INFERRED). CLEAN.
   - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why **Audit 2026-12-12:** more from the demo: names, `OptionMenu_Control::onSelect` `0x0042bf34`, `onUpdate` `0x00420eb0`, `onDrawPaper` `0x004243a4`, `onDrawFront` `0x0043e214`; `redrawText` = the per-button text refresh. The B cell quad y is a value, not in symbols.
-  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason **Audit 2026-12-12:** B cell y stays INFERRED: the demo gives no values; settling needs the Xenon quad `0x824739e8`. Left open.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason **Audit 2026-12-12:** Updated 2026-12-13. Xenon quad and PS3 layout checked separately in [Back prompt](#back-prompt).
 
 ## Layout and behaviour (Opus read 2026-11-28; CONFIRMED unless tagged)
 - Picture `data/menu/controller00.dds` (976 x 656: parchment panel, pad drawing and the leader lines in one picture), scale 1.5 about its centre at (1180, 610) (`0x821f96a0`) = top-left (448, 118), size 1464 x 984 (1080p). Picture and texts share the alpha `+0x244`.
@@ -52,5 +52,15 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 | 14 | (675, 590) | left | Back 16/294 |
 
 - "Action on button n" (`0x825a9260`): the save byte S+0x1018 + row that holds n names the text: rows Attack 1 16/28, Attack 2 16/40, Personal Skill 16/224, Hunter Skills 16/226, Jump 16/215, Use item 16/360, Back-dash 16/225, Confirm action 16/361, Phrases 16/362 (no match: "Move"). With the default map the labels read as the capture.
-- B cell: err_card0 u 48..96 (`0x821dff08` / `0x821dff30`), x 1410.5..1458.5 (`0x821f9690` (1970.5, 853) - 560 / - 512), left of "Back"; the quad's y from `0x824739e8` is unread, drawn centred on the Back line (INFERRED).
+- B cell at (1410.5, 957), including transparent padding. See [Back prompt](#back-prompt).
 - States `+0x1c`: 0 wait for the textures, 1 alpha += 1328.125 dt (`0x821039ec`) to 255 (`0x821ddf30`), 2 shown until `+0x28c` (Help & Options sets it on B), 3 alpha back to 0, then `+0x28b` / `+0x28a` end the object and the page list takes input again.
+
+## Back prompt
+
+**CONFIRMED 2026-12-13.** Godot `cac062a` uses the Xbox card for B. `help_options_test.gd` covers the source, destination and alternate prompt centre. Xbox `0x825a8774` loads err_card0 into the handle at `+0x3c`. The draw at `0x825a97c4` uses that 1120 × 448 texture.
+
+- `0x825a9890` through `0x825a991c` pass x = −560 to −512 and y = 224 − 400 = −176 with second y = −248. The quad helper at `0x82473aa0` / `0x82473ba4` reflects the second y about the first, giving −104.
+- `0x825a99a4` calls `0x823ddd48` with π. The X rotation negates y, then `0x825a9bd4` adds (1970.5, 853) from `0x821f9690`. The resulting rectangle spans x 1410.5 to 1458.5 and y 957 to 1029 in 1080p coordinates. The VMX128 listing confirms the same transform as the controller picture.
+- `0x825a9924` through `0x825a998c` overwrite UVs. U spans 48/1120 to 96/1120 and V spans 5/6 to 1. The bottom 48 texture rows contain the button. The transparent rows above explain why centring a square on the text put it too high.
+
+PS3 `OptionMenu_Control::onDrawPaper` at `0x0042448c` calls `BookMenu::DrawCancel_Paper` (`0x001bf234`) with Back minus (54, 37). Its label is at (820, 985) in a different page layout. Use the Xbox quad for the Xbox B prompt and retain dynamic prompts for other bindings.

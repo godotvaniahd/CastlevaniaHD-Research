@@ -92,10 +92,20 @@ From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe harpy` (vtable `
 | +0x68 `0x822d2b40` | Init: go-right latch, start direction, anim | `_init_state` | FAITHFUL; anim start offset (k % 7) x 0.1 s applied since 2026-11-02 |
 | +0x6c `0x822d3090` | aux: knife (state 4), 3 Featherblades (state 5) | `_throw`, `_shoot_feathers` | FAITHFUL |
 | +0x70 `0x822d3590` | Think: states 0..7, flap physics, SE 0x42 | `_think` .. `_dying` | FAITHFUL (targets = the player's body middle since 2026-10-31); wing SE once per cycle (INFERRED) |
-| `0x822d5628` | one death feather (OnDeath sub 0, x 15) | `_death_feather` | FAITHFUL (built 2026-11-02; frame 25 stands in, INFERRED) |
+| `0x822d5628` | one death feather (OnDeath sub 0, x 15) | `_death_feather` | FAITHFUL (built 2026-11-02; frame 25 confirmed in step 7) |
 | `0x822d57d8` | trail feather (death sub 1) | `_trail_feather` | FAITHFUL (as above) |
-| `0x822d64a0` (+0x40 `0x822d6588`, +0x0c `0x822d6800`) | death feather effect class | `EnemyHarpyFeather` | FAITHFUL (built 2026-11-02; the `p_harpy.opd` sprite is missing, frame 25 stands in, INFERRED; the spin / spin sign fields are dead) |
+| `0x822d64a0` (+0x40 `0x822d6588`, +0x0c `0x822d6800`) | death feather effect class | `EnemyHarpyFeather` | FAITHFUL (built 2026-11-02; the `p_harpy.opd` sprite is missing, frame 25 confirmed in step 7; the spin / spin sign fields are dead) |
 | +0x84 `0x82300138` (shared) | damaged: state 1 -> 2 | `_on_hit_alive` | FAITHFUL since 2026-10-31 (was no reaction) |
 | +0x88 `0x822d55d8` | OnDeath: rewards, state 6 | `_on_death`, `_dying` | FAITHFUL |
 | +0x9c `0x822d5a50` | boxes: per part box `0x40000009` / `0x40000001`, power ATK | EnemyBase OPD boxes | FAITHFUL (box 1 at the talons = contact) |
 | knife `0x821ec378` (`0x824d78e0`, `0x824d7a60`, `0x824d7f68`, `0x824d83d0`, hit `0x824d8138`) | knife object | `EnemyHarpyKnife` | FAITHFUL; bounce direction INFERRED |
+
+## M8/05 C.2 triage (2026-12-13)
+This table supersedes earlier INFERRED labels for the items marked STALE or SETTLED.
+
+| open tag | verdict |
+|---|---|
+| wing animation speed, frames 17 / 25 | STALE. `Harpy::GetAnimeSpeed` (PS3 `0xfc630`), Xenon `0x822d4750..0x822d479c` and PS3-harpy-1 settle the speed. Step 7 resolves the OPD alias. |
+| retarget | SETTLED for this class. `Harpy::SetTarget` (PS3 `0xfc4d0`), Xenon `0x822d3070` reads `+0xf3a4`, compares with 1, returns on inequality and otherwise stores r4 at `+0x2c`. Host target choice in co-op stays open. |
+| knife approach speed, loop end and bounce | NEEDS-RE. Trace the argument to `0x822fd040` and the part flag in `0x822d3590` (`Harpy::UpdateParallel`), then the outgoing velocity in `0x824d8138` / `0x824d83d0` (`ShotHarpyKnife`). |
+| wing cue, Featherblade overlap with standing player | Cue loop metadata and a play check remain open. The `ShotHarpyAura` name alone cannot identify the shared `0x824d6d88` shot. |

@@ -8,22 +8,22 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 | Godot today | `godot/ui/screens/solo_lobby.gd` (mode LOBBY; `_enter_lobby`, `_draw_lobby_left`), `widgets/lobby_cards.gd` |
 | Test | `godot/tests/ui/solo_lobby_layout_test.gd`, `lobby_unlock_test.gd`, `lobby_screen_test.gd` |
 | M3 task file | M3/03 |
-| Built from guesswork | row / left-page / legend positions and font sizes (by eye), Select a Chapter hint text, start row after Select a Chapter, Start the Game SE |
+| Built from guesswork | none left (positions, sizes, hint, start row and SE come from the exe since 2026-11-22); banner title line step matches the exe since 2026-12-13 (PS3-solo-lobby-1, `4c7f5a7`) |
 
 ## Routines (step 1)
 | Routine | Exe | What it does | Godot | Status |
 |---|---|---|---|---|
-| ctor + init | `0x8243cad0` | body object, widgets `0x8243d358`, pen `0x823dc9a0`, start row from the previous page, hint `0x8243d740`, player cards `0x82401300(1)` | `_enter(Mode.LOBBY)` | INFERRED (start row partly) |
-| widgets | `0x8243d358` | 17 text widgets (tables below); difficulty / chapter label / chapter title filled from the game state; trial greys 3 red copies | `_enter_lobby`, `_draw_lobby_left` | INFERRED (positions by eye) |
-| hint + pen | `0x8243d740(row)` | pen to (row x - 20, row y - 17); hint per row | `MenuFrame._on_moved`, `MenuList._place_pen` | INFERRED (one hint wrong) |
+| ctor + init | `0x8243cad0` | body object, widgets `0x8243d358`, pen `0x823dc9a0`, start row from the previous page, hint `0x8243d740`, player cards `0x82401300(1)` | `_enter(Mode.LOBBY)` | CONFIRMED (`0x8243cad0`) |
+| widgets | `0x8243d358` | 17 text widgets (tables below); difficulty / chapter label / chapter title filled from the game state; trial greys 3 red copies | `_enter_lobby`, `_draw_lobby_left` | CONFIRMED (table below) |
+| hint + pen | `0x8243d740(row)` | pen to (row x - 20, row y - 17); hint per row | `MenuFrame._on_moved`, `MenuList._place_pen` | CONFIRMED (row - (20, 17); hint fixed) |
 | update (vt+0x10) | `0x8243cd00` | pen update; draw flag while no page turn (as main menu); popup update | `MenuList._process` | FAITHFUL |
-| draw (vt+0x18) | `0x8243cde8` | text widgets `0x823da700` + popup | `MenuList._draw`, `left.draw` | INFERRED |
-| input | `0x8243ce40` | waits while the player cards are busy (`0x82400cf0`); popup state 1; list (below) | `_on_confirm`, `_on_back` | INFERRED |
+| draw (vt+0x18) | `0x8243cde8` | text widgets `0x823da700` + popup | `MenuList._draw`, `left.draw` | CONFIRMED (`0x8243d108`) |
+| input | `0x8243ce40` | waits while the player cards are busy (`0x82400cf0`); popup state 1; list (below) | `_on_confirm`, `_on_back` | CONFIRMED (list below; card gate held, M5) |
 | trial notice | `0x8243d868` | lobby popup 0x100122 "Not available in the trial." (type 3), SE kind 3 | none | OUT OF SCOPE (no trial, DECISIONS) |
 
 ## Checklist
 - [x] 1. Page and class: ctor, vtable, body, all routines read (table above).
-- [x] 2. Layout: read (below); built 2026-11-22 (MN-solo-lobby-1: rows x 842.67, bottoms 297.33..439.33 + 534, left page centred 550.67; text bottom treated as the baseline; two-line title line step 35.47 INFERRED); page pictures read 2026-12-04 (`matching0` / `matching1` x 2 / `matching3`, Draw-prep below; Godot draws these four since 2026-12-04, MN-solo-lobby-6).
+- [x] 2. Layout: read (below); built 2026-11-22 (MN-solo-lobby-1: rows x 842.67, bottoms 297.33..439.33 + 534, left page centred 550.67; text bottom treated as the baseline; two-line title line step 40.13, bottom-anchored, built 2026-12-13: PS3-solo-lobby-1); page pictures read 2026-12-04 (`matching0` / `matching1` x 2 / `matching3`, Draw-prep below; Godot draws these four since 2026-12-04, MN-solo-lobby-6).
 - [x] 3. Texts and fonts: ids read; Select a Chapter hint fixed (MN-solo-lobby-2); glyph scales + tracking applied (every text at 38 px x scale).
 - [x] 4. Cursor and input: 5 rows, wrap 0..4, every row enabled; start row per previous page built (MN-solo-lobby-3; the 'input waits while the player cards are busy' rule is not built, our cards do not animate).
 - [~] 5. Transitions and timings: page graph read (below). Godot opens Select Character / Select a Chapter as modes of one frame and Grimoire / Shop as overlays (no book page turn; page-turn animation = shared frame, later batch); targets match.
@@ -80,3 +80,11 @@ Change Characters 0x100206 "Select a character to play as."; **Select a Chapter 
 
 - **MN-solo-lobby-6 (page pictures + legend note, 2026-12-04, for Sonnet, low priority):** in `solo_lobby.gd` LOBBY mode replace `_set_art(["single_L0", "single_R0"])` with the exe's four pictures (already in `assets/ui/menu/`): `matching0` top-left (309.33, 245.33), `matching1` at (309.33, 533.33) and again at (778.67, 138.67), `matching3` at (778.67, 458.67), each at its own size x 2/3, under the texts. Render before / after; the composites may already be pixel-equal (then the change only makes the source exe-true). Change the legend cell comment to CONFIRMED `0x8243d108` (positions already right). Test `solo_lobby_layout_test`: the four picture rects. **BUILT 2026-12-04 (Sonnet)**, `solo_lobby_layout_test`, render before / after looked at: the pictures sit a few px lower than the composites did and the divider is darker.
 - **Widget table switch-over (2026-12-04):** `SoloLobby` lobby mode reads `solo_lobby` (rows 5..9, left page 1..4, legend 15 / 16); the hand-typed constants are gone. Look unchanged (render compared).
+
+## M8/05 C.1 value pass (2026-12-13)
+- Pen, start row, SE kinds, widget positions and scales: CONFIRMED (the INFERRED / by-eye notes in step 13 are the older audit text). Pen constants re-read from the image: 20 (`0x820f8cdc`), 17 (`0x821bd490`).
+- Two-line banner title (widget 4), CONFIRMED: `0x8243d358` writes neither the line gap `+0x48` nor the anchor `+0x7c`. Gap default 0 (text record ctor `0x82637810`), anchor default 3 = block bottom at y (`0x82370628`), block height `0x82637198`. Line step = mlscv line metric 43 x 1.4 = 60.2 px at 1080p = **40.13 at 720p**. The last line sits on y (+20 with 2+ lines) and earlier lines go above it.
+- **M5 (held):** the input gate on the player-card object (`0x82400cf0`) is card-interaction state for a team (pad ids 5 / 0x10, the button path read needs 2+ members); not forced here.
+
+### Fix list
+- [x] **PS3-solo-lobby-1** (BUILT 2026-12-13, `4c7f5a7`): `ui/screens/solo_lobby.gd` `lobby_left_items` draws the title lines upward from `ty` with pitch 40.13 (`LobbyLayout.TITLE_LINE_PITCH` x `K`). Test `solo_lobby_layout_test`; a two-line title rendered (no real chapter title has two lines).

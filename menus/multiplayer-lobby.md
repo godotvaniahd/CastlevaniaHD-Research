@@ -20,8 +20,8 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 | 0xc input | `0x824077b8` | table "Input" below | `_left_confirm`, `_lobby_confirm`, `_on_back`, `_on_lobby_button` | partly |
 | 0xc update | `0x82408208` | pens, draw flag (page current, no leaf between 0.2 and 0.8, not leaving), **team lost** (`+0x72` and the session object gone): page 7 (Create a Team) **backward**, SE kind 6, member list cleared (`0x82402278`); popup update; member-left box (1.5 s) | `_on_disbanded` | partly (no backward turn) |
 | 0xc draw-prep | `0x824083e8` | widget visibility (all = page drawn; right red copy only while focus right or popup), pictures, legend cells, legend widget visibility, X legend colour, pens | `_set_art`, `set_buttons` | partly |
-| 0xc widgets | `0x82408748` | 19 widgets from the data table; widget 0 frame hint; right rows + right red copy through the row anchor `0x823dc628`; colours black, Start the Game (0x80, 0x80, 0x80), red copies red; mode line from `0x821d13bc` | rows by code | INFERRED positions |
-| 0xc hints / pens | `0x82408a90(row)`, `0x82408c50(row)` | pen at the black row - (20, 19) (`0x820f8cdc`, `0x821bfb94`); red copy = row text at the row - (1, 1) (engine units - 2/3); hint widget 0 per row (texts below) | `MenuList` pen | pen offset INFERRED |
+| 0xc widgets | `0x82408748` | 19 widgets from the data table; widget 0 frame hint; right rows + right red copy through the row anchor `0x823dc628`; colours black, Start the Game (0x80, 0x80, 0x80), red copies red; mode line from `0x821d13bc` | rows by code | CONFIRMED (widget tables below) |
+| 0xc hints / pens | `0x82408a90(row)`, `0x82408c50(row)` | pen at the black row - (20, 19) (`0x820f8cdc`, `0x821bfb94`); red copy = row text at the row - (1, 1) (engine units - 2/3); hint widget 0 per row (texts below) | `MenuList` pen | CONFIRMED (row - (20, 19)) |
 | 0xc ready / colours | `0x82408f58(on)`, `0x82408fd0` | ready on: cursor = Start the Game (2); off: cursor 2 -> 1 (Ready); card input `+0x35` = !ready; colours below; hint 16/526 / 16/560 on Start | `_update_rows` | partly |
 | 0xc focus | `0x824089d0(f)` | 0 left (left pen placed), 1 right (right pen placed; left pen check = check mark), 2 popup (left pen check unless the kick popup) | `_focus` | partly |
 | 0xc banner | `0x82408dc0(stage)` | sets the chapter flag `+0x70` = 1; widget 3 difficulty ("Normal" / "Hard" by save `+0xfc4`), widget 4 "Chapter %d" (`0x823dc200`, chapter number `0x82592710(stage)`), widget 5 chapter name (stage record `+0xc`) at (826, 645), y + 20 with 2+ lines | `_draw_lobby_left` | partly |
@@ -174,3 +174,11 @@ The legend widgets follow the same visibility. Pens `p_pen2` at the black row - 
 - **Q12** Gamer Card mode (Back on the lobby cards, 16/146): Answered 2026-12-04: Xbox LIVE service, not built (DECISIONS).
 - **Q13** Voice (speaker icon on the cards): Answered 2026-12-04: Xbox voice chat, not built (DECISIONS).
 - Rich presence on these pages (`0x82224210(7, 0)` / `(6, 0)` / `(3, 0)`): same decision as Q2.
+
+## M8/05 C.1 value pass (2026-12-13)
+- Widget positions (tables as data) and pen offset: CONFIRMED (the INFERRED notes in step 13 are the older audit text). Pen = row - (20, 19): 20 (`0x820f8cdc`), 19 (`0x821bfb94`), used by `0x82408a90`.
+- Two-line banner title, CONFIRMED: only the row widgets (and widget 0xf) pass through the row anchor `0x823dc628` in `0x82408748`; the banner name keeps gap 0 (`0x82637810`) and anchor 3 = block bottom at y (`0x82370628`), and `0x82408dc0` writes neither. Line step = 43 x 1.4 = 60.2 px at 1080p = **40.13 at 720p**, last line on y (+20), earlier lines above.
+- **M5 (held):** team chapter check `0x8240cb68` against peers' unlock masks, waiting-page right list (Q11), Gamer Card (Q12), voice icon (Q13): netcode / peer data, not settled here.
+
+### Fix list
+- [x] **PS3-multiplayer-lobby-1** (BUILT 2026-12-13, `4c7f5a7`): `ui/widgets/lobby_layout.gd` `draw_banner` / `title_lines` use their own `TITLE_LINE_PITCH` 60.2 x `K` = 40.13 (was `ChapterPage`'s INFERRED 56; the chapter page now uses this constant too, [select-chapter.md](select-chapter.md)). Test `lobby_screen_test` (host and client pages); a two-line title rendered.

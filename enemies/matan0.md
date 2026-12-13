@@ -19,7 +19,7 @@ True when the target `+0xf4c8/cc` (= `+0x60 / +0x64`, the player's body centre; 
 - **Think tail**: not on ground (`0x82240348(this, 1, 0)`) -> vel.y += 5 per frame (300 px/s^2 at 60 Hz). CONFIRMED.
 
 ## Spores (vt+0x6c `0x8232ebd0`)
-In state 6 with the flag set: burst `0x824dac28(owner, pos, flip, 2)` at **body part 0 + (10 x dir, -30)** (`0x82103b00` x `+0xf4e8`, vector `0x821f8c30`; flip = the body sprite's vt+0x74; listing `0x8232ec28..0x8232ed60`, CONFIRMED). It is the **same object as Charlotte's Poison Spores** (characters/charlotte.md 3c, `CharlottePoisonSpores`): type 2 -> 4 harmful spores + 4 smoke, cue 0x50. Damage: spore setup calls `0x82533878(8, 0xf, owner)`, which returns the owner enemy's ATK for an enemy owner (as for the bone shot): **ATK**, INFERRED by that analogy. Element / ailment bits `0x82533088(8, 0xf)`: poison 0x4000 (FACTS), flags 0x40004001 in Godot (CONFIRMED). Godot: `EnemyMoldSpore` (subclass of the Charlotte class, joins `stage.bones`).
+In state 6 with the flag set: burst `0x824dac28(owner, pos, flip, 2)` at **body part 0 + (10 x dir, -30)** (`0x82103b00` x `+0xf4e8`, vector `0x821f8c30`; flip = the body sprite's vt+0x74; listing `0x8232ec28..0x8232ed60`, CONFIRMED). It is the **same object as Charlotte's Poison Spores** (characters/charlotte.md 3c, `CharlottePoisonSpores`): type 2 -> 4 harmful spores + 4 smoke, cue 0x50. Damage: spore setup calls `0x82533878(8, 0xf, owner)`, which returns the owner enemy's ATK for an enemy owner (CONFIRMED, see C.2). Element / ailment bits `0x82533088(8, 0xf)`: poison 0x4000 (FACTS), flags 0x40004001 in Godot (CONFIRMED). Godot: `EnemyMoldSpore` (subclass of the Charlotte class, joins `stage.bones`).
 - **Rule 9: the spores are not breakable** by player attacks: the spore init `0x824dafe8` sets the hit flags `+0xb0` = `0x82533088(8, 0xf, ..)` with no target bit 8 (compare the Acidic Bubble's `| 8`, grasha.md); the burst object has no hit region. CONFIRMED flags. Godot spores have no `take_player_hit` (test).
 
 ## Death
@@ -32,9 +32,9 @@ Load `0x8232e780` makes six sprites in `+0xf8` from the enemy's own OPD (`0x8224
 - Damaged hook vt+0x84 `0x8232f958`: a hit in state 1 -> 2 (rise), in state 3 -> 4 (walk, timer 0).
 
 ## Gaps (Godot)
-- Line test `0x8224eaf8` of the edge probe sampled every 1 px from (x, y - 25) to (x + 15 dir, y - 25) (INFERRED sampling; until 2026-10-31 a single point at (x + 15 dir, y - 8)).
+- Line test `0x8224eaf8` of the edge probe sampled every 1 px from (x, y - 25) to (x + 15 dir, y - 25) (see PS3-matan0-1, until 2026-10-31 a single point at (x + 15 dir, y - 8)).
 - Body part 0 point (probes, behind test, spore point) = the Godot position: the OPD pivot is (0, 0) in every frame, so the same point.
-- Smoke alpha byte: the low byte of the int rand(-176, -1) (80..254), read as `[lo, hi)`; the exact end of the int rand range is the shared one (INFERRED, METHOD.md).
+- Smoke alpha byte: the low byte of the int rand(-176, -1) (80..254), read as `[lo, hi)`; the exclusive upper bound is confirmed in C.2.
 - Note: audit row 13 named `0x8232ff80` as the Think; that is the death cap-piece helper, the Think is `0x8232ed70`.
 
 ## Enemy checklist
@@ -45,7 +45,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 3. State machine: every state, timings, speeds, triggers, picks (every state CONFIRMED above; part 0 = the object point, CONFIRMED since the OPD pivot is (0, 0); edge-probe ray sampling INFERRED)
 - [x] 4. Draw: parts, pivots, z order, alpha / angle, both facings (2026-11-02: OPD pivot (0, 0), feet origin; body and boxes now mirror about the exe origin, `_pivot_x()` = 0, were mirrored about the body box centre; effect parts: depths 1.1 / 0.8, "Effect parts")
 - [x] 5. Boxes: hurt / contact / attack per frame, flags, power (no own box slot: base `0x82245af8`, box 0 hurt, box 1 contact, `0x40000009` split per FACTS, ATK)
-- [x] 6. Shots and child objects built; breakable yes / no (rule 9) (spore burst, not breakable: "Spores"; flags 0x40004001 with poison 0x4000, FACTS; damage = owner ATK INFERRED)
+- [x] 6. Shots and child objects built; breakable yes / no (rule 9) (spore burst, not breakable: "Spores"; flags 0x40004001 with poison 0x4000, FACTS; damage = owner ATK confirmed)
 - [x] 7. Effects: every emitter / particle with the exe values, frees itself (threads, cap pieces, cap smoke bursts; `moldy_corpse_parts_test` checks they go with the enemy)
 - [x] 8. Hit and death: vt+0x30 / 0x84 / 0x58 / 0x88, death states, death effects, removal (vt+0x84 wakes / skips the stand, OnDeath state 8 / 9, fade 8 per frame, caps)
 - [x] 9. Sounds: every SE / voice id and its trigger (0x63 KINOKO after the third wiggle, 0x50 spore burst (Poison Spores object), `VX_MOLDCORPS_OUT` at death start, 0x64 per cap piece; base hit / death cues)
@@ -67,7 +67,7 @@ From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe matan0` (vtable 
 | +0x08 `0x8232e780` | load: 6 parts (frames 50 x 4, 53 at scale 0.8, 52), depths 1.1 / 0.8, hidden; +0xf4c8 = +0x60 | `MoldPart._make` | FAITHFUL |
 | +0x1c `0x822fda20` | tick: jump to the base tick `0x822417e0` | EnemyBase | FAITHFUL |
 | +0x68 `0x8232e910` | Init: every part mirrored (mode 2) when `+0x78` >= 0, angle 0, drop to the floor `0x82243b08(this, 0)` | `_init_state` (`part_flip`) + stage spawner | FAITHFUL; mirror about the origin since 2026-11-02; floor drop = generic `exe_drop`, +-1 px INFERRED |
-| +0x6c `0x8232ebd0` | spores: burst `0x824dac28(owner, part 0 + (10 dir, -30), flip, 2)` when `+0xf4fc` | `_spores` | FAITHFUL; spore damage = ATK INFERRED (Spores) |
+| +0x6c `0x8232ebd0` | spores: burst `0x824dac28(owner, part 0 + (10 dir, -30), flip, 2)` when `+0xf4fc` | `_spores` | FAITHFUL; spore damage = ATK confirmed (Spores) |
 | +0x70 `0x8232ed70` | Think: target copy, threads, states 0..8 (state 9 skips the switch), airborne vy += 5 / frame | `_think` | FAITHFUL |
 | `0x82330848` | player check: target point box [lo, hi - 20] x [-100, 80], room at part 0 + (0, -20) | `player_near`, `_tp` | FAITHFUL since 2026-10-31 (was the feet and (x - 20, y - 20)) |
 | `0x82330b90` | edge probe: floor within 5 px below x + 15 dir, ray (x, y - 25) + 15 px ahead | `_walkable` | FAITHFUL since 2026-10-31 (was one point at (x + 15 dir, y - 8)); ray sampling every 1 px INFERRED |
@@ -78,3 +78,15 @@ From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe matan0` (vtable 
 | +0x84 `0x8232f958` | damaged: state 1 -> 2; state 3 -> 4, timer 0 (listing) | `_on_hit_alive` | FAITHFUL |
 | +0x88 `0x8232f9a0` | OnDeath: base rewards `0x82247990`, state 8, sub 0, timer 0 | `_on_death` | FAITHFUL |
 | burst `0x824dac28` / spore init `0x824dafe8` | Charlotte's Poison Spores object, type 2 | `CharlottePoisonSpores.make_burst` + `EnemyMoldSpore` | FAITHFUL; breakable no (Spores) |
+
+## M8/05 C.2 triage (2026-12-13)
+This table supersedes earlier INFERRED labels for the items marked STALE or SETTLED.
+
+| open tag | verdict |
+|---|---|
+| line test | SETTLED. `0x82330b90` calls `0x8224eaf8` (PS3 `ENEMY::UTILITY::CheckWall`, `0x2eda94`) with the final flag clear. See PS3-matan0-1. |
+| spore damage and ailment | SETTLED. PS3 `ShotHoshiChild::Initialize` (`0x6fcbbc`), Xenon `0x824dafe8` stores `0x82533878(8, 0xf, owner, type)` at +0x110. A valid enemy owner selects +0xa8. `0x82533088` supplies flags from learning row 0xf, including poison (FACTS, enemy ailment pass). |
+| first floor row, smoke and names | Generic drop remains open by one pixel. SETTLED random bounds. `Matan0::Smoke` (PS3 `0x10cb94`), Xenon `0x823306e0` calls `0x825c08c8(-176, -1, 0)`. The helper takes a nonnegative random word modulo 175 before adding -176. Values are -176..-2, low bytes 80..254. `0x8222dd18` copies the word from input +0x14 to +0x54. Verify the final alpha channel in the effect draw. Effect names are descriptive. |
+
+### Fix list
+- [x] **PS3-matan0-1**. Built 2026-12-13 in Godot `1f1f087`. `_walkable` uses the shared mode-3 ray at y - 25. For the 15 px ray, the start and endpoint are the only cell samples. Preserve the separate 5 px floor check ahead. Share the mode-3 ray with Grasha (listing in [cyupa](cyupa.md), PS3-cyupa-1).

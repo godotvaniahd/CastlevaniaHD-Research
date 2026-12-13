@@ -21,8 +21,8 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `Origins/dll/enemy/DLL_
     - Variant names (sine flier = blue bat, INFERRED): shipped param bit 0 = 0 sine flier, 1 straight
     - Palette row = variant (INFERRED): shipped row = variant
   - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees (2026-12-11): PS3 `DLL_FCbat` overrides Initialize / PostInitLoading / SetInitParameter / PreUpdate / UpdateParallel / Terminate / OnDamage / OnDead / GetOpdPath / ReleaseEnemy = Xenon (`vtable 0x88301d90`) +0x8 Load, +0xc Init, +0x10 set.dat param (`0x88311588`), +0x1c Think, +0x28 (`0x883117d0` = tail call to `vt+0x4cc`), +0x7c / +0x80 (`0x88312268 / 0x88312278`), +0x170 (`0x883114c8`), +0x4cc. The PS3 PreUpdate override has no Xenon branch: Xenon +0x14 is the empty `blr` `0x883117e0` (shared with +0x4 / +0x144 / +0x14c), harmless. No shots (rule 9: none). The row "+0x170 string table: NOT BUILT" is the OPD-path getter (`GetOpdPath`): the sprite names the Godot build loads.
-  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why: names (`GetOpdPath` = the +0x170 table; `SetInitParameter` = the set.dat param hook); the PS3 `SetInitParameter` body (PPC, ELF in Ghidra) could show what the variant bit means in PS3 terms, but names of the variants are not code data, so no gain.
-  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason: none settled. Variant names (sine flier = blue bat) are a fan-game name, not in code; palette row = variant is a draw-time value from the exe wrapper (host `+0x11a`), not demo-readable data. Both stay INFERRED.
+  - [x] c. **CONFIRMED** (M8/05 A4). PS3 `dllfcbat.ppu.sprx` slot 5 `SetInitParameter(unsigned int)` at `0x214` and Xenon `vt+0x10` at `0x88311588` (PE listing) test only bit 0. Both write 1 to `+0x44e8` when set and leave it untouched when clear. The Xenon constructor zeros the field at `0x883114a0`, so Godot's `variant = param & 1` agrees at spawn. The setter supplies no variant names. No fix needed.
+  - [x] d. The variant bit was already CONFIRMED. The fan label “blue bat” for the sine flier stays INFERRED. The setter does not establish the palette used by the host at draw time.
 
 ## Behaviour (CONFIRMED from the DLL unless tagged; units px, seconds)
 Object fields: `+0x44c0` state, `+0x44d0` entered, `+0x44d1` done, `+0x44d2` damaged flag, `+0x44d3` death flag, `+0x44cc` dir (+-1), `+0x44c8` clock, `+0x44d4` phase, `+0x44d8` swoop time, `+0x44dc/e0` acceleration, `+0x44e8` variant (set.dat param bit 0, `vt+0x10` `0x88311588`), `+0x230` Hard, `+0x21f` home room, `+0x220` room at the target, `+0x221` room at the bat.
@@ -43,7 +43,7 @@ DLL object 0x44ec bytes; vtable `0x88301d90` (the base-class accessors are DLL-l
 | +0x0 | destructor | `0x88311518` | free | FAITHFUL |
 | +0x8 | Load: parts (0, 1, 0) + (3, 0, 1), flags | `0x883115a0` | `setup`, `_dying` | FAITHFUL |
 | +0xc | Init: dir / flip from the facing, flags, part layer / depth, random flame mirror | `0x883116a0` | `_init_state` | FAITHFUL (depth `+0x43fe` not replicated) |
-| +0x10 | set.dat param (bit 0 -> `+0x44e8`) | `0x88311588` | `param`, `variant` | FAITHFUL |
+| +0x10 | SetInitParameter (bit 0 set writes 1 to `+0x44e8`) | `0x88311588` | `param`, `variant` | FAITHFUL |
 | +0x1c | Think (state dispatch) | `0x883117e8` | `_think` | FAITHFUL |
 | state 0..4 | wait / swoop / fly / fade / death | `0x883118e8` / `0x883119c8` / `0x88311dd8` / `0x88311fa0` / `0x883121c0` | `_wait`, `_swoop`, `_fly`, `_fade`, `_dying` | FAITHFUL |
 | +0x7c / +0x80 | damaged-alive / death flags | `0x88312268` / `0x88312278` | `_on_hit_alive`, `_on_death` | FAITHFUL |

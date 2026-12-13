@@ -9,21 +9,21 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 | Godot today | `godot/godot/ui/screens/online_menu.gd` (`Page.ONLINE`, `Page.MATCH`), rows from code, positions partly the exe's |
 | Test | `godot/godot/tests/ui/online_menu_test.gd` |
 | M3 task file | M3/14 (build: MN-online-play-1..7); online build tasks M5/20, M5/32, M5/33 |
-| Built from guesswork | row scale 1.4 (exe 1.35 x 1.5), pen offset, Online Play missing the flipped `matching2` picture, value SEs; our Nickname row (DECISIONS) |
+| Built from guesswork | none left (built from the exe tables 2026-12-03); our Nickname row (DECISIONS) |
 
 ## Routines (step 1)
 | Routine | Exe | What it does | Godot | Status |
 |---|---|---|---|---|
-| 0x2 ctor | `0x82409320` | page object: 11 widget pointers `+0..+0x28`, pen `+0x2c` (`0x823dc9a0`), render slot `+0x30` (`0x82470c18`), draw key `+0x34` (`0x82619bf0`), cursor `+0x38`, page current `+0x3c`, draw flag `+0x3d`, leaving `+0x3e`, page `+0x40`. Cursor = 1 (Survival Mode) when session `+4` (mode) is 0, else 0; session `+0` (last page) = 2; rich presence `0x82224210(3, 3)`; widgets; hint + pen; player cards mode 0 (`0x82401300(0)`, six empty crests) | `OnlineMenu._enter(ONLINE)` | INFERRED layout (rows by code) |
+| 0x2 ctor | `0x82409320` | page object: 11 widget pointers `+0..+0x28`, pen `+0x2c` (`0x823dc9a0`), render slot `+0x30` (`0x82470c18`), draw key `+0x34` (`0x82619bf0`), cursor `+0x38`, page current `+0x3c`, draw flag `+0x3d`, leaving `+0x3e`, page `+0x40`. Cursor = 1 (Survival Mode) when session `+4` (mode) is 0, else 0; session `+0` (last page) = 2; rich presence `0x82224210(3, 3)`; widgets; hint + pen; player cards mode 0 (`0x82401300(0)`, six empty crests) | `OnlineMenu._enter(ONLINE)` | CONFIRMED (table below) |
 | 0x2 vtable | `0x821e8608` | dtor `0x82409458`, vt+4 `0x823d9f48`, vt+8 `0x823d8b20`, vt+0xc `0x82409500` -> input `0x824095f0`, vt+0x10 `0x82409508` (pen update `0x823dcb20`; `+0x3d` = page current, not leaving, no leaf between 0.2 and 0.8; `+0x3c` = page current), vt+0x14 `0x824095c8` -> draw-prep `0x82409800`, vt+0x18 `0x824095d0` (widgets `0x823da700` while `+0x3d`) | `MenuFrame` | FAITHFUL (frame), rest below |
-| 0x2 widgets | `0x82409ab0` | 11 widgets from the data table below, all black; widget 0 through the frame hint style; the red row copies (255, 0, 0, 255) | `set_rows` | INFERRED (positions from MENU_REFERENCE, scale 1.4) |
-| 0x2 hint + pen | `0x82409cc0(row)` | pen to the black row widget - (17, 22) (`0x821bd490`, `0x821c20a0`) via `0x823dc940`; hint widget 0 = 16/72, 16/71, 16/584 by row, re-placed by `0x823dc8b8` | `MenuList` pen | pen offset INFERRED |
+| 0x2 widgets | `0x82409ab0` | 11 widgets from the data table below, all black; widget 0 through the frame hint style; the red row copies (255, 0, 0, 255) | `set_rows` | CONFIRMED (table below, scale 1.35 x 1.5) |
+| 0x2 hint + pen | `0x82409cc0(row)` | pen to the black row widget - (17, 22) (`0x821bd490`, `0x821c20a0`) via `0x823dc940`; hint widget 0 = 16/72, 16/71, 16/584 by row, re-placed by `0x823dc8b8` | `MenuList` pen | CONFIRMED (row - (17, 22)) |
 | 0x2 draw-prep | `0x82409800` | widget visible = page current; pictures (below); legend glyph cells; pen draw `0x823dcbc0`; red row i shown only when i == cursor | `_set_art`, `set_buttons` | partly (flipped picture missing) |
 | 0x2 input | `0x824095f0` | table "Input" below | `MenuList`, `_on_confirm`, `_on_back` | partly |
-| 0x3 init / ctor | `0x8240cf00`, `0x8240cc50` | page object: 12 widgets `+0..+0x2c`, pen `+0x30`, slot `+0x34`, draw key `+0x38`, cursor `+0x3c`, current `+0x40`, draw `+0x41`, leaving `+0x42`, page `+0x44`. Cursor from session `+0` (the page we came from): 6 -> 1, 7 -> 2, 8 -> (session `+0xe5` == 0 ? 1 : 0), else 0; then session `+0` = 3; presence `0x82224210(3, mode == Co-op ? 1 : 2)`; widgets `0x8240d3c8`; pen; hint `0x8240d620`; cards mode 0 | `_enter(MATCH)`, `_last` | INFERRED (our `_last` = row we left) |
+| 0x3 init / ctor | `0x8240cf00`, `0x8240cc50` | page object: 12 widgets `+0..+0x2c`, pen `+0x30`, slot `+0x34`, draw key `+0x38`, cursor `+0x3c`, current `+0x40`, draw `+0x41`, leaving `+0x42`, page `+0x44`. Cursor from session `+0` (the page we came from): 6 -> 1, 7 -> 2, 8 -> (session `+0xe5` == 0 ? 1 : 0), else 0; then session `+0` = 3; presence `0x82224210(3, mode == Co-op ? 1 : 2)`; widgets `0x8240d3c8`; pen; hint `0x8240d620`; cards mode 0 | `_enter(MATCH)`, `_last` | CONFIRMED (Godot `OnlineState.session_last`) |
 | 0x3 vtable | `0x821e865c` | dtor `0x8240cd30`, vt+0xc `0x8240cdd8` (input `0x8240cfd0` **only while save `+0x4d40` == 0**, i.e. no sign-in / link notice pending, network-error.md), vt+0x10 `0x8240ce18` (as 0x2), vt+0x14 `0x8240ced8` -> draw-prep `0x8240d1c8`, vt+0x18 `0x8240cee0` widgets | `MenuFrame` | gate NOT BUILT |
 | 0x3 widgets | `0x8240d3c8` | 12 widgets; widget 2 = mode line from `0x821d0ee4` (16/133 Co-op Mode / 16/138 Survival Mode by session `+4`) | `_draw_left` | partly |
-| 0x3 hint + pen | `0x8240d620(row)` | pen at the black row - (20, 19) (`0x820f8cdc`, `0x821bfb94`); hint 16/63, 16/62, 16/58 by row | `MenuList` | pen offset INFERRED |
+| 0x3 hint + pen | `0x8240d620(row)` | pen at the black row - (20, 19) (`0x820f8cdc`, `0x821bfb94`); hint 16/63, 16/62, 16/58 by row | `MenuList` | CONFIRMED (row - (20, 19)) |
 
 ## Input (both pages; CONFIRMED)
 | Input | Online Play (0x2) | Match Setup (0x3) |
@@ -105,3 +105,7 @@ Row hints (`0x8240d620`): 16/63 "Join a Quick Match team.", 16/62 "Join a Custom
 ## Questions for main (Xbox LIVE features without a direct equivalent; not decided here)
 - **Q1** Xbox LIVE Party row (16/511, page 2 row 2): Answered 2026-12-04: Xbox LIVE service, stays hidden (DECISIONS).
 - **Q2** Rich presence contexts set by pages 2 / 3 / 4..8: Answered 2026-12-04: Xbox LIVE service, not built (DECISIONS).
+
+## M8/05 C.1 value pass (2026-12-13)
+- All layout values, pen offsets, row scale and SEs are CONFIRMED and built (MN-online-play-1..4); step 13 lists the older state. Constants re-read from the image: 17 (`0x821bd490`), 22 (`0x821c20a0`), 20 (`0x820f8cdc`), 19 (`0x821bfb94`). No PS3 body read needed. No fix.
+- **M5 (held):** session / matchmaking state behind these pages (mode, last page, party, presence) belongs to M5.

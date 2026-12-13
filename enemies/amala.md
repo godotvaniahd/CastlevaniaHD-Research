@@ -62,7 +62,7 @@ V-OBSERVED 2026-10-19: the sniper fires arrows in all directions at once (V said
 - **9** (`0x822f0690`): no position write in the whole block: the sniper does not translate (star burst, see above). Turns Â±0.122 rad (7Â°) per frame (`0x821e01e8/ec`) for 5 frames.
 
 ## Shots: breakable by the player's attacks? (rule 9, 2026-10-30)
-**Yes, the arrows (single shot and burst).** The arrow init slot `0x82497c10` sets `+0xb0` = `0x82533088(0, 9, owner, ..)` and, when `+0x19c == 1` (ctor `0x82497a20`: set from the class record's bit 2, the OPD-sprite case, which is the branch that draws p_amala frame 57), ORs **8** into it, the target bit (as the Acidic Bubble, grasha.md). CONFIRMED flag path; `+0x19c == 1` INFERRED from the frame-57 branch (V saw the arrow drawn from the OPD). A hit knocks it away (arrow state 4 above: harmless, spins, rises and falls back, fades out in 0.6 s). Godot: `EnemyArrow.hurt_rect()` + `take_player_hit()` -> `_knock_step` (2026-11-07; it used to vanish at once). Held burst arrows have no box (box slot only in state 2). Test: sniper_test.
+**Yes, the arrows (single shot and burst).** The arrow init slot `0x82497c10` sets `+0xb0` = `0x82533088(0, 9, owner, ..)` and, when `+0x19c == 1` (ctor `0x82497a20`: set from the owner object's bit 2, the OPD-sprite case, which is the branch that draws p_amala frame 57), ORs **8** into it, the target bit (as the Acidic Bubble, grasha.md). CONFIRMED for enemy arrows by the owner flag trace below. A hit knocks it away (arrow state 4 above: harmless, spins, rises and falls back, fades out in 0.6 s). Godot: `EnemyArrow.hurt_rect()` + `take_player_hit()` -> `_knock_step` (2026-11-07; it used to vanish at once). Held burst arrows have no box (box slot only in state 2). Test: sniper_test.
 
 The single shot's fixed 45 deg is not compared (no INFERRED value taken).
 
@@ -140,3 +140,13 @@ From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe amala` (vtable `
 | arrow `0x821ea258`: +0x08 `0x82497c10` init (damage = ATK, flag 8), +0x68 `0x82497f68` update (states 0..5), +0x78 `0x824988c8` box (only state 2 with `+0x198`), +0x30 `0x82498bc8` / +0x84 `0x82498c28` / +0x90 `0x82498c50` hit -> knock-away, +0x60 `0x82497d68` init heading / depth | `EnemyArrow` | FAITHFUL (knock-away state 4 since 2026-11-07); NOT BUILT: the trail effect of the non-OPD branch (`+0x19c == 0`, not used by the sniper's arrow) |
 
 Child objects: arrow `0x821ea258` (above, breakable, rule 9), flame-puff emitters (`_death_puff`), burst afterimage `0x82250a78` (`AfterimageTrail`).
+
+## M8/05 C.2 triage (2026-12-13)
+This table supersedes earlier INFERRED labels for the items marked STALE or SETTLED.
+
+| open tag | verdict |
+|---|---|
+| enemy arrow branch, sprite and target flag | SETTLED, CONFIRMED. PS3 `ShotAllow::ShotAllow` (`0x6c7cf8`) and `Initialize` (`0x6fd114`). Xenon `0x822ecc98` calls `0x8223fbb0`, which ORs 4 into the enemy object at +8. Both `0x822ed590` and `0x822f0fc0` pass the enemy handle at +4 to `0x82497a20`. It validates the handle, follows entry[1] to the object and reads bit 2 there. This sets +0x19c to 1. `0x82497c10` selects frame 0x39 and adds flag 8. |
+| burst count and cloth art | STALE. `amala::SpecialAllow` / `0x822f0fc0` and the 16-slot loop at `0x822eda1c` settle the count in code. Step 7 covers the ribbon and glow. |
+| approach, turn box, burst depth and release | NEEDS-RE. Compare `amala::Check` and `UpdateParallel` with `0x822ee1f8` / `0x822efb50` and trace the depth argument through `0x82497d68`. |
+| entrance direction, tilt and observed count | Keep the Xenia questions separate from the code values. The purpose of flag +0xec still needs a reader. |

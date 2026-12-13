@@ -9,7 +9,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 | Godot today | `godot/godot/ui/screens/online_menu.gd` (`Page.CREATE`, `Page.CUSTOM`): rows from code; Private Slots and Country hidden, Team Type and Port rows ours (DECISIONS 2026-11-08 / 11-17) |
 | Test | `godot/godot/tests/ui/online_menu_test.gd` |
 | M3 task file | M3/14 (build: MN-custom-match-create-team-1..8); online build tasks M5/20, M5/32 |
-| Built from guesswork | value-change SE (kind 1, exe 2), Hard-locked NG sound (exe: none, SE 2), arrow markers, row layout pitch, `create0_r0` y, Difficulty hint text ("Select a difficulty.", exe 16/577 "Set the game difficulty.") |
+| Built from guesswork | none left (SE kind 2, arrow markers, row layout, `create0_r0` and hint 16/577 built from the exe 2026-12-03); our Team Type / Port rows (DECISIONS) |
 
 ## Routines (step 1)
 | Routine | Exe | What it does | Godot | Status |
@@ -94,7 +94,7 @@ Row hints (`0x824051e8`): 16/578, 16/577, 16/519, 16/579 "Search with the criter
 - [x] 4. Cursor and input: rows, wraps, Survival skip, left / right with repeat and wrap over the counts, A only on the last row (silent, no pen check on the value rows) (MN-custom-match-create-team-4).
 - [x] 5. Transitions and timings: A = pen check + forward turn (Create Team opens the blank page 0xb); B = backward to 3; row 5 start after a disband (`OnlineMenu.session_last` 11 / 12), row 3 start after a search (8 / 9 / 13).
 - [x] 6. Sounds: row SE 1, value SE 2 on every left / right (also unchanged, no NG when Hard is locked), A SE 4 + 6 (Create Team / Begin Search only), B SE 0 + 6.
-- [x] 7. Data shown and source: Create a Team values persist (`OnlineMenu.static_max`, `SaveData.sel_*`); Custom filters persist as statics (`f_hard`, `f_chapter`; INFERRED runtime only); chapters = open chapters, Hard needs chapter 6 cleared.
+- [x] 7. Data shown and source: Create a Team values persist (`OnlineMenu.static_max`, `SaveData.sel_*`); Custom filters persist as statics (`f_hard`, `f_chapter`; runtime only, CONFIRMED); chapters = open chapters, Hard needs chapter 6 cleared.
 - [x] 8. Actions, popups and sub-pages: no popups; Create Team opens the create page 0xb (`SearchOverlay`); Begin Search opens the search page 8 (team-search-select.md).
 - [~] 9. Online, co-op, DLC and trial variants: Survival hides the Chapter row and sends chapter 0; DLC chapters are in the stage list count (open test per save); Private Slots / Country are Xbox LIVE session settings (questions Q3, Q4).
 - [x] 10. Glyphs and help bar: hint per row (frame hint), legend A / B cells (0x7 on the left page at (600, 948) / (840, 948)); Godot `set_buttons(.., "row_left")` for arrow pages.
@@ -113,9 +113,14 @@ Row hints (`0x824051e8`): 16/578, 16/577, 16/519, 16/579 "Search with the criter
 - **MN-custom-match-create-team-4 (input and SE):** left / right with press + repeat, wrap over the counts; SE kind 2 on every press (also Hard locked: the value stays Normal, no NG); private clamp on Player Max; chapter walk after a difficulty change (downward) and on the Chapter row (pressed direction, Any / first chapter always taken); A only on Create Team / Begin Search (SE 4, pen check, turn SE 6); B to Match Setup (SE 0 + 6); start row Create Team after a disband / lost team, Begin Search after a search or list. **Built 2026-12-03.**
 - **MN-custom-match-create-team-5 (Private Slots, needs Q3):** the exe stores public = max - private and Xbox LIVE reserves the private slots for invited friends. Our teams have Public / Invite Only (Team Type) instead; no slot split exists in our server. Do not build until main answers. **Not built** (Q3 answered 2026-12-04: stays hidden).
 - **MN-custom-match-create-team-6 (Country, needs Q4):** the exe row filters by the console country (Your Country Only / Unlimited, XUser country property 0x10040005, `0x82442568`). Our server has no country; keep hidden until main answers. **Not built** (Q4 answered 2026-12-04: stays hidden).
-- **MN-custom-match-create-team-7 (persist):** Custom Match filters keep their values between visits (the exe keeps them in the save singleton for the session; INFERRED: not in the save file): keep `f_hard` / `f_chapter` as statics, not reset on `_enter`. **Built 2026-12-03.**
+- **MN-custom-match-create-team-7 (persist):** Custom Match filters keep their values between visits (the exe keeps them in the save singleton for the session, not in the save file: CONFIRMED): keep `f_hard` / `f_chapter` as statics, not reset on `_enter`. **Built 2026-12-03.**
 - **MN-custom-match-create-team-8 (test + render):** `online_menu_test`: counts / wraps per row, private clamp, chapter walk skips locked chapters, Hard locked keeps Normal with SE 2, Survival skips Chapter, A only on the last row, session values written; render both pages (all rows, Survival) vs captures 03 / 04. **Built 2026-12-03.**
 
 ## Questions for main (Xbox LIVE features without a direct equivalent; not decided here)
 - **Q3** Private Slots (16/116): Answered 2026-12-04: Xbox LIVE service, stays hidden; Team Type Public / Invite Only is ours (DECISIONS).
 - **Q4** Country row and filter (16/130): Answered 2026-12-04: Xbox LIVE service, stays hidden (DECISIONS).
+
+## M8/05 C.1 value pass (2026-12-13)
+- Custom Match filters are session-only, CONFIRMED: the dtor `0x82404570` writes singleton `+0x4d48..+0x4d4a`, the singleton ctor zeroes them, and the saved block is only `+0x1018..+0x4b18` ([SAVE.md](../SAVE.md)). Godot's statics match. No fix.
+- SE kinds, row layout, `create0_r0` y and hint text: CONFIRMED and built (MN-custom-match-create-team-1..4); step 13 lists the older state.
+- **M5 (held):** the session record values and the search / create properties sent from these pages.

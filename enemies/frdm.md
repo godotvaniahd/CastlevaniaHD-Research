@@ -22,7 +22,7 @@ Source: patched `default.xex` 0.0.2.4, decompile of the ctor `0x8231bda8`, load,
 
 ## States
 - **0x8231d970 setup**: jnt layer 5, wings layer 5, room id at the body stored, -> visible idle or hidden idle (run at once).
-- **0x8231dcb8 visible idle**: entry: jnt anim 0 loop, jnt and wings shown. Each update: target = base target; notice `0x8231fd90` -> wake; wings. **0x8231de18 hidden idle**: same without the entry and the wings. Notice: |dx| and |dy| (player point - body point) < **150** (`0x821c4468`), and the same room (`0x8231fcd0`: room id at the body = room id at the player point) or a clear line (`0x823c37d0` mode 3) from the eye point `+0xf37c` (the body point, written by the driver) to the player point. A player hit in idle (`0x8231c6f8`: attacker box flag 8 and a player owner) takes the attacker as target and wakes.
+- **0x8231dcb8 visible idle**: entry: jnt anim 0 loop, jnt and wings shown. Each update: target = base target; notice `0x8231fd90` -> wake; wings. **0x8231de18 hidden idle**: same without the entry and the wings. Notice: |dx| and |dy| (player point - body point) < **150** (`0x821c4468`), and the same room (`0x8231fcd0`: room id at the body = room id at the player point) or a clear line (`0x823c37d0` mode 3) from the eye point `+0xf37c` (the body point, written by the driver) to the player point. A player hit in idle (`0x8231c6f8`: receiving region flag 8 and a player owner) takes the attacker as target and wakes.
 - **0x8231db20 wake** (listing): if t >= **1** - net latency `+0xf3fc` (0 offline): latency 0, not yet appeared and hidden -> appear, else hover; otherwise t += dt (the test comes before the timer step, so 61 updates). Wings when appeared or visible.
 - **0x8231df20 appear**: entry: jnt anim 0 loop, **SE 0xd3** at part 0, jnt and wings shown, puff timer `+0xf460` = 0. Each update: puff timer += dt, one flame puff per **0.02 s** (`0x821c2cb4`, below); if t >= **2** -> the 15 drawn joints of `0x821d9fb4` ({0, 1, 2, 4, .., 26} = all drawn joints) and the wing part (vt+0x8c) colour 0xffffffff, -> hover; else t += dt, colour 0xffffff00 | int(t x 0.5 x 255). Wings. Boxes: the pts8 boxes register 0x40000008 (no contact).
 - **0x8231e1b8 hover**: entry: jnt anim 0 loop, **wings anim 0 resumed at `+0xf3dc`** (no restart), max **200**, `+0xf3e8` = 1, face, ox = frand(**55, 85**) then oy = frand(**-85, -55**), offset = (-dir x ox, oy) (own side, above). Each update: t += dt, face, steer(**5, 2**) to player + offset; once t > the wait (3 s / Hard 1.5) and within **30** px of the point -> pick `0x8231f9a0`: r = RNG, **(r >> 3) % 5 < 2** -> rise (dive kick), else approach (fireball). Wings.
@@ -70,7 +70,7 @@ Source: patched `default.xex` 0.0.2.4, decompile of the ctor `0x8231bda8`, load,
 
 ## Open (GAP / INFERRED)
 - Touch query: only the base target's body rect stands for "a player region" (mask 0x40000003; N players, attack regions not tested).
-- Hit wake: Godot's `receive_hit` has no attacker: the base target is taken; the attacker box flag 8 test is not applied.
+- Hit wake: Godot uses the known attacker or falls back to the base target (see C.2).
 - Flame puff palette wrap rule (`shift_all`) INFERRED (maze.md). (The sprite `+0x8c` = 1 is the additive blend, read 2026-11-08.)
 - `JntPlayer` keeps float sprite positions (the exe truncates jnt + joint to int) and ticks on render frames (the exe once per update).
 - Net sync (`0x8231cb58`, `0x8234f278`, `0x8231dc28`) not built.
@@ -108,7 +108,7 @@ From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe frdm` (vtable `0
 | +0x0c `0x8231c698` | free (listing): removes a held fireball (`+0xf458`; cleared at the release, so a flying one lives on) | the fireball exists only after the release | FAITHFUL (equivalent) |
 | +0x10 `0x8235f410` | driver: base update, jnt tick while loading | EnemyBase | FAITHFUL |
 | +0x24 `0x8231d0e8` | draw: wings then jnt; husk mode grid rewrite | `JntPlayer` (`use_pivot`), `FireDemonHusk` | FAITHFUL (2026-11-01) |
-| +0x30 `0x8231c6f8` | hit: base hit, idle wake with the attacker as target | `_on_hit_alive` | INFERRED: attacker = base target |
+| +0x30 `0x8231c6f8` | hit: base hit, idle wake with the attacker as target | `_on_hit_alive` | known attacker or base target fallback |
 | +0x4c `0x82360488` | param: `+0xf3a4` = param != 0 | `param`, `hidden_start` | FAITHFUL |
 | +0x58 `0x8231d2d0` | death request (listing) | `_on_death` -> `_go(S_DEATH)` | FAITHFUL |
 | +0x68 `0x8231c3d0` | Init: parts placed / hidden, facing | `_init_state`, `_place_sprite` | FAITHFUL |
@@ -149,3 +149,12 @@ Child objects: fireball `0x821ebda0` (not breakable), flame puff = p_com00 effec
 
 ## Aim point (homing target `+0xf37c`, Opus 2026-11-22)
 - own (`+0xf378` = 1): driver `0x8231c830` writes the body point P + (0, -40) (`0x829209b4`) every update, without the bob (CONFIRMED); built AIM-2 (`enemy_aim_box_test`). Rule: M2/22 "EnemyAimPoint", FACTS "Enemy aim point".
+
+## M8/05 C.2 triage (2026-12-13)
+This table supersedes earlier INFERRED labels for the items marked STALE or SETTLED.
+
+| open tag | verdict |
+|---|---|
+| hit wake | STALE for known attackers. `Frdm::OnHitCallback` (PS3 `0xe9dcc`), Xenon `0x8231c6f8` in either idle state requires callback bit 0 and bit 8 on the receiving region (pair[1] +4). It resolves pair[0] +0x10 via `0x82248c48` and writes the nonzero player handle to +0xf3e0. Godot `_on_hit_alive` uses `hit_attacker` when known, falling back to the base target. |
+| touch query | NEEDS-RE. `0x82360348` calls `0x823c4e00` with 1 on the listed regions and 0x40000003 on +0xf3ec. Verify eligible attack regions and multiple players. |
+| draw and network | Palette wrapping and integer joint placement remain shared rendering questions (`0x8231d0e8`). Network sync stays separate. The held shot has no demonstrated visible or damaging action before release. |

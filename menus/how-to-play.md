@@ -12,7 +12,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 
 ## Checklist
 - [x] 1. Page and class: 0x35 ctor 0x82423868 (data 0x70: +0x4c pen, +0x5c cursor, +0x60 count 13, +0x64 top, +0x6a leaving), setup 0x82423ae0, layout 0x824240b8, input 0x82423c10, draw-prep 0x82423ef8, cursor 0x82424340, rows 0x82424438; 0x36 ctor 0x82422d00 (data 0x2c: +0x14 topic, +0x18 state, +0x1e / +0x1f prev / next exist, +0x20 / +0x24 LB / RB sprites), layout 0x82423500, input 0x824230b0, draw-prep 0x82423370, arrows 0x82422ff0
-- [x] 2. Layout: below, built; titles' x MEASURED (left page centre 816), topic body line pitch INFERRED
+- [x] 2. Layout: below, built; titles' x MEASURED (left page centre 816), topic body line pitch CONFIRMED 2026-12-13 (= (38 - 6) x scale, `0x82423500`)
 - [x] 3. Texts and fonts: names / bodies 16/170..16/326 (tables below); rows and bodies arrab, titles mlscv
 - [x] 4. Cursor and input: 0x35: up / down with repeat, the wrap only on a fresh press; A / B. 0x36: LB / RB topic flip after 0.15 s open, B back
 - [x] 5. Transitions and timings: page turns (forward on A / RB, backward on B / LB); the 0.15 s flip guard
@@ -27,10 +27,13 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
   - [x] a. INFERRED / INFERRED items here listed, each with what we shipped **Audit 2026-12-12:** INFERRED: topic body line pitch 48 (line spacing -6 only when `0x82931b84` is set, unread; we use the font default). Titles' x MEASURED (816). Other lines by eye / ours / not built per the doc.
   - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix **Audit 2026-12-12:** page classes `ManualMenu_Root` (0x35 topic list: `Internal::Initialize / createText / redrawName / createCursor / setCursor / updateCursor / getNewCursor / Select / Update / DrawPaper / DrawFront / drawCursorPaper`) and `ManualMenu_Manual` (0x36 text page: `Internal::Initialize / createText / Select / Update / DrawPaper / DrawFront`, no cursor), both with the 8-slot vtable per the shared-widgets map; Root has cursor + name redraw, Manual has text only = our `HowToPlay` / `HowToPlayTopic` split. CLEAN. (`ManualMenu_Root::onSelect` `0x00468740`, `onUpdate` `0x00492218`; Manual `onSelect` / `onUpdate` named in all_symbols.)
   - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why **Audit 2026-12-12:** more from the demo: names only for the two pages; `redrawName` = the per-topic title refresh. The line pitch (-6 when `0x82931b84`) is a value, not in symbols.
-  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason **Audit 2026-12-12:** line pitch stays INFERRED (no demo value; `0x82931b84` is a Xenon runtime flag the demo cannot name). Left open.
+  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason **Audit 2026-12-12:** line pitch stays INFERRED (no demo value; `0x82931b84` is a Xenon runtime flag the demo cannot name). Left open. **Body read 2026-12-13 (M8/05 C.1):** settled from the Xenon body: `0x82931b84` = UI language (`0x825b3a80`), the -6 gap applies to every non-Japanese language, pitch (38 - 6) x 1.5 = 48 CONFIRMED; the only mismatch found is the body tracking (PS3-how-to-play-1).
 
 ## Fix list
 (none: read and built in one pass 2026-11-28)
+
+## PS3 fix list
+- [ ] **PS3-how-to-play-1 (body tracking, `how_to_play_topic.gd` line 111):** the exe sets the body widget's tracking `+0x44` = -1 (integer, `0x82423500`); every other page converts exe tracking px at 1080p x 2/3 for 720p (PS3-results-1), so the `draw_text(..., -1.0)` track becomes -0.6667. Test: `help_options_test` (How to Play part) checks the track constant. Unit caveat: the gap -6 / pitch 48 reading above treats the gap in 720p-texel units x scale 1.0 and agrees with the shipped 32 px pitch; if V's capture shows -1.0 is right for the tracking, drop this item and fix the shared unit note in FACTS (results.md "Tracking").
 
 ## Layout (Opus read 2026-11-28; CONFIRMED unless tagged; 1080p)
 Text widget anchor `+0x7c` (read here): 0 = top of the text at y, 1 = text centred on y, 3 (default) = text bottom at y.
@@ -43,7 +46,7 @@ Text widget anchor `+0x7c` (read here): 0 = top of the text at y, 1 = text centr
 
 **Page 0x36** (`0x82423500`):
 - topic name (`0x821cc750`[t]): mlscv, scale 1.0 at 720p, centred, top-anchored at (352 + 464, 80 + 144) = (816, 224).
-- body (`0x821cc754`[t]): arrab, scale 1.0 at 720p, left, centred vertically on (1168 + 64, 448 + 144) = (1232, 592), tracking -1; line spacing -6 only when `0x82931b84` is set (unread runtime flag; we use the font default, pitch 48, INFERRED).
+- body (`0x821cc754`[t]): arrab, scale 1.0 at 720p, left, centred vertically on (1168 + 64, 448 + 144) = (1232, 592), tracking -1; line gap `+0x48` = **-6** (0xfffffffa) only when `0x82931b84` != 0, tracking `+0x44` = -1 (raw, CONFIRMED 2026-12-13, `0x82423500`). `0x82931b84` is the **UI language**, written by `0x825b3a80` from `XGetLanguage`: English 1, Japanese 0, German 2, French 3, Spanish 4, Italian 5, the rest -1 (`0x823dc5c0` and the font choice `0x82370628` test it the same way; game-over.md uses it for the texture suffix). So every non-Japanese language (ours: English) has the -6 gap: pitch = (arrab line metric 38 - 6) x scale 1.5 = **48 px at 1080p** (CONFIRMED, was INFERRED; Japanese would be 38 x 1.5 = 57, not built). Godot `PITCH` 32 at 720p already equals it.
 - "Back" 11/5 (arrab, left, centred on (784, 976)), B cell ranktex_0 (48, 32)-(96, 80) at (736, 952).
 - pictures: left per topic (`0x821cc7b8`, list above), right play3_R0 (book +0x2c4) at (1168, 144).
 - LB / RB tabs: ui_guid00 frame 3 at (464, 144) while topic > 0, frame 4 at (1872, 144) (`0x829263b8`, the static init that gives the equipment pages 1872) while topic < 12; created when the page loads (state 2).

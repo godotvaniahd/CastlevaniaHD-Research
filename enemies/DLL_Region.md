@@ -2,7 +2,7 @@
 
 **Boss class** (marked boss in M4/07): DLC boss of the Extra Stage "The One Who Is Many" (package `The_One_Who_is_Many`), read 2026-11-08 (CLAUDE.md rule 2, V's M7 queue order).
 
-DLC enemy class (`DLL_*`), built 2026-11-08 (Godot build section below). In-game name: Legion (INFERRED from the package name "The One Who Is Many" and the corpse-ball art; class string `DLL_region`, the bestiary text is not decoded, [DLC.md](../DLC.md)). Stages that place it: N: 00_03 (one `enemies[]` entry at (832, 2248), set.dat param `0x25025`), H: 00_03 (same param); S: -. Sprites baked: yes (`godot/assets/enemies_dlc/04/dll_region/region`: 126 frames, 11 anims, OPD `p_region.opd`). Host protocol: [DLC_ENEMIES.md](../DLC_ENEMIES.md); siblings [DLL_PsBeel](DLL_PsBeel.md), [DLL_FcDracula](DLL_FcDracula.md).
+DLC enemy class (`DLL_*`), built 2026-11-08 (Godot build section below). In-game name: Legion (CONFIRMED by the enemy and soul data, see C.2). Stages that place it: N: 00_03 (one `enemies[]` entry at (832, 2248), set.dat param `0x25025`), H: 00_03 (same param); S: -. Sprites baked: yes (`godot/assets/enemies_dlc/04/dll_region/region`: 126 frames, 11 anims, OPD `p_region.opd`). Host protocol: [DLC_ENEMIES.md](../DLC_ENEMIES.md); siblings [DLL_PsBeel](DLL_PsBeel.md), [DLL_FcDracula](DLL_FcDracula.md).
 
 ## Enemy checklist
 Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse engineered from the exe, ticked only when read and replicated; name what is still unread after the step.
@@ -160,3 +160,11 @@ Sources: exe shot shell class `0x821ea188` (ctor `0x8248db90`, slot +0x14 pre-up
 
 ## Aim point (homing target `+0xf37c`, Opus 2026-11-22)
 - base rule with DLL part 0 = the core piece: box 0 of frame 0 (CONFIRMED 2026-11-22: frame 0 is passed explicitly and hidden parts count); built. Rule: M2/22 "EnemyAimPoint", FACTS "Enemy aim point".
+
+## M8/05 C.2 triage (2026-12-13)
+This table supersedes earlier INFERRED labels for the items marked STALE or SETTLED.
+
+| open tag | verdict |
+|---|---|
+| English name | SETTLED by supplied data. `EnemyParam02.dat` record 3 starts at file offset 300, has `DLL_Region` at +0x50 and soul index 6 at +0x26. `soulset_named.json` record 6 has text_id 20, English category 13 starts at 1307 and string 1327 is Legion. English enemy category 9 independently contains Legion at 1018. |
+| behavior | STALE. The earlier passes cover the remaining tags, including the region damage hook `DLL_Region::OnDamage` (PS3 `0x46b4`, Xenon `0x8bf13798`). |
