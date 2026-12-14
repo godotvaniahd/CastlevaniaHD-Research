@@ -9,7 +9,7 @@ Gimmick class `candleDlc` of the exe object factory (`0x82377770`, class table `
 - Totals: 103 normal / 103 Hard / 0 Survival.
 
 ## Godot
-Built 2026-11-14 (Sonnet, fix list 1-3): `StageObjects._add_candle_dlc` (`candleDlc` case) builds the base `Candle` with the record from set.dat (p0 group, p1 dest, p3 anim, p4, p9 bits 1 / 2, glow p5 (count 1 INFERRED: the base glow count is 1 or 3, none is placed), p6 break fx < 4), snap by p2 (64 px), layer by p7 (front = `DrawOrder.FRONT`, else the BG band one step behind the regular candles for depth 20000 < 20589.8), drop flags `(p9 >> 2) & 7` -> the base `_drop`; break sync / one-hit break / SE are the base candle's. Test `tests/gimmicks/candle_dlc_test.gd` (counts 33 / 31 / 39, record, snap, layers); no render (the sprites are the base candle's).
+Built 2026-11-14 (Sonnet, fix list 1-3): `StageObjects._add_candle_dlc` (`candleDlc` case) builds the base `Candle` with the record from set.dat (p0 group, p1 dest, p3 anim, p4, p9 bits 1 / 2, glow p5 (one quad for nonzero p5), p6 break fx < 4), snap by p2 (64 px), layer by p7 (front = `DrawOrder.FRONT`, else the BG band one step behind the regular candles for depth 20000 < 20589.8), drop flags `(p9 >> 2) & 7` -> the base `_drop`; break sync / one-hit break / SE are the base candle's. Test `tests/gimmicks/candle_dlc_test.gd` (counts 33 / 31 / 39, record, snap, layers); no render (the sprites are the base candle's).
 
 ## RE (Opus, 2026-11-13)
 CONFIRMED from `re/xe_decompiled.c` (exe 0.0.2.4).
@@ -24,7 +24,7 @@ CONFIRMED from `re/xe_decompiled.c` (exe 0.0.2.4).
 | p2 | snap | 1 -> y = snapCeil(x, y, 64), 2 -> snapFloor(x, y, 64), else y as placed (`+0xf8`); position `+0xf4 / +0xf8` |
 | p3 | `+0x114` | record byte 2 (start anim) |
 | p4 | `+0x110` | record byte 3 |
-| p5 | `+0x11c` / `+0x120` | != 0: glow on, glow size = p5 |
+| p5 | `+0x11c` / `+0x120` | nonzero p5 sets quad count 1 and half-size p5, zero leaves both at 0 |
 | p6 | `+0x124` | break effect id 0..3 (only when < 4) |
 | p7 | `+0x128` | != 0: **render layer 5 (FRONT)** instead of the base layer 2 |
 | p8 | `+0x12c` | **draw depth** (f32; all placements 20000.0 = 0x469c4000, so behind the regular candles at 20589.8 + index x 0.001) |
@@ -59,10 +59,10 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 12. Render + test (`candle_dlc_test`; no extra render: same sprites as the base candle)
 - [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
   - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
-    - Glow quad count 1 for p5 != 0 (INFERRED: the base glow count is 1 or 3, the DLC Init writes only the on flag and size `+0x11c / +0x120`): shipped count 1; never visible, p5 is 0 on all 103 placements.
+    - Godot uses one glow quad for nonzero p5. All 103 placements have p5 = 0.
     - Layer / depth p7 / p8 (front band vs BG band): shipped as `DrawOrder` band order ("one step behind the regular candles") rather than the exact float depth 20000.0 vs 20589.8 + index x 0.001; same visible order.
     - Drop flags `(p9 >> 2) & 7` into the base `_drop`: shipped as the doc table (READ). No `INFERRED` items.
   - [x] b. Shipped behaviour cross-checked against the PS3 class: **agrees, no mismatch.**
     - PS3 twin: **`Gimic::CandleDLC`** (34 slots), own rows **only** the 2 dtors and `SetParameter` (slot 19; 1 non-dtor override) = Xenon "compared slot by slot with candle's `0x821e5ba8` only +0x00 dtor `0x823832d0` and +0x48 Init `0x82383328` differ" (Xenon slot 18 = PS3 19). Everything else (load, region, update, draw, `onEnd` / `onBroken` / `itemDrop`, net receive) is inherited from `Gimic::Candle`, as in the Xenon vtable. `GetClassName` `0x0031fd3c`.
-  - [x] c. More the demo can give for this file: none: the class is two dtors + one `SetParameter`; a Ghidra read of `CandleDLC::SetParameter` would only re-name the p0..p9 decode (Xenon `0x82383328` already read, 10 words).
-  - [x] d. Settled here: nothing new. Left open (with reasons): glow count 1 for p5 != 0 (no placement uses it, the PS3 `SetParameter` decode could show whether the count is 1 but nothing is visible, low priority); depth values as band order (a Godot draw-order convention, not an exe unknown).
+  - [x] c. PS3 `Gimic::CandleDLC::SetParameter` (`0x0035d41c`) tests p5 and stores 1 and p5 at `+0x114` and `+0x118` only when p5 is nonzero (`0x0035d474..0x0035d48c`).
+  - [x] d. **CONFIRMED (M8/05 C.5)** one glow quad for nonzero p5. The Xenon constructor clears `+0x11c` and `+0x120` at `0x82380f34..0x82380f38`. Init `0x82383374..0x8238338c` writes 1 and p5 under the same condition as PS3. The inherited draw requests four vertices per `+0x11c` unit (`0x82381f24..0x82381f44`) and tests that count as its loop bound (`0x82382154..0x8238215c`). Depth bands remain a Godot draw-order convention.

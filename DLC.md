@@ -26,7 +26,21 @@ Source: 14 zips in `game/dlc/` (git-ignored, supplied by V). Each zip holds one 
 **Character packs (11-16):** every file listed per package, own sprite set per character, decoded `player_<name>.def`, DLL anim-id tables and menu art: [DLC_CHARACTERS.md](DLC_CHARACTERS.md); `rebuild_assets.mjs` step 5f / `--dlc-characters-only`.
 
 ## Stages (chapters 7-11), 2026-10-28
-Extracted by `rebuild_assets.mjs` step 5d / `--dlc-only` and playable as empty levels: 01 = 00_04 (chapter 7), 02 = 00_03 (8), 03 = 00_09 (9), 04 = 00_10 (10), 07 = 00_11 (11). Chapter number = first u32 of `stageNN_def.dat` (INFERRED meaning); cues, grids, census and set.dat content: [STAGES.md](STAGES.md) "DLC stages". Roadmap M4/06, M4/07. Not yet: chapter titles (lobby shows the package names), enemies (`EnemyParamNN.dat`, `enemyNN_def.dat`, new DLLs), bosses.
+The five stage packages are extracted by `rebuild_assets.mjs` step 5d. Each 0x98-byte stage record has two 16-byte names before the chapter number at +0x20. See [stage data](STAGES.md) and [DLC enemies](DLC_ENEMIES.md).
+
+### Chapter titles
+
+Read the big-endian title key at +0x24 of each `stageNN_def.dat`. In these five records the top six bits select the text package, category 12 holds the title and the low 16 bits select its entry. Use the TXRC decoder in `tools/decode_dlc_tables.mjs` on the selected English table. Package zero means the base `textres_en.txrc`. The two words at +0x28 and +0x2c give the marker point. Dimensions below come from the extracted map PNG headers.
+
+| Chapter | Stage | Title key | English table / entry | Exact title | Marker | PNG |
+| --- | --- | --- | --- | --- | --- | --- |
+| 7 | 00_04 | 000c006d | base / 109 | `Beauty, Desire,\nSituation Dire` | 256, 48 | 511 × 399 |
+| 8 | 00_03 | 080c0002 | 02 / 2 | `The One Who Is\n Many` | 96, 352 | 511 × 399 |
+| 9 | 00_09 | 0c0c0001 | 03 / 1 | Lord of Flies | 288, 129 | 511 × 399 |
+| 10 | 00_10 | 100c0000 | 04 / 0 | Origins | 50, 63 | 511 × 399 |
+| 11 | 00_11 | 1c0c0000 | 07 / 0 | The Legend of Fuma | 457, 139 | 512 × 400 |
+
+`LevelRegistry.title_of` preserves both line breaks and the leading space before Many. The chapter page and lobby split on the embedded newline. Godot `86387ed` covers the five strings in `level_registry_test`.
 
 ## New file kinds (not decoded)
 Per-package text `textresNN_<lang>.txrc`, `EnemyParamNN.dat`, `enemyNN_def.dat`, `bgmNN_def.dat`, `creditNN_def.dat`, `player_<name>.def`, projectile DLLs in `data/dll/shot/`. Likely the same formats as their base counterparts (DATA_TABLES.md); unverified.

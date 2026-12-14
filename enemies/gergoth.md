@@ -80,6 +80,7 @@ Animation object `+0xf418`: `+0x6c` anim id, `+0x74` play flags (0x62 loop, 0x60
 
 ## Organ-lash projectile (task 29)
 - vt+0x6c: while `+0xf434` is set it spawns one 0x330-byte projectile (ctor 0x824ac220) per update and clears the flag; the flag is re-set every update of state 16 for the first 1.5 s of the lash (code at 0x82297128, sub 4), so the lash is a spray of ~90 projectiles, power ATK x 0.5, attack flags 0x40000001. The spawn point is a random point between joints of the organ part and the direction comes from vector math that the decompile lost (GAP).
+- **Ctor re-checked against Cave Troll (M8/05 C.2, 2026-12-13):** the lash projectile is the **same tongue object / ctor** `0x824ac220` as `cyupa` (0x330 B, vtable `0x821eada8`, SE 0x5f, mesh draw), built at `0x8228f3b8` (vt+0x6c). Gergoth drives it with its own params: max length = `v x 0.0625` (`0x821d6564`, the sweep value, not the fixed 5 / 9 Cave Troll uses); after the ctor `+0x1d8` life = a variable `v` (not the 1.5 Cave Troll sets), `+0x110` power overridden to ATK x 0.5 (`param_2[0x2a] x 0x82103838`, vs the ctor's owner-ATK via skill 0x1c), `+0xb0` flags written 0x40000001. Gergoth keeps **no handle**, so its death does not cut the tongues (above). CONFIRMED same object, different drive.
 - Godot (`EnemyGergothSpit`): spawned at the mouth, direction sweeping from forward to straight up over the 1.5 s (FAQ: lashes upward, low to high), speed 192 x frand(0.5, 1) px/s, life 1 s, 14 px box: all INFERRED. V check in Xenia.
 
 ## 28b: floor shatter (state 12) and fafniFloor
@@ -139,6 +140,13 @@ Play chapter 1 to the boss in both and compare. Tags: what Godot does now / valu
 - **Sleep bubbles**: every 0.5 s, 4 then clear (CONFIRMED timing), real sprites p_com00 frames 407..410 (placement above the head INFERRED).
 
 ## Beam object RE 2026-11-14 (Opus): states, strip, draw, charge effect, after-glow (CONFIRMED unless tagged)
+
+**Muzzle mask (M8/01, 2026-12-14)**. The [compiled dchd_mask](../re/rsx_fragment_programs.md)
+tests es10_mask alpha for zero. Every nonzero value passes es10_03 times vertex tint.
+`gergoth_beam_mask.gdshader` saves tint in the vertex stage because fragment COLOR already
+contains es10_mask. The Vulkan pixel test `tests/tools/gergoth_mask_render.gd` checks both
+the boss and Soma with a coloured mask at alpha 0, 0.5 and 1 over black.
+
 Read from the decompile and the vmx128 listings of every routine of the class (vtable `0x821ec8e0`: vt+8 Load `0x824e06b0`, vt+0x24 Draw `0x824e10c0`, vt+0x48 loading check `0x824e1378`, vt+0x60 sampler setup `0x824e0a70`, vt+0x68 Update `0x824e0b88`, vt+0x78 collision `0x824e1250`); the vertex / matrix values were taken from a symbolic run of each draw path (scratch tool, branch by branch, both facings). Replaces the old "INFERRED: offsets perpendicular / clipped by the room" and the stand-in line. Godot: `EnemyGergothBeam` (rewritten 2026-11-14), tests `gergoth_beam_test`, render `tests/tools/gergoth_beam_draw_render.gd` (+ `dracula_form2_render.gd`), both looked at.
 - **Assets (Load)**: sprite `data/opd/skill/es/p_es10.opd` twice: an anim part (`0x8223fa60`, `+0x1b8`, anim 0 "start" = frames 4 / 5 / 6, 2 ticks each, hidden) and a frame part (`0x8223f810`, `+0x1010`, frame 6, the charge particle); textures `es10_00` (32 x 64, a filled half disc: round side at u = 0, white alpha 100 inside, red rim), `es10_01` (16 x 48, flat white alpha 100), `es10_02` (16 x 8, rows dark red alpha 0x24 -> pink alpha 0x50), `es10_03` (64 x 64, horizontal red / white streaks), `es10_04` (64 x 16, a row of dots), `es10_mask` (64 x 64, alpha 255 left of a half-disc edge, 0 right of it); shader `dchd_default`. vt+0x60: es10_01 / es10_02 sample with v clamped, es10_03 / es10_04 wrap both ways. Godot bake: `godot/assets/fx/es10/*.png` (`tools/rebuild_assets.mjs`).
 - **Facing word `+0x164`**: 2 when the owner faces +x (Gergoth: the anim facing flag `+0x28` set, `0x82293218` `-(flag != 0) & 2`; Dracula form 2: d.x >= 0, listing `0x8227da38..0x8227da74`), else 0; k = +1 / -1. It only picks which local x direction the quads are built along; the roll angle `+0x16c` (Update: a = acos(d.x k), negated when d.y k > 0, XMVectorACos `0x825c2160`) turns them onto d either way. (The "Closing pass 4" line "0 (facing 1) / 2 (facing 0)" read the flag the other way round; corrected here.)

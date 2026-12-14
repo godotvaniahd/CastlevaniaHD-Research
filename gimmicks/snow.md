@@ -23,7 +23,7 @@ CONFIRMED from `re/xe_decompiled.c`, `QF.py` (`0x823a65d0`, `0x823a6df8`) and li
 **Effects / sounds / save**: none besides the flakes.
 
 ### Open (roadmap M4/09)
-- (Flake step / init and the depth value: read 2026-11-14, pass 2 below.) Sign of the camera movement handed in by `0x823a6850` (`0x82473068`) not checked.
+- (Flake step / init and the depth value: read 2026-11-14, pass 2 below.) The 2026-12-06 read below confirms that `0x823a6850` negates the horizontal camera delta and keeps the vertical delta in y-up units.
 
 ### RE pass 2 (Opus, 2026-11-14): flake init `0x823a70f0`, step `0x823a6df8`, corners `0x823a7228`
 CONFIRMED from `ppcd.py` + `vmx128.mjs` listings (VMX code) unless tagged. Flake object (0xc0 B, ctor in `0x823a66f0`): size `+0x14 / +0x18` = **1.0 x 1.0**; fade state `+0x10`; position `+0x20` (x, y, z; layer space, y up); scale `+0x30`; rotation `+0x40` (only z changes); 4 corner points `+0x50..+0x8c`; alpha `+0x90`; velocity `+0xa0`; spin `+0xb0`; drift class `+0xb4`.
@@ -74,7 +74,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included — CLEAN (RE 2026-12-12, no fix items)
   - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
     - Flake **colour white**: CONFIRMED from the vertex word and `dchd_constant_color` (Xenon `0x823a6398` Load); shipped white (1 x 1 px squares, alpha <= 0.7, `[x] 8`).
-    - Mode 1 flake exit test (relative to the area: x <= 0 / x >= w, y below h): INFERRED, shipped as that.
+    - Mode 1 flake exit test (relative to the area: x <= 0 / x >= w, y below h) matches the shipped code. See the PS3 cross-check below.
     - Flake depth value 100 (`0x821c4464`): read, but not mapped inside the layer band (mode 0 BG2, mode 1 FRONT); shipped as layer choice, not the raw 100.
     - Mode-0 drift sign: was INFERRED, now read 2026-12-06 (`0x823a6850`, dx = -(cx - prev), dy = cy - prev) and fix 8 built (godot 12e1ca1); the Godot paragraph in the doc (line 9) still says "Still INFERRED" for it (stale text, left unedited per scope).
     - Not seen in play (doc line 9).

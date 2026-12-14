@@ -46,7 +46,7 @@ Verdicts for the open tags in this doc. Older INFERRED wording above (and in the
 | a5 doll fall 400 px/s^2, limb point 30 px at a random angle | STALE: `0x821eb7e0` = 400; a = rand(-50, 50 deg), 30 px (`0x822b3218` sub 0); both in `puppet_switch.gd` |
 | a6 hand swing amplitude | STALE: set at the end of a crawl hop, clamp(hand angle, 0, pi / 4) (`0x822b1540`), decay 0.1208305 / s |
 | a7 pass-1 fade, a8 shake, a9 intro hook; shard gravity | STALE: built / CONFIRMED (see b and d) |
-| Target UI quad argument order | NEEDS-RE (small, cosmetic): `0x823da4f8` |
+| Target UI quad argument order | SETTLED -- cosmetic, faithful (M8/05 C.2, 2026-12-14). `0x823da4f8` read from Xenon: it is a pure textured-quad builder for the on-screen Target UI (no gameplay). It allocates a 4-vertex buffer (`0x8223c9e0(5, 4, ...)`) and fills screen positions + UVs from three point args: param_5 = source rect top-left, param_6 = source rect bottom-right (both normalised by the screen-texture size `param_1 + 8` / `+10`), param_7 = destination extent in px (when a component <= 0 it falls back to `param_6 - param_5`, the source size). So the "argument order" is only which point is the src top-left vs bottom-right vs dest size -- a draw-layout detail with no gameplay effect. Nothing to fix here; the boss Target label itself is still unbuilt stage-side UI (fix list PT4, "00_01 render not looked at"), where the exact placement would be read if/when it is built. |
 | state 5 camera-derived start height / landing point, entrance start point | XENIA / render check: camera view at the start (fix list PT4) |
 | online receive / ack paths | M5 |
 

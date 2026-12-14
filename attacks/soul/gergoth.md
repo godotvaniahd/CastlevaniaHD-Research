@@ -55,6 +55,12 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
     - **Left open, the demo can't settle (need the Xenon value read, not the twin):** the draw-detail fixes AT-P3-1 (muzzle mask u-range), SO-P5-9 (wall-spark timer reset), SO-P7-6 (particle layer), SO-P7-5 (band clip ceil/floor), SO-P7-7 (mover-box row probe). Values come from Xenon (METHOD.md); the PS3 twin only names the routines. Their existing roadmap / fix lines stand.
 
 ## Draw (gap pass 4, 2026-11-21, Opus; CONFIRMED unless tagged)
+
+**Muzzle mask (M8/01, 2026-12-14)**. Like the boss, `gergoth_soul_mask.gdshader` passes the
+vertex tint separately to keep es10_mask RGB and fractional opacity out of the streak colour.
+The [compiled dchd_mask](../../re/rsx_fragment_programs.md) rejects zero mask alpha only.
+`tests/tools/gergoth_mask_render.gd` verifies this with both shaders. The soul retains its own UV range below.
+
 Read from the decompile and the vmx128 listings (`tools/ghidra/ppcd.py` + `vmx128.mjs`) of every draw routine; vertex lanes traced store by store. The class is a sibling of the boss beam `0x824e0398` ([gergoth.md](../../enemies/gergoth.md) "Beam object RE 2026-11-14"): same textures, sampler setup, pass layout and particle code, but quads come from the tracer's boxes and are not rotated. Field names: origin O = `+0x184 / +0x188` (the follow point), dir sign k = -1 when `+0x170` < 0 else +1, width w = `+0x17c` (0 .. cap `+0x180`), boxes = `+0x1d4 + 0x20 i` (x0, y0 top, x1 far end, y1 bottom; count `+0x5d0`), state `+0x164`.
 - **Assets (Init `0x824b1018`)**: anim part `+0x1010` (`0x8223fa60`, p_es10 anim 0, hidden), frame part `+0x1014` (`0x8223f810`, p_es10 frame 6, depth slot x 0.001), textures `+0x101c` es10_00, `+0x1024` es10_01, `+0x102c` es10_02, `+0x1034` es10_04, `+0x103c` es10_03, `+0x1044` es10_mask, shader `+0x1048` dchd_default. Samplers `0x824b1550` as the boss's (es10_01 / es10_02 v clamped).
 - **Every quad**: 4-vertex mesh packet (prim 0xd), world matrix = identity + translation to O in y-up screen space (vertex y = -(world y - O.y)), additive blend `0x82931b60`, flags 4 | 0x1c0, layer 5 (`0x82472dc8(p, 5, 1)`), depth slot `+6` x 0.001 + `[0x8292a464]` (image 0), vertex colour white with the alpha given.

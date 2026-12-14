@@ -133,7 +133,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 6. Hit and break (RE done: not breakable, built): breakable yes / no (CLAUDE.md rule 9), HP, break states, drops, reaction to each attack type
 - [x] 7. Effects (fix 13 built 2026-12-06) (RE done, built 2026-11-16: break pieces = the 11 parts of frame 10 via RockPieces.burst_parts; landing dust drift read 2026-12-06: positional puff emitter, scale 1.2..1.5, alpha 0.7): every emitter / particle / palette effect with the exe values; each frees itself
 - [x] 8. Draw (RE done, built 2026-11-16: appear palette shifts 5 / 6 drawn): parts, pivots, z order, animation ids, both facings
-- [~] 9. Sounds (open: fix 12 build) (RE done 2026-12-06: handle never 0 once started, so SE 0x101 plays once per ground contact, no repeat; Godot still replays it): every SE with its trigger
+- [x] 9. Sounds (fix 12 built in `42167a9`, SE 0x101 plays once per ground contact): every SE with its trigger
 - [x] 10. Save / persistence (RE done: none, no online sync; built): what survives a room change, death or restart; what is synced online
 - [x] 11. Docs (RE done: this doc + FACTS line; built): values tagged and in FACTS.md; no INFERRED value without a roadmap line
 - [x] 12. Render + test (built; rock_test extended 2026-11-16: palette shifts, 11 pieces, roll SE stop): a render of every state, a test per rule, effects free themselves when the object is removed

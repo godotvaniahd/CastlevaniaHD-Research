@@ -11,6 +11,8 @@ No params. Chapter 1: (384,1200), (544,1168), (480,1296).
 - **Swing** (state 2): t += 1.25 x dt (0.8 s total); draw angle = sin(pi x t) x dir x 5 deg (`0x828f7538`); at t >= 1 angle 0, state 1. A single half-sine nudge, not a pendulum.
 - No damage, no links.
 
+> **Known bug (V 2026-12-13, play):** landing on the crown makes the player slip off — a solid gimmick platform shouldn't be slippery. The collider polygons match the exe; the slip is a Godot player/gimmick-collision interaction on the crown's sloped faces (top is flat only across x −18..17). Tracked in roadmap M4/09 "bell: slippery top"; not yet investigated.
+
 ## Co-op
 - Local per peer (contacts of each peer's player); INFERRED.
 
@@ -46,7 +48,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 
 - [x] 1. Routines table (2026-11-14: complete, "Checklist audit")
 - [x] 2. Spawn and data (no params: built)
-- [~] 3. State machine (swing sign read 2026-12-06, tie fix 3 built) (idle / 0.8 s half-sine swing of 5 deg: built)
+- [x] 3. State machine (swing sign read 2026-12-06, tie fix 3 built in `12e1ca1`) (idle / 0.8 s half-sine swing of 5 deg: built)
 - [x] 4. Collision (3 static solid polygons: built)
 - [x] 5. Interaction (bell fixes built (SE 0x104, render)) (ring by 0x204 contacts: 0x204 senders read 2026-11-15, [STAGES.md](../STAGES.md) "Room-object contact 0x204": standing local players only, weight 1, FAITHFUL)
 - [x] 6. Hit and break (not breakable)

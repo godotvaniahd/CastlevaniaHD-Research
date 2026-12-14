@@ -31,7 +31,7 @@ CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` listings (exe 0.0.2.4) unless 
 | +0x0c | Unload `0x8239c0f0` (listing) | frees the path points, base unload | node free | FAITHFUL |
 | +0x10 | region slot `0x8239c178` | once: collider registered (`0x82372cf8`), kind **0x20000001 (one-way) when p2 != 0, else 0x20000003 (solid)**, in the room at its position when vt+0x78 returns 1 (**moveFloor**: `0x82220020` = 1) or room 0 (**moveFloor2**: `0x825f4168` = 0); then the box | `StageMover` + `StageHit.movers` | FAITHFUL on the shipped data (room scope not built: equivalent, "Room scope check") |
 | +0x14 | move step `0x8239c2d0` (dt) | path motion, riders, box (below) | `step`, `StageMover.update` | FAITHFUL (wrap by moving) |
-| +0x1c | Update `0x8239c708` | state 0 load: OPD **layer 3**, depth `[0x82922ae8]`; 1 -> 2 when the anim is ready, flag `+0xc` bit 1 on (the step runs); every frame the rider queue `+0x110` is cleared (`0x8238afb8`) | `setup` | FAITHFUL (layer 3 band; depth global value open) |
+| +0x1c | Update `0x8239c708` | state 0 load: OPD **layer 3**, depth `[0x82922ae8]`; 1 -> 2 when the anim is ready, flag `+0xc` bit 1 on (the step runs); every frame the rider queue `+0x110` is cleared (`0x8238afb8`) | `setup` | FAITHFUL (layer 3, depth 5065.536) |
 | +0x24 | Draw `0x8239c7e8` | stopped and the type has a stopped frame -> that still frame; else the type's anim (play flag = vt+0x50 == 0); no flip | `_draw_state` | FAITHFUL |
 | +0x40 | message handler `0x8239c918` | 0x204 rider queue; 0x209 toggles moving; 0x20a moving = (byte != 0); else base | `message` | FAITHFUL |
 | +0x48 | Init `0x8239beb8` | params (table above), start point, first target | `add_to`, `setup` | FAITHFUL (loop + reverse start) |
@@ -58,9 +58,6 @@ Box (x - w/2, y) .. (x + w/2, y + h) from the type table (w, h), rewritten after
 - Moved by its path only; 0x209 (toggle) / 0x20a (set) from a parent switch start / stop it (00_03 / 00_04 / 00_05 / 00_09 stopped ones, p4 = 1).
 - Not breakable (no region of its own, no hit reaction); no damage; no effects; no SE.
 - Nothing saved; no online slot: the path is deterministic from the stage start and the moving flag only changes by the parent's messages (which sync themselves).
-
-### Open (roadmap M4/09)
-- The runtime depth global `[0x82922ae8]` (layer 3 band; value set at stage load).
 
 ### Godot fix list (Sonnet; `godot/gimmicks/gimmick_move_floor.gd`): 1, 2, 4, 5 APPLIED 2026-11-14; 3 open (gap)
 1. Loop wrap: after the last point head for point 0 by moving (backward: point 0 -> the last point); no teleport.

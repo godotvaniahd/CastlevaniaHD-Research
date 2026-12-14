@@ -31,6 +31,37 @@ Reproducible recipe (works headless on Linux/Windows, Java 21, 2 CPUs / 4 GB is 
 ebuildextracteddataplayer_dlldllJonathan.dll 83124000 ce0 83141540 83141590`; DLC Richter `83364000 d08 83381a10 83381a60` (DLL `_scratch/rebuild/dlcpk/08/data/player/dllRichter.dll`; output `re/dllRichter_decompiled.c` since 2026-10-28, the DLC DLLs have no title-update version), Julius `832d4000 c58 832f1520 832f1570` (`_scratch/rebuild/dlcpk/06/data/player/dllJulius.dll` -> `re/dllJulius_decompiled.c`, 2026-10-28). DLC Simon `835a3c00 ba0 835bf350 835bf3a0` (`_scratch/rebuild/dlcpk/09/data/player/dllSimon.dll` -> `re/dllSimon_decompiled.c`) and his shot DLL as `Vkshot` `83c82e00 800 83c98dd0 83c98e20` (`.../09/data/dll/shot/dllshotFCvkshot.dll` -> `re/dllVkshot_decompiled.c`), 2026-10-28. DLC Fuma `83633a00 bb0 8364f340 8364f390` (`_scratch/rebuild/dlcpk/05/data/player/dllFuma.dll` -> `re/dllFuma_decompiled.c`) and his four shot DLLs (`.../05/data/dll/shot/dllshotFC<mdaiko|gshuriken|curseexpl|hadouken>.dll` as `FcMdaiko` `84882e00 808 84898c60 84898cb0`, `FcGshuriken` `84982e00 808 84998e20 84998e70`, `FcCurseexpl` `84902e00 818 84919160 849191b0`, `FcHadouken` `84a02e00 808 84a18dd0 84a18e20` -> `re/dllFc<Name>_decompiled.c`), 2026-10-28; note the extracted `.pe` is a memory image (address = base + file offset), so the helper addresses are base + the offset of the `F9C1FF68` / `E9C1FF68` patterns. `re/dllSoma_decompiled.c` (`tools/ghidra/decomp_soma_tu.bat`) and `re/xe_decompiled.c` (`tools/ghidra/decomp_exe_overnight.bat`), derived from game code; keep out of public repos. **Rule: every file in `re/` comes from the title-update (patched) files via a script in `tools/ghidra/`; never add hand-made or launch-build output.** The launch-build `re/dllSoma_annotated_disasm.txt` was deleted 2026-10-19; addresses quoted from it in older docs (e.g. PLAYER_AUDIT.md) are launch-build addresses, constants and field offsets still match.
    2026-10-19: `re/dllSoma_decompiled.c` regenerated from the title-update dllSoma (base 0x83090000) by `tools/ghidra/decomp_soma_tu.bat` (pdata 0x83094000 0xc78, save/restore helpers 0x830b14c0 / 0x830b1510, 519 functions, hurt-kind switch at 0x830ab1b0); `dllSoma_annotated_disasm.txt` is still from the old build.
 
+## PS3 ELF import and structural cross-check
+
+Use the [demo symbol index](re/ps3_demo_symbols.md) to choose the module and a known
+`.text` address. The example below uses the [Camp menu factory](menus/shared-widgets.md)
+from M8/05 A1. Its indirect switch was missing from the PS3 decompile.
+
+1. In Ghidra 11.3.2 create a separate local project for the demo. Choose **File → Import File**
+   and select `game/ps3demo/elf/USRDIR/EBOOT.BIN`. The carved file is an ELF64
+   big-endian PowerPC executable. For a module, follow its own path under `elf/`.
+2. Select the ELF loader, language `PowerPC:BE:64:default` and compiler `default`.
+   Keep the ELF load addresses and symbol import enabled. Skip the Xenon XEX loader,
+   PE base override and VMX128 fix-ups above.
+3. Open the program in CodeBrowser and accept auto-analysis with demangling enabled.
+   The loader reads names from `.symtab`. Game types still need verification.
+   In Symbol Tree search for `setNewMenu` or press **G** and enter `001d5a30`.
+   Check that the listing matches the `CampMenu::Internal::setNewMenu` entry in
+   `game/ps3demo/index/all_symbols.tsv` (EBOOT, `.text`, 6,412 bytes).
+   If names differ, compare the mangled symbol and module before assigning a label.
+4. Open the patched Xenon routine alongside it. Match branch conditions, field reads
+   and writes, and the order of calls. Verify each offset independently on Xenon.
+   When a switch disappears from the decompiler, follow the bounds check and indirect
+   branch in the listing and resolve the case destinations on each platform.
+
+For the factory, PS3 `0x001d5be8..0x001d5c0c` leads to a table of signed 32-bit
+displacements at `0x001d5c10`. Xenon `0x82417e48` dispatches through unsigned
+16-bit entries at `0x821df3b0` indexed by ID minus two. Comparing the selected
+constructors gave 61 matches across 62 IDs. At `0x1f` the demo selects the tutorial
+and Xbox selects the biography. Keep the Xbox result. Record both addresses and
+any divergence in the topic doc. A PS3 match stays INFERRED until the Xenon
+routine confirms it.
+
 ## Executable structure learned while setting this up
 - Player/enemy DLLs: the first function (`dllSoma` `0x830a0000`) is the factory `Create(allocFn, freeFn)`: stores the host allocator/free pointers (`.data` `0x830c13f8/0x830c13fc`), allocates 0x348 bytes and constructs the Soma object (vtable `0x83092e50`, 431 slots). All state/controller code lives in the DLL; the exe only drives it through the vtable. Details: `PLAYER_PHYSICS.md`.
 - `.pdata` entries are `{beginVA, flags}` with length in words = `(flags>>8)&0x3fffff`.

@@ -34,7 +34,7 @@ Load `0x8232e780` makes six sprites in `+0xf8` from the enemy's own OPD (`0x8224
 ## Gaps (Godot)
 - Line test `0x8224eaf8` of the edge probe sampled every 1 px from (x, y - 25) to (x + 15 dir, y - 25) (see PS3-matan0-1, until 2026-10-31 a single point at (x + 15 dir, y - 8)).
 - Body part 0 point (probes, behind test, spore point) = the Godot position: the OPD pivot is (0, 0) in every frame, so the same point.
-- Smoke alpha byte: the low byte of the int rand(-176, -1) (80..254), read as `[lo, hi)`; the exclusive upper bound is confirmed in C.2.
+- Smoke alpha byte: the low byte of int rand(-176, -2) = 80..254 (CONFIRMED M8/05 C.2, 2026-12-14; `0x823306e0` block +0x14 -> ctor `0x8222dd18` object `+0x54`, mode-5 linear fade `+0x6c = (life - age)/life`). Render-only; Godot `smoke_puff` (`randi_range(-176, -2) & 0xff`, `fade_out`) matches.
 - Note: audit row 13 named `0x8232ff80` as the Think; that is the death cap-piece helper, the Think is `0x8232ed70`.
 
 ## Enemy checklist
@@ -86,7 +86,7 @@ This table supersedes earlier INFERRED labels for the items marked STALE or SETT
 |---|---|
 | line test | SETTLED. `0x82330b90` calls `0x8224eaf8` (PS3 `ENEMY::UTILITY::CheckWall`, `0x2eda94`) with the final flag clear. See PS3-matan0-1. |
 | spore damage and ailment | SETTLED. PS3 `ShotHoshiChild::Initialize` (`0x6fcbbc`), Xenon `0x824dafe8` stores `0x82533878(8, 0xf, owner, type)` at +0x110. A valid enemy owner selects +0xa8. `0x82533088` supplies flags from learning row 0xf, including poison (FACTS, enemy ailment pass). |
-| first floor row, smoke and names | Generic drop remains open by one pixel. SETTLED random bounds. `Matan0::Smoke` (PS3 `0x10cb94`), Xenon `0x823306e0` calls `0x825c08c8(-176, -1, 0)`. The helper takes a nonnegative random word modulo 175 before adding -176. Values are -176..-2, low bytes 80..254. `0x8222dd18` copies the word from input +0x14 to +0x54. Verify the final alpha channel in the effect draw. Effect names are descriptive. |
+| first floor row, smoke and names | Generic drop remains open by one pixel. **Smoke alpha SETTLED, CONFIRMED (M8/05 C.2, 2026-12-14; render-only):** `Matan0::Smoke` -> `0x823306e0` builds the alpha via `0x825c08c8(-176, -1, 0)` (nonnegative word mod 175 + -176 = -176..-2, low bytes 80..254) and stores it at block +0x14; the p_com00 ctor `0x8222dd18` copies block +0x14 -> object `+0x54` (the base colour word) and runs `0x822338e0` with **mode 5** (bits 1 + 4). The update `0x822339d8` sets the alpha factor `+0x6c = (life - age) / life` (linear 1 -> 0) and the scale factor `+0x70` 1 -> `+0x74` over the life; the draw multiplies the `+0x54` alpha byte by `+0x6c`, so the final alpha starts at 80..254 and fades linearly to 0. Godot `mold_part.gd` `smoke_puff` matches exactly (`randi_range(-176, -2) & 0xff` for the byte, `fade_out = true` for the linear decay). No gameplay effect. Effect names are descriptive. |
 
 ### Fix list
 - [x] **PS3-matan0-1**. Built 2026-12-13 in Godot `1f1f087`. `_walkable` uses the shared mode-3 ray at y - 25. For the 15 px ray, the start and endpoint are the only cell samples. Preserve the separate 5 px floor check ahead. Share the mode-3 ray with Grasha (listing in [cyupa](cyupa.md), PS3-cyupa-1).
