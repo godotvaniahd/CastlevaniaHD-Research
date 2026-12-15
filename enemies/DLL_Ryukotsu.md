@@ -57,7 +57,7 @@ DLL object 0x4568 bytes; vtable `0x8bf01ed0` (own overrides read with `tools/dll
 | net | online message queue and state requests | `0x8bf11678`, `0x8bf11800`, `0x8bf119f0`, `0x8bf12360` (param 3) | - | NOT BUILT (M5) |
 | +0x7c | damaged-alive: hit flag + clamp | `0x8bf12fe0` | `_on_hit_alive` | FAITHFUL |
 | +0x80 | death (base stub) | `0x8bf10040` | `_on_death` (no-op) | FAITHFUL |
-| aim point | `+0x4410` (vt+0x44, export flag `+0x440e` set by Init) -> host `+0xf37c` (homing shells' target point, tracker `0x82495ab8`); `+0xd4` (vt+0x4d0) -> host `+0x8c / +0x90` | `0x8bf12ea8` | `aim_point` | FAITHFUL (+0x4410: anims 0, 1 (0, -14); 2, 3, 12, 13 (0, -30); 4..10 (-30, -104), not mirrored); host reader of `+0x8c` (2026-11-15): the boss Target label draw `0x825b2fa8` (puppet.md "Re-read 2026-11-15"), which reads it only for the stage focus enemy (boss byte `+0xec`) |
+| aim point | `+0x4410` (vt+0x44, export flag `+0x440e` set by Init) -> host `+0xf37c` (homing shells' target point, tracker `0x82495ab8`); `+0xd4` (vt+0x4d0) -> host `+0x8c / +0x90` | `0x8bf12ea8` | `aim_point` | FAITHFUL (+0x4410: anims 0, 1 (0, -14); 2, 3, 12, 13 (0, -30); 4..10 (-30, -104), not mirrored); host reader of `+0x8c` (2026-11-15): the boss Target label draw `0x825b2fa8` (puppet.md "Re-read 2026-11-15"), which reads it only for the stage focus enemy (boss byte `+0xec`). 2026-12-15: PS3 names `EnemyDll_DllBase::SetTargetUIOffset` (vt+0x4d0) / `GetTargetUIOffset` (vt+0x298) (INFERRED, matched by slot use); `+0xd4` = (dx, dy - 40), anims 4..10 (dx, dy - 55) (`0x8bf01d50` / `0x8bf01d60`) = anims 0, 1 (0, -54); 2, 3, 12, 13 (0, -70); 4..10 (-30, -159); others (0, -40); built `target_ui_point()` (CAMERA.md "Boss Target label") |
 | host | wrapper `0x821e1960`, effect spawner `0x82259bf0`, shot list walk in the wrapper Update `0x82252a68` -> shot DLL `dllshotFumaRyukotsushot` (0xb, 4), `dllshotSoulFumaDokugan` (0, 0x56), `dllshotSoulFumaKyokotsu` (0, 0x58), `dllshotSoulFumaRyukibi` (0, 0x59) (DLC_ENEMIES.md "Shot DLL registry") | exe | `EnemyDllBase`, `spawn_effect` | read in outline |
 
 ## Shots (0xb, 4) (read 2026-11-08, Opus-traced shot DLL; CONFIRMED unless tagged)
@@ -67,7 +67,7 @@ DLL object 0x4568 bytes; vtable `0x8bf01ed0` (own overrides read with `tools/dll
 
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
 1. (closed 2026-11-09: all four shot objects of Ryukotsu are built.)
-2. (Gravity of form 1 closed 2026-11-09: host default on, CONFIRMED.) (Read 2026-11-15: `+0x3e / +0x3f / +0x40 / +0x41 / +0x42`, the aim point, the part flags and the box registration; see steps 5 / 8.) Host reader of `+0x8c / +0x90` (DLL `+0xd4`) found 2026-11-15: the Target label draw `0x825b2fa8` (label bottom centre at position + aim point, focus enemy only; whether Ryukotsu ever sets the boss byte through wrapper `+0x3b` is not traced here). Open: online path (M5).
+2. (Gravity of form 1 closed 2026-11-09: host default on, CONFIRMED.) (Read 2026-11-15: `+0x3e / +0x3f / +0x40 / +0x41 / +0x42`, the aim point, the part flags and the box registration; see steps 5 / 8.) Host reader of `+0x8c / +0x90` (DLL `+0xd4`) found 2026-11-15: the Target label draw `0x825b2fa8` (label bottom centre at position + aim point, focus enemy only; Ryukotsu is the 00_11 focus boss (ctor DLL `+0x3d` = 1, `stage_00_11_boss_test`); its label offset is built 2026-12-15, CAMERA.md "Boss Target label"). Open: online path (M5).
 
 ### Bouncing shot probes (2026-12-14, CONFIRMED)
 
