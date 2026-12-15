@@ -45,7 +45,7 @@ DLL object 0x44dc bytes (alloc `0x882113f8`); vtable `0x88201d90` (`node tools/d
 |---|---|---|---|---|
 | factory | `Create(alloc, free)` | `0x882113f8` (ctor `0x88212aa8`, "DLL_FClance") | `STATIC_CLASSES` | FAITHFUL |
 | +0x8 | Load | `0x88211580` | `_load_state` | FAITHFUL |
-| +0xc | Init | `0x882116a0` | `_init_state` | FAITHFUL (depth / palette not replicated) |
+| +0xc | Init | `0x882116a0` | `_init_state` | FAITHFUL (layer 3, depth 10000, default palette) |
 | +0x14 | pre-update (event 4) | spawn drop | `_spawn_drop` (base) | FAITHFUL |
 | +0x1c | Update | `0x88211930` | `_think` (base) + `_run` | FAITHFUL |
 | states 0..2 | patrol / chase / death | `0x88211a58` / `0x88211c70` / tail of the Update | `_patrol`, `_chase`, `_dying` | FAITHFUL |
@@ -53,5 +53,4 @@ DLL object 0x44dc bytes (alloc `0x882113f8`); vtable `0x88201d90` (`node tools/d
 | +0x7c / +0x80 | damaged / death flags | stubs (`+0x44cf` / `+0x44d0`) | `_on_hit_alive`, `_on_death` | FAITHFUL |
 
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
-1. Palette row / draw depth (shared wrapper read).
-2. Spawn quirk above: confirm in play that placed lances start against their set.dat facing.
+1. Spawn quirk above: confirm in play that placed lances start against their set.dat facing.

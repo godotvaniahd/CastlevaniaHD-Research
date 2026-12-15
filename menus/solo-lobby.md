@@ -88,3 +88,7 @@ Change Characters 0x100206 "Select a character to play as."; **Select a Chapter 
 
 ### Fix list
 - [x] **PS3-solo-lobby-1** (BUILT 2026-12-13, `4c7f5a7`): `ui/screens/solo_lobby.gd` `lobby_left_items` draws the title lines upward from `ty` with pitch 40.13 (`LobbyLayout.TITLE_LINE_PITCH` x `K`). Test `solo_lobby_layout_test`; a two-line title rendered (no real chapter title has two lines).
+
+## 2026-12-14 (V, Xenia)
+
+- Real chapter titles do have two lines: chapters 1, 2, 5 and 6 (text_en.json). The level files had lost the breaks; restored. This supersedes "no real chapter title has two lines" above.

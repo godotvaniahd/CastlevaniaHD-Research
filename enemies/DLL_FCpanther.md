@@ -48,7 +48,7 @@ DLL object 0x44dc bytes; vtable `0x88281da8` (`node tools/dll_vt.mjs _scratch/dl
 | +0x0 | destructor | `0x88291510` | free | FAITHFUL |
 | +0x4 / +0x10 / +0x18 | preload / set.dat param / pre-think | `0x88297108` (base no-op) | - | n/a |
 | +0x8 | Load | `0x88291580` | `_load_state` | FAITHFUL |
-| +0xc | Init | `0x882916d0` | `_init_state` | FAITHFUL (depth / palette not replicated) |
+| +0xc | Init | `0x882916d0` | `_init_state` | FAITHFUL (layer 3, depth 10000, default palette) |
 | +0x14 | pre-update (event 4) | `0x88291910` | `_spawn_drop` (base) | FAITHFUL |
 | +0x1c | Update | `0x88291960` | `_think` (base) + `_run` | FAITHFUL |
 | states 0..3 | wait / run / low leap / high leap | `0x88291ab8` / `0x88291ba0` / `0x88291dc0` / `0x88291ea8` | `_wait`, `_running`, `_leap` | FAITHFUL |
@@ -57,5 +57,4 @@ DLL object 0x44dc bytes; vtable `0x88281da8` (`node tools/dll_vt.mjs _scratch/dl
 | +0x144 | Reset | base no-op | `_reset` (re-runs Load + Init) | FAITHFUL |
 
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
-1. Palette row / draw depth (shared wrapper read).
-2. Flush-wall behaviour (see above): check in play that the panther really does not turn at a wall tile.
+1. Flush-wall behaviour (see above): check in play that the panther really does not turn at a wall tile.

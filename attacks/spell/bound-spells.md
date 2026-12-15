@@ -54,6 +54,8 @@ Fix items (Godot targets named; for the Sonnet build):
 ## Tick-box notes (source copy)
 - Bound Spells: [x] 1 [x] 2 (cost `+0x2fc` = 10 CONFIRMED 2026-11-19: personalskillset row 1) [x] 3 [x] 4 (field box) [x] 5 (grow / fade 0.15 s, field per posture) [~] 6 (field = p_tpfb frame 0, 24 x 56, read 2026-11-19; Godot still 128 x 128: BS-F1) [x] 7 (no damage) [~] 8 (field look + absorb letters read 2026-11-19: BS-F2 / BS-E1 to build; popup built) [x] 9 (0x182 / 0x17f) [~] 10 (once per caster needs the enemy shots to name their caster; non-spell shots on the field I) [x] 11 [x] 12 test (`charlotte_test`).
 
+Godot: the Survival gate of the absorb `0x8244b838` is built since 2026-12-14 (`CharlotteBound.absorbs`, `charlotte_test`).
+
 ## Exe read 2026-11-21 (Opus): contact point `0x823c70a8` (CONFIRMED code)
 - `0x823c70a8(out, pair)` asks `0x823c7228` for each region's centre c and size s: rect (type 1) c = the box centre, s = the half diagonal; circle (type 2) c = the centre, s = the radius; quad (type 3) c = the point average, s = the distance to the first point. Contact = c1 + (c2 - c1) x s1 / (s1 + s2) (symmetric: the order of the pair does not matter). Godot's Nitesco / Piercing Beam cut already uses this (half diagonals); Bound Spells takes the midpoint: fix item **BS-E2** (`godot/characters/charlotte/attacks/charlotte_bound.gd` `_contact`): use the size-weighted point (field half diagonal = |(12, 28)|, shot box half diagonal).
 

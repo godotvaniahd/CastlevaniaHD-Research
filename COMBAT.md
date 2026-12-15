@@ -154,7 +154,7 @@ Record = 0x60 B at rec+0; fields are big-endian. `tools/enemyparam_decode.mjs` e
 | 0x1c | u32 | common drop item: `hi u16` = category index, `lo u16` = index; item id = `BASE[hi] + lo`, `BASE = {0,1,41,51,551,1551,1651,1851,1861,2061,2161,2211,2221,2321,7321,8321,8331}` (table `0x821d4878`); 0 = none | CONFIRMED |
 | 0x20 | u32 | rare drop item, same encoding; `0xffffffff` = none (and id 0 = none) | CONFIRMED |
 | 0x24 | u32 | soul drop present if != 0 (hi u16 meaning unknown, 0..6 in data) | CONFIRMED test |
-| 0x26 | u16 | soul index: soul object id = `u16 + 0x673` (1651 = first soul id) | CONFIRMED |
+| 0x26 | u16 | soul index: soul object id = `u16 + 0x673` (1651 = first soul id; DLC enemies too: the DLC soul row's own stored id is a per-package text index that collides with base souls, Godot fixed 2026-12-14) | CONFIRMED |
 | 0x2c | u16 | soul drop rate (per mille); also `*f` into enemy `+0xbc` (use unknown) | CONFIRMED |
 | 0x30..0x3e | s16 x8 | **element resist 0..7** (enemy `+0xc4..+0xd2`) | CONFIRMED |
 | 0x40, 0x42, 0x44 | s16 x3 | ailment resist (enemy `+0xd4/d6/d8`), passed as `resist[8..10]` | CONFIRMED |

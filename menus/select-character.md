@@ -123,3 +123,12 @@ Visibility: cells and widgets 18 / 19 / 20 are drawn only while the input state 
 
 - **MN-select-character-8 (run-time x + legend, 2026-12-04, for Sonnet):** (a) patch the two x values the static init `0x8280ceb8` writes: widget 1 "Select Character" x **816** (720p centre 544; Godot kept 550) and widget 20 "Next" x **1468** (720p 978.67; Godot kept 950); best in `tools/menu_tables.mjs` `select_character: { ..., patch: { 1: 816, 20: 1468 } }` + rebuild, then drop the hand-set constants in `solo_lobby.gd` `_chars_buttons` / title. (b) The Y cell goes to (942.67, 634) = Next - (36, 24.67), 32 px, i.e. `ct.pos(20) - LEGEND_CELL` like OK / Back. (c) Hide the legend (OK / Back / Next texts and the three cells) while the colour popup or the confirm wait is up (exe input state != 0); show it again on return to the list. (d) Change the INFERRED notes on the A / B cells to CONFIRMED `0x824125f0`. Test `select_character_test`: title centre x 544, Next text x 978.67, Y cell rect (942.67, 634, 32, 32), legend hidden in the popup. **BUILT 2026-12-04 (Sonnet)**: table patch, `select_character_test`, render looked at ((c) already held: the popup clears the legend).
 - **Widget table switch-over (2026-12-04):** `SoloLobby` CHARS mode reads `select_character` (names 2 / 7 / 12, Kills / Play Time rows, legend 18..20; x of widgets 1 and 20 is set at run time: 550 / 950 kept). Table-proven fix: the title "Select Character" has tracking -100 (the old draw used 0, so it was a little wider). Superseded the same day by MN-select-character-8: both x come from the table.
+
+## 2026-12-14 (V, Xenia)
+
+- Alucard in the colour popup stands with the cape down. Record +0x290 = 47, but anim 47 of p_aru_00 is a sword art, so Godot plays anim 0. How the exe turns 47 into the standing pose is unread.
+- The popup is flat over the book (Godot: popup_layer above the page meshes, which warped it at the spine).
+
+## Colour picker pivots (2026-12-15)
+
+The popup record positions the sprite pivot. Subtract the OPD pivot once and omit the extra gameplay origin on the popup SpriteFrames. Applying both lifted Alucard by 25 sprite pixels (33.33 screen pixels at 720p). The same rule covers Richter and Maria. Soma keeps its old placement. Verified by `select_character_test` and an Alucard lobby render.

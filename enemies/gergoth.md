@@ -358,7 +358,7 @@ Verdicts for the open tags in this doc. Older INFERRED wording above (and in the
 |---|---|
 | facing sign; at-wall 3320; 2 s walk cut; 1/6 attack pick | STALE: CONFIRMED (closing passes 2 / 4) |
 | slide start speed; death length; DECIDE_CHARGE 0.75 | STALE: 240 / 288 (0x82297470); anim end (0x82294a98); constant dropped |
-| organ lash sweep sense, joint order, life, length, box | STALE: tongue object 0x824ac220 (FACTS), built as `EnemyCaveTrollTongue`; `enemy_gergoth_spit.gd` is unused (PS3-gergoth-1) |
+| organ lash sweep sense, joint order, life, length, box | STALE: tongue object 0x824ac220 (FACTS), built as `EnemyCaveTrollTongue`; `enemy_gergoth_spit.gd` removed in Godot `d297d87` |
 | mouth offset; sleep-bubble placement | STALE: joint 16; 0x8229ad58 = joint 10 + (24 s, 0) + (8 s, -8) x (k + 1) |
 | walk / step-back foot contact steps (`FOOT_STEPS` comment says INFERRED) | STALE: CONFIRMED 0x822913f0 / 0x822917a8 (steps 1 / 5 and 1 / 4) |
 | fixed part boxes 0x82298250; leg naming; laser far point F | STALE: built / CONFIRMED by structure / decoded 2026-11-12 (G-F1) |
@@ -412,7 +412,7 @@ The decoded `boss_fafni_00/enemy.json` contains animation and stat data. The exi
 - **PS3-gergoth-5** (built `b01681f`) — `GergothLegs._leggings_off` requests `SE_EN_YOROI_SMALL_OUT` at joints 6 and 14 independently of debris texture availability. `gergoth_exe_test` checks both positions, their order and the absence of repeated requests.
 
 Built 2026-12-13 in Godot `d297d87`
-- **PS3-gergoth-1** (cleanup, no behaviour change): delete `enemies/gergoth/enemy_gergoth_spit.gd` (+ `.uid`), referenced by nothing since the tongue object replaced it; rewrite the `FOOT_STEPS` comment in `enemy_gergoth.gd` as CONFIRMED. Test: `gergoth_exe_test`, `gergoth_fx_test`.
+- **PS3-gergoth-1** (done in Godot `d297d87`, no behaviour change): deleted `enemies/gergoth/enemy_gergoth_spit.gd` (+ `.uid`), referenced by nothing since the tongue object replaced it. Marked the `FOOT_STEPS` comment in `enemy_gergoth.gd` as CONFIRMED. Test: `gergoth_exe_test`, `gergoth_fx_test`.
 
 ## Routines (coverage, 2026-11-03)
 From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe fafni` (vtable `0x821e2658`). Godot = `enemy_gergoth.gd` unless named.

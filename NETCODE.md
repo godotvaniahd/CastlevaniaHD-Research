@@ -145,3 +145,5 @@ Our design (COOP.md "Session design", "Prototype", "A real stage online") was wr
 | NC-19 | after a leave: all-dead never fires for an alive leaver, scaling count not reduced, other clients never told, no bubble | team list shrinks (`0x8247d450`), "every present player", new spawns use the new member count | MA-4 / MA-5 |
 | NC-20 | enemy drop rolled with Soma's kind for every character | each console rolls for its local player (V-OBSERVED: current character's pool) | MA-6 |
 | NC-21 | host loss in a co-op stage ends with result -4 -> Failed splash, Results, record write | stage-flow state 12 + network notice, no result | NC-5 / MA-3 |
+
+**Status 2026-12-14 (M5/36 C5):** NC-5 = MA-3 and NC-12 = MA-4 are **built and tested** (`tests/net/host_loss_test.gd`, `tests/net/leave_notice_test.gd`, green 2026-12-14); likewise NC-3 (MA-2 `kill_credit_test`), NC-4 (MA-1 `skeleton_penalty_test`), NC-15 (MA-5 `member_left_rules_test`) and NC-16..21 (MA-7, 11, 1, 4 / 5, 6, 3). The "Action" cells above are the original wording. Still V's call, nothing built: NC-1 / NC-2 (enemy model, shared HP interim).
