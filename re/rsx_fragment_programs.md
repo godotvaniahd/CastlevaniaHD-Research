@@ -130,22 +130,29 @@ main:
   the +1/8192 into `c254.x`. One PS3 `MOVH H2, H0 (NE0.wwww)` early in the single-tap branch reads an unwritten register and is overwritten by the
   later write (dead code).
 
-**Per-shader tails (PS3 read; Xbox tail checked for default / grayscale / negaposi / constcolor / edge; the rest by constant tables only)**
+**Per-shader tails (PS3 and Xbox pixel programs)**
 | program | what it does after the resolver | source |
 |---|---|---|
 | `default` | `out = resolved * COLOR0` | PS3 + Xbox |
 | `grayscale` | `rgb = dot((resolved * COLOR0).rgb, (0.299, 0.587, 0.114))` (PS3 fp16 0.299072 / 0.586914 / 0.114014; Xbox exact floats), alpha = (resolved * COLOR0).a | PS3 + Xbox |
 | `negaposi` | `rgb = 1 - (resolved * COLOR0).rgb`, alpha unchanged | PS3 + Xbox |
 | `constcolor` | `out = resolved.a != 0 ? COLOR0 : resolved` (the tested alpha is the *resolved* alpha: index texel non-zero AND palette alpha non-zero; under bilinear any pixel with a fractional alpha > 0 gets the full vertex colour) | PS3 + Xbox |
-| `addspot` | `r = resolved * COLOR0; d = uv * ? - P2.xy; r.rgb += max(1 - dot(d, d) / P3.w, 0) * P3.xyz` (radial additive spot; exact `d` scale not traced), alpha = r.a | Xbox slots 102?109 reciprocal c6.w, dot2, spot colour and RGB MAD, separate alpha |
-| `optcam` | resolver (no COLOR0), then where `resolved.a != 0`: `q = (WPOS - centre) / half`, `p' = centre + half q |sin q|^power`, `out.rgb = mix(resolved.rgb, Material_2(p').rgb, amount)`, alpha = resolved.a; alpha 0 -> 0 | PS3 (matches the Godot port decoded from `.gsp`, docs/enemies/imp.md) |
-| `mask` | first: `m = tex(Material_2, uv1 * P2 + P2')`; **`m.a == 0` -> return 0**; else `default` | Xbox 10?16 remaps UV between c5 endpoints, tests tf2 alpha against zero and gates tf0 |
-| `edge` | no palette: 4 taps of `Material_0.a` at `uv +- (P1.z, 0)`, `uv +- (0, P1.w)` (P1 = (.., .., 1/w, 1/h) like the resolver); output `COLOR0` where the centre index is 0 and a neighbour is not (a one-texel outline in the vertex colour), else 0; the exact boolean chain was not evaluated | PS3 + Xbox tap pattern |
-| `normalmap` | resolver (no COLOR0), then `N = tex(Material_2, uv1).xyz * 2 - 1`, `L = normalize(P2.xyz)`, `out.rgb = resolved.rgb * dot(L, N) / L.z`, alpha = resolved.a (same lighting form as the non-OPD `dchd_normalmap`, [viscera.md](../gimmicks/viscera.md)) | Xbox 104?113 tf2, normalize c5, dot and reciprocal z. Not selected by any sprite index, unused by the game's sprite draw |
+| `addspot` | `r = resolved * COLOR0; d = uv * P2.zw - P2.xy; r.rgb += max(1 - dot(d, d) / P3.w, 0) * P3.xyz` (radial additive spot), alpha = r.a | Xbox slots 102–109 reciprocal c6.w, dot2, spot colour and RGB MAD, separate alpha |
+| `optcam` | resolver (no COLOR0), then where `resolved.a != 0`: `q = (WPOS - centre) / half`, `p' = centre + half q abs(sin q)^power`, `out.rgb = mix(resolved.rgb, Material_2(p').rgb, amount)`, alpha = resolved.a; alpha 0 -> 0 | PS3 (matches the Godot port decoded from `.gsp`, docs/enemies/imp.md) |
+| `mask` | first: `m = tex(Material_2, P2.xz + uv1 * (P2.yw - P2.xz))`; **`m.a == 0` -> return 0**; else `default` | Xbox 10–16 remaps UV between c5 endpoints, tests tf2 alpha against zero and gates tf0 |
+| `edge` | no palette: 4 taps of `Material_0.a` at `uv +- (P1.z, 0)`, `uv +- (0, P1.w)` (P1 = (.., .., 1/w, 1/h) like the resolver); output `COLOR0` where the centre index is 0 and a neighbour is not (a one-texel outline in the vertex colour), else 0 | PS3 000–320 and Xbox 4–39 |
+| `normalmap` | resolver (no COLOR0), then `N = tex(Material_2, uv1).xyz * 2 - 1`, `L = normalize(P2.xyz)`, `out.rgb = resolved.rgb * dot(L, N) / L.z`, alpha = resolved.a (same lighting form as the non-OPD `dchd_normalmap`, [viscera.md](../gimmicks/viscera.md)) | Xbox 104–113 tf2, normalize c5, dot and reciprocal z. Not selected by any sprite index, unused by the game's sprite draw |
+
+**Operand checks (2026-12-20).** These formulas describe pixel shader inputs. Values uploaded by individual draws are a separate question.
+
+- **Spot.** RSX ed0 writes z and w, selecting P2.zw as the multiplier. Xbox 104 multiplies UV0 by c5.zw and subtracts c5.xy. Slots 102–103 take the reciprocal of c6.w and export tinted alpha. Slots 105–109 add the falloff to RGB only.
+- **Mask.** RSX 000 puts (w−z, y−x) in R0.zw. The wzzz swizzle at 020 reverses that pair for UV1. Xbox 10–12 computes (y−x, w−z) directly and adds (x, z) after scaling UV1. Thus (x, y) are the U endpoints and (z, w) are the V endpoints.
+- **Edge.** RSX 0e0 tests the centre for zero. Tests at 060, 090, 1b0 and 230 cover −U, +U, −V and +V. Xbox 4–5 gates on a zero centre, then 7, 14, 21 and 28 sample +U, −U, +V and −V. Each successful branch exports r1 and clears the predicate. A diagonal alone cannot produce an outline.
+- **Normal map.** RSX ed0–f80 and Xbox 104–113 agree. Xbox 106 uses c254.z = 2 and c255.y = −1. Both dot operands rotate to zxy, so the reciprocal of the first normalized component at 109 divides by L.z.
 
 **Not settled by the shader**: (1) which sprites turn the filter flag `+0x9c` / `+0x9e` on (host data, M8 / M4); (2) whether the
 index texture holds `e = 0` or `16 * bank` for transparent pixels in bank > 0 (the compositor `0x823d42b0`, not read: Godot's `A = 0 where
-v = 0` assumes 0); (3) the exact `addspot` / `normalmap` / `edge` operand scales and the `mask` UV transform (PS3 microcode only, no Godot user yet).
+v = 0` assumes 0).
 
 ## Godot pixel checks (2026-12-20)
 
