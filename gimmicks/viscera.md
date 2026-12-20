@@ -47,6 +47,7 @@ The Xbox 360 copy (`data/shader/dchd_normalmap.gsp`) is Xenos microcode decoded 
 
 **Effects / sounds / save**: none.
 
+
 ### Open (roadmap M4/09)
 - ~~Shader body of `dchd_normalmap`~~: decoded 2026-12-07 from the PS3 demo's RSX copy ("Shader" above) and built. Still open: the light vector's lane order (the axis the angles turn about, strong INFERRED as cellController).
 - (Mesh formula: read 2026-11-14, pass 2 below.) `[0x828f8270]` = **2 pi** and `[0x828f8284]` = **5000** are initialised data in the image (words `0x40c90fdb` / `0x459c4000`), not BSS. `xref.py` finds no writer of `0x828f8270`, only the two viscera reads (`0x823bd5f8`, `0x823bd9f0`). CONFIRMED 2026-12-05 (the old "BSS globals set by static initialisers" was wrong).
@@ -98,3 +99,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
     - PS3 twin: **`Gimic::Viscera`** (`_ZTVN5Gimic7VisceraE`, 7 own rows incl. 2 dtors) on `Gimic::Base`; no child / effect classes. Own: 3 `Initialize` (`0x003307b4`) = Xenon Load (both textures); 4 `Terminate` (`0x00348c2c`) = unload; 8 `PostUpdate` (`0x003633a0`) = Update `0x823bd540` (scroll, wobble, clock, light); 10 `Draw` (`0x00375188`) = `0x823bd910` (mesh); 19 `SetParameter` (`0x003371dc`) = Init (p0..p9). No `PreUpdate` / `ReceiveMessage` / `NetReceiveMessage` = the Xenon class has no region slot, no message handler, no online slot (purely visual, no collision, as the doc says). Slot shift as PushBox.md.
   - [x] c. More the demo can give for this file: the named PS3 `Viscera::PostUpdate` (`0x003633a0`) is a structural cross-check of the light-vector matrix build / lane order (candidate for the blocked VMX step; INFERRED until Xenon agrees), and `Viscera::Draw` (`0x00375188`) of the colour byte order and the unused light colour. The shader body is already decoded from the PS3 RSX copy ("Shader" in this doc). No other data left.
   - [x] d. Settled here: (1) PS3 class + method names for all 5 non-dtor overrides (INFERRED PS3 names by slot - 1, agreed by the Xenon routines; recorded in b). (2) Shader body: already CONFIRMED [PS3] + Xbox cross-check (2026-12-07, built). Left open with reasons: **lane order** (known blocked item: unnamed VMX128 forms, only the shading direction); **RGBA byte order** (no visible difference to check without Xenia / a play compare, the p7 colour 0x333333ff is grey so R = G = B and only the alpha position could matter, ff at the end); **light colour unused** (the shader proves it cannot reach the pixel).
+
+## Shader check (2026-12-20)
+
+The base and normal samples use the same scrolling UV. The final tint comes from the vertex, removing the stationary texture that was multiplied into the moving surface. See [PS3 shader evidence and GPU tests](../re/rsx_fragment_programs.md#godot-pixel-checks-2026-12-20).

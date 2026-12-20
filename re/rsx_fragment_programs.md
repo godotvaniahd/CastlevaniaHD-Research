@@ -146,3 +146,14 @@ main:
 **Not settled by the shader**: (1) which sprites turn the filter flag `+0x9c` / `+0x9e` on (host data, M8 / M4); (2) whether the
 index texture holds `e = 0` or `16 * bank` for transparent pixels in bank > 0 (the compositor `0x823d42b0`, not read: Godot's `A = 0 where
 v = 0` assumes 0); (3) the exact `addspot` / `normalmap` / `edge` operand scales and the `mask` UV transform (PS3 microcode only, no Godot user yet).
+
+## Godot pixel checks (2026-12-20)
+
+CanvasItem fragment COLOR already includes its texture. A varying preserves the original vertex colour when the shader samples a texture itself. The following probes in `tests/tools` passed on both Vulkan and OpenGL.
+
+| Program | Compiled operation and test |
+|---|---|
+| `dchd_normalmap` | 0x000 reads base, 0x030 reads normal, 0x060 keeps base alpha and 0x0c0–0d0 applies COL0. `normalmap_tint_probe.gd` checks two colours at two opacities, including a half-cycle scroll (4/4). |
+| `dchd_dm` | The MAD subtracts base RGB times COL0.g, then MUL applies COL0.rgb. The alpha comes from COL0.w. `megiddo_dome_render.gd` varies texture alpha independently of tint (6/6). |
+| `dchd_opd_constcolor` | 0xed0 tests resolved H2.w and 0xef0 selects COL0 for nonzero alpha. `constcolor_render.gd` checks transparent index, transparent palette, fractional and opaque samples (4/4). |
+| `dchd_mask` and `dchd_opd_mask` | [Both mirror layers](../gimmicks/warpMirror.md#mask-clipping-2026-12-20) discard only zero mask alpha. `warp_mirror_mask_probe.gd` checks six pixels plus a half-weight reflection at mask alpha 1/255. |
