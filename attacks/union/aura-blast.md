@@ -34,7 +34,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated.
   - End-sprite orientation `+0x1a0`: ceiling π, floor 0, wall ±π/2 (+ moving right); on slopes the surface angle from the tile (`t & 4` sign; π/4, or atan with 2 / 4).
   - Then state 1, SE 0x1cf; the end sprite is hidden when its anim ends; state 3 (removed) once the clock is > **1.2 s** (`0x821c0710`).
 - [x] 6. **Boxes (built):** `0x8250bb38`: while the child clock <= **0.2 s** the beam start -> end: a quad 1 px either side (`0x8250b8d8`), or, when min(|dx|,|dy|) <= 4 px, the AABB of the two points grown 1 px. In addition, at any time, the end sprite's frame box (type 3) when the frame has one. Power `+0x110`, flags `+0xb0`, re-hit `+0x114`. The parent sets hit key byte `+0x9f` = **0x20** and passes it to every ray, so all rays share **one re-hit entry per target** (key rule `0x8224e4e8`, as for soul shots; per player's object).
-- [x] 7. (built `UnionTable.power`) d = o0e 80 (TU); flags 0x80020002 (o0c = 0); knock |o08| 200; re-hit o18/59.94 = 0.150 s.
+- [x] 7. (built `UnionTable.power`) d = o0e 80 (TU); flags 0x80220002 (o0c = 0); knock |o08| 200; re-hit o18/59.94 = 0.150 s.
 - [x] 8. **Draw (built; same effect family as `DraculaRayFan`, enemies/DRA3.md):**
   - Parent: p_com00 anims **0x25 / 0x20 / 0x12** (Load `0x824bc020`), scale 2.0, additive, layer 3, depths **17998.0 / 17998.0 / 17999.0** (`0x8250a1a8`, base `0x8292c4c0 = 15000` + 5000 − 2 / − 2 / − 1); part 2 plays at **0.7× anim speed** (`vt+0xec(0.7)` = `0x8225d170`, no alpha cut), hidden at its anim end.
   - Beam (`0x8250ba58`, while clock <= 1.2 s): two gradient quads start -> end, 1 px to each side, vertex colours RGBA `0xffffff88`, `0xff88ff44`, `0xff00ff44`, `0xffffff88` (`0x82474b98`, layer 3, depth **15000.0**; white to magenta, as Dracula's fan); after 0.2 s each alpha loses alpha x (clock - 0.2). End / spark parts sit at depth **15065.536 + id·0.001** (`0x8250ab78`).
@@ -50,7 +50,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated.
 - Gaps: the march reads tiles only (no moving colliders, like the other `StageHit` probes); not checked online (what the other console draws).
 
 ## Shots (rule 9)
-- Breakable: **no** (no hurt box; flags 0x80020002, no bit 3).
+- Breakable: **no** (no hurt box; flags 0x80220002, no bit 3).
 
 ## PS3 audit fix list
 - [x] `PS3-aura-blast-1` (**built** in godot commit `f135b41`; tests: `dual_crush_test` 0 FAIL, new checks for 0.7x part-2 speed and z bands; draw order & part-2 speed; confirmed from Xenon `0x8250a1a8` / `0x8250ba58` / `0x8250ab78` and static init `0x828449c0`..`0x828449fc`):

@@ -24,7 +24,7 @@ Migrated 2026-11-01 from `docs/SHANOA.md`: facts copied verbatim, tags kept.
 - So at the launch six ice bits spray forward from the lance point at 270 px/s in a fan from 60 deg up to 30 deg down, and fly on in straight lines (they leave the screen; the lance, accelerating from 60 px/s, passes them after about 0.7 s); they are drawn until the object ends (10 s, or 3 s after the shatter).
 - Fix item **GR-T1**: characters/shanoa.md "Sonnet fix list (attacks, 2026-11-20)".
 
-Common glyph rules (characters/shanoa.md 3 / 3a, read 2026-11-15): factory case 3 `0x824893a8`, cast point body centre + (30 dir, -10) (Nitesco: its own offset, below); damage `0x82533878(3, id)` = `o1c + (o1e - o1c) x 0.125 x (level - 1)` + INT term; re-hit `o28` frames; MP `o24` at the press; push at the Enter (anim 0x49 stand 38 t, 0x4b air 36 t); voice `vt+0x45c(6, row)` = `VX_SHA_WAZA13..16` (rows 0..3) with the 30 % roll; use counter (kind 9): each enemy touch adds max(1, int(F0 x int(1 + Master Rings))) points (the shared subweapon rule, FACTS); hit flags from the builder (category 3: element o0c, knock o08). **Grando (row 1)**: o0c 16 = bit 4 -> 0x200, o08 -100 -> 0x20000: **0x80020202**.
+Common glyph rules (characters/shanoa.md 3 / 3a, read 2026-11-15): factory case 3 `0x824893a8`, cast point body centre + (30 dir, -10) (Nitesco: its own offset, below); damage `0x82533878(3, id)` = `o1c + (o1e - o1c) x 0.125 x (level - 1)` + INT term; re-hit `o28` frames; MP `o24` at the press; push at the Enter (anim 0x49 stand 38 t, 0x4b air 36 t); voice `vt+0x45c(6, row)` = `VX_SHA_WAZA13..16` (rows 0..3) with the 30 % roll; use counter (kind 9): each enemy touch adds max(1, int(F0 x int(1 + Master Rings))) points (the shared subweapon rule, FACTS); hit flags from the builder (category 3: element o0c, knock o08). **Grando (row 1)**: o0c 16 = bit 4 -> 0x200, o08 -100 -> 0x20000, then OR 8: **0x8002020a**.
 
 - **Candle contact (2026-11-23, CONFIRMED)**: the lance **shatters** (`0x824d7780` -> `vt+0x84` `0x824d5e10`); no use-counter point. Godot: CC-SH-1; [shared/subweapon-shot.md](../shared/subweapon-shot.md) 3 "Candle contact, every player shot".
 
@@ -36,7 +36,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 3. Cast state: as the other glyphs; built.
 - [x] 4. Spawn: cast point; built.
 - [x] 5. Object state machine: growth, launch, speed ramp per update, 10 s life; built.
-- [x] 6. Boxes: one box in state 2; ends on an enemy or a breakable shot; flags 0x80020202; SH-F1 and the shared walk built 2026-11-16.
+- [x] 6. Boxes: one box in state 2; ends on an enemy or a breakable shot; flags 0x8002020a; SH-F1 and the shared walk built 2026-11-16.
 - [x] 7. Damage: formula, re-hit 1 f; built.
 - [x] 8. Effects and draw: lance + tip glow built; trail crystals + palette glow read 2026-11-17 (GR-C1, GR-P1 built); shard spawn + motion read and built 2026-11-18 (GR-S1, `ShanoaGlyphShot._spawn_shards`); shard pieces (= frame 1's six chunks, centred on the shard point) and the landing burst (anim 2 `jU`) read 2026-11-19 and built (GR-S2); the tip glow's per-chunk motion read 2026-11-20 (pass 4: six frame-17 chunks flying 4.5 px per update from the launch point at -15 / -50 / -60 / +30 / +20 / -10 deg); Built 2026-11-20 (GR-T1: `_spawn_tip`, six world-space chunks; the lance no longer carries a frame-17 sprite).
 - [x] 9. Sounds: 0x45 / 0x50 / 0x43; voice WAZA14 (SH-V1).

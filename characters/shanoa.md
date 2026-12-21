@@ -187,7 +187,7 @@ Class vtable `0x83242d50`, the slots that differ from Soma's `0x83092e50` (every
 
 ## Sonnet fix list (attacks, 2026-11-15)
 From the Opus RE pass 2026-11-15 (values and addresses in each attack doc).
-1. [x] **SH-F1 hit flags**: Ignis 0x80000102, Grando 0x80020202, Fulgur 0x80000402, Nitesco 0x80000902, Lapiste 0x80000042, Pneuma 0x80000022.
+1. [x] **SH-F1 hit flags**: Ignis 0x80000102, Grando 0x8002020a, Fulgur 0x80000402, Nitesco 0x80000902, Lapiste 0x80000042, Pneuma 0x80000022.
 2. [x] **SH-V1** glyph cast voice `VX_SHA_WAZA13..16` (rows 0..3) with the shared 30 % roll at the cast Enter.
 3. [x] **SH-U1** glyph use counter: each enemy touch adds max(1, int(F0 x int(1 + Master Rings))) points (shared subweapon rule; today 1 point per hit).
 4. [x] **IG-T1 / IG-P1** Ignis trail behind the head, sprites rotated by -heading, probe 10 px ahead. [ignis.md](../attacks/glyph/ignis.md)
