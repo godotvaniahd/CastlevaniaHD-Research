@@ -60,7 +60,7 @@ Nothing was committed and nothing in the repo was changed. This note is the only
 | 0x34 | 0x82426c78 | Help & Options (How to Play / Controls / Settings / Monster / Item Compendium) |
 | 0x35 | 0x82423868 | How to Play topic list |
 | 0x36 | 0x82422d00 | How to Play text pages (all 13 topics' texts are in cat 16, 0x1000a9..0x100146) |
-| 0x37 | vt 0x821e8f68, 0x824269c0 | Controls ("Current Button Settings" diagram) |
+| 0x37 | vt 0x821e8f68, text builder 0x824269c0 | [Controls book page](controls.md#controls-book-page-0x37). Help & Options row 1 opens the separate overlay |
 | 0x38 | 0x82428b20 | Settings list (5 settings pages) |
 | 0x39 | 0x82427bd8 | Screen Settings (Member Windows); the save prompts (Create save data now? / Overwrite data? / no space / no device) are the save message `0x823dbcc0`, not this page (screen-settings.md) |
 | 0x3a | 0x824244f0 | Camera Settings (transition time, zoom slots) |

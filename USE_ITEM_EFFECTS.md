@@ -1,6 +1,6 @@
 # Use items: effect code, field map and per-item effects
 
-Status (2026-10-23): effect path and field map traced, Godot not changed. Open points are listed at the end. Covers the 62 rows of `assets/json/useset_named.json` (kind 13, global ids 2321..2382). Replaces the unverified use-item list in `COMBAT.md`.
+Covers the 62 base records (global ids 2321..2382) and the separate DLC Philosopher's Stone path. For DLC ids see [DLC_IDS.md](DLC_IDS.md).
 
 Tags: **CONFIRMED** = read from exe or DLL code, or from the data record. **INFERRED** = deduced; the reason is in the row or the text.
 
@@ -26,11 +26,19 @@ Tags: **CONFIRMED** = read from exe or DLL code, or from the data record. **INFE
 | Quick-use visual and HUD | `0x824490c8` (372 B) | For local index 0 (High Potion), 1 (Potion) and 0x22 (Super Potion) it spawns the heal popup `0x82509b08`. It sets the player use state `+0xaa8 = 4`, item id `+0xab4 = id` and amount `+0xaf4`. Only when `+0x930 == 1` (local) and game mode is not 2. |
 
 ## Godot (M3/05)
-`items/use_item.gd` (`UseItem`, LT / key R) applies the HP / MP part (immediate or ticking), the Blessed Ankh scale and the consume rule; open: stat buffs, ailments (cure / apply), use animation, popup, tick unit.
+`items/use_item.gd` handles immediate and timed recovery, consumption and ailments. See [Godot status](#godot-status) and M1/73.
 
-## Effect order inside `0x8245b100` (kind 13 branch, CONFIRMED)
+## Philosopher's Stone (CONFIRMED, 2026-12-21)
+
+The DLC item is global 2383 (kind 13, local 62, package 03). Its special path precedes the ordinary use-item handler.
+
+- **Eligibility.** Xbox `0x823c9b14..0x823c9b54` checks that the row exists. Only local 62 requires character 8 (Yoko) or 9 (Maria). PS3 `Item::Manager::IsEnableEquipForPlayer` at `0x001af09c` checks unsigned `character − 8 ≤ 1` for this row. Local 63, R. Meat Strip, takes the ordinary permission path. Neither this test nor the effect handler uses o34 as a character mask.
+- **Cost.** `0x8245b100` returns the result of `0x82449240` immediately for local 62. The latter requires local control (+0x930 = 1), a nonzero inventory count (high nibble at work +0x1d4f = +0x1400 + 2383), and at least 50 via DLL vt+0x90. It subtracts 50 via vt+0x94. The floats at `0x821c4524 / 0x821c4444` are +50 and −50. Astral Ring redirects these calls to HP minus one and HP spending, so 51 HP suffices and 50 fails (Maria `0x83493548 / 0x834935d8`, Yoko `0x83402650 / 0x834026e0`).
+- **Effect.** At `0x824492f8..0x82449304`, r4 = 2 and r5 = 5 request [Heal](attacks/spell/heal.md) through `0x8244ca98`. There is no ordinary inventory decrement. The 50 is a cost, not a fixed recovery amount. PS3 `PLAYER::Equip::UseItem` branches to `Player::UseSageStone` at `0x0055d5fc`. This calls `SaveData::GetItemNum` and then `Player::ShootWeapon` with the same id and type at `0x0020af8c`.
+
+## Ordinary effect order inside `0x8245b100` (kind 13 branch, CONFIRMED)
 1. Read the record: type o10, amount o12, period o14, duration o18, stat values o1e / o20 / o22 / o24 / o26, ailment mask o1c.
-2. **HP** (type 0 or 2). If amount > 0 and GetStat `0x25` (Blessed Ankh) is above 0: amount `*= 1 + k*stat25` (`k` = const `0x821c8af0`, the same `x(1+s%)` pattern as `COMBAT.md`, so INFERRED 0.01). **The scaled amount also feeds the MP block when type is 2.**
+2. **HP** (type 0 or 2). If amount > 0 and GetStat `0x25` (Blessed Ankh) is above 0: amount `*= 1 + k*stat25` (`k` = float 0.01 at `0x821c8af0`, verified in the Xbox image. PS3 `PLAYER::Equip::UseItem` checks stat 0x25 and scales the amount at `0x0055d714..0x0055d730`). **The scaled amount also feeds the MP block when type is 2.**
    - Period o14 = 0: `0x8244e268(amount, player)` runs if HP > 0 (HP is set through the DLL). Negative amounts stop at HP 1 (`amount = -(HP-1)`). The item counts as applied even at full HP.
    - Period > 0: deferred, see step 4.
 3. **MP** (type 1 or 2). Period 0: `0x8244e3c8(amount, player)`. Period > 0: deferred.
@@ -45,18 +53,28 @@ Tags: **CONFIRMED** = read from exe or DLL code, or from the data record. **INFE
 ## DLL side (Soma, patched TU; CONFIRMED by disassembly unless marked)
 | Slot | Address | Role |
 |---|---|---|
-| `vt+0x13c` | `0x830a50c0` | If `obj+0x58` (mover `P`) is set, tail-calls `0x830a84c0` with `P` and the entry pointer. `0x830a84c0` inserts the entry into the timed list (`P+0x244..0x24c`, 0x70-byte items). List naming follows `COMBAT.md` (INFERRED). |
+| `vt+0x13c` | `0x830a50c0` | If `obj+0x58` (mover `P`) is set, tail-calls `0x830a84c0` with `P` and the entry pointer. `0x830a84c0` inserts the entry into the timed list (`P+0x244..0x24c`, 0x70-byte items). PS3 Soma calls the corresponding method `SetLifeTimeEffect` (`0x7980`). |
 | `vt+0x140` | `0x830a5fc8` | `set(i, flag)`: bit `i` of `P+0x130` set or cleared. Returns early if `P+0x134` is non-zero. |
 | `vt+0x148` | `0x830a6030` | `has(i)`: bit `i` of `P+0x130`. |
-| `vt+0x84` | `0x830a4938` -> `0x830a8378` | HP apply: `P+4 += delta`, clamped to `[0, P+0x10 + P+0x1c]` (base max + bonus max). If HP < 1 the timed list is cleared (INFERRED from the list walk). |
+| `vt+0x84` | `0x830a4938` -> `0x830a8378` | HP apply: `P+4 += delta`, clamped to `[0, P+0x10 + P+0x1c]` (base max + bonus max). If HP < 1 the routine clears all timed entries (CONFIRMED, [death path](PLAYER_DEATH.md)). |
 | `vt+0x154` | `0x830a6098` | GetStat (see `COMBAT.md`). |
 | `vt+0x294` | `0x830a55a0` | Current HP (`P+4`). |
 
 **Entry layout** (0x70 bytes, the stack block passed to `vt+0x13c`; offsets from the Ghidra locals, all 4-byte aligned, CONFIRMED except where marked):
-- `+0x0c, +0x10, +0x14, +0x18, +0x1c`: stat values o1e, o20, o22, o24, o26 (floats). Their consumer is not traced (INFERRED: the stat buffs).
+- `+0x0c, +0x10, +0x14, +0x18, +0x1c`: stat values o1e, o20, o22, o24, o26 (floats). The DLL sums these into STR, INT, CON, MND and LCK respectively.
 - `+0x54`: HP per tick (o12, when type 0/2 and period > 0). `+0x58`: MP per tick (o12, type 1/2 and period > 0).
 - `+0x60`: period (o14). `+0x64`: timer, 0. `+0x68`: duration (o18). `+0x6c`: second timer, 0. These match the regen-list fields in `COMBAT.md`.
-- Units of period and duration are not known here (the DLL timer unit, not traced).
+- Period and duration are in seconds. The expiration check runs first.
+
+### Timed recovery and stat changes (CONFIRMED, 2026-12-21)
+
+Patched Soma loads frame delta from DLL object +0x234 into f1 before the virtual call at `0x830a4548`. PlayerStatus slot +0x10 points to `0x830a7e40`, which saves that delta in f29. The host limits the step in seconds (`0x82222c08`, player audit).
+
+1. Add dt to elapsed time +0x6c. When elapsed ≥ duration, erase the entry before any tick (`0x830a7fb4..0x830a7fd0`, `0x830a8058..0x830a80ac`).
+2. Otherwise add dt to +0x64. When it reaches the period, apply +0x54 HP and +0x58 MP once and subtract one period, preserving the remainder (`0x830a7fd4..0x830a8050`). If Milk reaches 30 seconds exactly as its next 3-second tick falls due, the tick is skipped.
+3. Rebuild timed contributions from surviving entries. The five signed values at +0x0c through +0x1c add to P+0xe8 through +0xf8 (`0x830a80e8..0x830a81b8`). The getters at vt+0x30c..0x31c add the corresponding equipment contribution. Licorice gives +3 INT and −3 LCK for 300 seconds, Red Licorice +5 INT and −5 LCK for 300 seconds. Only the popup requires a positive value.
+
+PS3 Soma `PlayerStatus::UpdateTimeRevise` (`0xb4c8`) agrees on the two timer comparisons and period subtraction. The Xbox comparisons, subtraction and five stat additions match byte for byte in the available Charlotte, Jonathan, Julius, Maria, Richter, Shanoa, Simon, Soma and Yoko images. This comparison covers those instruction ranges only.
 
 ## Field map (use record)
 | Field | Meaning | Read at | Tag |
@@ -64,23 +82,25 @@ Tags: **CONFIRMED** = read from exe or DLL code, or from the data record. **INFE
 | o08, o0a, o0c, o0e | not read by the use path | - | open |
 | o10 (u16) | type: 0 HP, 1 MP, 2 HP+MP, 3 cure only, 4 no branch (Water of Life, see text) | `0x8246ef98` in `0x8245b100`, `0x824490c8`, `0x823e4ab0` | CONFIRMED |
 | o12 (s16) | amount: HP / MP points (negative = damage, floor HP 1); deferred per-tick amount when o14 > 0 | `0x8246f000` in `0x8245b100`, `0x824490c8`, `0x823e4ab0`, `0x82509b08` | CONFIRMED |
-| o14 (u16) | period: deferred if above 0 | `0x8245b100` (v) | CONFIRMED; unit INFERRED |
-| o18 (u16, low half of `0x16`) | duration of stat values and deferred entry (o16 is 0 in all rows) | `0x8245b100` (v) | CONFIRMED; unit INFERRED |
+| o14 (u16) | period: deferred if above 0 | `0x8245b100` (v) | CONFIRMED, seconds |
+| o18 (u16, low half of `0x16`) | duration of stat values and deferred entry (o16 is 0 in all rows) | `0x8245b100` (v) | CONFIRMED, seconds |
 | o1c (u16, low half of `0x1a`) | ailment bits: `0x400` = ailment 0 POISON, `0x200` = ailment 1 CURSE, `0x800` = ailment 2 STONE (o1a is 0 in all rows; corrected 2026-11-02: the loop array is {0x400, 0x200, 0x800}) | `0x8245b100` loop `0x8245bac4`, `0x8244dca0` | CONFIRMED (names = the game's status texts) |
-| o1e (s16) | stat value 0 (popup type 5, entry `+0x0c`) | `0x8245b100` (v) | CONFIRMED; stat id open |
-| o20 | stat value 1 (popup 6, entry `+0x10`) | `0x8245b100` (v) | CONFIRMED; stat id open |
-| o22 | stat value 2 (popup 7, entry `+0x14`) | `0x8245b100` (v) | CONFIRMED; stat id open |
-| o24 | stat value 3 (popup 8, entry `+0x18`) | `0x8245b100` (v) | CONFIRMED; stat id open |
-| o26 | stat value 4 (popup 9, entry `+0x1c`) | `0x8245b100` (v) | CONFIRMED; stat id open |
+| o1e (s16) | STR (popup type 5, entry `+0x0c`) | `0x8245b100` (v) | CONFIRMED |
+| o20 | INT (popup 6, entry `+0x10`) | `0x8245b100` (v) | CONFIRMED |
+| o22 | CON (popup 7, entry `+0x14`) | `0x8245b100` (v) | CONFIRMED |
+| o24 | MND (popup 8, entry `+0x18`) | `0x8245b100` (v) | CONFIRMED |
+| o26 | LCK (popup 9, entry `+0x1c`) | `0x8245b100` (v) | CONFIRMED |
 | o2e | not read by the use path (price-like: 30..5000) | - | open |
-| o30 | equals the row index (not read) | - | INFERRED |
-| o34 | character bits; checked by the pool / drop rule (`0x823c98b0`, `COMBAT.md`), not by the use path | - | open |
+| o30 | equals the zero-based row index in all 62 base records. No use in the traced effect path | `useset_named.json` | CONFIRMED data only |
+| o34 | raw field, absent from the traced equip permission and use checks | `0x823c9b14`, `0x8245b100` | meaning open |
 | o36, o38 | not read by the use path | - | open |
 
 Ailment immunity uses GetStat `0x26`, `0x27`, `0x28` for ailments 0, 1, 2 (`0x8244dca0` CONFIRMED; `COMBAT.md` lists the same stats).
 
 ## Per-item effects (62 rows, generated from `useset_named.json`)
-Columns: id, name, o10 type, o12 amount, o14 period, o18 duration, stat values o1e / o20 / o22 / o24 / o26, ailment bits o1c, o34 character bits (raw), decoded effect. The decoded effect follows the code above (CONFIRMED). Ailment bits: `0x200` = curse (Uncurse Potion), `0x400` = poison (Anti-Venom), `0x800` = stone; built in `PlayerAilments.item` (2026-11-02).
+The effect abbreviations b0 through b4 mean STR, INT, CON, MND and LCK. Period and duration are seconds.
+
+Columns: id, name, o10 type, o12 amount, o14 period, o18 duration, stat values o1e / o20 / o22 / o24 / o26, ailment bits o1c, raw o34, decoded effect. The decoded effect follows the code above (CONFIRMED). Ailment bits: `0x200` = curse (Uncurse Potion), `0x400` = poison (Anti-Venom), `0x800` = stone; built in `PlayerAilments.item` (2026-11-02).
 
 | id | name | type | amount | period | duration | stat values | bits | o34 | effect |
 |---|---|---|---|---|---|---|---|---|---|
@@ -153,16 +173,13 @@ Per-item rule: type 3 items apply their ailment cure only (no HP / MP). Type 4 (
 - **Ailment names (resolved 2026-11-02).** There is no conflict: the loop array is {0x400, 0x200, 0x800} (listing `0x8245bac4`), so ailment 0 = mask `0x400` = poison (Anti-Venom), ailment 1 = `0x200` = curse (Uncurse Potion); stats `0x26` poison, `0x27` curse, `0x28` stone as COMBAT.md says. Names also confirmed by the game's status texts ([PLAYER_AILMENTS.md](PLAYER_AILMENTS.md)).
 - **Remedy text vs code.** Remedy says "cures all negative status ailments", but its mask `0x600` has no bit `0x800` (ailment 2, the stone path `0x8244dca0` idx 2). No use item sets or clears ailment 2 in this path.
 
-## Open (for V; the build can go on with the defaults below)
-1. Units of period (o14) and duration (o18): timer unit of the DLL regen list is not traced. Default: follow the regen list in `COMBAT.md`.
-2. Which stat each stat-value slot (o1e, o20, o22, o24, o26) changes, and where the DLL reads the five floats at entry `+0x0c..+0x1c`. Default: not applied.
-3. Negative stat values (Licorice o26 = -3, Red Licorice o26 = -5): the entry carries them; the popup only runs for positive values. Default: apply as the entry holds them.
-4. Type 2 items (donuts, crullers, Cream Puff, Pudding, Berry Mousse Cake, etc.) apply the same amount to HP and MP, and the Blessed Ankh scale also reaches MP. This is what the code does; V should check it in game.
-5. Water of Life revive and MP: `0x824626f0` (not traced in full); see `COOP.md`.
-6. o0e (values 1, 3, 5, 9), o08, o0c, o2e (price-like), o36, o38: not read by the use path. o34 (character bits) is checked by the pool, not by the use path. Whether a character can use a given item is open.
-7. Player ailment timers and state fields (`player+0x9e8`, `+0x9ec`): traced 2026-11-02, [PLAYER_AILMENTS.md](PLAYER_AILMENTS.md).
-8. Animation / sound from DLL `vt+0x460` and `0x82453960`: not traced.
-9. Character DLLs other than Soma: only the Soma vtable was checked; the others are assumed to share the same slots (not verified).
+## Other checks
+1. Type 2 items (donuts, crullers, Cream Puff, Pudding, Berry Mousse Cake, etc.) apply the same amount to HP and MP, and the Blessed Ankh scale also reaches MP. This is what the code does; V should check it in game.
+2. Water of Life revive and MP: `0x824626f0` (not traced in full); see `COOP.md`.
+3. o0e (values 1, 3, 5, 9), o08, o0c, o2e (price-like), o36, o38: not read by the use path. The purpose of o34 is unknown. Character eligibility is covered above.
+4. Player ailment timers and state fields (`player+0x9e8`, `+0x9ec`): traced 2026-11-02, [PLAYER_AILMENTS.md](PLAYER_AILMENTS.md).
+5. Animation / sound from DLL `vt+0x460` and `0x82453960`: not traced.
+6. The timed update comparison covers nine Xbox DLLs. The Stone cost trace covers both eligible characters.
 
 ## Godot status
-Not changed in this session. The Godot build still has no effects for use items. The table above is the input for that work.
+`UseItem.apply_effect` scales every positive amount for Blessed Ankh. The Xbox HP branch scales types 0 and 2, so pure MP items bypass it. `_physics_process` currently processes ticks before expiry and can process multiple ticks per update. The original expires first and processes at most one. The five timed stat changes still need application.

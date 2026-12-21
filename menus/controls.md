@@ -4,7 +4,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 | Field | Value |
 |---|---|
 | Page id(s) | 0x37 (page id listed by Help & Options; the row itself spawns the overlay object below) |
-| Ctor / vtable (exe) | overlay object 0x825a8570 (vt 0x821f4414: init 0x825a8738, release 0x825a8850, update 0x825a8938, draw 0x825a9348, button lookup 0x825a9260); page 0x37 vt 0x821e8f68 / 0x824269c0 unread |
+| Ctor / vtable (exe) | overlay object 0x825a8570 (vt 0x821f4414: init 0x825a8738, release 0x825a8850, update 0x825a8938, draw 0x825a9348, button lookup 0x825a9260); separate [book page 0x37](#controls-book-page-0x37) vt 0x821e8f68, text builder 0x824269c0 |
 | Godot today | `godot/godot/ui/menus/controls_overlay.gd` (`ControlsOverlay`), from Help & Options row 1 |
 | Test | tests/ui/help_options_test.gd (Controls part), tests/tools/controls_overlay_render.gd |
 | M3 task file | M3/08 |
@@ -25,7 +25,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 12. Render + test: help_options_test, controls_overlay_render.gd (looked at against menus_help_controls_01.jpg 2026-11-28)
 - [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
   - [x] a. INFERRED / INFERRED items here listed, each with what we shipped **Audit 2026-12-12:** The original build centred B on the Back line. The [quad read](#back-prompt) resolves the position.
-  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix **Audit 2026-12-12:** page class `OptionMenu_Control`, 8-slot vtable per the shared-widgets map (0/1 dtors, 2 SetPos, 3 SetColor, 4 onSelect = Xenon input, 5 onUpdate, 6 onDrawPaper, 7 onDrawFront); methods match `Internal::Initialize / createText / redrawText / Select / Update / DrawPaper / DrawFront / destroyText`; no cursor, no arrow, no slider (display-only page) = our `ControlsOverlay`; `BookMenu::SaveData::GetButtonFromFunc` + `DrawAccept_Paper` / `DrawCancel_Paper` give the button lookup and legend pair. Note the Xenon page 0x37 vtable is unread; the overlay object `0x825a8570` is the matched part (INFERRED). CLEAN.
+  - [x] b. The PS3 class `OptionMenu_Control` matches the separate Xbox book page. The Help & Options action creates a different overlay object. The two paths have distinct Back prompt positions.
   - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why **Audit 2026-12-12:** more from the demo: names, `OptionMenu_Control::onSelect` `0x0042bf34`, `onUpdate` `0x00420eb0`, `onDrawPaper` `0x004243a4`, `onDrawFront` `0x0043e214`; `redrawText` = the per-button text refresh. The B cell quad y is a value, not in symbols.
   - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason **Audit 2026-12-12:** Updated 2026-12-13. Xenon quad and PS3 layout checked separately in [Back prompt](#back-prompt).
 
@@ -64,3 +64,16 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - `0x825a9924` through `0x825a998c` overwrite UVs. U spans 48/1120 to 96/1120 and V spans 5/6 to 1. The bottom 48 texture rows contain the button. The transparent rows above explain why centring a square on the text put it too high.
 
 PS3 `OptionMenu_Control::onDrawPaper` at `0x0042448c` calls `BookMenu::DrawCancel_Paper` (`0x001bf234`) with Back minus (54, 37). Its label is at (820, 985) in a different page layout. Use the Xbox quad for the Xbox B prompt and retain dynamic prompts for other bindings.
+
+## Controls book page 0x37
+
+**CONFIRMED 2026-12-20.** Xbox Help & Options intercepts row 1 in `0x82427100` and creates the overlay. The book factory can also build a separate Controls page. At `0x82419104..20` it stores the offscreen slot at body +0x44, looks up the texture at +0x48 and calls `0x824269c0`. The latter builds 17 widgets from IDs at `0x821cc498`, positions at `0x828fc438` and scales at `0x828fc4c0`. It applies the frame hint and calls `0x82426b40`. That routine reads nine binding bytes starting at save +0x1018. Each byte selects the destination widget through the array [6, 7, 8, 9, 4, 5, 2, 3, 10].
+
+| Vtable 0x821e8f68 | Xbox target | Behaviour |
+|---|---|---|
+| +0x00 | `0x824266c8` | Destructor |
+| +0x04, +0x08 | `0x823d9f48`, `0x823d8b20` | Shared page methods |
+| +0x0c | `0x82426768` | B requests the previous page from +0x84 with argument 1 and plays sound kinds 0 and 6. PS3 Select reads +0x84 at `0x4053e0` and writes the pair at `0x4053e8..ec`. |
+| +0x10 | `0x82426818` | Copies the open flag to +0x4c. The front flag +0x4d also checks leaving and page progress at 0.2 and 0.8. |
+| +0x14 | `0x824268b0` | Paper pass sets widget visibility and draws Back at (820 − 54, 985 − 37), matching PS3 `0x42448c`. |
+| +0x18 | `0x824269a0` | Front pass uses the texture at +0x48 when +0x4d is set. |

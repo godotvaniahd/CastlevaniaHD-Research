@@ -8,10 +8,10 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 | Godot today | `godot/godot/ui/menus/help_options.gd` (`HelpOptions`): exe layout, from the main menu and the pause menu (in-stage book); Controls = `ControlsOverlay`, How to Play = `HowToPlay` |
 | Test | tests/ui/help_options_test.gd, tests/ui/pause_menu_test.gd (in-stage), tests/tools/help_options_render.gd |
 | M3 task file | M3/08 |
-| Built from guesswork | see lines marked above (by eye / INFERRED / ours / not built) |
+| Built from guesswork | The trial popup is verified below. The platform-specific controls remain subject to the project decisions. |
 
 ## Checklist
-- [x] 1. Page and class: ctor 0x82426c78 (vt 0x821e8f84), data 0x60 B: +0x38 pen, +0x3c player, +0x44 cursor, +0x48 shown, +0x4a leaving, +0x4c controls overlay handle, +0x54 sub-state, +0x5c lobby popup; setup 0x82426ff8, layout 0x82427790, input 0x82427100, draw-prep 0x82427590, cursor 0x824279e0
+- [x] 1. Page and class: ctor 0x82426c78 (vt 0x821e8f84), data 0x60 B: +0x38 pen, +0x3c render slot, +0x44 cursor, +0x48 shown, +0x4a leaving, +0x4c controls overlay handle, +0x54 sub-state, +0x5c lobby popup; setup 0x82426ff8, layout 0x82427790, input 0x82427100, draw-prep 0x82427590, cursor 0x824279e0
 - [x] 2. Layout: widget table below, built (render looked at against menus_help_01.jpg); title x 816 CONFIRMED 2026-12-03 (static init, see Layout)
 - [x] 3. Texts and fonts: ids below, all mlscv (style 0)
 - [x] 4. Cursor and input: up / down with repeat, wrap 0 <-> 4; A / B below
@@ -24,10 +24,10 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 11. Docs: this file, FACTS
 - [x] 12. Render + test: help_options_test, pause_menu_test, help_options_render.gd (looked at 2026-11-28)
 - [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
-  - [x] a. INFERRED / INFERRED items here listed, each with what we shipped **Audit 2026-12-12:** INFERRED / by eye: lines marked in the doc ('by eye / INFERRED / ours / not built'); shipped the exe layout in `HelpOptions` with ours rows where marked.
-  - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix **Audit 2026-12-12:** page class `OptionMenu_Root`, 8-slot vtable per the shared-widgets map (0/1 dtors, 2 SetPos, 3 SetColor, 4 onSelect = Xenon input, 5 onUpdate, 6 onDrawPaper, 7 onDrawFront); methods match `Internal::Initialize / createText / createCursor / setCursor / updateCursor / Select / Update / DrawPaper / DrawFront / drawCursorPaper / createDialog / destroy*` = Xenon page 0x34 (ctor `0x82426c78`): list with pen cursor, plus a popup (`createDialog`, `BookMenu::Dialog`) which the doc should compare with any confirm popup on this page (INFERRED; the Xenon dialog branch is not named in this doc). CLEAN (role match, `setNewMenu` id table unread).
-  - [x] c. More the demo can give for this file (names, structure, shader / data), or "none" with why **Audit 2026-12-12:** more from the demo: names `OptionMenu_Root::onSelect` `0x0046b150`, `onUpdate` `0x0049de6c`, `onDrawPaper` `0x00481d44`, `onDrawFront` `0x00446f78`; `createDialog` hints at a popup on Root worth reading in Xenon (roadmap candidate, not a mismatch).
-  - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason **Audit 2026-12-12:** the by-eye / INFERRED lines stay open (names, no values); the `createDialog` popup question goes to the Xenon side, not a demo question. Left open.
+  - [x] a. The 2026-12-12 review left the purpose of the PS3 root dialog open. The layout and the Controls overlay are documented separately below.
+  - [x] b. The PS3 page is `OptionMenu_Root`, with onSelect at `0x46b150`, onUpdate at `0x49de6c`, onDrawPaper at `0x481d44` and onDrawFront at `0x446f78`.
+  - [x] c. PS3 Select calls IsTrial at `0x46ad64`. It subtracts 3 from the cursor and requires an unsigned result of 0 or 1. Only those two rows call `createDialog` (`0x3f45d8`) with text `0x100122`.
+  - [x] d. CONFIRMED 2026-12-20. Xbox `0x82427100` checks trial byte +0x4b50 and rows 3..4. `0x82427b00` installs the same text (16/290), sets substate 2 and plays sound kind 3. This is the trial restriction on the two compendiums. Controls uses substate 1.
 
 ## Widget table as data (read 2026-12-04, Opus; CONFIRMED)
 - Layout `0x82427790` walks **14** widgets (loop end 0x70 / 8): ids `0x821cc364`, style `0x821cc39c`, xy `0x828fc598`, scale `0x828fc608`, align `0x821cc3d4`, tracking `0x821cc40c`. Record layout as every page table (shared-widgets.md section 11): six parallel arrays indexed by widget k: text id u32 (cat << 16 | index) at ids + 4k, font style u32 (0 mlscv, 1 arrab) at style + 4k, alignment u32 (0 left, 1 centre, 2 right) at align + 4k, tracking s32 at tracking + 4k (x the font unit: style 0 `0x821cba8c`, else `0x821cba90`, through `0x823dc5c0`), position f32 x, y at xy + 8k, scale f32 x, y at scale + 8k (1080p; the loop multiplies by 2/3 `0x821db770`).

@@ -83,7 +83,7 @@ Character is 1-based (Soma 1, Alucard 2, Jonathan 3, Shanoa 6, Charlotte 7, AxeA
 | 6 soul | soulset (60, `0x8291d994`) | `+0x08` | `o0a` | none |
 | 7, 8, 9, 10, 11 | darkmagic (7), learningset (8), glyphset (9), two unnamed tables (10, 11) | `+0x2a` | `o2c` | none |
 | 12 martial art | martialartsset (60) | `+0x28` | `o2a` | none |
-| 13 | (table `0x8291d9a4`) | - | - | any char, except local 62 which is only chars 8 and 9 |
+| 13 | (table `0x8291d9a4`) | - | - | all present rows pass for any character except local 62 (Philosopher's Stone), restricted to Yoko and Maria |
 | 0, 1, 2, 14, >=15 | - | - | - | return 1 for 0,1,2,14; return 0 for the default (kind 15 personal skill) |
 
 CONFIRMED (field offsets and bit test read from `0x823c98b0`). Note: kind 15 falls to the default and returns 0 here. Personal skills therefore fail this check, and the start loadout does not call it (section 6).
@@ -173,7 +173,7 @@ Rule in `0x823ebcc8`: when the character has no live object (`0x8245cd58(...)` g
 2. **Personal skills (kind 15)** fail `0x823c98b0`, yet they are start items. Whether personal skills can be equipped at all in a normal change is open.
 3. **Ids 4, 5, 8..12 in masks**: ids 4, 5, 10, 11 and 12 are not in `player_default.def`. Yoko (8) and Maria (9) are matched by the guide. The guide's "Equipped by" lists also name Richter, Julius, Simon and Getsu Fuma; those are not mapped to ids here. See docs/DLC.md before naming any of them.
 4. **Martial arts**: only Spin Kick (local 2) and Guard (local 10) have a slot (12), and Spin Kick's mask is bit 4, not Jonathan's bit 2. Jonathan's other arts are not equippable by this table. Guard is the only one that matches Jonathan.
-5. **Kind 13** (slot 14, local 62 chars 8/9 only): what it is is not named.
+5. **Kind 13 (resolved 2026-12-21).** Slot 14 holds use items. See [Philosopher's Stone](USE_ITEM_EFFECTS.md#philosophers-stone-confirmed-2026-12-21) for the local 62 exception and both console checks.
 6. **X and Y**: slot 0 vs slot 1 for X/Y is INFERRED (guide: X right hand), not confirmed from the pad code.
 7. **Enable bit meaning**: section 6. Jonathan's and Charlotte's slot 0 are "disabled" but hold their main weapon.
 8. **Fallback uses the current player** (`0x8245c6e8`) not the character argument: a possible bug if the menu edits another character's table.
