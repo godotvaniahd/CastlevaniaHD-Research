@@ -2,6 +2,20 @@
 
 Run `tools_ext/py/python.exe -I tools/player_contacts.py` from the root with rebuilt JSON and Godot imports. Matrix uses zero-based file rows. Attributes and signed blow describe the input row. Reference and Godot columns describe the selected contact after known overrides. Frames are rounded at 59.94 Hz. Match covers the three compared columns only. Unprobed rows have only a mechanical table projection. A row can be passive, unused or a spawner. No hit count follows from this inventory.
 
+## Animation contacts outside the item tables
+
+PS3 GetAnimeAtkParam writes 50 at output +0x14 in all 12 base bodies (Soma 0x9b04, Fuma 0x55bc). DllFuma 0x680 calls the base at 0x5418 then skips its overrides for skeletons. Compare Xbox 0x83641238 calling 0x836440b0, and Soma 0x830a63d0. The selector at +4 maps through 0x821ca1e4. SetCollision (PS3 0x202530, Xbox 0x8244ac5c) adds 0x20000 for nonzero blow and stores the positive value at player +0x18. Vectors below are raw region inputs.
+
+| Contact | Original and corrected mask | Blow and vector | Previous Godot | Regression |
+|---|---|---|---|---|
+| Base straight 0x2d | 0x80020044 | 50 (0,1) | hand speed and direction, replay 0x20040 | kick_hit_test, survival_replay_test |
+| Base angled 0x2e | 0x80020044 | 50 (facing,1) | hand speed and direction, replay 0x20040 | shared branch, Fuma angled fixture |
+| Living Fuma straight 0x2d | 0x80020024 | 50 (0,1) | blunt, hand blow | shared selector and straight branch |
+| Living Fuma angled 0x2e | 0x80020024 | 50 (facing,1) | blunt, hand blow | fuma_test left kick |
+| Living Fuma spin 0x20 | 0x80020024 | 50 (facing,0) | blunt, hand blow | fuma_test double jump with 50% slash resistance |
+
+Player._kick_touches now passes the animation blow to CharacterAttack.hit_targets and HitCheck.mark_attack. EnemyBase.receive_hit applies the selector through CvDamage. AttackReplay.record_body carries the same mask through ReplayVictim to Pvp.victim_hit. The network fixture checks the remote mask and HP loss for the ordinary kick. The three-console survival_replay_test also relays Fuma from client C through the host to B with actual clips 7, 12 and 13. All three deliver one record per repeated call, slash mask 0x80020024, owner slot 2, the expected power and 0.1668 / 0.1 s interval, HP loss on B and cleanup on animation change. This tests the transmitted interval, not successive post-invulnerability hits. [Skeleton form](../COOP.md) blocks entry to the kicks and has no spin attack.
+
 ## Evidence and scope
 
 The [Puppet Master test](soul/puppet-master.md) uses a full Player and an overlapping receiver. The generator requires both local swaps to finish without a contact and the Skeleton control to hit. Current totals are 326 matches, three non-contacts, 19 unprobed and zero mismatches among the sampled fields.

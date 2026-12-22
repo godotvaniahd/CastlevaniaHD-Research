@@ -168,6 +168,14 @@ Run Godot headless from the research root with `--fixed-fps 60 --path godot/godo
 
 The [Survival test](SURVIVAL.md#spiked-mail) covers a second receiving console. Special poses and multi-source interactions remain tracked in M1/73.
 
+### Body attack cooldown key
+
+PS3 Player::SetCollision places zero in the stack key for ordinary and rotated mail (0x202128 and 0x2022c0) and the standard body attack (r27 at 0x202498, passed through r11 at 0x20257c and 0x2025c0). ENEMY::InvincibleTimer::IsInvincible at 0x2bb70c masks the low 16 key bits and selects 0x20000000 for bit 2 at 0x2bb8f0.
+
+Xbox 0x8244a470 clears r25. Mail passes it at 0x8244ae48 and 0x8244afc8. The ordinary kick copies it to r27 at 0x8244a894. The +0x3e4 path at 0x8244aa08 skips the weapon key override and stores r27 at 0x8244ad10. The registrar 0x823c4c40 copies stack +0x54 to record +0x28. The victim filter 0x8224e4e8 selects the owner's timer list, then matches 0x20000000 | (key & 0xffff) for both hits. An active entry rejects the second hit before 0x8224aea0 can replace its duration.
+
+Godot now uses CharacterAttack.rehit_body for both _mail_contact and Player._kick_touches. Run the command above with `res://tests/characters/kick_hit_test.gd`. Against the same zero-defence enemy, both orders previously took 22 HP. The first accepted hit now costs 20 HP for mail or 2 HP for the test kick. Contact still returns true. The test controls order and does not determine the original tie-break for contacts first appearing simultaneously.
+
 ## 7. Method notes
 
 - Ghidra: the decompile came from a copy of `tools_ext/proj` (`xe`), run with its own `APPDATA`/`LOCALAPPDATA`. No job ran on the shared project. Commands: `tools/ghidra/q.sh <out> decomp <addr...>` (the copy is in the session scratchpad).

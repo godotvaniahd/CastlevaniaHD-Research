@@ -41,6 +41,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [Hexplosives (Fuma, `curseexpl`)](../attacks/subweapon/hexplosives.md) (subweapon)
 - Subweapon throw gate: section 2 of this doc.
 
+
 Everything needed to build Fuma: what he shares with the Belmont core, his sword (Pulse Blade) and its pulse shots, the three subweapons and their four
 shot DLLs. Source: `dllFuma.dll` (package 16, `_scratch/rebuild/dlcpk/05/data/player`, DLC DLLs are unpatched; base 0x83630000), decompiled 2026-10-28
 with the current Xenon VMX128 rules by `tools/ghidra/decomp_player_dll.bat Fuma ... 83633a00 bb0 8364f340 8364f390` to `re/dllFuma_decompiled.c`; the four
@@ -66,8 +67,8 @@ file offset; `tools/ghidra/ppcd.py`). Data: `player_fuma.def` (DLC_CHARACTERS.md
 - **No commands, no arts, no weapon skill, no held whip, no Guard**: the constructor tail sets no ability bit (`obj+0x210` stays 0; Jonathan / Richter
   set 0x01 / 0x40) and writes no command table (`obj+0x14c..0x15c`). So Fuma has no Martial Arts page entries and no RB skill (the base record's RB slot is
   empty, DLC_CHARACTERS.md). CONFIRMED (code absence).
-- vt+0x3e4 `0x83641238` (a per-state filter, writes `param[1] = 1` for states 6, 0x17, 0x18, 0x20, 0x2d, 0x2e and for 0x20 also `param[0] = x + 1`,
-  `param[2] = 0.1668`): the per-anim attack-info filter (param_2 = DLL anim id; the ids are anims, not states: 0x20 = OPD 7 `jump 2`, 0x2d / 0x2e = the dive kick OPD 12 / 13 via animmap). **Found for V's "his jump does damage" (2026-10-28):** anim 0x20, the double-jump spin (frames 60..63, box 1 = 32x32 like the kick), hurts: power = `(int) f1 + 1`, re-hit 0.1668 s. **f1 = the host's STR** (CONFIRMED 2026-10-29): the host attack-info loop (`0x8244a450`, else-branch) calls `Function_82452658(player)` (= vt+0x30c + vt+0x2c4, `STR`, COMBAT.md 1) and then `vt+0x3e4(player, anim)` with f1 still holding it; the DLL's base filter `0x836440b0` computes the usual power and the 0x20 case overwrites it with `(int)f1 + 1`. So the spin power is `int(STR) + 1` (8 at STR 7), not the kick power. Godot: `CharacterDef.spin_jump_attack`, `Player.spin_power()` run through `_kick_touches(spin_power(), 0.1668)` during that anim (no bounce, no re-jump change; the first jump has no box 1).
+- vt+0x3e4 `0x83641238` (outside skeleton form, the spin and both kicks use slash and blow 50 ([contact matrix](../attacks/PLAYER_CONTACTS.md)). The animation filter writes `param[1] = 1` for states 6, 0x17, 0x18, 0x20, 0x2d, 0x2e and for 0x20 also `param[0] = x + 1`,
+  `param[2] = 0.1668`): the per-anim attack-info filter (param_2 = DLL anim id; the ids are anims, not states: 0x20 = OPD 7 `jump 2`, 0x2d / 0x2e = the dive kick OPD 12 / 13 via animmap). **Found for V's "his jump does damage" (2026-10-28):** anim 0x20, the double-jump spin (frames 60..63, box 1 = 32x32 like the kick), hurts: power = `(int) f1 + 1`, re-hit 0.1668 s. **f1 = the host's STR** (CONFIRMED 2026-10-29): the host attack-info loop (`0x8244a450`, else-branch) calls `Function_82452658(player)` (= vt+0x30c + vt+0x2c4, `STR`, COMBAT.md 1) and then `vt+0x3e4(player, anim)` with f1 still holding it; the DLL's base filter `0x836440b0` computes the usual power and the 0x20 case overwrites it with `(int)f1 + 1`. So the spin power is `int(STR) + 1` (8 at STR 7), not the kick power. Godot: `CharacterDef.spin_jump_attack`, `Player.spin_power()` run through `_kick_touches(true)` during that anim (no bounce, no re-jump change; the first jump has no box 1).
 - Host special case for char id 11 (`0x823784c8`): **corrected 2026-11-16**: this is the co-op **grave** object, not a hit effect: look 2 every 13th
   grave or always for character id 0xb (COOP.md "Grave object", FACTS). Not an attack effect.
 
