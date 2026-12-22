@@ -46,6 +46,8 @@ Power `0x82533878(0, 0x2b, owner, type)` = soul formula (6 .. 48); flags 0x80000
 
 - **Candle contact (2026-11-23, CONFIRMED)**: nothing: it flies on (shot base contact `0x82534be0` -> `+0x94` = blr `0x825f4170`). Godot: CC-SO-6; [shared/subweapon-shot.md](../shared/subweapon-shot.md) 3 "Candle contact, every player shot".
 
+The [three-peer regression](../../SURVIVAL.md#dragon-guardian-bites) follows the owner swing through the replayed bite to victim HP and the 15-frame cooldown.
+
 ## Player attack checklist
 Steps from METHOD.md; ticked only when read from the exe and replicated, the rest named with what was tried.
 

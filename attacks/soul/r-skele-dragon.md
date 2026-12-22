@@ -24,6 +24,8 @@ Owner point `+0x48/+0x4c` and owner facing `+0x54` (asked by vt+0x78(1), read by
 
 - **Candle contact (2026-11-23, CONFIRMED)**: nothing (no DLL filter; DLL vt+0x44 is the base stub). Godot: CC-SO-6; [shared/subweapon-shot.md](../shared/subweapon-shot.md) 3 "Candle contact, every player shot".
 
+The [three-peer regression](../../SURVIVAL.md#dragon-guardian-bites) checks the replayed bite and DLL cooldown at levels 1 and 9 through victim HP and ReplayVictim.
+
 ## Player attack checklist
 - [x] 1. Routines table: registry (0, 0x48) -> shell + DLL init `0x84191b38`, post-init `0x84191ca0`, update `0x84191d70`, sway `0x84192248`, turn `0x84192320`, bite `0x841925b8`, bezier `0x84192a38` (built 2026-11-21: SO-B2-26, soma_souls_b2c_test, driven by `SomaGuardian`).
 - [x] 2. Costs and gates: MP 2 / s; RB slot; guardian driver gates; level 1..9.

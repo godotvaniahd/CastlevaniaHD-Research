@@ -158,6 +158,16 @@ Constants below were read from the PE images (`default.xex`, `dllSoma.dll`), not
 - **Gold Ring and Heart Brooch.** [Candle drops](gimmicks/candle.md) count six equipped slots directly. Xbox `0x82382ba0 / 0x82382af8` correspond to PS3 `Gimic::Candle::getMoneyRank / getLargeHeartPossibility` (`0x0032fd78 / 0x00330090`). The item counts affect different branches of `0x82382ca0`.
 - **Movement implementation.** `PlayerEquip.walk_speed` combines the boots and armour values. `player.gd` applies the Moonwalkers multiplier to dash speed and normal braking and leaves the swing brake unchanged. See M1/73 for the directional slowdown gap.
 
+### Spiked Mail contact regression
+
+Guardset index 188 (item 739) supplies o0e = 32 and o2c = 20. In PS3 Player::SetCollision the first registration at 0x202130 and the rotated registration at 0x2022dc use the body geometry. The Xbox calls above receive zero vectors from 0x821f8ad0. The ordinary fallback uses the posture rectangle when the frame has no boxes. Julius's hanging frame uses the hand origin (0x8244a350 and 0x82445428). See [magnet swing](attacks/art/magnet-swing.md).
+
+EquipStats.fold → PlayerEquip.apply_equip → CharacterAttack._mail_contact reads the positive stat independently of incoming damage. Player.armor_contact_shape returns box zero or its rotated quad. The shared hit walk supplies the owner and zero knock to EnemyBase.receive_hit. TargetRehit.remaining reproduces the single-precision timer subtraction at PS3 0x2bb548 and Xbox 0x8224ae70. At dt = 1/60 s the 0.5 s entry expires after 30 subtractions. This test makes no assumption about the console's measured frame cadence.
+
+Run Godot headless from the research root with `--fixed-fps 60 --path godot/godot --script res://tests/items/spiked_mail_test.gd`. Before implementation six checks failed because no contact arrived. All eight pass with the fix. At zero defence the two targets lose 20 and 10 HP (0 and 50% Stab resistance), the wearer loses none, frame 29 is blocked and frame 30 hits. Unequipping stops damage. A hanging Julius strikes the side target and misses the target below the grip.
+
+The [Survival test](SURVIVAL.md#spiked-mail) covers a second receiving console. Special poses and multi-source interactions remain tracked in M1/73.
+
 ## 7. Method notes
 
 - Ghidra: the decompile came from a copy of `tools_ext/proj` (`xe`), run with its own `APPDATA`/`LOCALAPPDATA`. No job ran on the shared project. Commands: `tools/ghidra/q.sh <out> decomp <addr...>` (the copy is in the session scratchpad).

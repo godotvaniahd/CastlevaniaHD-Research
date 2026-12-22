@@ -4,6 +4,8 @@ Run `tools_ext/py/python.exe -I tools/player_contacts.py` from the root with reb
 
 ## Evidence and scope
 
+The [Puppet Master test](soul/puppet-master.md) uses a full Player and an overlapping receiver. The generator requires both local swaps to finish without a contact and the Skeleton control to hit. Current totals are 326 matches, three non-contacts, 19 unprobed and zero mismatches among the sampled fields.
+
 PS3 EBOOT compiled getters first. Attribute / signed Blow pairs at 5509c0 / 551140 (subweapon), 5297e0 / 5298e0 (martial), 527b4c / 527c4c (dark magic), 5289d8 / 528ad8 (spirit), 526cc0 / 526dc0 (beast), 52b618 / 52b718 (union). Glyph and soul blow 553120 / 552c20 and weapon 5549bc sign extend halfwords. Xbox patched bodies below decide gameplay.
 
 - Player shots. 82534a18 and player DLL shell 8248e1c8 store 82533088 at +b0, 82533878 at +110 and 82533c60 at +114. Ordinary player base 80000002. Bits 0..7 shift by five, bit 8 unused, 9..11 shift by four, 12 maps to 800000. Negative blow from 82533418 sets 20000, magnitude goes to +18 for a valid player shot. Category 9 additionally sets 200000. No special -1 case after negation. Possession changes the owner branch. Full masks in hex preserve every bit for comparison.

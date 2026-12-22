@@ -1,7 +1,12 @@
-# Puppet Master (soulset row 17)
+# Puppet Master (soulset index 4, id 17)
 
-Kind: soul (bullet). Stub created by `tools/attack_stubs.mjs`; partly read 2026-11-16 (section "Read from the exe" at the end); not built. Data row: `assets/json/soulset_named.json`, id 17, game text: "Throw a puppet and switch places
-with it.".
+Bullet soul in `assets/json/soulset_named.json`. The dispatcher uses the zero-based record index.
+
+## M8/06 step 6, local contact
+
+PS3 `CShot_Puppet::SetAttackCollision` at 0x571bac and Xbox constructor 0x825354c8's vtable 0x821ef850 slot +0x78 (0x825f4170) both contain only `blr`. No attack region reaches the resolver. The row's zero blow and attributes alone would not prove this.
+
+Run `tools_ext/py/python.exe -I tools/player_contacts.py` from the research root. It runs `res://tests/characters/soma_puppet_test.gd` before generating the matrix. A real Player equips id 17 and casts through SomaSoulAttack.request. The owned puppet returns empty hit_rects throughout the swap, so CharacterSpells skips registration and damage. Expected and observed zero receive_hit calls and empty re-hit state in 0 → 3 → 5 → 6 and 0 → 3 → 4 → 5 → 6. Skeleton reaches the same receiver. This is a local physics test without animation playback or remote peers.
 
 - **Candle contact (2026-11-23, CONFIRMED)**: nothing: it flies on (shot base contact `0x82534be0` -> `+0x94` = blr `0x825f4170`). Godot: CC-SO-6; [shared/subweapon-shot.md](../shared/subweapon-shot.md) 3 "Candle contact, every player shot".
 
