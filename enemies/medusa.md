@@ -69,7 +69,7 @@ Result: **11 ticked + 1 partial (step 3)**. Open lines: ENEMY_ROUTINES.md "Medus
 - Removal: none; the pooled head is reused by the zone (Reset) until the spawn limit.
 
 ## Sounds (step 9)
-- **0x3d** `SE_EN_GHOST_SHUTSUGEN` at the appear update, at (int x, int y). **0x9c** `SE_EN_MED_HEAD_FLY`: started on the first fly update (`0x82250ad8` -> `0x82599310` returns a handle), its position refreshed once a second (`0x822d8700` -> `0x82591d70`), stopped when the head fades out or dies (`0x82591ab8(handle, 0)`); the cue **does not loop** (CONFIRMED 2026-12-24, last section; Godot still loops it: fix RQ-medusa-1). **0x9d** `SE_EN_MED_HEAD_OUT` and **0x38** `SE_EN_ZAKO_OUT_SMALL` at the death.
+- **0x3d** `SE_EN_GHOST_SHUTSUGEN` at the appear update, at (int x, int y). **0x9c** `SE_EN_MED_HEAD_FLY`: started on the first fly update (`0x82250ad8` -> `0x82599310` returns a handle), its position refreshed once a second (`0x822d8700` -> `0x82591d70`), stopped when the head fades out or dies (`0x82591ab8(handle, 0)`); the cue **does not loop** (CONFIRMED 2026-12-24, last section; built, RQ-medusa-1). **0x9d** `SE_EN_MED_HEAD_OUT` and **0x38** `SE_EN_ZAKO_OUT_SMALL` at the death.
 
 ## Docs / values (step 10)
 - FACTS.md rows (grep `Medusa Head`). INFERRED values with roadmap lines: the co-op zone wake, the dormancy mechanism, the loop property of 0x9c (all in ENEMY_ROUTINES.md "Medusa Head").
@@ -114,4 +114,4 @@ PS3 `Medusa::PostInitLoading` (`0x116e28`) reads u16 +6 and sets layer 5. Xbox `
 
 Consequence for the open V question on 00_07 / 00_08: the pooled heads at the map origin make this sound once when stage sounds switch on, and once per later appearance, not a permanent drone.
 
-**RQ-medusa-1 (FIX, NOT built).** `enemy_medusa_head.gd` `_se_start` sets `s.loop = true`. Play it once and keep the handle "busy" until the fade-out or death, so that it does not restart. Test (`medusa_exe_test`): the stream does not loop; no second start within one appearance; a new appearance starts it again.
+**RQ-medusa-1 (built 2026-12-24).** `enemy_medusa_head.gd` `_se_start` used to set `s.loop = true`. Play it once and keep the handle "busy" until the fade-out or death, so that it does not restart. Test (`medusa_exe_test`): the stream does not loop; no second start within one appearance; a new appearance starts it again.

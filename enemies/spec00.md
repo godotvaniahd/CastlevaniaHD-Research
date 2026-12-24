@@ -135,4 +135,4 @@ Shared helpers called (not walked; most-used first):
 
 The mover's contact test accepts **one-way floors** too: any non-zero tile with bit 1 or 2 is a contact.
 
-**RQ-spec00-1 (FIX, NOT built).** `specter_lantern.gd` uses `is_solid` = `StageHit.point`, which skips one-way floors (type 1), so a released lantern falls through a one-way ledge where the exe breaks it. Build: also break on a tile whose type has bit 1 or 2. Test (`specter_exe_test`): a lantern released above a one-way floor breaks at its row.
+**RQ-spec00-1 (built 2026-12-24, `specter_exe_test`: the lantern now asks `StageHit.shot_contact`, the shot mover's rule `0x82482ac0`; Soma's thrown lantern too).** Before, `specter_lantern.gd` used `is_solid` = `StageHit.point`, which skips one-way floors (type 1), so a released lantern falls through a one-way ledge where the exe breaks it. Build: also break on a tile whose type has bit 1 or 2. Test (`specter_exe_test`): a lantern released above a one-way floor breaks at its row.

@@ -1,6 +1,6 @@
 # Items with no source found
 
-10 named items appear in none of the sources of this folder. This does not prove they are unobtainable (see "Unknown" in [README.md](README.md)).
+9 named items appear in none of the sources of this folder. This does not prove they are unobtainable (see "Unknown" in [README.md](README.md)).
 
 | id | item | kind | who |
 | --- | --- | --- | --- |
@@ -12,5 +12,4 @@
 | 2340 | Mint Mousse Cake | use item | all |
 | 2369 | Spoiled Milk | use item | all |
 | 2375 | Rotten Meat | use item | all |
-| 7330 | R. Axe-Man [DLC] | special | all |
-| 7331 | R. Vampire Bat [DLC] | special | all |
+| 7331 | R. Moai [DLC] | special | all |

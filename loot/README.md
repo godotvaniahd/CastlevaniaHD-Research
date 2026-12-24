@@ -46,10 +46,10 @@ The breaker (console's local player): with MP below max (unless the candle forbi
 Money and gear go to the save. Hearts, use items (food, potions) and category 14 picked up by **touch** are used at once; chest loot goes to the inventory. At most 9 of an item.
 
 ### Hidden treasures (category 14, "specials"; CONFIRMED 2026-12-24)
-They are **5000-point treasures**, not souls or spells. Our tables carry the wrong names.
+They are **5000-point treasures**, not souls or spells. Our tables carried the wrong names until 2026-12-24 (LOOT-1).
 - **Names**: `0x823c8d50` case 0xe returns text category **4** (listing `0x823c9010`: `oris 4`; the same exit as use items) with the record's first word as index; the description (`0x823c90c0` case 0xe) is category 5. `tools/join_text.mjs` and `tools/decode_dlc_tables.mjs` join categories 13 / 14 (skill names) instead. All descriptions read "5000 points".
 
-| id | text | name | shown today as | hidden spot |
+| id | text | name | shown before as | hidden spot |
 |---|---|---|---|---|
 | 7321 | 62 | Konami Man | Medusa Head | chapter 6 |
 | 7322 | 63 | Crown | Moldy Corpse | chapters 2 (piano), 10 |
@@ -92,7 +92,7 @@ The dumped tables match the original row for row (compare.md, 2026-12-14). Fixed
 
 Not in the tables, so compared by reading the code and by game tests only: LCK / ring maths, Gold Ring and Heart Brooch, Mimic soul coins, co-op and Survival gates. Still open (roadmap M1/24): see "Confidence", "Unknown" and the fix list.
 
-### Fix list (2026-12-24, NOT built)
-- **LOOT-1 hidden treasure names.** `tools/join_text.mjs` MAP `specialset: [4, 5, 'id']` and `tools/decode_dlc_tables.mjs` JOIN `specialset: [4, 5, 'stored_id']`; rebuild the `_named` files, then regenerate this folder (`tools/loot_tables.mjs`). `tools/attack_stubs.mjs` 17-18 treats special rows as souls: drop them. Test: `item_catalog_test` ids 7321..7329, 7331, 7332 = the names above; `ch1_loot_audit_test` and `search_switch_test` expect "Lerajie" / old names today.
-- **LOOT-2 Konami Man and Vic Viper never appear.** `GimmickSearchSwitch` puts a normal falling `Pickup` at the spawn point, which is outside the map (`StageHit.type_at` = solid there), so they rest where nobody can reach them. Give `Pickup` the flying update above for ids 7321 and 7325. Test: from (3728, 472) on a 3712 px map x passes 1616 after about 5.2 s with y unchanged, a player there collects it, and it frees itself past x = -32; from the left half it flies right.
-- **LOOT-3 a special is used, not stored.** `Pickup.apply` calls `save.acquire` for kind 14: set only the seen bit, keep the 5000 score (`StageSession.item_value`, already right), play SE 0xb7. Today it adds a count and the "owned once" bit (which feeds the 300-items achievement). Test: after a pickup `count(7323)` = 0, seen bit set, bit 0x2 clear, item score + 5000. `ch1_loot_audit_test` line 135 expects count 1 today.
+### Fix list (built 2026-12-24, `tests/items/treasure_pickup_test.gd`)
+- **LOOT-1 hidden treasure names.** `tools/join_text.mjs` MAP `specialset: [4, 5, 'id']` and `tools/decode_dlc_tables.mjs` JOIN `specialset: [4, 5, 'stored_id']`; rebuild the `_named` files, then regenerate this folder (`tools/loot_tables.mjs`). `tools/attack_stubs.mjs` 17-18 treats special rows as souls: drop them. Test: `item_catalog_test` ids 7321..7329, 7331, 7332 = the names above; Row 7330 has no text in its pack and stays nameless.
+- **LOOT-2 Konami Man and Vic Viper never appeared.** (Now `Pickup._step_fly`.) `GimmickSearchSwitch` puts a normal falling `Pickup` at the spawn point, which is outside the map (`StageHit.type_at` = solid there), so they rest where nobody can reach them. Give `Pickup` the flying update above for ids 7321 and 7325. Test: from (3728, 472) on a 3712 px map x passes 1616 after about 5.2 s with y unchanged, a player there collects it, and it frees itself past x = -32; from the left half it flies right.
+- **LOOT-3 a special is used, not stored.** `Pickup.apply` called `save.acquire` for kind 14: set only the seen bit, keep the 5000 score (`StageSession.item_value`, already right), play SE 0xb7. It added a count and the "owned once" bit (which feeds the 300-items achievement). Test: after a pickup `count(7323)` = 0, seen bit set, bit 0x2 clear, item score + 5000.

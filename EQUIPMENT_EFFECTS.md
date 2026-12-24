@@ -80,9 +80,9 @@ Rules in `0x8245e2b0` (CONFIRMED from decompile):
 | 0x23 (35) | GetStat 35 | Cape of Invisibility (5) | +v | the player's fade `+0x6c` (+-1.5 / s) turns the body into an optical-camouflage refraction of the background (section "Cape of Invisibility"), turns the body trail off at full fade, hides the poison / curse aura | CONFIRMED 2026-11-27 (fade value built BA-T1; look built CI-1) |
 | 0x24 (36) | block[10] max | Moonwalkers (20) | max v | back-dash speed 20 (COMBAT.md) | CONFIRMED (fold), use from COMBAT.md |
 | 0x25 (37) | GetStat 37 | Blessed Ankh (30) | +v | +30% per copy on positive HP and combined HP/MP items. Pure MP bypasses the multiplier (`0x8245b100`, [use items](USE_ITEM_EFFECTS.md)). | CONFIRMED |
-| 0x29 (41) | GetStat 41 | Dragon Helm (20) | +v | enemy DEF x(1 - v/100) on the wearer's hits (`0x8245f3c8`, COMBAT.md) | CONFIRMED; exposed as `Player.enemy_def_mult` |
+| 0x29 (41) | GetStat 41 | Dragon Helm (20) | +v | enemy DEF x(1 - v/100) on the wearer's hits (`0x8245f3c8`, COMBAT.md) | CONFIRMED; built 2026-12-24 (`HitCheck.strike`) |
 | 0x2a (42) | GetStat 42 | Bloodstone (30) | +v | If positive, round blood recovery up after multiplying by `1 + v/100` | CONFIRMED |
-| 0x2b (43) | GetStat 43 | Berserker Mail (50) | +v | damage taken x(1 + v/100) in `0x8244bf10`; damage dealt x(1 + v/100) per attacking player (`0x8245f478`) | CONFIRMED; taken built, dealt exposed as `Player.damage_dealt_mult` |
+| 0x2b (43) | GetStat 43 | Berserker Mail (50) | +v | damage taken x(1 + v/100) in `0x8244bf10`; damage dealt x(1 + v/100) per attacking player (`0x8245f478`) | CONFIRMED; built, dealt 2026-12-24 (`HitCheck.strike`) |
 
 Note on the regen rows: the 0.2 and 1/3 scales are applied in `0x8245b008` to blocks 0..3, so the t 6..9 values are per-second rates after that scale.
 
@@ -174,7 +174,7 @@ PS3 Player::SetCollision places zero in the stack key for ordinary and rotated m
 
 Xbox 0x8244a470 clears r25. Mail passes it at 0x8244ae48 and 0x8244afc8. The ordinary kick copies it to r27 at 0x8244a894. The +0x3e4 path at 0x8244aa08 skips the weapon key override and stores r27 at 0x8244ad10. The registrar 0x823c4c40 copies stack +0x54 to record +0x28. The victim filter 0x8224e4e8 selects the owner's timer list, then matches 0x20000000 | (key & 0xffff) for both hits. An active entry rejects the second hit before 0x8224aea0 can replace its duration.
 
-Godot now uses CharacterAttack.rehit_body for both _mail_contact and Player._kick_touches. Run the command above with `res://tests/characters/kick_hit_test.gd`. Against the same zero-defence enemy, both orders previously took 22 HP. The first accepted hit now costs 20 HP for mail or 2 HP for the test kick. Contact still returns true. The test controls order. Original tie-break (read 2026-12-24): `0x8244a450` registers box 0 (body, then mail) before box 1 (kick or slide attack), and the query returns the first match in the list ([COMBAT.md](COMBAT.md)), so the mail region wins when both first overlap in the same frame and room (order CONFIRMED, outcome INFERRED). Godot runs the kick first: ITEM-10 in M1/73.
+Godot now uses CharacterAttack.rehit_body for both _mail_contact and Player._kick_touches. Run the command above with `res://tests/characters/kick_hit_test.gd`. Against the same zero-defence enemy, both orders previously took 22 HP. The first accepted hit now costs 20 HP for mail or 2 HP for the test kick. Contact still returns true. The test controls order. Original tie-break (read 2026-12-24): `0x8244a450` registers box 0 (body, then mail) before box 1 (kick or slide attack), and the query returns the first match in the list ([COMBAT.md](COMBAT.md)), so the mail region wins when both first overlap in the same frame and room (order CONFIRMED, outcome INFERRED). Godot runs the mail first since 2026-12-24 (`CharacterAttack.body_contacts`, ITEM-10 in M1/73).
 
 ## 7. Method notes
 

@@ -129,7 +129,7 @@ Class-private functions reached from the slots (43; each to check):
 | 0x8234b430 | 0x154 | +0x10 |  | doc / enemy_succubus._sees | FAITHFUL - `_los` |
 | 0x8234b588 | 0x118 | +0x68 |  | - / - | FAITHFUL (2026-11-09) - part depth = global + id x 0.001; the globals are 10000 / 25000 from static inits (they read zero in the image) - `_set_depth` |
 | 0x8234b6a0 | 0x130 | +0x10 | 0x823493a0 0x82348d98 | doc / enemy_succubus enemy_succubus._pick | FAITHFUL - `_pick` |
-| 0x8234b7d0 | 0x254 | +0x10 |  | doc / enemy_succubus._wall_ahead | FAITHFUL (ledge segment 18 px + wall ray at y - 32); ray length 8 CONFIRMED 2026-12-24; ray mode and airborne gate differ: RQ-sakyu-1 - `_wall_ahead(side)` |
+| 0x8234b7d0 | 0x254 | +0x10 |  | doc / enemy_succubus._wall_ahead | FAITHFUL (ledge segment 18 px + wall ray at y - 32); ray length 8 CONFIRMED 2026-12-24; ray mode 2 and airborne gate built 2026-12-24 (RQ-sakyu-1) - `_wall_ahead(side)` |
 | 0x8234ba28 | 0x110 | +0x10 | 0x82348fd0 0x823498b8 | doc / enemy_succubus._approach | FAITHFUL - `_approach` sub 2 |
 | 0x8234bb38 | 0x130 | +0x58 | 0x8234c5f0 | doc / - | FAITHFUL - `_death` (3 petals per 0.0429 s for 1.5 s at (x, y - 5)) |
 | 0x8234bda8 | 0x848 | +0x9c |  | doc / - | FAITHFUL (box 1 selects slash on normal contact) - `hurt_boxes` / `contact_boxes` |
@@ -167,4 +167,4 @@ Xenon `0x8245e5c4..0x8245e5f0` adds signed guard o14 into S+0x30. `0x8245ae68` p
 
 **Grounded argument (CONFIRMED).** `0x82240348(this, 1, 0)`: while the probe lists are registered (`+0x125`) both arguments are ignored and it returns the in-air byte `+0x126` of the last base collision. Only without probes does it test the floor at (x, y + 1). Her Init and the kiss release register the rect (`0x82243b90`), so in every state that calls `0x8234b7d0` it is `+0x126`. **While she is in the air the whole test returns 0: no ledge, no wall.**
 
-**RQ-sakyu-1 (FIX, NOT built).** `enemy_succubus.gd` `_wall_ahead`: (a) return false while `exe_terrain.in_air`; now she sees a "ledge" over any gap deeper than 18 px and turns or brakes in mid-air; (b) use mode 2 for the ray at y - 32. Test (`succubus_exe_test`): in the air over a gap `_wall_ahead` is false; a one-way ledge cell at y - 32 ahead does not block; a wall cell there does.
+**RQ-sakyu-1 (built 2026-12-24, `succubus_exe_test`).** `enemy_succubus.gd` `_wall_ahead`: (a) return false while `exe_terrain.in_air`; now she sees a "ledge" over any gap deeper than 18 px and turns or brakes in mid-air; (b) use mode 2 for the ray at y - 32. Test (`succubus_exe_test`): in the air over a gap `_wall_ahead` is false; a one-way ledge cell at y - 32 ahead does not block; a wall cell there does.
