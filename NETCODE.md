@@ -98,6 +98,144 @@ The following messages implement the shared-host model in NC-1. These are our pr
 - **Arena floor.** The host relays accepted floor messages in order as BOSS_FLOOR with the floor index, stomp or crack byte and impact point. The guest calls the same GimmickFafniFloor.message handler (original 0x207, 0x823b3de0). Generic field resync skips the floor state because direct assignment would bypass tile edits and collider updates. Before the fix boss_progression_test failed the stomp, crack and guest chest checks. Afterward the two peers agree on both quad shapes, their removal, cleared tiles and stage completion. Events from non-host peers are ignored.
 - **Mimic.** In chapter 4 a guest could wake its puppet alone. Both opener directions failed mimic_chest_test. CHEST_REQ now reaches the host before the live type 6 branch. A successful wake sends MIMIC_OPEN with the chest and opener indices. Both consoles use the same reveal path and neither queues loot. A missing or removed Mimic retains the ordinary chest path. See enemies/mimi00.md for the PS3 ReceiveMessage check and Xbox 0x209. The offline mimic_exe_test and ordinary net_session_test also passed.
 
+### Unreliable packet budget (2026-12-23)
+
+The old host sent each peer an entire ENEMIES refresh in one message. In shot_sync_test the largest serialized update was 20,896 bytes. ENet warned about unreliable sends above its 1,392-byte MTU. The local payload budget is 1,200 bytes, leaving space for framing.
+
+NetSession._enemy_packets measures the serialized envelope and complete entries, including kill credit and shot look data. It fills one batch at a time in enemy order followed by shot order. Each batch uses the existing ENEMIES format with both lists. A receiver applies it immediately without waiting for any other batch. Missing updates still heal on the existing refresh schedule. The bandwidth counters include the repeated envelopes.
+
+NetTransport.send checks the final serialized size on both ENet and WebRTC. An indivisible oversized message, including a large visual keyframe or gimmick digest, goes through reliable delivery. Such messages can still fragment. Regular enemy and shot batches retain unreliable ordered delivery. No new message tags or lobby version are required.
+
+The same two-peer shot test peaked at 1,200 bytes after batching. It covers the exact boundary, a single oversized entry, mixed lists, interest changes, refresh and removal. The three-peer real_stage_online_test passed the existing bandwidth limits for 00_00, 00_01 and 00_05. These measurements cover application payloads on local peers. They do not measure wire overhead or real internet loss.
+
+### Boss forms and reused actors (2026-12-23)
+
+Dracula in 00_08 has one stage index. The controller delegates hurt boxes and contact damage to its current sibling form. Sending only the controller left the guest on form one. The controller now sends the current phase, target label, completion and the active form's pose in ENEMIES field 11. The guest hides the other siblings and keeps their AI off. A zero-HP form can still be transforming, so the guest rebuilds its grid and glow from the current morph progress. The host alone decides when to switch forms. The final form packs part animation numbers, frames, visibility and offsets, then the guest rebuilds the arm links from the claw positions. The test snapshot measured 744 bytes before the message envelope. The aggregate send warning from this run led to the [packet budget fix](#unreliable-packet-budget-2026-12-23).
+
+Menace in 00_02 keeps five LastBomb slots. When the first zero-HP snapshot already showed S_FADE, the local kill callback overwrote it with S_DYING. Copies now keep the received state. The host still runs the death transition. The existing ready and launch snapshots restore HP, sprite visibility and contact on the same slot.
+
+The direct boss_actor_sync_test covers skipped updates, morph progress, contact, completion and two launches. The two-peer enemy_objects_sync_test jumps to form three, moves a claw without moving the controller, and retires and relaunches one bomb. These tests use controlled host states. The next pass covered the other chapter bosses and both Medusa pools.
+
+#### Boss collision and pooled actors
+
+The host sends the following state in the existing enemy snapshot. Guests use the same local box builders as the host. Region order matters because a player hit carries the index of the struck part.
+
+| Chapter actor | Guest behavior verified |
+| --- | --- |
+| Puppet Master | Limb points and hand frames rebuild the rotated doll weak region. A switch decision closes it. |
+| Menace | Standing changes which body records register. The attack window boosts the specified joints. A broken weak point retains its index. |
+| Legion | The shell mask controls collision independently of piece visibility. Core exposure, palette and satellite pose follow the host. |
+| Astarte | The sweep adds a contact rectangle and switches the strong hit flag together. |
+| Brauner | The death substate closes vulnerability while the painting remains visible. |
+| Death | The slam circle can hit while the body is harmless. The guest also receives the phase and room lock. |
+| Beelzebub | Each limb has its own offset, visibility and hit record. The hanging chains use the host anchors. |
+| Retro Dracula | The blink machines select the head or demon region independently of visibility. The demon contact multiplier follows the host. |
+| Ryukotsu | Extra attack rectangles and flags come from the pre-update pass. The body frame can change later in the same tick. |
+
+Only the host schedules zone respawns. A guest used to start the timer for enemies such as Mummy and Nova Skeleton that count from the kill. The Medusa zone could also move its heads on local activation. Normal Medusa heads now carry their alpha and stone variant, so the 127.5 threshold and petrification follow the current occupant. Retro heads carry their vertical offset and contact flags through blink and reuse.
+
+Beelzebub flies and Legion humans use the existing shot variable stream. Their sprite animation alone cannot tell the guest whether the hit regions are active. A fly slot can be reused during the previous fly's fade. Each generation keeps a separate shot id until its own removal.
+
+The direct boss_regions_sync_test and local two-peer enemy_objects_sync_test cover controlled transitions, including a stationary weak-point change and overlapping fly generations. Before batching, the latter run reported an unreliable send of 19,397 bytes against an MTU of 1,392. The tests do not establish behavior under real packet loss. Full fights on separate consoles and audiovisual timing remain open.
+
+### Chest requests and interrupted stages (2026-12-23)
+
+The opener owns its position. The host checks the body centre at press time (GimmickChest.reaches, original region check 0x82372980) and keeps the latest movement snapshot. Previously a duplicate CHEST_REQ moved the remote copy back even when the chest was already open. The two-peer net_session_test reproduced the rewind before the fix. Replaying a request and its response now preserves the newer position and queues one reward. Host requests must match the sender’s roster slot, and only the host sends the opening result. These are Godot transport rules.
+
+Chests use the reliable opening events, outside the generic candle and gimmick digest. The three-peer gimmick_digest_test verifies that separation. A guest can receive the opening while waiting to start (stage_start_barrier_test). After host loss the guest ignores late boss completion and floor messages. Returning to the lobby releases the previous stage’s chest roll references. Both transition checks failed before the fixes in lobby_stage_test. The separate host_loss_test confirms the network notice and no record for an interrupted run. Run the barrier test with a real-time clock because it measures elapsed milliseconds.
+
+### Player copies through death and revive (2026-12-23)
+
+player_form_sync_test runs three ENet peers on 00_00. One client dies wearing the Cape of Invisibility, becomes a skeleton and is revived by the other client, so the Water of Life use passes through the host. Five checks failed on all three consoles before the fixes.
+
+| Rule | Xbox | PS3 twin | Fault |
+|---|---|---|---|
+| The Cape fade is 0 at once while dead or a skeleton | `0x82452f48` (vt+0x9c, vt+0xa8) | Player::PostUpdateCamouflage `0x1fca38` | The lens material stayed up, was saved as the body material and came back after the revive |
+| No body trail on a skeleton | `0x82464e20` (vt+0xa8) | PLAYER::EFFECT::Blur::IsForceEnd `0x5230dc` (IsGrave, IsSkeleton, IsInvisible) | The trail kept running |
+| A skeleton is drawn with palette row 0 | `0x82449c30` | not read | Copies used the player's colour row |
+| The comrade panel ring shows for a skeleton | `0x825aacd8` | not read | The HUD read a property that does not exist |
+
+The held item icon, the use sound (once per console), full HP and the cleared flag passed before and after. phrase_sync_test covers the phrase wheel. The Dll enemy player record had the same missing property for its skeleton byte; no built enemy reads that byte yet.
+
+### Dropped and overtaken state messages (2026-12-23)
+
+These are faults of our transport, not rules of the original.
+
+- **ENet packet throttle.** When the round trip time rises, ENet lowers a peer's throttle and drops unreliable packets at the sender. After the stage load the host stood at 0 of 32 for both clients: 30 player updates arrived at the host and none or one at the other client in a second. NetTransport._keep_streams now sets the deceleration to 0. enet_throttle_test sends 30 updates each way over a slow local link: 0 to 3 arrived on a throttled side before, 30 after. WebRTC has no such throttle.
+- **Full effect state in every message.** The host's player effects and its enemies' effects shared one delta table and each collection erased the other's entries. All 152 of 152 messages carried full state, often above the unreliable budget. Each source now forgets only its own nodes: 2 of 42.
+- **Overtaking.** A large VIS keyframe goes out reliable, small updates unreliable, so an older update could free what a newer keyframe had built. VIS now ends with a number that rises per sender. An older message is not applied, except that a late keyframe still builds a replica the newest message lists. Clients without the number are accepted.
+
+The last two are covered by attack_visual_sync_test. Local peers only; not measured on a real internet link.
+
+### Attack effects of other players (2026-12-23)
+
+Ours, not rules of the original. attack_visual_gaps_test puts each object on the client and looks for it on the host. These did not show before:
+
+- **Classes defined inside another script** (Sniper soul arrow, Merman soul water, Spittle Bone soul flame, many particles). They have no path of their own. NetVisuals._outer_path finds the loaded character script that holds them, once per class.
+- **Player shots that reuse an enemy script** (Yorick, Specter, Cave Troll and Mummy souls, Indra's arcs, the Daybreak ghost) when a client cast them. CharacterSpells._add_shot and AttackFx.tag mark them.
+- **Line trails, edge ribbons, Charlotte's fire trail and Sickle Moon sparks.** Trails cross as one packed list: 30 points take 512 bytes, 1,844 before.
+- **Replicas kept hidden.** A replica stayed hidden when its owner held any object that cannot cross, needed or not. That hid 11 of the 20 classes that draw themselves, flame blobs included. Generators, stage data, materials and the attack walker no longer count, and each script lists the rest in NET_SKIP.
+- **Parts found by name.** Godot does not accept a generated name for another node, so a replica built such a part again with every message. NetVisuals._part now keeps a map.
+- **Movement dust.** A copy starts the dust of the slide, back-dash and heavy landings from the state it is sent.
+
+**Self-running effects** (const NET_RUNS, so far FxBlob) are sent when they start and then run by themselves on every console. Before, enemy flame blobs alone took up to 25 KB in every message, all reliable, and other reliable messages waited up to 2.9 s behind them.
+
+**Dual Crush unions** are not streamed. As in the original (PASH, section 3) every console runs the object itself: UNION carries the slot, move, side, partner and push point, the copy hits nothing. Streamed, an Aura Blast took about 1 MB a message. union_visuals_test runs all nine moves on three consoles: same class, place, drawing classes and length (within 12 frames). The Megiddo dome, also Dracula's, now draws in one call per pass: 10 ms to 2 ms a frame, same picture (one pixel of 921,600 differs by more than 2 of 255).
+
+**Sounds of a copy.** An effect that sounds when it is built (Heaven's Sword's flare) did so again as a copy, and the other console announced it as its own player's: four plays on two consoles instead of two. A copy built from the stream is silent now (Player._streamed), its owner announces the sound. Building all 61 streamed effect classes bare raised no script error.
+
+The test sweeps every drawing class outside the unions. A render of four of them beside their replicas matched. Still missing on the other console: the dust of the Belmont arts.
+
+### Cost and lost messages (2026-12-24)
+
+Ours. Measured on the host with two guests on 00_00, 00_01 and 00_05, headless on V's PC:
+
+| Part | Before | After |
+|---|---|---|
+| Gimmick digest, one tick every 2 s | 8.0 to 8.5 ms | 1.1 to 1.3 ms |
+| Collecting enemy effects, every state tick | 0.6 to 1.2 ms | 0.1 to 0.4 ms |
+| Whole state tick, median | 1.5 to 2.2 ms | 1.0 to 1.2 ms |
+
+Both read the property list of every object each time. StageObjects.script_vars keeps the names per script. An enemy's afterimage trail now goes out only while a guest is within 1,500 px of the enemy, like its other parts.
+
+An enemy change went out once, unreliable. When the message with a death or a last step was lost, the guest waited for the 2 s refresh. A change that nothing follows for 4 state ticks is now sent once more. Sending it again at once cost 5 to 7 % more bandwidth, because every animation step went out twice. enemy_stream_loss_test drops such messages.
+
+### Bad links and needless repairs (2026-12-24)
+
+Ours. bad_link_test plays 00_00 with 60 to 140 ms delay each way and 5 % of the unreliable messages lost. After 12 s of fighting, levers, candles and a penalty, both consoles agree on enemies, gimmicks, clock, player copies and shots (seven seeds). It delays delivered messages inside one process; a real connection is still unproven.
+
+The 2 s gimmick digest compared values that belong to each console: clouds, animated decoration, the nudge count of a cell and a frame number. On 00_02 an idle guest asked for about 68 nodes with every digest, 12.5 KB/s of reliable answers, and its cell walls were set back each time. These classes now name what is shared in NET_VARS. gimmick_quiet_test checks 00_00, 00_02 and 00_03. In an idle sample of every stage only moving traps (guillotine, fire pillar, spiked ceilings, lightning) still ask now and then; 00_06 sent no digest in that sample.
+
+### What a guest may send (2026-12-24)
+
+Ours. NetSession._may_pass checks every message before it is handled or relayed. A guest listens to the host only. The host accepts the message types in SHAPES, with finite numbers and the right field types, and only about the sender's own slot (OWN). Sprite and effect entries are checked field by field, and a replica can only come from the effect folders. A member that greets again is ignored; before, it was refused and kicked. An unknown character becomes Soma.
+
+packet_fuzz_test sends 120 garbage messages of each of 41 types and spoilt copies of real ones. Before, garbage in the lobby raised 113 script errors and the stage never started. Now there are none and play goes on. The contents of attack records and effect variables are not checked in depth.
+
+### Enemy sounds (2026-12-24)
+
+The original runs ordinary enemies on every console, so everyone hears them. Our guests heard only what their own console plays: hits they land, deaths, and shots that sound when they appear. Attack cues, boss voices and everything a shot plays later stayed on the host.
+
+The host now hands on what an enemy plays in its think or on a hit (SePlayer.enemy_scope) and what its shots play (SePlayer.enemy_play, enemy_loop). ENEMY_SE carries the cues of one state tick to each guest within 1,500 px, ENEMY_LOOP starts and stops a loop with its owner. Attacks and unions that every console runs are left out. A guest drops a cue it played itself within 0.2 s and 96 px, and the other way round. In a 24 s sample on 00_01 this took about 700 bytes a second. enemy_sound_sync_test covers it; the hit sounds of another player's attacks are still not sent.
+
+### Holds (2026-12-23)
+
+The Imp possesses, the Succubus kisses and Asyu charms on the host, which marked only its copy of a guest. The guest kept control and lost no HP, and the escape presses were read from the host's pad. The original sends the Imp's latch and stop as net messages (abort `0x8232a738` on channel 0xf, receiver `0x8232aee8`; PS3 Imp::SendBrainwashData, SendBrainwashStopData). The Succubus and Asyu messages of the original were not read.
+
+HOLD tells the guest's console who holds its player and to which side it is driven. DRAIN makes that console take a kiss with its own equipment. HOLD_STOP reports the tenth press. An enemy lets go of a member that leaves. The layouts are ours. player_hold_test failed 9 checks before and none after.
+
+### Clock values out of order (2026-12-23)
+
+CLOCK goes out unreliable at 2 Hz and reliable on an event. An older value that arrived after a penalty took it back, or stopped the clock, until the next one. A client now ignores a value smaller than the last (host_clock_test).
+
+### When a member leaves (2026-12-23)
+
+The original posts the notice to the member's object and does not remove it in that path (section 6). Its HUD panel stays too, as ours does. In the PS3 demo GameSequence::Internal::releasePlayer(uchar) and destroyOthersGauge(uint) would remove one player and one gauge, but no call and no pointer leads to them, while playerLeaveCallback is installed through the TOC (checked 2026-12-24; the Xbox twins of the two were not looked for). We hide the copy, so nothing may react to it. leaver_inert_test covers three consoles in co-op and in Survival:
+
+- Dual Crush: the leaver's record is cleared. Before, a partner waiting in READY stayed there for good, unable to act or be hit.
+- The copy is no Dual Crush partner and no Water of Life target, stands on no floor or switch, and is parked outside the stage once the notice ends. Late packets are ignored.
+- Survival: the attacks its console recorded end. A held one had no end without its owner's release.
+
 ## 5. Stage start
 1. Lobby (ch 5) and the host's start data (ch 4: chapter, Hard, a 16 B key / seed) — MENU_REFERENCE.md.
 2. **Barrier** `0x8247be48` (game flow): a client sends ch 6 {ms clock} plus its loadout (ch 2) and re-arms after 1000 ms (so it repeats every second until the host goes); the host waits until every other member has sent ch 6 (`+0x11`) or has left (`0x82441be0` == -1 marks it gone, `+0x10`), then sends ch 6 + its own ch 2 and starts. A client receiving the host's ch 6 (`0x8247d240`) starts at **now + 1000 - min(RTT, 2000) / 2 ms** (RTT = member vt+0x20), game-flow state 7. CONFIRMED.

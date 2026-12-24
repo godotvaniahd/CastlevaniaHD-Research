@@ -13,11 +13,11 @@ State objects live at `obj + 4*(0x17 + N)` (ctor `0x830a00f8`; `0x830a1320(obj, 
 - **Entry**: the hurt check `0x830ab1b0`, which every state's Update runs first, tests `P+0x134 != 0` **before** the hit type: a dead player goes to 0x1f, never to a flinch / knockback state. (Earlier docs read this test as "airborne"; corrected 2026-10-29.) No host code changes to 0x1f; the host only reads vt+0x9c / vt+0xa0.
 - **Enter** `0x830a93b0` (returns at once if already down):
   - anim id **0x46** (`obj+0x248`), mode 0 (plays once). Soma: OPD **35 `yarare`** (table `0x830922e0`, entry `{35, 0}`). Every character's anim table maps 0x46 (Alucard 46, Jonathan / Charlotte / Maria 25, Shanoa 54, Julius / Yoko 28, Richter 42, Simon 15, Fuma 19; `animmap.json`).
-  - queues effect type 1 (`0x830ab678(this, 1, 0, 0, 0)`, the landing dust effect type; host consumer not found).
+  - ends the body afterimage trail: `0x830ab678(this, 1, 0, 0, 0)` pushes event 1 **off** (EFFECTS.md).
   - horizontal speed by hit type `obj+0x2b4`: odd 1..0xb -> 24 px/s **away from** facing; even 2..0xc -> 24 **toward** facing (`0x830921fc` = 24, `UNK_83092e34` = -24; `obj+0x250` facing); any other type (0 = no hit, e.g. HP lost to another cause) -> 0.
   - if the player is in motion mode 1 (`obj+0x134 == 1`: crouch 8, slide 0xa, hard landings 0x13 / 0x14) on the ground (`obj+0x3c`) and `obj+0x254 == 0`: velocity and acceleration 0, **no hop**. Otherwise (if `obj+0x254 == 0` and in the air it first calls vt+0x40 with 24, meaning not traced): `obj+0x134 = 3`, **velocity (vx, -64)**, **acceleration (0, 78.4)** (`0x83092220` = -64, `UNK_83092254` = 78.4).
   - hit type cleared; **death voice**: `0x830ac380(this, 0xb or 0xc)` -> `host+0x320` (bit 3 of the host random callback `obj+0x338`; 50 / 50). Cue map INFERRED: `VX_<CHAR>_OUT1` / `OUT2` (AUDIO.md).
-  - skeleton (co-op): no hop, `P+0x134 = 2` at once and effect type 7 with the vx.
+  - skeleton (co-op): no hop, `P+0x134 = 2` at once and effect event 7 with the vx: it falls apart (COOP.md "Skeleton death").
 - **Update** `0x830a9668`: no input is read. When not skeleton, not down, `vy >= 0` and on the ground: `0x830a9708` (once) zeroes velocity and acceleration and sets **`P+0x134 = 2` (down)**. The anim keeps playing; nothing else changes. The body stays where it landed (no fade, no removal in the DLL).
 - Hop numbers: rise 64 px/s against 78.4 px/s^2 -> about 26 px up, **1.63 s** in the air from flat ground, about 39 px sideways.
 

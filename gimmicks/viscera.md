@@ -47,7 +47,6 @@ The Xbox 360 copy (`data/shader/dchd_normalmap.gsp`) is Xenos microcode decoded 
 
 **Effects / sounds / save**: none.
 
-
 ### Open (roadmap M4/09)
 - ~~Shader body of `dchd_normalmap`~~: decoded 2026-12-07 from the PS3 demo's RSX copy ("Shader" above) and built. Still open: the light vector's lane order (the axis the angles turn about, strong INFERRED as cellController).
 - (Mesh formula: read 2026-11-14, pass 2 below.) `[0x828f8270]` = **2 pi** and `[0x828f8284]` = **5000** are initialised data in the image (words `0x40c90fdb` / `0x459c4000`), not BSS. `xref.py` finds no writer of `0x828f8270`, only the two viscera reads (`0x823bd5f8`, `0x823bd9f0`). CONFIRMED 2026-12-05 (the old "BSS globals set by static initialisers" was wrong).

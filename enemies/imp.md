@@ -85,7 +85,7 @@ From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe imp` (vtable `0x
 | `0x8232b910` | state 4 chase, + `+0xf435` timer `+0xf438` (cleared after 2 s, `0x828f6cb8`) | `_chase`, `_think` | FAITHFUL since 2026-10-31 (timer) |
 | +0x78 `0x8232a180` | reset: RNG reseed, state 0, Init | `_reset` | FAITHFUL |
 | +0x80 `0x8232a600` | net receive: copies a 16-byte packet to `+0xf464..` under `+0xf478` | - | NOT BUILT (online play) |
-| `0x8232aee8` | net apply (every aux frame): packet latch -> state 6 sub 5 / release -> state 4 | - | NOT BUILT (online play; the local paths are the same as `_latch` / `_abort_possession`) |
+| `0x8232aee8` | net apply (every aux frame): packet latch -> state 6 sub 5 / release -> state 4 | `NetSession._hold_msg` | built 2026-12-23 with our own messages ([NETCODE](../NETCODE.md#holds-2026-12-23)) |
 | +0x84 `0x8232a858` | damaged: state 6 and sub >= 2 -> `+0xf44c` (abort request) | `_on_hit_alive` | FAITHFUL since 2026-10-31 (was: only while holding) |
 | `0x8232a738` | abort: net packet, release, attack clock 0, bob phase 0, bob 16, state 4 | `_abort_possession` | FAITHFUL since 2026-10-31 (clock and phase were kept) |
 | +0x88 `0x8235fdf8` | OnDeath: rewards `0x82247990`, vt+0x58 | EnemyBase `kill` -> `_on_death` | FAITHFUL |

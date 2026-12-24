@@ -36,7 +36,6 @@ Checked against the redone values 2026-10-30: roughly the same behaviour; its nu
 - Base `0x822334a8` (an effect object, sprite name at `0x821e30a8` = `data/opd/skill/harpy/p_harpy.opd`, the file the game data lacks: the OPD registry is keyed by the base name "p_harpy" (`0x823d2280` / `0x823d2520`), so it is the enemy's p_harpy.opd; `+0x60` = 0x19 = frame 25; Godot draws the enemy OPD's frame 25, a 24 x 8 feather), argument = a start direction. Start vt+0x40 `0x822d6588`: spin sign rand(0, 2) ? +1 : -1, spin rand(10, 30) x 0.1, angle frand(-pi, pi) wrapped, speed rand(30, 60) x 0.1 along the direction (y sign kept), sway frand(20, 80), period rand(5, 10) x 0.1, phase frand(2500, 3000) x 0.1, damping rand(93, 98) x 0.01, fade start frand(0, 5) x 0.1 and fade end +0.5. Update +0x0c `0x822d6800`: layer 5, depth, position = start + sway terms, speed x (damping + 0.01) per frame, alpha falls after the fade start, removed after the fade end. Re-read 2026-11-02 from the listing: the motion is `angle += speed dt`, `speed x (damping + 0.01)` and `phase x damping` per 60 Hz frame, `position += direction x phase dt` plus a constant y drift `period x sway` (period x sway is the sway term, not an oscillation); the `spin` / `spin sign` fields (`+0xa8` / `+0xac`) are written but never read in the update (dead). Frees itself.
 - OnDeath sub 0: 15 of them (`0x822d5628`) at part 0 + (0, -5), direction (cos a, sin a), a = frand(0, 2 pi). Sub 1 trail (`0x822d57d8`): one every (rand(0, 5) + 1) x 0.1 s while t < 1.7, at part 0 + (rand(-100, 100) x 0.1, rand(-100, 100) x 0.1 - 5), direction **(cos a x flip, sin a)** (re-read 2026-11-02 from the listing: the `x flip` is on the cos / x lane, correcting the earlier "(sin a, cos a x flip)"), a = frand(-2, 0).
 
-
 ## Sounds (checklist 9, 2026-11-02)
 | trigger | id / cue | where |
 |---|---|---|
@@ -47,7 +46,6 @@ Checked against the redone values 2026-10-30: roughly the same behaviour; its nu
 | death entry | cue `VX_HARPIE_OUT` | OnDeath sub 0 |
 
 No sound group (SEs by id).
-
 
 ## Enemy checklist
 Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse engineered from the exe, ticked only when read and replicated; name what is still unread after the step.
