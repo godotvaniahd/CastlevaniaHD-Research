@@ -28,11 +28,11 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 2. Layout: "Loading..." centred on (544, 394.67) at 720p, mlscv 38 px, black, on the menu frame's book; the difficulty line removed (MN-loading-1; text bottom = baseline + 0.35 x 38 as in `MenuList`).
 - [x] 3. Texts and fonts: "Loading..." mlscv 38 px, tracking -2.4, black (MN-loading-1).
 - [x] 4. Cursor and input: no input on this page (no input routine in the vtable; read).
-- [~] 5. Transitions and timings: riffle every 0.15 s built (the shared riffle since MN-loading-4, 2026-11-27: the 'stand-in sweep art' wording is stale; period 1.2 x 0.125 CONFIRMED 2026-12-13), 30 s fallback reported by `timed_out()` / signal `fallback` (page 0x24 is not built, the switcher ignores it); stage start without a minimum time; no threaded load (DECISIONS 2026-11-22), so the riffle shows only what two frames draw.
+- [x] 5. Transitions and timings: riffle every 0.15 s built (the shared riffle since MN-loading-4, 2026-11-27: the 'stand-in sweep art' wording is stale; period 1.2 x 0.125 CONFIRMED 2026-12-13), 30 s fallback reported by `timed_out()` / signal `fallback` (page 0x24 is not built, the switcher ignores it); stage start without a minimum time; no threaded load (DECISIONS 2026-11-22), so the riffle shows only what two frames draw. **Closed 2026-12-24 (M8/06):** page 0x24 is built (`ChapterPage`, `chapter_page_test`); no minimum time and no threaded load by decision.
 - [x] 6. Sounds: SE kind 6 (SE_SYS_PAGE) on the first flip at 0.15 s and every period thereafter (MN-loading-2).
-- [~] 7. Data shown and source: none in solo (no difficulty / chapter on this page; those lines in `0x82422420` belong to page 0x24's ctor `0x82421e78`, called from `0x82421f40`). Online: member window (M5).
+- [x] 7. Data shown and source: none in solo (no difficulty / chapter on this page; those lines in `0x82422420` belong to page 0x24's ctor `0x82421e78`, called from `0x82421f40`). Online: member window (M5). **Closed 2026-12-24 (M8/06):** nothing on this page in solo.
 - [x] 8. Actions, popups and sub-pages: none (read).
-- [~] 9. Online, co-op, DLC and trial variants: 0x23 replay start read (replays are cut, DECISIONS); online member window read, not built (M5).
+- [~] 9. Online, co-op, DLC and trial variants: 0x23 replay start read (replays are cut, DECISIONS); online member window read, not built (M5). **2026-12-24 (M8/06):** only the online member window is left (M5).
 - [x] 10. Glyphs and help bar: none (no legend widget; read).
 - [x] 11. Docs: this file; FACTS.md line 2026-11-22; HARD_MODE.md's "stage loading screen" for `0x82422420` is wrong (it is page 0x24): reported to the main session (other account's file).
 - [x] 12. Render + test: `loading_page_test` (MN-loading-1 / -2 / -3); `game_text_test` updated (no difficulty label on the loading page); no render image taken.
@@ -51,4 +51,4 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - **Widget table switch-over (2026-12-04):** No flat widget table: the one "Loading..." widget is placed by the static init `0x8280ffe8` (the left page middle), so `LoadingPage.TEXT_AT` stays a constant (checked 2026-12-04, equals the doc value).
 
 ## PS3 fix list
-- [ ] **PS3-loading-1 (text tracking, `loading_page.gd` `_draw_sheet`):** the track argument -2.4 -> -0.6667: `0x824227e8` stores `+0x44` = `(int)(0x823dc5c0(-100) x 24)` = int(-0.05 x 24) = -1 px at 1080p (English; x 2/3 for 720p, same rule as PS3-results-1), not the raw -100 x 0.001 x 36. Test: `loading_page_test` checks the text width of "Loading..." / the track constant.
+- [x] **PS3-loading-1 (text tracking, `loading_page.gd` `_draw_sheet`):** the track argument -2.4 -> -0.6667: `0x824227e8` stores `+0x44` = `(int)(0x823dc5c0(-100) x 24)` = int(-0.05 x 24) = -1 px at 1080p (English; x 2/3 for 720p, same rule as PS3-results-1), not the raw -100 x 0.001 x 36. Test: `loading_page_test` checks the text width of "Loading..." / the track constant. **BUILT 2026-12-24** (`menu_tracking_test`).

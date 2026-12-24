@@ -27,6 +27,7 @@ CONFIRMED from `re/xe_decompiled.c` (exe 0.0.2.4) unless tagged. The state machi
 | +0x48 | Init `0x823925f0` | x `+0xf0`, y `+0xf4` = snapFloor(x, y, 64), p0 != 0 -> `+0xe8` = 1 (message mode), p1 != 0 -> `+0xec` latch | `_add_foot_switch` | FAITHFUL (shared snap helper, fix 3 built 2026-11-16) |
 | +0x74 | stub | no online slot | - | FAITHFUL |
 Helper: child messages `0x82392c40` (p0 = 1: **0x20a {byte `+0xfd`}** to every child on each change; p0 = 0: **0x209** to every child on the press only).
+**Lock (read 2026-12-24, CONFIRMED, GIM-2):** a shutterV child answers with 0x20b when it starts to move and 0x20c when it is done; the base handler `0x82372518` turns these into Lock / Unlock (vt+0x64 / +0x68), and the Update skips states 1 and 3 while locked (vt+0x58): stepping on or off during the move is only noticed afterwards. Built 2026-12-24 (`FootSwitch.lock`), together with **GIM-1**: every child with a message handler is wired (`StageObjects._link_children`); before that the 00_04 gate (switch 67 -> shutterV 68 at (2800, 2040), the only shutter on a foot switch) never opened. Shutters on levers lock their lever too. Test `foot_gate_test`.
 
 ### State machine (Update `0x82392850`)
 - **0**: both OPD instances: **layer 5 (FRONT)**, depth `[0x829224e8]` (base) and + 65.536 (plate, `0x828f78a8`) -> 1.

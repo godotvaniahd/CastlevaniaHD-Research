@@ -49,7 +49,7 @@ DLL object 0x454c bytes; vtable `0x88a81de8` (`node tools/dll_vt.mjs _scratch/dl
 | factory | `Create(alloc, free)` | `0x88a913f0` (ctor `0x88a914a0`, "DLL_FCbigbat") | `STATIC_CLASSES` | FAITHFUL |
 | +0x0 | destructor | `0x88a91638` | free | FAITHFUL |
 | +0x4 | preload spec (8, 0x17) | `0x88a91728` | - | n/a (host resource preload) |
-| +0x8 | Load | `0x88a917e0` | `_load_state` | FAITHFUL (re-hit floor not built) |
+| +0x8 | Load | `0x88a917e0` | `_load_state` | FAITHFUL (re-hit floor `min_rehit` 0.33 built 2026-11-09) |
 | +0xc | Init (parts, layer, depth) | `0x88a919f8` | `_init_state` | FAITHFUL (depth / layer from the part record, 2026-11-08) |
 | +0x10 | set.dat param | `0x88a91710` | `variant` | FAITHFUL |
 | +0x1c | Think | `0x88a91ab0` | `_think` | FAITHFUL |
@@ -68,6 +68,6 @@ This class uses the **shared FC enemy net state-sync model** also used by FCdeat
 
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
 1. (closed 2026-12-11) Fireball tile contact and player hit both pop: CONFIRMED from the Xenon shot vtable `0x83a01d98` (`0x83a12018`), built 37c7405.
-2. Variant 1 re-hit floor 0.33 s on the hit records it takes (`vt+0x2a8/+0x2ac`, host `0x82254240`): not built.
+2. (closed: `min_rehit` = 0.33 for variant 1, built 2026-11-09)
 3. Palette row (`+0x5c` = host `+0x11a`), draw depth `+0x43fe`, as the bat.
 4. Online copy (state 6 interpolation, network messages) for M5.

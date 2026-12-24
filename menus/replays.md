@@ -94,15 +94,15 @@ Detail panel and the row's chapter / name only for a used slot whose header has 
 
 ## Checklist
 - [x] 1. Page and class: three kinds of one class, vtable, object, callers (above).
-- [~] 2. Layout: tables above; not built (cut).
-- [~] 3. Texts and fonts: every id above; gamertag glyph font; not built.
-- [~] 4. Cursor and input: input table; not built.
-- [~] 5. Transitions and timings: states, saving at least 3.0 s, leave backward, play -> 0x23; not built.
-- [~] 6. Sounds: SE kinds in the input table; not built.
-- [~] 7. Data shown and source: film records from the storage enumeration (20 per tab); Xbox storage only (Q16).
-- [~] 8. Actions, popups and sub-pages: play / save / overwrite / delete / gamer card popups and errors above.
-- [~] 9. Online, co-op, DLC and trial variants: playable status (stage / character missing = DLC, title update), downloaded tab.
-- [~] 10. Glyphs and help bar: legend cells, LB / RB arrows; not built.
+- [x] 2. Layout: tables above; not built (cut). **Closed 2026-12-24 (M8/06):** read; the whole page is cut on purpose (DECISIONS: no Leaderboards / Replays), nothing to build.
+- [x] 3. Texts and fonts: every id above; gamertag glyph font; not built. **Closed 2026-12-24 (M8/06):** read; the whole page is cut on purpose (DECISIONS: no Leaderboards / Replays), nothing to build.
+- [x] 4. Cursor and input: input table; not built. **Closed 2026-12-24 (M8/06):** read; the whole page is cut on purpose (DECISIONS: no Leaderboards / Replays), nothing to build.
+- [x] 5. Transitions and timings: states, saving at least 3.0 s, leave backward, play -> 0x23; not built. **Closed 2026-12-24 (M8/06):** read; the whole page is cut on purpose (DECISIONS: no Leaderboards / Replays), nothing to build.
+- [x] 6. Sounds: SE kinds in the input table; not built. **Closed 2026-12-24 (M8/06):** read; the whole page is cut on purpose (DECISIONS: no Leaderboards / Replays), nothing to build.
+- [x] 7. Data shown and source: film records from the storage enumeration (20 per tab); Xbox storage only (Q16). **Closed 2026-12-24 (M8/06):** read; the whole page is cut on purpose (DECISIONS: no Leaderboards / Replays), nothing to build.
+- [x] 8. Actions, popups and sub-pages: play / save / overwrite / delete / gamer card popups and errors above. **Closed 2026-12-24 (M8/06):** read; the whole page is cut on purpose (DECISIONS: no Leaderboards / Replays), nothing to build.
+- [x] 9. Online, co-op, DLC and trial variants: playable status (stage / character missing = DLC, title update), downloaded tab. **Closed 2026-12-24 (M8/06):** read; the whole page is cut on purpose (DECISIONS: no Leaderboards / Replays), nothing to build.
+- [x] 10. Glyphs and help bar: legend cells, LB / RB arrows; not built. **Closed 2026-12-24 (M8/06):** read; the whole page is cut on purpose (DECISIONS: no Leaderboards / Replays), nothing to build.
 - [x] 11. Docs: this file; FACTS.md line; PAGE_INVENTORY corrected (was INFERRED).
 - [ ] 12. Render + test: nothing built (cut).
 - [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included

@@ -11,7 +11,7 @@ No params. Chapter 1: (384,1200), (544,1168), (480,1296).
 - **Swing** (state 2): t += 1.25 x dt (0.8 s total); draw angle = sin(pi x t) x dir x 5 deg (`0x828f7538`); at t >= 1 angle 0, state 1. A single half-sine nudge, not a pendulum.
 - No damage, no links.
 
-> **Known bug (V 2026-12-13, play):** landing on the crown makes the player slip off — a solid gimmick platform shouldn't be slippery. The collider polygons match the exe; the slip is a Godot player/gimmick-collision interaction on the crown's sloped faces (top is flat only across x −18..17). Tracked in roadmap M4/09 "bell: slippery top"; not yet investigated.
+> **Known bug (V 2026-12-13, play):** landing on the crown makes the player slip off — a solid gimmick platform shouldn't be slippery. The collider polygons match the exe; the slip is a Godot player/gimmick-collision interaction on the crown's sloped faces (top is flat only across x −18..17). Tracked in roadmap M4/09 "bell: slippery top"; checked 2026-12-24, not reproducible any more (`bell_stand_test`); V looks again.
 
 ## Co-op
 - Local per peer (contacts of each peer's player); INFERRED.

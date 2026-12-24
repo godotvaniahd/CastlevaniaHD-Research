@@ -56,13 +56,13 @@ ids `0x821cc820`, style `0x821cc82c`, align `0x821cc838`, tracking `0x821cc844` 
 - [x] 1. Page and class: 0x24 = `ChapterPage` (2.0 s then the stage, scene `chapter` after Loading); 0x25 = the riffle page between the stage and Results (`StageSession._open_stage_end_page`); online wait built 2026-12-04; upload cut (DECISIONS).
 - [x] 2. Layout: 0x24 pictures, map, marker and the widget table (`chapter_page.json`) built; two-line title pitch 40.13 px, CONFIRMED and built 2026-12-13 (`eff2234`).
 - [x] 3. Texts and fonts: 0x24 three black widgets, "%s has left the team." box; upload notices not built (cut, DECISIONS).
-- [~] 4. Cursor and input: none on either page (0x24 timer only; 0x25 popups have no buttons, type 0 / 4). Not built.
+- [x] 4. Cursor and input: none on either page (0x24 timer only; 0x25 popups have no buttons, type 0 / 4). Not built. **Closed 2026-12-24 (M8/06):** the page has no input.
 - [x] 5. Transitions and timings: 0x24 2.0 s then the stage; member-left notice 1.5 s each; 0x25 riffle >= 0.75 s then Results, online status every 500 ms and the 30 s drop. Not built (upload only): sign-in note 1.0 s, state 8 / 9 hold.
-- [~] 6. Sounds: 0x24 none; 0x25 the riffle (SE kind 6 per leaf, riffle base). Not built.
-- [~] 7. Data shown and source: 0x24 difficulty `+0xfc4`, chapter `+0xfc3`, chapter record title / map / marker; 0x25 score = Results Total. Not built.
-- [~] 8. Actions, popups and sub-pages: 0x25 upload states and popups above not built (leaderboards / films cut, DECISIONS 2026-12-04).
+- [x] 6. Sounds: 0x24 none; 0x25 the riffle (SE kind 6 per leaf, riffle base). Not built. **Closed 2026-12-24 (M8/06):** the riffle is the shared one; 0x24 has no sound.
+- [x] 7. Data shown and source: 0x24 difficulty `+0xfc4`, chapter `+0xfc3`, chapter record title / map / marker; 0x25 score = Results Total. Not built. **Closed 2026-12-24 (M8/06):** 0x24 built (`ChapterPage`); the 0x25 score belongs to the cut upload.
+- [x] 8. Actions, popups and sub-pages: 0x25 upload states and popups above not built (leaderboards / films cut, DECISIONS 2026-12-04). **Closed 2026-12-24 (M8/06):** upload states are cut (DECISIONS 2026-12-04).
 - [x] 9. Online, co-op, DLC and trial variants: online wait and drop built 2026-12-04 (`StageEndWait`, `stage_end_wait_test`); trial: no upload (no trial build). The 0x25 lobby popup draw (`+0x24`) is not drawn.
-- [~] 10. Glyphs and help bar: none on either page.
+- [x] 10. Glyphs and help bar: none on either page. **Closed 2026-12-24 (M8/06):** neither page has a help bar.
 - [x] 11. Docs: this file, FACTS.md lines 2026-12-03, PAGE_INVENTORY 0x24 / 0x25.
 - [x] 12. Render + test: `tests/ui/chapter_page_test.gd`, `tests/net/stage_end_wait_test.gd`; render `tests/tools/online_pages_render.gd` (`online_06_chapter_page.png`).
 - [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included

@@ -61,7 +61,7 @@ Entry `0x823c96c8(item id)`: finds the kind, then jumps through a 16-byte table 
 
 Soul groups agree with the soulset type `o30`: type 21 = bullet souls (class 1, 2 -> 8), type 22 = enchant (-> 13), type 23 = guardian (-> 12). Checked in the JSON: Ghost, Bat, White Dragon, Persephone, Medusa Head, Final Guard, Death, Brauner, Buer are type 23 (slot 12); Imp, Treant, Succubus, Mimic, Peeping Eye, Ectoplasm, Zombie are type 22 (slot 13). CONFIRMED.
 
-**Slot acceptance** `0x8245a328(item, slot)`: uses the class from above.
+**Slot acceptance** `0x8245a328(item, slot)`: uses the class from above. **Built for every kind 2026-12-24** (`DebugInventoryModel.slot_class`, masks of kinds 10 / 11 at rec+0x2a; `slot_class_test`): before, the Grimoire lists refused glyphs, spirits, beasts and the RB martial arts, so Shanoa, Yoko and Maria could not change their B buttons.
 
 - class 0 -> slots 0 and 1
 - class 6 -> slots 6 and 7

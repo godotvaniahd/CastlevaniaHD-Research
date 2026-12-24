@@ -31,7 +31,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 - [x] 6. Sounds: move kind 1, A kind 4 then kind 6 when the pen check ends (`MenuList`); popup open kind 7 (`MenuPopup`), No / B kind 0; refused-row kind 3 does not occur (cut rows).
 - [x] 7. Data shown and source: none (no numbers on this page); player cards are the shared frame (`0x82401300`).
 - [x] 8. Actions, popups and sub-pages: B "Return to the title screen?" popup and Exit Game confirm built (`MenuPopup`; ours draws the system box in-game, DECISIONS) (MN-main-menu-4, -5).
-- [~] 9. Online, co-op, DLC and trial variants: read (LIVE / privilege / trial gates below); out of scope by DECISIONS (cut rows, no trial, own online); nothing to build beyond the cut list.
+- [x] 9. Online, co-op, DLC and trial variants: read (LIVE / privilege / trial gates below); out of scope by DECISIONS (cut rows, no trial, own online); nothing to build beyond the cut list. **Closed 2026-12-24 (M8/06):** cut rows and trial by decision, nothing to build.
 - [x] 10. Glyphs and help bar: legend texts / positions built (x 885.33, bottoms 624.67 / 656.67, 25 px); legend A / B are the real `ranktex_0` cells via `ButtonPrompts` (2026-11-28) at text position - (36, 24.67), 32 px: **CONFIRMED 2026-12-13** for this page (`0x8243e8f8`: top-left = legend widget (1328, 937 / 985) - (54, 37) = (1274, 900 / 948), source A (0, 32)-(48, 80), B (48, 32)-(96, 80), depth 1.1, own size).
 - [x] 11. Docs: this file; FACTS.md lines added 2026-11-22; MENU_REFERENCE "Flow from the code" note added.
 - [x] 12. Render + test: `main_menu_test` (MN-main-menu-1..5) + `title_flow_test` updated (MN-main-menu-6); no render image taken.

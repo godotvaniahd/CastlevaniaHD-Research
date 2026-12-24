@@ -33,7 +33,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 (none: read and built in one pass 2026-11-28)
 
 ## PS3 fix list
-- [ ] **PS3-how-to-play-1 (body tracking, `how_to_play_topic.gd` line 111):** the exe sets the body widget's tracking `+0x44` = -1 (integer, `0x82423500`); every other page converts exe tracking px at 1080p x 2/3 for 720p (PS3-results-1), so the `draw_text(..., -1.0)` track becomes -0.6667. Test: `help_options_test` (How to Play part) checks the track constant. Unit caveat: the gap -6 / pitch 48 reading above treats the gap in 720p-texel units x scale 1.0 and agrees with the shipped 32 px pitch; if V's capture shows -1.0 is right for the tracking, drop this item and fix the shared unit note in FACTS (results.md "Tracking").
+- [x] **PS3-how-to-play-1 (body tracking, `how_to_play_topic.gd` line 111):** the exe sets the body widget's tracking `+0x44` = -1 (integer, `0x82423500`); every other page converts exe tracking px at 1080p x 2/3 for 720p (PS3-results-1), so the `draw_text(..., -1.0)` track becomes -0.6667. Test: `help_options_test` (How to Play part) checks the track constant. Unit caveat: the gap -6 / pitch 48 reading above treats the gap in 720p-texel units x scale 1.0 and agrees with the shipped 32 px pitch; if V's capture shows -1.0 is right for the tracking, drop this item and fix the shared unit note in FACTS (results.md "Tracking"). **BUILT 2026-12-24** (`menu_tracking_test`).
 
 ## Layout (Opus read 2026-11-28; CONFIRMED unless tagged; 1080p)
 Text widget anchor `+0x7c` (read here): 0 = top of the text at y, 1 = text centred on y, 3 (default) = text bottom at y.

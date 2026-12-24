@@ -102,19 +102,19 @@ The English Survival banners use the colours baked into the texture. A byte comp
 |---|---|---|
 | Bone shot of Soma's Skeleton soul (player-owned) | **yes, by another player, only in Survival** | init `0x8249dd88` adds target bit 8 in Survival; hit slot `0x8249e568` breaks it on a player-side hit only in Survival (CONFIRMED; Godot `enemy_bone.gd` `survival` flag exists) |
 | Other player-owned shots (base `0x824823a0`, `0x8255b7e8`) | **clash with other players' attacks in Survival** | mask `0xc -> 0xf` adds the player-side attack / target bits (CONFIRMED); each class's own hit response decides what a clash does (as vs enemy shots, ATTACK_AND_CANDLES.md) |
-| Death soul scythes (shared class `0x824eff68`, flag 1; CORRECTED 2026-11-16, was "Puppet Master doll") thrown by a player | **yes in Survival** (INFERRED caller; each console breaks its own replayed copy, no break message, see "Online attack replication") | slot vt+0x84 `0x824f08e8` bursts it (`0x824f0a80`: effect `0x8222d4d0`, SE 0x177, state 4) when its own flags `+0xb0` have 0x40000000 (enemy-owned) or, **only in Survival**, 0x80000000 (player-owned); which caller runs vt+0x84 (struck vs other contact) is not traced |
+| Death soul scythes (shared class `0x824eff68`, flag 1; CORRECTED 2026-11-16, was "Puppet Master doll") thrown by a player | **yes in Survival** (caller `0x82484918`, CONFIRMED 2026-12-24; each console breaks its own replayed copy, no break message, see "Online attack replication") | slot vt+0x84 `0x824f08e8` bursts it (`0x824f0a80`: effect `0x8222d4d0`, SE 0x177, state 4) when its own flags `+0xb0` have 0x40000000 (enemy-owned) or, **only in Survival**, 0x80000000 (player-owned); which caller runs vt+0x84 (struck vs other contact) is not traced |
 | survivalItem food pickup | no (no hurt box; taken by touch) | gimmicks/survivalItem.md |
 | Crown, crown sparkles | no (HUD objects, no region) | `0x825b1ed0`, `0x825b2bc0` |
 | Grave | no Survival-specific rule (grave = M5/08) | `0x823784c8` |
 | Gergoth (Hard arena) and its shots | as in chapter 1 (enemies/gergoth.md "Shots") | x10 stats only |
 
-## Not settled (tried, see roadmap M5/27)
-- **Texts 16/493 "Seeking opponents.", 16/549 (connection lost), 16/379, 16/472 "Wins": no code reference found.** Tried 2026-11-15: text ids are `0x100000 | index` (MENU_REFERENCE.md tables, e.g. 16/138 = word 0x10008a, found 13 times); searched default.pe for the words 0x1001ed / 0x100225 / 0x10017b / 0x1001d8 (none), `lis 0x10` + `addi` of those indexes (none) and `li` of the bare indexes (only sound-cue calls `0x82599310(0x17b / 0x1ed)`, which are SE ids, and two unrelated library constants). They may be built at run time (base + offset), used only by the XUI / LIVE system dialogs, or unused. Next: find the text getter (the reader of the text table built from `text_en`) and log its argument at run time (V live read), or scan for `addi rX, rY, 0x1ed - base` around the getter's callers.
-- Which equipment sets the hurt gold-drop count `+0xb70` (not needed for Survival: skipped there).
-- Who calls vt+0x84 of the shared scythe class (breakable row above).
-- Grave part / `+0x134 == -1` case (M5/08).
-- Whether the respawned player blinks during the 5 s invincibility (draw side).
-- Save music override words `+0x34d0..` (what writes them).
+## Settled 2026-12-24 (roadmap M5/27)
+- Texts 16/493, 16/549, 16/379, 16/472 are leftovers: no code or data uses their ids (neighbouring ids are found by the same scan). Godot's use of 16/549 is our own choice.
+- Hurt gold-drop count `+0xb70` = Soma's Mimic soul (attacks/soul/mimic.md), built.
+- vt+0x84 of the Death soul scythe is called by the shared shot after-hit `0x82484918` when a player's attack strikes its own region (flag 8): breakable in Survival, built. `0x824f0948` drops the event when both regions have the same owner.
+- No respawn blink in the main game's code: the 5 s protection is only the entries of the hit list `+0xb34`, read by the hit queries and AI, by no draw routine (the character DLLs' own draw code was not searched).
+- The music override words `+0x34d0..` are written by the Music Settings page (menus/sound-settings.md).
+- Grave parts and `+0x134` == -1: a grave that is crushed or lands on spikes shatters; with no second part there is no respawn point (GR-1, M5/27).
 
 ## Sonnet fix list (build Survival from this doc; roadmap M5/28)
 Order = dependency order. Every value above is CONFIRMED unless tagged; Existing Godot pieces named in brackets. Each step gets its own headless test (own tests only; no full suite unless V asks). Online tests run several `NetSession`s over localhost ENet inside one SceneTree, like `tests/net/kill_credit_test.gd` ("stub partner": a second session in the same process; no second machine needed).

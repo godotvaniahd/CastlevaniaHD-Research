@@ -128,15 +128,15 @@ Chapter number = first u32 of the stage-list record (`0x82592710(save +3)`); `& 
 
 ## Checklist
 - [x] 1. Page and class: four pages, vtables, objects, callers, save bytes (above).
-- [~] 2. Layout: tables above; not built (cut).
-- [~] 3. Texts and fonts: every id above; gamertag font texture; not built.
-- [~] 4. Cursor and input: input table; not built.
-- [~] 5. Transitions and timings: page flow, loading >= 1000 ms, marker pulse 0.5 s; not built.
-- [~] 6. Sounds: SE kinds in the input table; not built.
-- [~] 7. Data shown and source: board ids, query types, 100 rows, blacklist, renumbering; Xbox LIVE only (Q14).
-- [~] 8. Actions, popups and sub-pages: popups and states above, Get Film -> 0x2f, Gamer Card (Q12, Q15).
-- [~] 9. Online, co-op, DLC and trial variants: DLC popup on 0x30, trial / in-stage film rules, in-stage leave to page 1.
-- [~] 10. Glyphs and help bar: legend cells, LB / RB arrows, "Change Filter"; not built.
+- [x] 2. Layout: tables above; not built (cut). **Closed 2026-12-24 (M8/06):** read; the whole page is cut on purpose (DECISIONS: no Leaderboards / Replays), nothing to build.
+- [x] 3. Texts and fonts: every id above; gamertag font texture; not built. **Closed 2026-12-24 (M8/06):** read; the whole page is cut on purpose (DECISIONS: no Leaderboards / Replays), nothing to build.
+- [x] 4. Cursor and input: input table; not built. **Closed 2026-12-24 (M8/06):** read; the whole page is cut on purpose (DECISIONS: no Leaderboards / Replays), nothing to build.
+- [x] 5. Transitions and timings: page flow, loading >= 1000 ms, marker pulse 0.5 s; not built. **Closed 2026-12-24 (M8/06):** read; the whole page is cut on purpose (DECISIONS: no Leaderboards / Replays), nothing to build.
+- [x] 6. Sounds: SE kinds in the input table; not built. **Closed 2026-12-24 (M8/06):** read; the whole page is cut on purpose (DECISIONS: no Leaderboards / Replays), nothing to build.
+- [x] 7. Data shown and source: board ids, query types, 100 rows, blacklist, renumbering; Xbox LIVE only (Q14). **Closed 2026-12-24 (M8/06):** read; the whole page is cut on purpose (DECISIONS: no Leaderboards / Replays), nothing to build.
+- [x] 8. Actions, popups and sub-pages: popups and states above, Get Film -> 0x2f, Gamer Card (Q12, Q15). **Closed 2026-12-24 (M8/06):** read; the whole page is cut on purpose (DECISIONS: no Leaderboards / Replays), nothing to build.
+- [x] 9. Online, co-op, DLC and trial variants: DLC popup on 0x30, trial / in-stage film rules, in-stage leave to page 1. **Closed 2026-12-24 (M8/06):** read; the whole page is cut on purpose (DECISIONS: no Leaderboards / Replays), nothing to build.
+- [x] 10. Glyphs and help bar: legend cells, LB / RB arrows, "Change Filter"; not built. **Closed 2026-12-24 (M8/06):** read; the whole page is cut on purpose (DECISIONS: no Leaderboards / Replays), nothing to build.
 - [x] 11. Docs: this file; FACTS.md line; online-results-extras.md blacklist row fixed.
 - [ ] 12. Render + test: nothing built (cut).
 - [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included

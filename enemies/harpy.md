@@ -92,7 +92,7 @@ From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe harpy` (vtable `
 | +0x00 `0x822d2a98` | destructor: base only | - | FAITHFUL (nothing own) |
 | +0x08 `0x82347750` | load: jump to the base load `0x82240b88` | EnemyBase | FAITHFUL |
 | +0x24 `0x82316718` | draw: jump to the base draw `0x82241ba0` | EnemyBase (anchor at the pivot since 2026-10-31) | FAITHFUL |
-| +0x48 `0x822d3070` | set target: only in state 1 | - (one target) | INFERRED: the keep-the-player rule matters with 2+ players; Godot never retargets |
+| +0x48 `0x822d3070` | set target: only in state 1 (patrol) | `accepts_target` | FAITHFUL (2026-12-24; before, Godot changed her target in every state) |
 | +0x68 `0x822d2b40` | Init: go-right latch, start direction, anim | `_init_state` | FAITHFUL; anim start offset (k % 7) x 0.1 s applied since 2026-11-02 |
 | +0x6c `0x822d3090` | aux: knife (state 4), 3 Featherblades (state 5) | `_throw`, `_shoot_feathers` | FAITHFUL |
 | +0x70 `0x822d3590` | Think: states 0..7, flap physics, SE 0x42 | `_think` .. `_dying` | FAITHFUL (targets = the player's body middle since 2026-10-31); wing SE once per cycle (INFERRED) |

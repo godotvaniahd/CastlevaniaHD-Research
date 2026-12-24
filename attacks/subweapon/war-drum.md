@@ -5,7 +5,7 @@ Migrated 2026-11-01 from `docs/FUMA.md`: facts copied verbatim, tags kept.
 
 ## Facts (verbatim)
 - **`mdaiko` = War Drum** (`0x84891aa8`): one shot; spawn `x + dir x 6, y - 4`; **vx = dir x 209.79** (3.5 px/tick), vy 0; anim **OPD 30** (frame 53,
-  16 x 16, box -7,-7 14x14); lives **0.7 s**, then hidden and removed. Sound 499 at the spawn (cue unmapped). At the owner's top level (`vt+0x1c8 == 8`,
+  16 x 16, box -7,-7 14x14); lives **0.7 s**, then hidden and removed. Sound 499 (`SE_PL_ICENEEDLE_01`) at the spawn. At the owner's top level (`vt+0x1c8 == 8`,
   i.e. level 9) the shot is created with a factor 2.0 (`vt+0x264` = part scale x / y, and `vt+0x178(1)` makes the box follow the scale: sprite 32 x 32, box 28 x 28; CONFIRMED 2026-11-16), otherwise 1.0.
 
 ## Audit and Opus brief (Sonnet preparation, 2026-11-10)

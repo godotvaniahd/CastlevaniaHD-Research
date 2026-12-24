@@ -123,7 +123,7 @@ From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe amala` (vtable `
 | +0x00 `0x822ed058` / `0x822ed0e8` | destructor: `+0x190 += 1` on every live arrow handle in `+0xf830` (held -> arrow state 3, flying -> harmless, spin +-0.5 rad/frame by the x sign, fade 480 / s), frees the effect handle `+0xf7d8` | `_exit_tree` -> `EnemyArrow.owner_gone` | FAITHFUL since 2026-10-31 (was not read); effect handle: the burst afterimage (`trail`, freed with the node) |
 | +0x08 `0x822ed248` | load: base load, body parts anim 4 / anim 6 (`0x82242600`), wing parts frames 57 / 64 / 56 (`0x82242c88`), all hidden | `_ready`, `_build_parts` | FAITHFUL (2026-11-07) |
 | +0x24 `0x822f1940` | draw: base draw (depths), ribbon depth base - 65.536, the 1 x 10 frame 64 grid (`0x823d46c8`) placed on the cloth nodes, burnt quads zeroed | `Ribbon._draw` | FAITHFUL (2026-11-07) |
-| +0x48 `0x822ee1d0` | set target handle only in states 1 / 4 | `target` | FAITHFUL (Godot keeps one target) |
+| +0x48 `0x822ee1d0` | set target handle only in states 1 / 4 | `accepts_target` | FAITHFUL (2026-12-24; before, Godot changed the target in every state) |
 | +0x4c `0x822ed0b0` | set.dat param: byte != 0 -> `+0xf824`, state 0 | `_init_state` | FAITHFUL |
 | +0x68 `0x822ed3f0` | Init: every part depth = enemy layer + (z - base), layer 5; body part 1 on the `0x829204d0` base; no flip | `_init_state` (facing = art side) | FAITHFUL (layer bases are runtime globals) |
 | +0x6c `0x822ed590` | aux: state 8 arrow spawn at tick 52 (`0x822ee020`), state 9 burst slots / ring / arming | `_fire`, `_spawn_burst`, `_think` S_SPIN | FAITHFUL (burst redone 2026-10-30) |

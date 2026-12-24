@@ -9,7 +9,7 @@ Gimmick class `shutterH` of the exe object factory (`0x82377770`, class table `0
 - Without a parent nothing sends it 0x20a, so the 00_04 and Survival ones never move (the class has no other trigger).
 
 ## Godot
-Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_shutter_h.gd` (solid slab `StageMover`, two end hurt regions in `bones`, states 0..3, riders carried, `started` / `finished` -> the parent lever lock / unlock in `_link_children`, draw shutter1 u 14..418 v 15..48 layer 2), registered in `stage_objects.gd`; test `tests/gimmicks/shutter_h_test.gd` (00_02 lever throw / back / lock, 00_04 stays put, shapes, hurt, rider), render `tests/tools/shutter_h_render.gd`. Not seen in play.
+Built 2026-11-14 (Sonnet): `godot/gimmicks/gimmick_shutter_h.gd` (solid slab `StageMover`, two end hurt regions in `bones`, states 0..3, riders carried, `started` / `finished` -> the parent lever lock / unlock in `_link_children`, draw shutter1 u 14..418 v 15..48 layer 2), registered in `stage_objects.gd`; test `tests/gimmicks/shutter_h_test.gd` (00_02 lever throw / back / lock, 00_04 stays put, shapes, hurt, rider), render `tests/tools/shutter_h_render.gd`. Not seen in play. **Fixed 2026-12-24:** the end boxes never hurt a player (`PlayerDamage` kept the hitting object in a Node variable, an `EndBox` is no Node, the script stopped there), found by `chaos_run.gd`; they are now searched from every room (room 0) and the hit side comes from the box (`shutter_end_hurt_test`, 24 checks failed before).
 
 ## RE (Opus, 2026-11-13)
 CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` listings (exe 0.0.2.4).
