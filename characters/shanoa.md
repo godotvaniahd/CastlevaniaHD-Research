@@ -61,13 +61,13 @@ magnet code (only Confodere levels and a skill object), so nothing to compare.
 (Moved verbatim to [attacks/glyph/magnes.md](../attacks/glyph/magnes.md).)
 ## 2. Weapon states 0x17 / 0x18 / 0x19 (the "glyph attack states") - CONFIRMED code
 (Moved verbatim to [attacks/weapon-type/glyphs.md](../attacks/weapon-type/glyphs.md).)
-## 3. Glyph casts and the equip model (INFERRED, question for V)
+## 3. Glyph casts and the equip model (CONFIRMED 2026-12-24)
 - **Data (CONFIRMED):** `glyphset` rows are laid out like `darkmagicset` (same 62-byte record, same `o2c` equip mask, same `o32/o38/o3c` fields). Reading them as dark magic rows:
   `o24` = MP cost (Ignis, Grando, Fulgur, Nitesco 15; **Magnes 0**), `o1c` / `o1e` = ATK at level 1 / 9 (6/48, 12/96, 5/40, 8/48), `o28` = re-hit frames (1, 1, 6, 30; Magnes 10),
   `o0c` = 8, 16, 32, 72 (as Hellfire's 8; meaning open), `o08` = 100, -100, 50, 150 (open). The DLC glyphs (Globus, Acerbatus, Luminatio, the Custos pair) follow the same layout.
 - **Equip (CONFIRMED data, EQUIP_RULES.md):** glyph local 4 (Magnes) -> slot 12 (RB); every other glyph -> bullet slots 8..11 (B, Up+B, Side+B, Down+B); gate `o2c` bit 5. Start: Ignis on B, Magnes on RB,
   Confodere in both hands (`player_default.def`).
-- **Built reading (INFERRED):** a glyph is cast like a Soma bullet soul / Alucard dark magic: tap the B slot, MP `o24` is paid at the press, the cast pose plays (anim 0x49 stand / 0x4b air, 38 t),
+- **As built, CONFIRMED 2026-12-24 for slot, cost and moment** (the shared host request `0x82450c88`: pressed B, slot by held direction, cost `0x823ca298(kind, row)` checked and paid when the DLL accepts): a glyph is cast like a Soma bullet soul / Alucard dark magic: tap the B slot, MP `o24` is paid at the press, the cast pose plays (anim 0x49 stand / 0x4b air, 38 t),
   re-hit `o28 / 59.94`. **The shot is pushed at the Enter** (CONFIRMED: `Function_8325AC90(weapon, 6, 0, 0)` at the Enter `0x83251680` / `0x83251ba0`, as Yoko / Maria; the old "0.1835 s" push time was
   Soma's and is gone). Damage = `o1c + (o1e - o1c) x 0.125 x (level - 1)`, then `+ (d / 64 + 0.25) x INT`: category 3 of `0x82533878` is the plain branch (no weapon mastery; CONFIRMED by the
   code path, same as spirits / beasts). Level from the use counter (section 4).
@@ -157,7 +157,7 @@ Class vtable `0x83242d50`, the slots that differ from Soma's `0x83092e50` (every
 | vt+0x428 | `0x83251428`: mask 4 and current state 0x25, or mask 8 and 0x26 | 0 | Magnes held-ability query (init bit 4) | `ShanoaMagnes` |
 | vt+0x448 / 0x450 | `\data\sound\VX_SHANOA` / `VXJ_SHANOA` (`0x832420b4` / `0x832420cc`) / cue-name table `0x83242a90` (0x72 entries) | Soma's | voice bank, variant -> cue (step 9) | `SePlayer.VOICE_PREFIX["Shanoa"]` (fixed) |
 | vt+0x44c | `li r3, 0x12` | 0xc | weapon-sprite draw parameter (host weapon draw) | attack side |
-| vt+0x45c | `0x832513a8`: kind 1 rows 0x85 / 0x89 / 0x8a -> 0x1e, 0x86 -> 0x1f; kind 6 rows 0..3 -> 0x20..0x23 | own | cast voice (the state 0x17 Enter `0x83251680` asks it, then `0x8325b908` clears the voice slot and sets it on `rand % 100 < 30`): Lapiste `VX_SHA_WAZA11`, Pneuma WAZA12, Ignis / Grando / Fulgur / Nitesco WAZA13..16 | WAZA13..16 played (`shanoa_glyphs.gd` SH-V1, 30 %); Lapiste / Pneuma WAZA11/12 still open (attack side, roadmap M2/23 Shanoa) |
+| vt+0x45c | `0x832513a8`: kind 1 rows 0x85 / 0x89 / 0x8a -> 0x1e, 0x86 -> 0x1f; kind 6 rows 0..3 -> 0x20..0x23 | own | cast voice (the state 0x17 Enter `0x83251680` asks it, then `0x8325b908` clears the voice slot and sets it on `rand % 100 < 30`): Lapiste `VX_SHA_WAZA11`, Pneuma WAZA12, Ignis / Grando / Fulgur / Nitesco WAZA13..16 | WAZA13..16 played (`shanoa_glyphs.gd` SH-V1, 30 %); Lapiste / Pneuma / Custos WAZA11/12 not built: CU-V1 in attacks/glyph/custos.md |
 | vt+0x17c, 0x3a8, 0x460, 0x464, 0x478, 0x47c | stubs (0) | own | weapon-skill kind gate, weapon palette rows per colour (0x3a8), use voice (0x460), 0x464 (older label "air spell gate", not rechecked), hurt-type 0xd voice (0x478), dive-kick voice (0x47c: Soma 3, Shanoa 0; corrected 2026-12-13, FACTS "dive-kick Enter") | attack side |
 | vt+0x46c | `li r3, 1` | 1 | cast gate: always | none needed |
 | vt+0x90 / 0x94 / 0x98, 0x3e0 | own | own | MP read / pay and weapon draw parameters (same shape as Soma's, other data) | shared |

@@ -13,7 +13,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 - [x] 6. Shots and child objects built; breakable yes / no (rule 9): **no projectile, nothing to break** (2026-11-02)
 - [x] 7. Effects: every emitter / particle with the exe values, frees itself (2026-11-02)
 - [x] 8. Hit and death: vt+0x30 / 0x84 / 0x58 / 0x88, death states, death effects, removal (2026-11-02)
-- [x] 9. Sounds: every SE / voice id and its trigger (2026-11-02; the loop property of 0x9c INFERRED)
+- [x] 9. Sounds: every SE / voice id and its trigger (2026-11-02; 0x9c is a one-shot, read 2026-12-24, last section)
 - [x] 10. Docs: values tagged in this doc and FACTS.md, every INFERRED value has a roadmap line (2026-11-02)
 - [x] 11. Render looked at (all anims, both facings, weave, fade, death + 5 s) + effects-free-themselves test (2026-11-02; `medusa_render.gd` looked at)
 - [x] 12. Tests pass (2026-11-02)
@@ -69,7 +69,7 @@ Result: **11 ticked + 1 partial (step 3)**. Open lines: ENEMY_ROUTINES.md "Medus
 - Removal: none; the pooled head is reused by the zone (Reset) until the spawn limit.
 
 ## Sounds (step 9)
-- **0x3d** `SE_EN_GHOST_SHUTSUGEN` at the appear update, at (int x, int y). **0x9c** `SE_EN_MED_HEAD_FLY`: started on the first fly update (`0x82250ad8` -> `0x82599310` returns a handle), its position refreshed once a second (`0x822d8700` -> `0x82591d70`), stopped when the head fades out or dies (`0x82591ab8(handle, 0)`); the cue is **assumed to loop** (INFERRED: a handle that is stopped by hand and repositioned; Godot loops it on a positional player). **0x9d** `SE_EN_MED_HEAD_OUT` and **0x38** `SE_EN_ZAKO_OUT_SMALL` at the death.
+- **0x3d** `SE_EN_GHOST_SHUTSUGEN` at the appear update, at (int x, int y). **0x9c** `SE_EN_MED_HEAD_FLY`: started on the first fly update (`0x82250ad8` -> `0x82599310` returns a handle), its position refreshed once a second (`0x822d8700` -> `0x82591d70`), stopped when the head fades out or dies (`0x82591ab8(handle, 0)`); the cue **does not loop** (CONFIRMED 2026-12-24, last section; Godot still loops it: fix RQ-medusa-1). **0x9d** `SE_EN_MED_HEAD_OUT` and **0x38** `SE_EN_ZAKO_OUT_SMALL` at the death.
 
 ## Docs / values (step 10)
 - FACTS.md rows (grep `Medusa Head`). INFERRED values with roadmap lines: the co-op zone wake, the dormancy mechanism, the loop property of 0x9c (all in ENEMY_ROUTINES.md "Medusa Head").
@@ -105,3 +105,13 @@ Shared helpers (not walked): `0x822400e0` part point, `0x825c08c8` / `0x825c0958
 **CONFIRMED.** The fly state reads part 0 byte +0x4a at `0x822d9634` and `0x822d9658`. It can select an animation only when this byte is zero. `0x8225cec0` sets the byte on a change. The part draw `0x8225c688` updates it from `0x823d31c8` → `0x823d3330`. A forward looping animation returns zero on wrap and one while running. Both head loops have two steps of 10 ticks. The threshold is `(20 - 1) / 59.94` seconds. On the next eligible update sample the current vy sign. If the requested loop already matches, keep the carried clock remainder. Otherwise restart the new loop. A sign change mid-cycle may wait until the entire cycle finishes.
 
 PS3 `Medusa::PostInitLoading` (`0x116e28`) reads u16 +6 and sets layer 5. Xbox `0x822d8c68` assigns each part `25000 + 0.001 * u16(object + 6)` on that layer. The initializer chain `0x827d7fc8..0x827d8044` starts at 5000 (`0x828f6580`) and adds 5000 (`0x821dc4f8`) four times to reach `0x8291fde4`. Base ctor `0x8223fc94` enables +0x94. With that flag set, `0x82241ba0` temporarily adds the same object term again and an ordinal starting at 0 and increasing by 0.001 across the two part lists. It restores the saved depth after each draw. Godot uses the native loop threshold and layer 5. Stage allocation order approximates the console object ID. DrawOrder maps layer 5 to the front band, where sibling order resolves fractional ties. Exact cross-object depth remains inferred.
+
+## Roadmap questions read 2026-12-24
+**Ambient SE 0x9c does not loop (CONFIRMED from the sound bank and the code).**
+- `SE_EN_MED_HEAD_FLY` is a **simple** sound in `SE_Presets.xsb` (no clip or event, so no loop count), and its wave (`SE_Enemy_Preset` entry 103) has loop start 0 and loop length 0. Every looping stage or enemy cue checked has a loop region in its wave (`SE_EN_PUROS_CLEANER`, `SE_GM_HIBASIRA_FIRE`, `SE_BG_WIND` and others). It plays once: 48640 samples at 22062 Hz = **2.2 s**.
+- The code never restarts it. `0x822d9f48` plays only while the handle `+0xf41c` is -1. The handle goes back to -1 only when the head has faded out or died (`0x82591ab8`, state 1 fade end and state 5). So it is **one 2.2 s sound per appearance**, repositioned once a second while it lasts.
+- The gate in `0x822d8700` and in the play call `0x82599310` is stage flag bit 0x1000 = "stage SE enable" (FACTS "Stage flags [0x8291d9c8]+8"). While it is off the play returns -1, and the head tries again every update until sounds are on.
+
+Consequence for the open V question on 00_07 / 00_08: the pooled heads at the map origin make this sound once when stage sounds switch on, and once per later appearance, not a permanent drone.
+
+**RQ-medusa-1 (FIX, NOT built).** `enemy_medusa_head.gd` `_se_start` sets `s.loop = true`. Play it once and keep the handle "busy" until the fade-out or death, so that it does not restart. Test (`medusa_exe_test`): the stream does not loop; no second start within one appearance; a new appearance starts it again.

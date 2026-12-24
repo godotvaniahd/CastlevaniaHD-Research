@@ -4,7 +4,7 @@ Status: **damage formula FOUND** (player->enemy and enemy->player share one core
 
 ## Core damage function `0x82227b70` (CONFIRMED, decoded from the PPC float ops)
 `Damage(f1 = ATK, f2 = DEF, f3 = M, flags, resist s16[11], out hitKind, out ailments, ...)`, all float:
-1. `ATK < 0` -> return 1.
+1. `ATK < 0` (a heal) -> returned unchanged (corrected 2026-12-24, `0x82227b9c`; the text said 1).
 2. `base = ATK - DEF*0.5`; `d = base >= 1 ? base * (256 - DEF) / 256 : 1`.
 3. Elements: `flags` bits 0x20,0x40,0x80,0x100,0x200,0x400,0x800,0x1000 = elements 0..7 of the attack. `avg` = integer mean of the defender's `resist[e]` over the attack's elements (helper `0x822283e8` sums and counts; 0 if none). `mult = 1 - avg*0.01`; if `mult <= 0` -> return 1 (immune/absorb shows as 1). `d *= mult`.
 4. If `flags & 0x1f00` (Fire, Ice, Thunder, Light or Dark): `d *= (256 - min(M,256)) / 256`.

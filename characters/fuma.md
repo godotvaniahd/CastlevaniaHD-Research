@@ -41,6 +41,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [Hexplosives (Fuma, `curseexpl`)](../attacks/subweapon/hexplosives.md) (subweapon)
 - Subweapon throw gate: section 2 of this doc.
 
+
 Everything needed to build Fuma: what he shares with the Belmont core, his sword (Pulse Blade) and its pulse shots, the three subweapons and their four
 shot DLLs. Source: `dllFuma.dll` (package 16, `_scratch/rebuild/dlcpk/05/data/player`, DLC DLLs are unpatched; base 0x83630000), decompiled 2026-10-28
 with the current Xenon VMX128 rules by `tools/ghidra/decomp_player_dll.bat Fuma ... 83633a00 bb0 8364f340 8364f390` to `re/dllFuma_decompiled.c`; the four

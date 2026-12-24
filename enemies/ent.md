@@ -37,7 +37,7 @@ The exe Treant **never turns** and walks back toward a player behind it (CONFIRM
 - So the Treant follows the player on both sides without turning: forward toward a player in front (one walk cycle, then one idle cycle, repeating), backward toward a player who got behind it while it walked or swung (within 300 px), and it keeps backing (no range limit) until the player is in front again. A player behind an idle Treant does not make it move.
 - **4 swing B** (anim 5) and **5 swing A** (anim 3): sub 1 of swing B counts the timer; on step 2 **SE 0x12d** (state 4) / **SE 0x82** (state 5) at joint 14; swing B dust at 1.85..1.95 s. When the anim finished (bit 1): forward probe + player 0..300 ahead -> **2**, back probe + player 0..300 behind -> **3**, else **1**. CONFIRMED
 - **7 death** (OnDeath `0x8230d830`, once: base OnDeath `0x82247990` then state 7, vel 0, timer 0, sub 0): sub 0 plays anim 4 (flags 0x60) -> sub 1: **SE 0xab** at (int x, int y) of the root point every 10th tick (int(timer x 60) % 10 == 0, `0x82250ad8`); at every 5th tick each of the 18 joints starts a death smoke (below) with chance 1 in 5 (rand(0, 5) == 0); leaves at 1.65..1.75 s; after **2.25 s** (`0x821da874`) the jnt object is flagged (`+0x48` |= 1) -> **8**.
-- **8 pieces**: every drawn joint becomes a piece; piece i starts at tick i; per frame `y += vy dt`, `T += dt`, `vy += T x 9.8 + frand(0, 3)` (`0x821c9b20`, `0x821be748`); a piece that touches a tile (`0x823c31d8`) stops and fades by `240 + frand(-50, 50)` per second (`0x82103b5c`, `0x821c4444` / `0x821c4524`) plus a landing puff; after **1.7 s** (`0x821de35c`) -> 9 -> 10 (jnt hidden, `+0x15` = 0, removed through vt+0x44). CONFIRMED (piece x drift not drawn).
+- **8 pieces**: every drawn joint becomes a piece; piece i starts at tick i; per frame `y += vy dt`, `T += dt`, `vy += T x 9.8 + frand(0, 3)` (`0x821c9b20`, `0x821be748`); a piece that touches a tile (`0x823c31d8`) stops and fades by `240 + frand(-50, 50)` per second (`0x82103b5c`, `0x821c4444` / `0x821c4524`) plus a landing puff; after **1.7 s** (`0x821de35c`) -> 9 -> 10 (jnt hidden, `+0x15` = 0, removed through vt+0x44). CONFIRMED (there is no x drift: read 2026-12-24, last section).
 - The Treant **never turns**: no facing write in Think or its helpers. CONFIRMED (Init `0x8230a950` sets the facing once from set.dat, listing).
 
 ## Probes
@@ -64,7 +64,7 @@ All effects are added to the effect list `0x822328e8` (outlive the enemy, free t
 - **Swing B dust** (timer in (1.85, 1.95) s, two puffs per update): root + (dir x frand(12, 17.5), 35) and (dir x frand(17.5, 47), 35). Swing A: none.
 - **Death smoke `0x8230ded0(joint point)`** (per joint, 1 in 5, every 5th tick): burst emitter `0x82228780` at (x, y + 5), radius 30, 0.1 s, 1 - int(`+0x1341c` x -3) = **1** object (`+0x1341c` is never written) with the factory `0x8230dbd0` = flame blob `0x824970a0` (drift (frand(-0.2, 0.2), frand(-1, -0.5)), damping frand(0.85, 0.95) per axis, colour `0x828f6a4c` = 0xffcc7f99, fade after `0x828f6a44` = 1.2 s: the fire-trail blob, `FxBlob.COLOR`), plus a second emitter at (x, y), radius 30, 0.1 s, **6** objects with the factory `0x8230de00` = p_com00 `0x8222d4d0` type 0 (anim 0 `ani_fire00`; velocity (0, -0.5), acceleration (0, frand(-400, -100))). Godot `_death_smoke` (`FxBurst`, `FxBlob`, `FxSprite`), the same blocks as the Une / fire trail.
 - **Death leaves** (timer in (1.65, 1.75) s, two puffs per update): root + (dir x frand(-30, 0), 32) with bias x 2 (`0x821d8f38`) and root + (dir x frand(0, 30), 32) with bias x 1.5 (`0x821c67c8`) (`0x821f8ec0` = 32; the second call's y constant is read as the same 32).
-- **Piece landing puff** (state 8, the first update a piece touches a tile): one puff with bias x 1.5; its offset (x + frand(-10, 10) at the piece) is INFERRED (the landing block `0x8230c738..0x8230c868` mixes the piece's x drift with the puff position; the piece x drift itself is not built).
+- **Piece landing puff** (state 8, the first update a piece touches a tile): one puff with bias x 1.5 at (x + frand(-10, 10) + frand(-10, 10), y + 16) of the piece (CONFIRMED 2026-12-24, last section; the pieces have no x drift).
 
 ## Hit and death (checklist 8, 2026-11-02)
 - vt+0x30 hit received and vt+0x58 death request: base (no Treant override). **vt+0x84 `0x8230d818` (damaged, still alive): sets the awake latch `+0x13434` = 1** (a hit wakes it for good; Godot `_on_hit_alive`, was missing). vt+0x88 OnDeath `0x8230d830`: once (state 7 already: nothing), base OnDeath, state 7, vel 0, timer 0, sub 0. Boxes: none while dead; the death anim is held 2.25 s, then the pieces, removal 1.7 s later (above). Drops / score: the base.
@@ -85,7 +85,7 @@ No voice, no sound group, no sound on the pieces landing (the exe's landing bloc
 
 ## Open (named in ENEMY_ROUTINES.md)
 - Base collision response `0x82243ea8` = `EnemyTerrain.resolve` (built, BT-6, 2026-12-04): the class registers the probes at the end of Think and `EnemyBase._terrain_frame` runs the base step after it; no own floor snap / wall refusal left. The only terrain response in the exe (RE 2026-12-03, ENEMY_AI.md "Base terrain per class").
-- Piece x drift and the landing-puff offset (INFERRED), per-instance draw depth, room argument of the box registration, touch switch queries, slot +0xb0 `0x8230d8a8` (point-in-box test of the target against position + (-f1, -f2, +f3, +f4); no caller found; PS3 name `Ent::Check(float, float, float, float)`, a virtual several enemy classes override (`Last`, `amala`, `Bat`, `Grasha`, `Halfh`, `Matan0`, `Medusa`, `Nirus`), so the base slot `0x82249890` is a generic rect query; the caller is still unread) not built.
+- (Piece x drift and landing-puff offset: read 2026-12-24, last section.) Per-instance draw depth, room argument of the box registration, touch switch queries, slot +0xb0 `0x8230d8a8` (point-in-box test of the target against position + (-f1, -f2, +f3, +f4); no caller found; PS3 name `Ent::Check(float, float, float, float)`, a virtual several enemy classes override (`Last`, `amala`, `Bat`, `Grasha`, `Halfh`, `Matan0`, `Medusa`, `Nirus`), so the base slot `0x82249890` is a generic rect query; the caller is still unread) not built.
 - Not seen in play; V: does the Treant ever turn round, and does it walk backwards toward you when you get behind it?
 
 ## Enemy checklist
@@ -147,3 +147,21 @@ Child objects: the dust puff `0x8222dd18` and the death emitters `0x82228780` (f
 
 ## Aim point (homing target `+0xf37c`, Opus 2026-11-22)
 - = P (CONFIRMED 2026-11-22): the base load `0x82242170` asks for `data/opd/enemy/ent/p_ent.opd` (name "ent", strings `0x821e16d0` / `0x821e1324` / `0x821e1328`), which is not in the package (only `p_ent00.opd`); it still makes the part and adds it to `+0x108` (no load check); the sprite request ends with no data (`0x823d2520` clears the sprite and reports "not loading", so the enemy runs), and vt+0xe4 `0x8225d078` writes nothing because the frame's box count `0x8225b9f0` is 0 with no data: the aim writer's zeroed output stays, aim = P; built AIM-4 (`enemy_aim_box_test`). Rule: M2/22 "EnemyAimPoint", FACTS "Enemy aim point".
+
+## Roadmap questions read 2026-12-24
+**Falling pieces (state 8), record and landing block (CONFIRMED; listing `0x8230c5a0..0x8230c9d8`, start `0x8230ca44..0x8230cb28`).** One 0x40-byte record per joint from `+0xf3d4`:
+
+| field | start value | use |
+|---|---|---|
+| `+0x0c / +0x10` x, y | the joint's integer point | position; **x is never written again** |
+| `+0x1c` speed | **frand(0.1, 1.0)** | y += speed x dt |
+| `+0x20` T | 0 | T += dt, then speed += T x 9.8 + frand(0, 3) per update |
+| `+0x30` alpha | 255 | fade |
+| `+0x34` landed clock | 0 | gate of the puff |
+| `+0x38 / +0x3c` probe | **(0, 20)** | tile probe offset (vector `0x821f8990`) |
+
+- **No x drift.** The falling block writes only y, speed and T. What looked like drift is the puff's x arithmetic.
+- **Tile test every update, for every piece, before the start-tick gate:** the tile type `0x823c31d8` at (x, y + **20**), any non-zero type (one-way floors and slopes count, whole cell). A joint that is already within 20 px of the floor lands at once and never falls.
+- **Landing:** once, puff `0x8230d0b8` at (x + frand(-10, 10) + frand(-10, 10), y + 0.8 x 20 = **y + 16**), bias frand(0.1, 0.5) x 1.5. The two x rolls are separate calls (`0x8230c750`, `0x8230c830`); 0.8 = `0x821f8c10`.
+
+**RQ-ent-1 (FIX, NOT built).** `enemy_treant.gd` `_start_pieces` / `_pieces_think`: probe 20 px below the piece point instead of 8; test any non-zero tile (`hit.tile_px(..) & 0xff`), since `StageHit.point` skips one-way floors; run the test before the `start` gate; start `vy` at frand(0.1, 1.0); puff at x + two rolls, y + 16. Visible effect: pieces now stop 12 px too low and fall through one-way floors. Test (`treant_test`): over a one-way floor every piece stops with y + 20 in the floor cell and unchanged x; a joint within 20 px of the floor does not move.

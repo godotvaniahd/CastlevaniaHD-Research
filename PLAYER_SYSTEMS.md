@@ -41,13 +41,13 @@ Getter: item object `vt+0x50` (`0x8246c3e8`, class vtable `0x821e9ab8`) = `0x824
 | Reader | Address | What the type decides | Tag |
 |---|---|---|---|
 | X / Y press | `0x82450860` | type 0xe (shield) is never sent as an attack; every other type is (MP `rec+0x24` <= MP). The type is passed to the DLL `RequestAttack` (`vt+0x1c0`, `obj+0x140`). | CONFIRMED |
-| Shield guard | `0x82450658` -> `0x82450708` | when the DLL has ability `vt+0x424(0x100)` (`obj+0x210 & 0x100`, Alucard), the hand whose X (bit 5) / Y (bit 6) is held and holds type 0xe is told to the DLL (`vt+0x220(hand)`, host `+0xa64`); refused while `vt+0xa8` / `vt+0x9c` / `vt+0x3b4` or `!vt+0x428(0x100)`. What the DLL does with it: not read (GAP, Alucard shields are roadmap M2). | CONFIRMED host |
+| Shield guard | `0x82450658` -> `0x82450708` | when the DLL has ability `vt+0x424(0x100)` (`obj+0x210 & 0x100`, Alucard), the hand whose X (bit 5) / Y (bit 6) is held and holds type 0xe is told to the DLL (`vt+0x220(hand)`, host `+0xa64`); refused while `vt+0xa8` / `vt+0x9c` / `vt+0x3b4` or `!vt+0x428(0x100)`. DLL side: section 10a. | CONFIRMED |
 | Weapon OPD path | `0x8246ca28` | charId (`vt+0x240`) 2: `ar/P_ARSW%02X.OPD`, but `ar/P_ARSH%02X.OPD` for type 0xe; charId 6: `wp/p_rap%02x.opd`; others `wp/p_wp%02x.opd`. | CONFIRMED |
 | Weapon depth | `0x8246feb0` | depth +0.1 (in front of the body); -0.1 (behind) during the swing only when DLL `vt+0x418` == 1 (Alucard) **and type != 10** (Cestus stays in front). | CONFIRMED |
 | Equip / stats | `0x824334f8`, `0x82439678`, `0x8243c050`, `0x823fcf38`, `0x823eb2e0` | equipment menus: shield / Bare Knuckles (row 0x79) hand pairing, cursor on first weapon of a type. | CONFIRMED (menu only) |
 | Sort | `0x823e0590`, `0x823e0638`, `0x823e0d30` | sort key; shields (14) sort by `o20` DEF, other weapons by ATK. | CONFIRMED |
 | Weapon art | `0x82451cb0` (from the command queue `0x82449a40`) | passes the hand's type with the art request; the art itself is picked by `rec+0x2a` (section 2). | CONFIRMED |
-| Equip notify / replay | `0x824626f0` | type passed to DLL `vt+0x168` / `vt+0x1cc` (equipment change); DLL use not traced. | CONFIRMED host |
+| Replay of another console's player | `0x824626f0` | type passed to DLL `vt+0x168` (art record) / `vt+0x1cc` (attack request). Not an equipment notification (corrected 2026-12-24, section 10b). | CONFIRMED |
 
 Nothing in the exe reads the type for re-hit, power, movement lock, cooldown, X/Y acceptance (beyond 0xe) or recovery. CONFIRMED (all callers of `0x8246c700` and the item `vt+0x50` call sites in `0x8244..0x8247` listed above).
 
@@ -82,7 +82,7 @@ So the Soma and Alucard type tables are **different tables** (Soma has one group
 | `rec+8` u32 bits 0..11 | `0x82450fa8`, `0x8244a450`, `0x82465f20`, `0x82533088` (cat 10) | element / ailment mask -> hit flags via `0x821ca1e4` (`0x20 << i` for elements 0..7, bit 8 unused, 9 curse 0x2000, 10 poison 0x4000, 11 stone 0x8000) | CONFIRMED |
 | `rec+8` bit 0x2000 | exe equip code `0x82224948`, `0x82224a50`, `0x82224c80`, `0x82224f48`, `0x8245a400`, `0x8245a7d0` (with `vt+0x240`), stat builder `0x8245df78`; DLL Soma / Alucard swing Enters | **two-handed** (fills both hands; stats counted once) and voice variant 5 in dllSoma / dllAlucard only | CONFIRMED |
 | `rec+8` bit 0x4000 | shared core landing helper `Function_830ABC10` (same code in all 11 DLLs: Soma `0x830abc10`, Alucard, Jonathan, Julius, Richter, Shanoa, Charlotte, Yoko, Maria, Simon, Fuma; condition `vt+0xa8 == 0 && vt+0x418 == 0 && obj+0x260 != 6 && (obj+0x144 & 0x4000) == 0`) | **clear**: an air swing that lands becomes a rooted stand swing 0x17; **set**: the swing is cut at landing. Only for characters whose `vt+0x418` == 0 (not Alucard, not Shanoa). No exe reader. | CONFIRMED |
-| `rec+0x0c` u16 | `0x82450fa8` | written to the weapon part `+0x18`; non-zero ORs hit flag 0x20000 (Axe 200, swords 100, knuckles 50, shields 0). Meaning on the victim side INFERRED knock-back / strong-hit input (ATTACK_AND_CANDLES.md 3b point 4). | CONFIRMED write / INFERRED meaning |
+| `rec+0x0c` u16 | `0x82450fa8` | written to the weapon part `+0x18`; non-zero ORs hit flag 0x20000 (Axe 200, swords 100, knuckles 50, shields 0). Victim side: section 10c. | CONFIRMED |
 | `rec+0x18` s16 | `0x823e4ab0` | HP bonus shown in the item box (with `rec+0x1a` MP); not an attack field. The "GAP field +0x18" of the task is the weapon **object** `+0x18` = `rec+0x0c` above. | CONFIRMED |
 | `rec+0x24` u16 | `0x82450860`, `0x823ca298` | MP cost of an X / Y press | CONFIRMED |
 | `rec+0x28` byte 0 / byte 1 | `0x8246c910(row, n)` from `0x82450fa8` | re-hit time = byte / 59.94 s (0xff -> -1.0 -> fall back to byte 0). **Byte n = DLL `vt+0x200()`**: 0 for every character but **Alucard (1)**; so Alucard uses byte 1 when it is not 0xff. 20 rows (all Soma + Alucard, mask 3) carry a byte 1: e.g. Katana 10 / 12, Great Sword 36 / 12, Mace 45 / 16, Combat Knife 18 / 6, Rapier 30 / 10. | CONFIRMED |
@@ -126,7 +126,7 @@ Global kind (id ranges `0x821d487c`): 3 weapon, 4 guard, 5 subweapon, 6 soul, 7 
 | Request type | `0x82450c88` | `RequestAttack(kind 2..5, row, object kind, item type 0x823ca4e0, 0, 0xd)`: subweapons pass `rec+0` (only Wrecking Ball = 1), souls / spells their table's type column (`0x823ca4e0`) | CONFIRMED |
 | Power | `0x82533878(category, row, owner, level)` | base column per category (0 soul `0x8246eb20`, 1 subweapon `0x8246bc80`, 2 dark magic `+0x1c`, 3 glyph `0x8246e440`, 4 weapon skill `0x8246f148`, 5 martial art `+0x1c`, 6 spirit `+0x1c`, 7 beast `+0x1c`, 8 learning `0x8246e7a0`, 9 union `+0x0e`, 10 weapon ATK `0x8246c840`); then 4 / 5 -> `0x824516b8` (art formula), 10 -> `0x824519c8` (weapon formula), else `d = base + (max - base) x 0.125 x level`, x weapon mastery for categories 0 / 2 / 8, subweapon bonus effects 0x21 (and 0x1a for subweapon rows 3 / 0xd), then `+ (d/64 + 0.25) x INT` | CONFIRMED (FACTS 77, CHARLOTTE / YOKO / MARIA docs) |
 | Re-hit / element / knock-back | `0x82533c60`, `0x82533088`, `0x82533418` | same per-category column switch | CONFIRMED (COOP.md, FACTS 232) |
-| Level / EXP | skill kind `char+0x314` (player_default): 0 / 1 = mastery nibble (save `0x1400+id`), 2 = use-counter levels (Jonathan, Shanoa; `0x823ca6d8`) | which characters show a B-row EXP bar follows the skill kind (MENU_REFERENCE.md 135, bar fill INFERRED there) | CONFIRMED source / INFERRED bar rule |
+| Level / EXP | skill kind `char+0x314` (player_default): 0 / 1 = mastery nibble (save `0x1400+id`), 2 = use-counter levels (Jonathan, Shanoa; `0x823ca6d8`) | the B-row EXP bar does **not** follow the skill kind but the item kind (section 10e) | CONFIRMED |
 | Soul slot class | soulset `o30` 21 bullet / 22 enchant / 23 guardian; RB toggle for `o0c` 5 / 9 / 14 | which slot a soul may sit in and how it fires | CONFIRMED (DATA_TABLES.md, FACTS 73) |
 
 So for Godot: one dispatcher keyed by (object kind -> category, row) and one power / re-hit / cost function keyed by category; the per-row objects already built (Soma souls, Charlotte / Yoko / Maria / Shanoa host objects, Belmont subweapons) plug into it.
@@ -136,7 +136,7 @@ So for Godot: one dispatcher keyed by (object kind -> category, row) and one pow
 ### 5a. Weapon hit object `0x82450fa8` (every character, CONFIRMED)
 Each frame of the controller: DLL `vt+0x1e0(&kind, &mode)` (shared core: returns and clears `obj+0x284` / `obj+0x288`; kind 6 = none) may set the host request kind `+0x9ac`; on swing phase (`vt+0x3cc`) 1 / 2 the pooled weapon object of the hand (`+0x9c8[slot + 0x14]`) gets:
 - position = player `+0x8d4/+0x8d8` + DLL `vt+0x3d4` offset; facing `vt+0x288` (shared core: `obj+0x250` in all 11 DLLs); posture `vt+0x28c`.
-- **mode** (`obj+0x288`): 0 = normal weapon: flags from `rec+8`, re-hit `rec+0x28[vt+0x200]`, power `0x824519c8`, `+0x18` = `rec+0x0c`; **2 = weapon art** (state 0x25 in dllSoma / dllAlucard): power `0x824516b8`, re-hit weapon-skill `+0x26` / 59.94, `+0x18` = weapon-skill `+8`; **1** = power 0 and part byte `+0x168` = 1 (an art box that does no damage; meaning INFERRED).
+- **mode** (`obj+0x288`): 0 = normal weapon: flags from `rec+8`, re-hit `rec+0x28[vt+0x200]`, power `0x824519c8`, `+0x18` = `rec+0x0c`; **2 = weapon art** (state 0x25 in dllSoma / dllAlucard): power `0x824516b8`, re-hit weapon-skill `+0x26` / 59.94, `+0x18` = weapon-skill `+8`; **1** = power 0 and part byte `+0x168` = 1: the weapon is drawn but registers no hit region (section 10d).
 - `+0x178/+0x17c` = DLL `vt+0x1f8` / `vt+0x1fc`; hit key `+0x68` = request kind `+0x9ac` (X 0, Y 1, souls 2..5); `vt+0x384` true -> `0x8244a068` (co-op sync).
 - **Sound**: `vt+0x41c(row)` true and `rec+0x2e` != 0 -> `0x82453918` = sound `rec+0x2e` at the player.
 - Then `+0x9ac = 6`.
@@ -156,7 +156,7 @@ One function for players, enemies and gimmicks: allocates a 0x2c-byte record `{h
 | `vt+0x254` | true only in Shanoa (state test `0x832514b0`, characters/shanoa.md) | 0 | 0 | 0 | 0 | 0 | state test | 0 | 0 | 0 | 0 | 0 |
 | `vt+0x288` facing | shared core `lwz r3, 0x250(r3)` | same | same | same | same | same | same | same | same | same | same | same |
 | `vt+0x424(m)` ability | `obj+0x210 & m` | same core in all |
-| `vt+0x428(m)` held ability | | 0 | own (`0x83011510`, tests 0x20) | own (0x40) | own (0x40) | own (0x40) | own (`0x83251428`) | own (0x10) | 0 | 0 | 0 | 0 |
+| `vt+0x428(m)` held ability | | 0 | own (`0x83011510`, tests 0x20 and 0x100, section 10a) | own (0x40) | own (0x40) | own (0x40) | own (`0x83251428`) | own (0x10) | 0 | 0 | 0 | 0 |
 | `vt+0x258` kick allowed (asked by the shared dive-kick request, 2026-10-31) | `li r3, 0/1` (`CharacterDef.dive_kick`) | 1 | not read | 1 | not read | 1 | not read | **0** (`0x831c5560`) | **0** (`0x8340cc28`) | 1 | not read | not read |
 | `vt+0x3ac` weapon OPD count | | 1 | 1 | 1 | 1 | 1 | 1 | 3 | 1 | 1 | 3 | 3 |
 
@@ -180,7 +180,7 @@ grep `item_type`, `weapon_type()`, `locks_movement`, row compares, 2026-10-31:
 | `godot/characters/belmont/attacks/belmont_subweapons.gd:92, 159` | subweapon type 1 = held | 1c Jonathan | per-character |
 | `godot/characters/shanoa/shanoa_attack.gd:60-79`, `godot/characters/fuma/fuma_attack.gd:66` | glyph / pulse rows | 3 | row overrides |
 | `godot/characters/common/weapons/weapon_casts.gd:16`, `soma_attack.gd:99-103` | cast rows | 3 / 4a category 10 | one dispatcher by row |
-| `godot/items/equip_stats.gd:38` | `o0a & 0x2000` counts DEF twice | 2 (two-handed) | check against `0x8245df78` in M9/02 |
+| `godot/items/equip_stats.gd:38` | `o0a & 0x2000` counts DEF twice | 2 (two-handed) | DEF agrees (section 9); the weapon stat columns do not (PSY-1) |
 | `godot/ui/menus/shop.gd:320`, `godot/ui/menus/grimoire.gd:333-565` | sort by type / shield strength | 1b menus | menu only, fine |
 
 ## 7. What M9/02 should build
@@ -190,10 +190,40 @@ grep `item_type`, `weapon_type()`, `locks_movement`, row compares, 2026-10-31:
 4. Row exceptions stay as a per-character row table (section 3), not as type checks.
 
 ## 8. Not read (with what was tried)
-- DLL handling of the shield hand `vt+0x220` and `vt+0x428(0x100)` in dllAlucard (host side read; DLL guard state not traced). Alucard shields are open in M2.
-- DLL use of the equipment notifications `vt+0x168` / `vt+0x1cc` (host call sites read in `0x824626f0`; DLL side not opened).
-- Victim-side meaning of the weapon part `+0x18` (`rec+0x0c`) and of the mode-1 byte `+0x168`: enemy hit handler `0x82246df0` stores `+0x18` as knock-back, read only by death-part flinging (ATTACK_AND_CANDLES.md 3b point 4); `+0x168` reader not searched.
+The shield hand, `vt+0x168` / `vt+0x1cc`, part `+0x18` / `+0x168` and the EXP bar rule were read 2026-12-24: section 10.
 - DLC weaponset rows (types of the DLC character weapons) not listed; sort names cover the types.
 
 ## 9. M9/02 check: two-hander DEF (2026-10-31)
 `0x8245df78` (kind 3, `param_3 == 1` and `rec+8 & 0x2000`) skips only the weapon's stat-bonus fields `rec+0x0e..0x1a` for the second hand. Weapon DEF `rec+0x20` is added in the stat builder `0x8245d..` per hand (`0x8246c8a8`, loop over both hands) with no two-handed skip, so a two-hander in both hands counts DEF twice. `godot/items/equip_stats.gd` (`x2` for `0x2000`, the debug model lists a two-hander once) already equals that: no change. CONFIRMED.
+
+**Re-checked 2026-12-24 (CONFIRMED).** `0x8245abe8` walks the 15 equip words and passes the word index as `param_3`, so "second hand" = word 1. `0x8245aa88` adds `rec+0x20` of words 0 and 1 with no two-handed test. Godot still agrees on DEF. It cannot be seen in play: none of the two-handed rows (base or DLC table) has a DEF value. The real gap is in the other columns:
+
+- **PSY-1 (built 2026-12-24, `tests/items/timed_and_weapon_stats_test.gd`): weapon stat bonuses; the gap described here is the state before.** `0x8245df78` adds `rec+0x0e` STR, `+0x10` INT, `+0x12` CON, `+0x14` MND, `+0x16` LCK, `+0x18` HP and `+0x1a` MP of each hand (a two-hander once) to the stat struct, and `0x8245ad10` hands all of them to the DLL (vt+0xf4..0x104, vt+0x60, vt+0x64). `EquipStats.fold` takes only the DEF of a weapon and `GrimoireStats.compute` adds only `o18` (HP). Missing today: **MP** Geiborg +10, Kaladbolg +8, Balmung +7, Longinus +7, Fragarach / Daybreak / Brionac +5, Trident +3; **INT** Durandal +5, Claimh Solais +3, Moon Rod / Holy Rod +2; **CON** Burtgang +5; DLC Claimh Solais +1: STR +6, INT +6. Fix: in `equip_stats.gd` `fold`, add o0e / o10 / o12 / o14 / o16 of a weapon row to `bonus` STR / INT / CON / MND / LCK once per listed def; in `grimoire_stats.gd` add `o1a` to MP beside `o18`. The debug model lists a two-hander once and two one-handers twice, which is the exe rule. Test: Durandal INT 10 and HP +3 (not +6), Burtgang CON 10, Geiborg max MP 110, two one-handed Burtgangs CON 15; plus the live player's `max_mp` and `soul.int_total` after `_sync_equip`.
+
+## 10. The gaps of section 8, read 2026-12-24
+PS3 names from the demo (dllsoma / dllalucard vtables, EBOOT); each Xbox routine was read itself.
+
+### 10a. Shield guard, DLL side (CONFIRMED)
+- `vt+0x220(hand)` (PS3 `SetShieldEquip`) only stores `obj+0x2f0`, in all 11 DLLs. Its readers are in dllAlucard: idle 1, crouch-in 7, crouch 8, stand-up 9, landing 0x11 pick the guard pose (FACTS "Shield guard", attacks/weapon-type/shield.md). It starts no state.
+- `vt+0x428(0x100)` (PS3 `DllAlucard::IsSpecialAction`), Alucard `0x83011510`: true only while the current state `obj+0x23c` is **1..9, 0xb..0x16 or 0x21**. So **no shield in the slide 0xa, the attack states 0x17 / 0x18 / 0x19, the hurt states 0x1a..0x1e, death 0x1f, held 0x20, 0x22 and up** (Dual Crush, arts, skills). Every other DLL returns 0 for this bit (Julius uses 0x200 for state 0x28, Jonathan / Julius / Richter 0x40 for their held whip).
+- Hand pick `0x82450708` (listing `0x824507b4..0x824507d4`; PS3 `Player::GetShieldEquip` the same): X held -> hand 0, **else** Y held -> hand 1; then that one hand must hold a type 0xe. With X held and no shield in hand 0 the result is "no shield", even with Y held on a shield.
+- **PSY-2 (NOT built):** `AlucardShield._held_hand` (`godot/godot/characters/alucard/attacks/alucard_shield.gd`) blocks only dead / hurt / knock / stone / skill busy, and takes Y over X. So the shield still guards during the slide, during a swing or cast of the other hand and while held by an enemy, which the original does not allow. Fix: return -1 while sliding, `atk.attacking` (the open part of a swing too: the state is still 0x17 / 0x18), a cast state, held, Dual Crush; pick X first and do not fall through to Y. `body_id()` then no longer needs its open-swing pose branch. Test: shield in Y, sword in X: Y held gives a guard rect; pressing X removes it for the whole swing; none in a slide; X held after the swing with Y held gives none; shields in both hands give hand 0.
+
+### 10b. `vt+0x168` and `vt+0x1cc` are replay setters, not equipment notifications (CONFIRMED)
+Both are plain stores, the same in all 11 DLLs, and their only callers on a player are in `0x824626f0`, which applies another console's messages to its copy. No DLL is told about an equipment change through them; equipment reaches the DLL as numbers through `0x8245ad10`.
+- `vt+0x168` (PS3 `SetPadCommandParam(ACTION, skill, weapon, equip type, ATTACK)`): `obj+0x168` action state, `+0x16c` weapon-skill / art id, `+0x170` weapon row, `+0x174` item type, `+0x17c` hand. The state message (kind 0) sets it before the state change, so the copy's art Enter picks the right anim and object. Locally the same record is filled from the pending command (vt+0x164 `SetPadCommandAction`); readers: the weapon art states and the getters vt+0x16c..0x178.
+- `vt+0x1cc` (PS3 `CallAttack(ATTACK, row, TYPE, equip type, flags)`): `obj+0x25c` request kind, `+0x138` row, `+0x13c` object kind, `+0x140` item type, `+0x144` `rec+8` flags: the fields `RequestAttack` (vt+0x1c0) writes, without its cooldown, MP and state tests. The attack message (kind 1) calls it, then vt+0x3c (facing) and vt+0x1d0 (PS3 `SetAttackDir`, the held direction).
+- Godot side = the player copy packets (NETCODE.md); nothing to build here.
+
+### 10c. Weapon part `+0x18` = the knock value (CONFIRMED)
+`0x82450fa8` writes `rec+0x0c` there (0 when it is negative; any non-zero value also sets hit flag 0x20000). Readers on the victim side:
+- a player (Survival): `0x8244c6f8`, strong hit when the attacker is a player and the value is >= 200 (FACTS "Hit flag 0x20000");
+- an enemy: `0x82246df0` copies it to `+0x1cc`, used only to fling death parts;
+- an enemy object that can be knocked: thrown axe `0x8249a140` (attacks/subweapon/axe.md), Minotaur rock `0x824d8138`, Brauner ink: new velocity = value x hit direction.
+All of these are in FACTS and built; nothing is open.
+
+### 10d. Weapon part byte `+0x168` = no hit region (CONFIRMED)
+The victim never sees it. The weapon part's own registration slot vt+0x78 `0x8246e0b8` (vtable `0x821e9b78`; PS3 `Weapon::SetAttackCollision` `0x521d18`, byte `+0x165`) returns at once when the byte is set, else jumps to the box walk `0x824844b8`. So a mode-1 swing (weapon arts that only show the weapon) has **no attack region at all**: no damage, no re-hit entry, no broken candle or shot. The weapon sound still plays.
+
+### 10e. B-row EXP bar (CONFIRMED)
+`0x823f48e8` looks only at the **global kind of the item in slots 8..11**, never at `char+0x314`: kinds 5, 9, 10, 11 (subweapon, glyph, spirit, beast) = use-counter level and progress (`0x823e5050`); kinds 6, 7, 8 (soul, dark magic, learning) = clamp(level - 1, 0, 8) / 8 with level = copies held (`0x823ca6d8`); an empty slot and every other kind (martial art 12, use item 13 ...) = no fill. The bar frame itself is printed in the page picture. The skill kind `char+0x314` only selects how weapon ATK reads mastery (COMBAT.md). Godot `Grimoire.exp_fraction` / `level_progress` has the same kinds, formula and thresholds; `grimoire_test` checks the progress values.

@@ -10,7 +10,7 @@ Its pick weights and timers are its own; nothing taken from it.
 
 ## Spawn (checklist 2, 2026-11-02)
 - No set.dat param (vt+0x4c is the base stub). Load = base `0x82240b88` (the vtable slot is `b 0x82240b88`): loads the OPD parts from the name. It does **not** register a drop-to-floor probe (no `0x82243b08` / `0x82243b90` call anywhere in the class), so the base first-frame drop (`0x82240cb0`, gated on the floor-probe count `+0x1b0` != 0) never runs: **the witch hovers at the set.dat point, no floor drop**.
-- Init `0x822e7df0` (CONFIRMED): plays anim `+0xf3b4` (0) via `0x8225cec0(0, part, anim, 1, 1, 1)`; per-part depth part vt+0x78 = (u16 enemy+6) x 0.001 + `0x82920298` (a runtime global, not applied); part vt+0xb0(5) = render layer 5 (in front of the players). **No facing / y write**: the facing stays the part's default flag 0 (art faces left) until the turn block in `0x822e8028` sets it, whatever the set.dat flip is (5 of the 6 stage placements have flip 1). Godot `EnemyWitch._init_state` sets `facing = -1` for that. Sound group: none (SEs by id).
+- Init `0x822e7df0` (CONFIRMED): plays anim `+0xf3b4` (0) via `0x8225cec0(0, part, anim, 1, 1, 1)`; per-part depth part vt+0x78 = (u16 enemy+6) x 0.001 + `0x82920298` (= 25000, read 2026-12-24, last section); part vt+0xb0(5) = render layer 5 (in front of the players). **No facing / y write**: the facing stays the part's default flag 0 (art faces left) until the turn block in `0x822e8028` sets it, whatever the set.dat flip is (5 of the 6 stage placements have flip 1). Godot `EnemyWitch._init_state` sets `facing = -1` for that. Sound group: none (SEs by id).
 
 ## Draw (checklist 4, 2026-11-02)
 - vt+0x24 `0x82241ba0` (base): walks the part lists `+0xf8` then `+0x108`, draws each part at its part point; a per-part depth is added when the base draw-flag `+0x94` is set (base ctor sets it), then part vt+0x0c draws. The part flip flag lives at part+0x30 (part vt+0x70 `0x8225c258` writes it, vt+0x74 `0x8223f9c8` reads it): 0 = normal (art faces left), 2 = horizontal mirror (faces right), 1 = vertical flip. The `0x822e8028` turn block sets 2 / 0 via vt+0x70.
@@ -58,10 +58,10 @@ No voice, no sound group.
 
 ## Godot notes
 - The orb is `EnemyEnergyFlow` (Charlotte's class with `atk` / `flags`): it homes on players (target pick within 256 px as for Charlotte) and joins `stage.bones`; damage = the witch's ATK (INFERRED, as the other enemy-owned spell objects). Charlotte's Bound Spells may absorb it (player_damage.gd), as for the other enemy spell objects.
-- The heal: Charlotte's `CharlotteHeal` zone (2.5 s life, a heal at once and after 92 frames) on the floor point (probe row + 7); it heals every live enemy whose hurt box touches the 24 x 96 zone above that point by **30** per heal. INFERRED placeholder: the witch's call passes (0, 0) where Charlotte passes her spell row; the amount the host applies to enemies is not traced (roadmap M4/03 question).
+- The heal: Charlotte's `CharlotteHeal` zone (2.5 s life, a heal at once and after 92 frames) on the floor point (probe row + 7); Godot heals every live enemy whose hurt box touches a 24 x 96 zone above that point by **30**. The amount is right (**CONFIRMED 2026-12-24**); zone size, timing and the players it should also heal are not: "Heal on enemies" at the end, fix MAJO-HEAL-1.
 
 ## INFERRED / gaps
-- The heal amount and whom it heals; the x 0.7 slide on floor attribute & 0xc0 (applied by `_death`, covered by `witch_exe_test`); the per-instance draw depth (Init part vt+0x78 = (u16 +6) x 0.001 + `0x82920298`, a runtime value); the heal lift to the floor surface (`StageHit.point` has no surface offset, so the zone is placed at the probe row + 7); the sparkle depth (the part vt+0xb8(1) is read: additive, PS3-majo-1).
+- (The heal amount and whom it heals are read: last section, fix MAJO-HEAL-1.) The x 0.7 slide on floor attribute & 0xc0 (applied by `_death`, covered by `witch_exe_test`); (the per-instance draw depth is read: last section); the heal lift to the floor surface (`StageHit.point` has no surface offset, so the zone is placed at the probe row + 7); the sparkle depth (the part vt+0xb8(1) is read: additive, PS3-majo-1).
 
 ## Enemy checklist
 Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse engineered from the exe, ticked only when read and replicated; name what is still unread after the step.
@@ -99,7 +99,7 @@ From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe majo` (vtable `0
 | +0x08 `0x82347750` | load: `b 0x82240b88` (shared base load) | `setup` | FAITHFUL |
 | +0x10 `0x822e7ea8` | driver: base driver `0x82240cb0` | EnemyBase `_physics_process` | FAITHFUL |
 | +0x68 `0x822e7df0` | Init: anim `+0xf3b4` (0), part vt+0x78 depth, vt+0xb0(5) layer 5, no facing (starts left) | `_init_state` | FAITHFUL; depth INFERRED (not applied) |
-| +0x6c `0x822e7eb0` | aux: `+0xf3f8` -> Charlotte's Heal (0x284 B) at `+0xf3f0`; `+0xf3f9` -> Energy Flow `0x82507830(8, 0x14)` at part 0, flip | `_heal`, `_cast` | FAITHFUL; heal amount on enemies INFERRED 30 |
+| +0x6c `0x822e7eb0` | aux: `+0xf3f8` -> Charlotte's Heal (0x284 B) at `+0xf3f0`; `+0xf3f9` -> Energy Flow `0x82507830(8, 0x14)` at part 0, flip | `_heal`, `_cast` | FAITHFUL; heal amount 30 CONFIRMED 2026-12-24; zone / timing / players: MAJO-HEAL-1 (not built) |
 | +0x70 `0x822e7fd0` | Think: request -> `0x822e8028`, then `0x822e8900` | `_think` | FAITHFUL |
 | `0x822e8028` | state entry: idle / heal / move+cast (goal from `+0xf3b8`, heading, turn) / death entry (cue, SE 0x7c, smoke, heading) / 5 (smoke, SE 0x7c, removed) | `_enter`, `_pick_goal`, `_vanish` | FAITHFUL (smoke built 2026-11-02) |
 | `0x822e8900` | state run + velocity = heading x speed + sparkle every 0.1 s | `_think`, `_trail` | FAITHFUL (sparkle since 2026-10-31) |
@@ -115,3 +115,23 @@ From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe majo` (vtable `0
 ## Death fall and slide (2026-12-14)
 
 **CONFIRMED.** The PS3 class is `StdEnemy_Witch` (`UpdateParallel` at `0x15b47c`). The Xbox Witch calls the base constructor at `0x822e7c40`. `0x8223fc50` loads 1.0 from `0x82102fdc` and `0x8223fce8` stores it at +0xe8. The Witch has no local override. Keep the existing fall scale. In `0x822e9158` sub 10 both probes use part 0 truncated to integer x and y. `0x823c2d80` determines support. Separately `0x823c31d8` returns the raw low tile byte. If either bit in `0xc0` is set, multiply heading × 80 by `0x821f8be0` (0.7), giving ±56 px/s. Recompute vx every slide update before the support-loss branch. The multiplier leaves vy, stored speed and the sound clock alone.
+
+## Roadmap questions read 2026-12-24
+**Per-instance draw depth (CONFIRMED value; no build item).** `0x82920298` = **25000** (static chain `0x827da8c8..0x827da928`: 10000, 15000, 20000, 25000), so a Witch draws at 25000 + slot x 0.001 in layer 5. Slot = low half of the object handle: the later-created Witch is in front, as Godot's sibling order does (same limits as nirus.md, last section). At 25000 a 32-bit float steps by 0.00195, so two neighbouring slots can round to the same depth; the item sort then keeps the submission order (STAGES.md "Draw order").
+
+Broom sparkle: vt+0xb8(1) = additive is read and built (PS3-majo-1). Its ctor `0x822e9a10` sets effect layer 3 and makes no depth call; the depth its draw ends up with was not read.
+
+## Heal on enemies (read 2026-12-24, Opus 5.6; CONFIRMED from decompile + listing)
+Question (roadmap M4/03): the Witch calls Charlotte's Heal with (0, 0); how much does it heal, and whom?
+- **Power = -30, flat.** The ctor `0x82534a18` computes a power, but Load `0x82506480` overwrites `+0x110` with `[0x821d49a4]` = **-30.0** when the owner is not a player (owner `+8` bit 1 clear). No later store to `+0x110` in the class (`0x82506480..0x825072fc`). The two arguments do not matter.
+- **Two regions.** An enemy has `+8` bit 2 (base ctor `0x8223fbb0`), so Load sets flags **0x80000004**: the player-side list, which is the one enemies query. The box `0x825065d8` then registers a second copy as **0x40000004** (the enemy-side list, which players query; listing `0x82506790..0x825067d8`). Same shape, power and re-hit time; owner = the zone object, so the Witch is not excluded.
+- **Enemy side**, hit handler `0x82246df0`: d = `0x82227b70`(-30, DEF, 0, ..). That function returns a **negative power unchanged** (`fcmpu f1, 0` / `blt 0x82227ef4` straight to the epilogue, f1 untouched), so **no DEF, element or minimum of 1**. HP `+0x98` -= -30, clamped to max HP `+0x9c`. The attacker-ring factors (`0x8245f3c8` / `0x8245f478`) find no player behind a Witch. A petrified enemy takes the usual x 2: +60. Every enemy class with the base handler is healed, the Witch included.
+- **Once per zone and enemy**: re-hit 92 f = 1.535 s against a 1.5 s hold. The region only exists in state 1 (0.5..2.0 s after the cast), and an enemy that walks in during that time is healed on its first touch.
+- **Zone**: at full scale (x - 24, y - 192)..(x + 24, y), i.e. **48 x 192**.
+- **Look**: number popup `0x825a8088(-30)` = green (row 0xff) with the plus sign, and the enemy's status look `0x8222c8f8` type 0 for 1.5 s (`0x821c67c8`; types 1 / 2 = poison / curse).
+- **No heal wish from a heal**: `+0xf0` = -30, and vt+0x84 `0x822e9878` tests > 0.
+- **Players too**: the 0x40000004 copy reaches a player body; `0x8244bf10` with power < 0 heals a **local** player by **30** (`0x8244e268`), exactly as Charlotte's zone does ([heal.md](../attacks/spell/heal.md) "Exe read 2026-11-19"), then blocks that hit class for 1.535 s. Both copies share the class key (bit 4 -> 0x20000000), so it is one heal, not two. A player standing in a Witch's rainbow column gains 30 HP.
+- **Online**: the enemy heal is applied on every console to its own copy (the "not my hit" branch needs d > 0). Players: each console its own player.
+- PS3 twin: `CShot_WitchHeal::SetAttackCollision` (`0x62c9c4`) matches by name only; every value above is from the Xenon exe.
+
+**MAJO-HEAL-1 (NOT built)** `enemy_witch.gd` `_heal` / `_heal_enemies`: (a) test against the zone node's own `zone()` (48 x 192) instead of the fixed 24 x 96 rect; (b) test every frame of the hold and heal each enemy once per zone, instead of one pass at the start; (c) heal each local player whose body box touches the zone by 30, once, with the player heal number; (d) green "+30" number on a healed enemy; x 2 on a petrified one; keep `HEAL_AMOUNT` 30 and drop its INFERRED comment. Test (`witch_test.gd`, expectations from the values above): an enemy 20 px beside the point and one 150 px above it are healed by 30 (both missed today); one that enters 1.0 s after the cast is healed once; a second pass in the same hold adds nothing; HP stops at max; a player at -50 HP in the zone gains 30; DEF does not change the amount.

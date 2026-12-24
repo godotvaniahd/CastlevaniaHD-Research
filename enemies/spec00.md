@@ -64,7 +64,7 @@ Result: **12/13 ticked** (2026-11-08). Open line: ENEMY_ROUTINES.md "Specter". N
 - **Pre-update `0x824f4a00`**: burst pending (`+0x1a1`) -> `0x824f4e00`; not held -> age += dt, > 10 s dead (never for a held lantern); held in mode 0 -> pos = anchor, colour `0xffffff00 + +0x188` (it pulses with the body).
 - **Update `0x824f4b28`** (after the base mover pos += v dt `0x824823a0`): mode 0: angle `+0x17c` += pi/2 dt (`0x82900164`), rotation = **pi/2 x sin(angle) x 0.5** (±45 deg, 4 s; sign of the screen rotation INFERRED, symmetric); `+0x16d` -> mode 1. Mode 1: spin flag (0 when held) -> angle += ±pi dt; **vy += 588 dt while vy < 300** (`0x821df910`, `0x821d9470`); vx stays 0 -> a released lantern drops straight. Mode 2: the glow is told to finish, dead. Held in mode 0: pos.y += 9. Glow timer `+0x19c` += dt; > 0.02 (`0x821c2cb4`) -> a glow point at (pos.x - 9 cos(pi/2 + rotation), pos.y), timer 0.
 - **Terrain**: the base mover probes the object point; a solid tile -> `0x82482ac0` -> vt+0x6c **`0x824f4f10` (break)**: only when not held or mode != 0; mode 2, v 0, hidden, `+0x1a1` -> next pre-update **`0x824f4e00`**: `SE_EN_SPECTOR_LAMP` (0xb0) at the point, **rand[3, 6) + 2 shards**, one **fire**.
-- Owner removal: the Specter's destructor calls `0x82487e90` (vt+0x58: `+0x16c`, dead next update) on a lantern still held; a released one lives on until it breaks. Godot only: a released lantern that meets no solid tile is removed after 10 s (INFERRED guard).
+- Owner removal: the Specter's destructor calls `0x82487e90` (vt+0x58: `+0x16c`, dead next update) on a lantern still held; a released one lives on until it breaks. Godot only: a released lantern that meets no solid tile is removed after 10 s (guard; the exe needs none, read 2026-12-24, last section).
 - Godot: `SpecterLantern` (`release`, `remove_now`, `_physics_process`, `_break`, `_burst`); not on the stage's bones list (no box).
 
 ## Effects (step 7)
@@ -129,3 +129,10 @@ Child objects (vtables stored = constructed here, or referenced) and their own s
 Shared helpers called (not walked; most-used first):
 
 0x822400e0(9) 0x8225cec0(2) 0x82755380(2) 0x82454930(2) 0x82487e90(1) 0x82241df0(1) 0x825fc588(1) 0x82240b88(1) 0x82242c88(1) 0x824f4460(1) 0x82247990(1) 0x82487e28(1) 0x825993b0(1) 0x825c0958(1)
+
+## Roadmap questions read 2026-12-24
+**Released lantern off-stage (CONFIRMED): there is no off-stage removal; the map edge is solid.** The shot mover `0x824823a0` probes the tile at the object point after every move. The tile lookup `0x823c31d8` returns **3 (solid)** for any point outside the map (its default value), so a lantern that leaves the map gets a tile contact (`0x82482ac0` -> vt+0x6c `0x824f4f10`) and breaks there with its sound, shards and fire. The 10 s age limit in `0x824f4a00` needs `+0x184` = 0 (a thrown lantern) and nothing clears that byte on release. Godot's `StageHit.type_at` also returns 3 outside the map, so `FALL_GUARD` can only act without a stage (tests).
+
+The mover's contact test accepts **one-way floors** too: any non-zero tile with bit 1 or 2 is a contact.
+
+**RQ-spec00-1 (FIX, NOT built).** `specter_lantern.gd` uses `is_solid` = `StageHit.point`, which skips one-way floors (type 1), so a released lantern falls through a one-way ledge where the exe breaks it. Build: also break on a tile whose type has bit 1 or 2. Test (`specter_exe_test`): a lantern released above a one-way floor breaks at its row.

@@ -35,7 +35,7 @@ Source: patched `default.xex` 0.0.2.4, Ghidra decompile of the function-pointer 
 Per frame of each body part: 1 box -> box 0 only; 2+ boxes -> box 0 + box 1 (the frame boxes of the OPD). Flags: box 0 = 0x40000009 (hurt + contact), but 0x40000008 (hurt only) while disguised (`+0xf3c9`) or latching (`+0xf3bc`). Box 1 = 0x40000001 (contact only) while disguised, 0x40000008 (hurt only) while latching, else 0x40000029 (hurt + contact + bit 0x20). Power ATK (`+0xa8`), re-hit time `+0x208`. The room id comes from the box corner. Godot: `hurt_boxes` / `contact_boxes`.
 
 ## INFERRED / gaps (Godot)
-- (Closed 2026-11-02: the disguise param is `param & 0xff != 0` -> awake, CONFIRMED; the wall probe is the ledge segment + wall ray; the latch contact is frame box 1 of a 2+ box frame.) Open: the wall ray length 8 (f1 at the `0x8224eaf8` call not tracked), the petal orbit axes / launch / drag, the ghost fade mode, the quad order of the dissolve, flag bit 0x20, the online hold packets (`0x82348030`, `0x82349768`, `0x823497f8`).
+- (Closed 2026-11-02: the disguise param is `param & 0xff != 0` -> awake, CONFIRMED; the wall probe is the ledge segment + wall ray; the latch contact is frame box 1 of a 2+ box frame.) (Wall ray length 8 CONFIRMED 2026-12-24, last section.) Open: the petal orbit axes / launch / drag, the ghost fade mode, the quad order of the dissolve, flag bit 0x20, the online hold packets (`0x82348030`, `0x82349768`, `0x823497f8`).
 - **Held player = DLL state 0x20** (shared core; read in dllCharlotte: Enter `0x831c8fd8`, Update `0x831c90e0`, CONFIRMED): Enter plays anim id **0xfc** (each character's animmap entry; Soma OPD 32), speed / acceleration / gravity 0, motion mode 3, input lock vt+0x218(1). Update: speeds 0 every frame; a hit with hit type not 0 / 0xd plays anim **0x32** for **0.2 s** (`0x831b22e4`), then 0xfc again (no flinch, no knockback); HP 0 -> death 0x1f. **No escape input**: it ends only when the host release `0x824493f0` sets byte `+0x257`; then a pending hit type goes to its hurt state (`0x831caa40`), else fall 0xf. Godot (2026-10-31): `Player._physics_process` held branch + `_play_dll`, `PlayerDamage.take_hit` (held: anim 0x32 timer only). Kiss damage uses `PlayerDamage.drain` (Ancient Armor replacement as in `0x82452010`).
 - Effects are built (see the checklist); co-op net messages not built.
 
@@ -129,7 +129,7 @@ Class-private functions reached from the slots (43; each to check):
 | 0x8234b430 | 0x154 | +0x10 |  | doc / enemy_succubus._sees | FAITHFUL - `_los` |
 | 0x8234b588 | 0x118 | +0x68 |  | - / - | FAITHFUL (2026-11-09) - part depth = global + id x 0.001; the globals are 10000 / 25000 from static inits (they read zero in the image) - `_set_depth` |
 | 0x8234b6a0 | 0x130 | +0x10 | 0x823493a0 0x82348d98 | doc / enemy_succubus enemy_succubus._pick | FAITHFUL - `_pick` |
-| 0x8234b7d0 | 0x254 | +0x10 |  | doc / enemy_succubus._wall_ahead | FAITHFUL (ledge segment 18 px + wall ray at y - 32); ray length 8 INFERRED (f1 not tracked) - `_wall_ahead(side)` |
+| 0x8234b7d0 | 0x254 | +0x10 |  | doc / enemy_succubus._wall_ahead | FAITHFUL (ledge segment 18 px + wall ray at y - 32); ray length 8 CONFIRMED 2026-12-24; ray mode and airborne gate differ: RQ-sakyu-1 - `_wall_ahead(side)` |
 | 0x8234ba28 | 0x110 | +0x10 | 0x82348fd0 0x823498b8 | doc / enemy_succubus._approach | FAITHFUL - `_approach` sub 2 |
 | 0x8234bb38 | 0x130 | +0x58 | 0x8234c5f0 | doc / - | FAITHFUL - `_death` (3 petals per 0.0429 s for 1.5 s at (x, y - 5)) |
 | 0x8234bda8 | 0x848 | +0x9c |  | doc / - | FAITHFUL (box 1 selects slash on normal contact) - `hurt_boxes` / `contact_boxes` |
@@ -158,3 +158,13 @@ On an ordinary damaging hit `0x8244c3b4` sends flags, positive resistance mask a
 ### Equipment path (2026-12-15)
 
 Xenon `0x8245e5c4..0x8245e5f0` adds signed guard o14 into S+0x30. `0x8245ae68` passes it through slot +0x108. Soma `0x830a4f88` stores P+0xa8, `0x830a5af8` adds the first modifier at P+0xfc, and `0x830a57f0` reads base P+0x74. PS3 PlayerDll_DllBase names the pair GetReviseSLASH and GetBaseSLASH. Godot folds worn o14 and the enchant contribution. Tests cover overlap order, latch, disguise, signed vulnerability and additive armour.
+
+## Roadmap questions read 2026-12-24
+**Wall ray of `0x8234b7d0` (CONFIRMED).**
+- **Length 8.** f1 is loaded with 8.0 (`0x821c0328`) at `0x8234b850`, before the ledge call `0x8224e7c0`, and is still 8 at the ray call `0x8224eaf8` (`0x8234ba04`). Nothing on the ledge call's path writes f1 (scan of every function it reaches, down through `0x823c37d0`; `0x8224eaf8` itself relies on f1 surviving `0x82454930` in the same way).
+- **Mode 2, not 3.** `0x8224eaf8` is called with r6 = 1, which selects mode 2 (`0x8224eca0`): only cells with bit 2 (walls) stop the ray. One-way floors and floor slopes at y - 32 do not. The ledge segment keeps mode 3 (r5 = 1).
+- **Start cell.** With r6 = 1 the ray first tests its start cell: bit 2 set and a non-zero floor offset = blocked at once. Same result as a mode 2 ray that includes its start cell.
+
+**Grounded argument (CONFIRMED).** `0x82240348(this, 1, 0)`: while the probe lists are registered (`+0x125`) both arguments are ignored and it returns the in-air byte `+0x126` of the last base collision. Only without probes does it test the floor at (x, y + 1). Her Init and the kiss release register the rect (`0x82243b90`), so in every state that calls `0x8234b7d0` it is `+0x126`. **While she is in the air the whole test returns 0: no ledge, no wall.**
+
+**RQ-sakyu-1 (FIX, NOT built).** `enemy_succubus.gd` `_wall_ahead`: (a) return false while `exe_terrain.in_air`; now she sees a "ledge" over any gap deeper than 18 px and turns or brakes in mid-air; (b) use mode 2 for the ray at y - 32. Test (`succubus_exe_test`): in the air over a gap `_wall_ahead` is false; a one-way ledge cell at y - 32 ahead does not block; a wall cell there does.

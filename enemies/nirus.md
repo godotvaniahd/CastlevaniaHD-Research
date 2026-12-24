@@ -49,7 +49,7 @@ Source: patched `default.xex` 0.0.2.4, listings with FP/VMX decoding (method: am
 | death | 0xab | SE_EN_FIRE_OUT |
 
 ## Open
-- INFERRED / not read (roadmap M4/ENEMY_ROUTINES "Fleaman"): the per-instance draw depth.
+- Per-instance draw depth: read 2026-12-24 (last section), nothing to build.
 - Player-facing questions for V: roadmap M1/20-Fleaman "Questions for V".
 
 ## Enemy checklist
@@ -97,3 +97,6 @@ From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe nirus` (vtable `
 | +0xb0 `0x8233fc70` | notice test: point `+0xf3a8` (= target point) inside the box around part 0 **and** same room id `0x823c3150` | `_player_near` | FAITHFUL since 2026-10-31 (used the feet, no room test) |
 
 Child objects: none constructed by the class (the death effects use host effect classes, NOT BUILT).
+
+## Roadmap questions read 2026-12-24
+**Per-instance draw depth (CONFIRMED value; no build item).** Init `0x8233e1e8` gives every part of both lists depth `0x82920e2c` + (u16 `+6`) x 0.001. The global is **10000** (static initialiser `0x827e0d98`), layer 3 (sprite default), so Fleamen sit in the normal enemy band behind the players. `+6` is the low half of the object handle = the slot number (FACTS "Object handles"): slots are handed out in rising order and reused first in, first out after 4095 objects. Of two overlapping Fleamen the later-created one is therefore in front, except after the slot numbers wrap. Godot draws later siblings on top at equal z, the same rule. INFERRED: that both create the enemies of a stage in the same order (set.dat order).

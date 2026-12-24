@@ -28,21 +28,45 @@ Input: `assets/json` (from `tools/rebuild_assets.mjs`; all five DLC item package
 1. Pool, built at stage start for the local player's character: (a) each weighted pair with weight != 0 that the character may use, at weight x 10; (b) every record of set group p2, then p3, in the order weapon, armour, subweapon, soul, dark magic, martial art, use item (group id and enable field), character-checked, weight 0. An item in both groups is listed twice. DLC rows are included when the DLC is installed.
 2. Roll: `r = rand(0, max(sum of weighted, 10000))`; the first weighted entry whose running sum exceeds `r` wins. Otherwise one group entry, uniformly. With no group entries: the first weighted entry. With an empty pool: item 7 (2000 G). An item that is weighted and also in the group pool has both chances: the chapter 1 boss chest gives Soma's Gergoth soul 8% from its pair plus 3.7% from the group = 11.7% (chests.md lists the pair's 8%, chests.csv the total).
 3. LCK and rings (the opener's; not in the tables, which are LCK 0, no rings). Rings = Thief Ring count + Soul Eater Ring count; each count is capped at 2. Money, hearts, use items and specials: `w / d` (minimum 1), d = 1 / 2 / 4 for 0 / 1 / 2 or more rings. All others: `w + LCK` (LCK 0..300), then `(w + 20) x 12 / 10` once per Thief Ring (souls: per Soul Eater Ring). `w` is the x10 value.
-4. Online co-op: every console rolls its own loot for its own player; a blue chest (type 3) gives only Water of Life, to the opener. A Mimic chest (type 6) gives nothing while the Mimic lives. The boss chest (type 4) appears after the boss and clears the stage. Chests refill each time the stage is played.
+4. Hand-over: at the end of the open animation the chest update `0x823a8f78` (state 6) calls the roll (`0x823a9654`) and posts **message 0x104** {item `+0x14`, use-at-once byte `+0x18`, console slot `+0x1c`} to the opener (`0x823a96ec..0x823a9750`, `0x825becc0`). The player handler `0x82460f40` adds it to the save with `0x82459050` (gold: straight to the money). The byte is **1 for categories 2 and 14** (`0x823a968c..0x823a96a0`), else 0; no chest holds either category, so in practice chest loot is always stored. Full state list: [treasureBox.md](../gimmicks/treasureBox.md) state 6.
+5. Online co-op: every console rolls its own loot for its own player; a blue chest (type 3) gives only Water of Life, to the opener. A Mimic chest (type 6) gives nothing while the Mimic lives. The boss chest (type 4) appears after the boss and clears the stage. Chests refill each time the stage is played.
 
 ### Enemy drops (CONFIRMED; [COMBAT.md](../COMBAT.md) "Item drop on kill")
 - Only the local player's character, LCK and rings count, not the killer's.
 - Rare first: needs rate != 0, the character may get the item (an empty slot always passes), and `roll < adj(rate + LCK)`. On success the rare item drops, or nothing if the slot is empty; the common item is not tried.
 - Otherwise common: rate != 0, new roll, `roll2 < adj(rate + LCK)`, then the character check.
 - `adj(x)`: once per Thief Ring, `x = trunc((x + 5) x 1.5)`. LCK adds 0.1 percentage point per point (nominal).
-- Item roll = `((b0 + b3) x b2) % 1000`, soul roll = `((b2 + b1) x b0) % 1000` from the bytes of one random word. This is not uniform: a rate of 20 per mille is 2.66%, 25 is 3.26%, 5 is 1.33%. The percentages here are counted over all byte values (INFERRED: assumes the bytes are uniform). It also fits the guide's 2.5 / 3 / 1% for Zombie / Bat / Peeping Eye.
+- Item roll = `((b0 + b3) x b2) % 1000`, soul roll = `((b2 + b1) x b0) % 1000` from the bytes of one random word. This is not uniform: a rate of 20 per mille is 2.66%, 25 is 3.26%, 5 is 1.33%. The percentages here are counted over all byte values. That is right (CONFIRMED 2026-12-24): the word is the new state of the object's generator `seed x 0x6c078965 + 1` mod 2^32 (`0x826064a0`), which has full period (odd increment, multiplier = 1 mod 4), so over a period every combination of the four bytes comes up equally often. Simulated with the game's own seeding (ms tick + object id + 1, then 1 to 40 draws, 100 000 seeds each) the rates stay within sampling noise of the table: 1.3 / 2.6 / 3.2% for 5 / 20 / 25. It also fits the guide's 2.5 / 3 / 1% for Zombie / Bat / Peeping Eye.
 - Souls: only Soma (alive, not a skeleton); `rate + LCK` with Soul Eater Rings in `adj`.
 
 ### Candles (CONFIRMED; [candle.md](../gimmicks/candle.md), [ATTACK_AND_CANDLES.md](../ATTACK_AND_CANDLES.md))
 The breaker (console's local player): with MP below max (unless the candle forbids it) a heart, large with 25% per Heart Brooch; otherwise money tier `Gold Rings + 1..3` (or fixed by the candle's flags). One hit breaks a candle; it does not come back. `candleRebirth` can carry any item but no stage places it.
 
 ### Pickups ([COMBAT.md](../COMBAT.md), FACTS)
-Money and gear go to the save. Hearts, use items (food, potions) and category 14 picked up by **touch** are used at once; chest loot always goes to the inventory. At most 9 of an item.
+Money and gear go to the save. Hearts, use items (food, potions) and category 14 picked up by **touch** are used at once; chest loot goes to the inventory. At most 9 of an item.
+
+### Hidden treasures (category 14, "specials"; CONFIRMED 2026-12-24)
+They are **5000-point treasures**, not souls or spells. Our tables carry the wrong names.
+- **Names**: `0x823c8d50` case 0xe returns text category **4** (listing `0x823c9010`: `oris 4`; the same exit as use items) with the record's first word as index; the description (`0x823c90c0` case 0xe) is category 5. `tools/join_text.mjs` and `tools/decode_dlc_tables.mjs` join categories 13 / 14 (skill names) instead. All descriptions read "5000 points".
+
+| id | text | name | shown today as | hidden spot |
+|---|---|---|---|---|
+| 7321 | 62 | Konami Man | Medusa Head | chapter 6 |
+| 7322 | 63 | Crown | Moldy Corpse | chapters 2 (piano), 10 |
+| 7323 | 64 | Bell | Lerajie | chapter 1 |
+| 7324 | 65 | Twin Bee | Witch | chapter 9 |
+| 7325 | 66 | Vic Viper | Dullahan | chapter 5 |
+| 7326 | 67 | Moai | Dark Metamorphosis | chapter 3 |
+| 7327 | 68 | Lucky Cat | Summon Spirit | chapter 8 |
+| 7328 | 69 | Goemon | Hellfire | chapter 4 |
+| 7329 | 70 | Vick13 | Tetra Spirit | chapter 7 |
+| 7330 | dlc04, 1 | (no text) | R. Axe-Man | none found |
+| 7331 | dlc04, 2 | R. Moai | R. Vampire Bat | none found |
+| 7332 | dlc07, 0 | Facade Card | Luminatio | chapter 11 |
+
+  [web] The community guide agrees independently: Konami Man in chapter 6 (`docs/guide.md` 4559), the "Twinbee item" on the outer wall in chapter 9 (6961).
+- **Effect** (`0x8245b100` with kind 14, called from `0x82460f40` because the byte is 1): **+5000 item score** (`0x82224060`), then the generic use code on the special's own record. Every effect field of all 12 records is 0 (type 0, amount 0, no ailment, no stats; only the duration is 600), so HP, MP and stats do not change; it plays SE 0xb7 and the use voice. **Nothing is stored**: no `0x82459050` call, only bit 0x1 ("seen") of save byte `0x1400 + id`. The Item Compendium has no tab for them.
+- **Konami Man and Vic Viper fly.** The pickup ctor `0x82373940` gives ids 0x1c99 and 0x1c9d the update `0x82374bb8` (PS3 name `Gimic::DropItem::postUpdateKonamiMan`): direction = right when its x < stage width / 2, else left; horizontal speed += 300 px/s^2 (`0x821d9470`) from 0, each step at most 8 px (`0x821c0328`), so about 480 px/s after 1.6 s; y never changes and terrain is ignored; collectable from the start; past the far edge by 32 px it fades over 0.5 s and is gone. Both spawn just **outside the right edge** (chapter 5: x 4048 of 3968, y 180; chapter 6: x 3728 of 3712, y 472) and cross the whole map in about 9 s. The guide: "It will fly in from the right-hand side of the screen." The sensor fires once, so a missed one is lost for that run.
 
 ### Spells, glyphs, shop
 Charlotte: [bound-spells.md](../attacks/spell/bound-spells.md). Shanoa: [maze.md](../enemies/maze.md) (chance `base(rarity) x 5 + 10 x LCK` per 10000). Shop: [DATA_TABLES.md](../DATA_TABLES.md) section 8.
@@ -52,16 +76,23 @@ Charlotte: [bound-spells.md](../attacks/spell/bound-spells.md). Shanoa: [maze.md
 |---|---|
 | chest pool, roll, character check, enemy drop and soul formulas, candle drops, shop list, spell ids | CONFIRMED (exe) |
 | DLC rows in chest group pools | CONFIRMED code (`0x823a9cd0` walks the count of `0x8246d6a8`, which includes mounted DLC rows); not seen in play |
-| exclusive end of the chest random range; uniform random bytes; soul gate "class 1 = Soma"; chest colour names | INFERRED |
+| exclusive end of the chest random range | CONFIRMED 2026-12-24: `0x825c08c8(a, b)` = a + r mod (b - a), r = 31 bits (listing `0x825c08fc..0x825c0934`) |
+| uniform random bytes in the enemy rolls | CONFIRMED 2026-12-24 (full-period generator, "Enemy drops") |
+| soul gate "class 1 = Soma" | CONFIRMED: `0x82243248` needs the local player's DLL vt+0x240 == 1, not dead (vt+0x9c), not a skeleton (vt+0xa8); vt+0x240 is the character id, Soma = 1 (FACTS "Dual Crush character ids", read from each DLL) |
+| chest colour names | INFERRED |
 | start equipment | values copied from `player_default.def` and the DLC `player_*.def` files via `item_catalog.gd` |
 
 ## Unknown
 - No source found for the items in [no_source.md](no_source.md) (among them the three DLC learning spells and two DLC specials). Which DLC enemy attack teaches the R. spells is not read.
-- What a category 14 special does once picked up ([searchSwitch.md](../gimmicks/searchSwitch.md)).
 - Enemies created by other enemies, `cellController` or boss scripts are not in the "stages" column.
 - Gold, score and EXP counters that are not an item (stage results) are not loot and not listed.
 
 ## Godot
 The dumped tables match the original row for row (compare.md, 2026-12-14). Fixed that day: DLC rows missing from chest pools and failing the character check (chests and enemy drops), 22 DLC enemies dropping another enemy's soul, spell absorb working in Survival, and a dead Mimic's chest giving nothing to the other offline co-op players. `chests.csv` also has the percentages without DLC rows (`pct_X_no_dlc_rows`, for an install without the DLC).
 
-Not in the tables, so compared by reading the code and by game tests only: LCK / ring maths, Gold Ring and Heart Brooch, Mimic soul coins, co-op and Survival gates. Still open (roadmap M1/24): see "Confidence" and "Unknown"; a picked-up category 14 special is stored, while the collect message asks for it to be used at once and that routine is not read for category 14.
+Not in the tables, so compared by reading the code and by game tests only: LCK / ring maths, Gold Ring and Heart Brooch, Mimic soul coins, co-op and Survival gates. Still open (roadmap M1/24): see "Confidence", "Unknown" and the fix list.
+
+### Fix list (2026-12-24, NOT built)
+- **LOOT-1 hidden treasure names.** `tools/join_text.mjs` MAP `specialset: [4, 5, 'id']` and `tools/decode_dlc_tables.mjs` JOIN `specialset: [4, 5, 'stored_id']`; rebuild the `_named` files, then regenerate this folder (`tools/loot_tables.mjs`). `tools/attack_stubs.mjs` 17-18 treats special rows as souls: drop them. Test: `item_catalog_test` ids 7321..7329, 7331, 7332 = the names above; `ch1_loot_audit_test` and `search_switch_test` expect "Lerajie" / old names today.
+- **LOOT-2 Konami Man and Vic Viper never appear.** `GimmickSearchSwitch` puts a normal falling `Pickup` at the spawn point, which is outside the map (`StageHit.type_at` = solid there), so they rest where nobody can reach them. Give `Pickup` the flying update above for ids 7321 and 7325. Test: from (3728, 472) on a 3712 px map x passes 1616 after about 5.2 s with y unchanged, a player there collects it, and it frees itself past x = -32; from the left half it flies right.
+- **LOOT-3 a special is used, not stored.** `Pickup.apply` calls `save.acquire` for kind 14: set only the seen bit, keep the 5000 score (`StageSession.item_value`, already right), play SE 0xb7. Today it adds a count and the "owned once" bit (which feeds the 300-items achievement). Test: after a pickup `count(7323)` = 0, seen bit set, bit 0x2 clear, item score + 5000. `ch1_loot_audit_test` line 135 expects count 1 today.

@@ -182,4 +182,4 @@ Per-item rule: type 3 items apply their ailment cure only (no HP / MP). Type 4 (
 6. The timed update comparison covers nine Xbox DLLs. The Stone cost trace covers both eligible characters.
 
 ## Godot status
-`UseItem.apply_effect` scales every positive amount for Blessed Ankh. The Xbox HP branch scales types 0 and 2, so pure MP items bypass it. `_physics_process` currently processes ticks before expiry and can process multiple ticks per update. The original expires first and processes at most one. The five timed stat changes still need application.
+Built 2026-12-24 (`tests/items/timed_and_weapon_stats_test.gd`): Blessed Ankh scales types 0 and 2 only; a timed entry ends before its last tick, ticks at most once per update and is cleared at HP below 1; the five signed stat values apply for the duration and stack. Still missing: Philosopher's Stone (ITEM-1) and the stat popups.

@@ -181,7 +181,7 @@ Contact callbacks (CONFIRMED, the base tile check `0x82482ac0` calls vt+0x6c for
 
 ## 4. Spell charging, 0x21, 5.65
 - **No charging in the DLL**: the only held-input tests are RB (bit 8: Bound Spells), crouch (bit 3), up (bit 2) and the back-dash; the spell Enters / Updates never test B being held (Alucard's Hellfire does
-  in dllAlucard). Any charge would be host-side; none is built. The roadmap interview question stays open for V ("Questions for V" Charlotte).
+  in dllAlucard). **The host has none either (CONFIRMED 2026-12-24)**: the B request `0x82450c88` tests bit 0x80 of the *pressed* word (`vt+0x43c` +4), picks the slot from the held direction, checks and pays the MP and calls RequestAttack in the same call; no timer, no held-B test. So a spell cannot be charged; no question for V is left.
 - **State 0x21** (Enter `0x831c2548`, request `0x831cb630`: idle with input bit **2** held, bit 2 = **up**) stores 5.65 in the helper field `+0x14` of the ground-init helper (`0x831cda28`). It is the
   look-up state; **5.65 s is the delay before the PROVOC voice** (shared value 1.5 s; corrected 2026-11-01, routines table "Look up"; the old "camera offset" reading was wrong). Built.
 - **Dive kick / Magnes**: Charlotte's DLL contains the dive-kick request (`Function_831CB1C0`, air, down held (input bit 3), then `ChangeState(0x16)`), gated by her own vt+0x258 = `0x831c5560` =

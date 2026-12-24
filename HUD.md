@@ -4,7 +4,7 @@ Addresses are the **patched exe 0.0.2.4** unless marked. Tags as in METHOD.md. I
 
 ## Overview
 - UI coordinate space is **1920x1080** (all constants below); the Godot layer scales it to the viewport. CONFIRMED (screen clamp rect 0x821037b0 = 1920, 0x821037b8 = 1080; clock at x=1600+208).
-- **Layout flag** `[0x8291d94e]` (written at `0x825c7264` from the video-mode query; INFERRED safe-area/video flag). Flag 0 gives the positions in the tables below (gauge (112,8), panels 621+196*s / y 52, clock x 1600); flag != 0 gives gauge (48,0), panels 576+215*s / y 44, clock x 1648 (`0x825a45a8`, `0x825a9c00`). **V's reference screenshot matches the flag != 0 layout (CONFIRMED visually), which `hud.gd` uses.** Gap: which video mode sets the flag.
+- **Layout flag** `[0x8291d94e]` (written at `0x825c7264` from the video-mode query; = `XVIDEO_MODE.fIsHiDef`, CONFIRMED 2026-12-24). Flag 0 gives the positions in the tables below (gauge (112,8), panels 621+196*s / y 52, clock x 1600); flag != 0 gives gauge (48,0), panels 576+215*s / y 44, clock x 1648 (`0x825a45a8`, `0x825a9c00`). **V's reference screenshot matches the flag != 0 layout (CONFIRMED visually), which `hud.gd` uses.** Gap: which video mode sets the flag.
 - The HUD object (class ctor `0x825a45a8`, created once by the stage loader `0x82592b18` at `0x82592e7c`, vtable `0x821f430c`: update `0x825a64b8` -> `0x825a4710`, draw `0x825a64e0` -> `0x825a4860`) shows the **local player** (first slot of the player list `[[0x8291d968]+0x14]`, `0x8245cce8`; INFERRED = local player) plus the stage clock. Comrades are separate panel objects (ctor `0x825a9c00`, one per other player). Off-screen markers: `0x825adef8`. Draw is skipped while `[[0x8291d954]+0x394]` is 4..6 or while a menu/event flag pair `[0x8291d9cc]+0x10/+0x11` is set (INFERRED: pause/cutscene/results).
 - **Gold is not drawn** (no gold code in the HUD functions). CONFIRMED by absence.
 - **Solo shows the clock too**: `0x825a4860` calls the clock `0x825a5618` unconditionally at its end (no mode test). CONFIRMED.
@@ -69,7 +69,7 @@ Traced 2026-11-17 (decompile + `ppcd.py` / `vmx128.mjs` listings of `0x825ae580`
 
 ## Gaps
 - Item id 0x927 icon / `host+0xa7c` / `+0x9c8->0x38` meaning (looks like a per-player counter shown as a small icon; not implemented).
-- Voice-chat speaker icon; member windows (`0x825b0d38`, see above); layout flag `0x8291d94e` source.
+- Voice-chat speaker icon; member windows (`0x825b0d38`, see above); ~~layout flag `0x8291d94e` source~~ (HiDef flag, 2026-12-24).
 - Whether the local player's own marker ever shows (e.g. during the stage-intro pan).
 - Which player-list entry is "local" when two consoles differ (first slot assumed).
 

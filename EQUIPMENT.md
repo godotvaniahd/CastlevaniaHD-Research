@@ -3,7 +3,7 @@
 Source: `assets/json/weaponset_named.json`, `guardset_named.json`, `useset_named.json`, `subweaponset_named.json` (rebuild output; names and descriptions from the text tables). Row numbers are record indexes within each set, not global item ids (see `docs/DATA_TABLES.md` section 4 and `docs/ITEM_CATALOG.md`).
 
 Only the fields marked as documented have a known meaning. Other columns are raw field values, not yet decoded:
-- weapons: item type = u32 at rec+4 = `o04:o06` (low half `o06`; axes 9, katanas 8, swords 4, knuckles 10, shield 14), `o1c` = ATK (the earlier `o04` / `o0c` readings were wrong: `o0c` is the hit-registration u16, Axe 200), `o24` = MP cost (documented in `docs/DATA_TABLES.md`).
+- weapons: item type = u32 at rec+4 = `o04:o06` (low half `o06`; axes 9, katanas 8, swords 4, knuckles 10, shield 14), `o1c` = ATK (the earlier `o04` / `o0c` readings were wrong: `o0c` is the hit-registration u16, Axe 200), `o24` = MP cost (documented in `docs/DATA_TABLES.md`). Stat bonuses while equipped, each hand (a two-hander once): `o0e` STR, `o10` INT, `o12` CON, `o14` MND, `o16` LCK, `o18` HP, `o1a` MP; `o20` DEF (`0x8245df78`, `0x8245aa88`, CONFIRMED). Rows with a bonus and the Godot gap: PLAYER_SYSTEMS.md 9, PSY-1.
 - subweapons: `o10` = MP cost (confirmed against the post-patch list in `docs/DATA_TABLES.md`).
 - armour, accessories and use items: all raw; their stat and effect meanings are open (see the open tasks listed in the doc footer).
 

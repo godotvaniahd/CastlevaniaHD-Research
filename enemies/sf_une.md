@@ -11,14 +11,14 @@ Agrees.
 
 ## Behaviour (CONFIRMED unless tagged)
 - **Load `0x82354b00`**: base load, `0x82242c88(this, 0)` adds one part to list `+0xf8` (shown), the body (list `+0x108`) is hidden. The added part is read as OPD frame 0 (the 8 x 8 bud, box 6 x 6) (CONFIRMED 2026-10-31: the argument of `0x82242c88` is a frame index, SOUNDS.md).
-- **Init `0x82354b68`**: body box from the `+0xf8` part's box (vt+0x84), y0 / y1 shrunk by 1, then `0x82243b90`; no `+0x11d` write, so the generic first-frame floor drop applies (ENEMY_AI.md): the probe (y1 - 1 = pivot + 1) goes on the floor (read 2026-10-31). Since 2026-11-02 the object position is the frame pivot (63, 63): Godot `origin_shift` (-63, -63), `BodyProbe.exe_drop` p_off 2 (position.y = surface - 2; the +-1 px floor row convention INFERRED). Before this the Une hung 24 / 25 px above the floor on every 00_01 spawn (V: "plant in air"); test `chapter2_spawn_drop_test.gd`.
+- **Init `0x82354b68`**: body box from the `+0xf8` part's box (vt+0x84), y0 / y1 shrunk by 1, then `0x82243b90`; no `+0x11d` write, so the generic first-frame floor drop applies (ENEMY_AI.md): the probe (y1 - 1 = pivot + 1) goes on the floor (read 2026-10-31). Since 2026-11-02 the object position is the frame pivot (63, 63): Godot `origin_shift` (-63, -63), `BodyProbe.exe_drop` p_off 2 (position.y = surface - 2, CONFIRMED 2026-12-24, last section). Before this the Une hung 24 / 25 px above the floor on every 00_01 spawn (V: "plant in air"); test `chapter2_spawn_drop_test.gd`.
 - **State 0 hidden**: wakes when `+0xf3b4` is set (any hit, vt+0x84) or `0x82354c28` is true: the target point `+0x60` (the player's body middle, feet - 20.5) inside the open box +-128 x +-64 (ints, truncated toward zero) around body part 0 of the bud list (`0x822400e0(this, 0, 1)` = the object position), and the room id (`0x823c3150`) at both points equal, or else no wall on the line part point -> target point (`0x823c37d0`, mode 3). Then SE **0x99** at the position, state 1.
 - **State 1**: hides the `+0xf8` part, shows the body, plays anim 0 once (`0x8225cec0`), `+0x1c8` = 1, state 2. **State 2**: when the anim ends, anim 1 looped, state 3. **State 3**: nothing (bites in place for good; never moves or turns).
 - **OnDeath `0x823554d8`**: base OnDeath, body part `+0x4c` = 0 (the anim is paused on its frame), timer 0, debris `0x823551a8` and a puff `0x823553c8` at body part 0 (`0x822400e0(this, 0, 0)` = the object position), SE **0x38**, state 4. **State 4**: both parts get the colour (c, c, c, c), c = 255 - int(t x 2 x 255), for **0.5 s**, then hidden (`+0x15` = 0, vt+0x44), state 5.
 
 ## INFERRED / gaps (Godot)
 - (Closed 2026-11-02: the anchor is the frame pivot (63, 63); the bud is the base-registered box of the visible part list +0xf8, one box = body + contact.)
-- The line of sight uses the stage line probe `0x823c37d0` mode 3 (`StageHit.ray_hit`, 2026-10-31, STAGES.md "Line probe") between body part 0 (= the position) and the target point `+0x60` (CONFIRMED 2026-11-02). `+0x1c8` meaning unknown (write-only in the code read). Open: the +-1 px floor row convention of the drop, the part offset of the bud (vt+0x3c read as 0: nothing writes it). (The flame blob wobble terms were closed 2026-11-08, see step 7.)
+- The line of sight uses the stage line probe `0x823c37d0` mode 3 (`StageHit.ray_hit`, 2026-10-31, STAGES.md "Line probe") between body part 0 (= the position) and the target point `+0x60` (CONFIRMED 2026-11-02). `+0x1c8` meaning unknown (write-only in the code read). (The floor row of the drop is CONFIRMED, last section.) Open: the part offset of the bud (vt+0x3c read as 0: nothing writes it). (The flame blob wobble terms were closed 2026-11-08, see step 7.)
 
 ## Enemy checklist
 Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse engineered from the exe, ticked only when read and replicated; name what is still unread after the step.
@@ -82,3 +82,8 @@ Child objects (vtables constructed or referenced by the private code):
 
 | vtable | how | ctor(s) | own slots | from | cited vtable; ctor (doc / godot) | status |
 |---|---|---|---|---|---|---|
+
+## Roadmap questions read 2026-12-24
+**Floor row of the generic first-frame drop (CONFIRMED; holds for every class that uses `0x82240cb0`).** Listing `0x82240e1c..0x82241124`: the ray `0x823c37d0` gives the hit row, `0x823c2d80` at that row returns -1 - (rows into the solid), and y = hit row + that - P, with P the foot probe `+0x194`. With S = the first solid row this is **y = S - 1 - P: the foot probe rests on the last air row.** The base collision agrees: it tests the floor at probe + 1 (`0x82243ea8`), finds -1, and leaves the body where it is.
+
+For a rect registered through `0x82243b90` P = bottom - 1, so y = S - bottom: the box bottom edge lies on the first solid row, which is Godot's convention. Une: Init `0x82354b68` shrinks the bud box by 1, P = 1, y = **S - 2** = `EXE_DROP` 2.0. **Godot matches, no fix.** Not checked: the "no floor within 100 px" branch (exe y + 100 - P) against each `EXE_DROP` class; it only matters for a spawn with no floor under it.
