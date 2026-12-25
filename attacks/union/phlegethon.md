@@ -31,6 +31,17 @@ All floats below CONFIRMED (read from the PE at the named `DAT_` address):
 | field reach (3D projection) | `_UNK_821f8f10` | 100 px |
 | point x const (shared w/ Cocytus/Aura) | `_UNK_821f8a00` | 12 |
 
+## Geometry (read whole 2026-12-25, CONFIRMED; replaces every "3D-projected" note: the object works in plain pixels with sprites of `data/opd/skill/sp/p_sp07.opd`)
+- **Start** (`0x8252e750` state 0): a line from the body centre 100 px down (mode 3); on a hit the point is lifted out of the floor (`0x823c2d80`), else the point itself. Normal n = (0, -1). First flame of list `+0x188`: side = d, at 15 px **behind** the point (x - 15 d); of list `+0x194`: side = -d, at x + 15 d. So the sides cross in the middle.
+- **Tangent** (`0x825313c0`): side >= 0: (-n.y, n.x), else (n.y, -n.x).
+- **Next flame** (`0x82530c10`), from the newest one: p = pos + 4 n + 15 t. Ground there: move out along -t (`0x82531630`), new normal looked up along t (walls, rising slopes). Else p - 8 n: ground there = the ground goes on, new point pos + 15 t. Else p - 8 n - 15 t: ground = outer corner, move out along t, normal looked up along -t. Else the side ends. Every 0.02 s one per side, at most 30: 435 px each way on flat ground.
+- **Ground test** (`0x82531490`): slope cells count as a whole, full tiles; not jump-through floors, not half cells; else a room object solid from below (flag 2). **Normal** (`0x82531a60`): zero without a direction or in water; slope cell = its table normal (`0x82532148`); one-axis direction = its opposite; else the free side, both free = the one nearer to the way out.
+- **Flame** (`0x8252fd18`, `0x82530838`, `0x82530138`): additive, layer 5, offset rand(-3, 3) both axes, angle = the normal + rand(-45, 45) degrees, mirrored at random; one in five has a second part playing anim 0. Anim 1 for 0.07 s, anim 2 looped, burning out = anim 3, hidden after 0.23 s. Scale min((count - i) x 0.1, 1) x 0.7 + 0.3 (the first one 1): the ends taper. A flame laid on an object burns out, and all after it, when the object moves.
+- **End** (`0x82530ba8`): 5 s after the field is full, or at the host's release `+0x16d`: burn-out from the middle, 0.02 s apart.
+- **Boxes** (`0x8252f328`): flames in a row with the same straight normal = one rect, 15 px thick each way and 15 px past both ends; on slopes a 30 x 30 box at every second flame and at the last one.
+- **Prominence** (`0x8252e620` -> `0x8252f000` -> `0x82532528`): 0.6 to 3.5 s after the field is full, every 0.15 s, lists in turn, a random flame of all but the ten newest; from pos + 16 n along the normal a chain of up to 30 links, each 8 px on and turned by the same rand(8, 15) degrees (sign random per chain); the next link after rand(0.01, 0.02) s, from the sixth on one update more each time up to 0.1 s; stops at ground 4 px ahead. A link = anim 0 once, additive, scale t x 2.222 (full at 0.45 s), gone at 0.65 s, **drawn pointing back along the chain** (angle pi/2 - a), mirrored on even links; every third link has a box of 16 px x scale each way until 0.55 s. Same hit key 0x20, so one re-hit list with the field.
+- Test `coop/phlegethon_test` (flat, wall, ledge, slopes, no floor, burn-out, release); render `_scratch/tools/union_real.gd`.
+
 ### State machine (slot26 update `0x8252e750`, phase word `+0x1a4`)
 - **phase 0** (once): projects the 3D flame field from the cast point using dir `+0x174`; registers the two shape providers `+0x62` (+dir) and `+0x65` (-dir) via `0x8252fd18` -> **flames spread BOTH ways from the caster**. Sets clock `+0x170`=0, phase=1.
 - **phase 1**: lays flames into both providers every `0.02 s` while each list count `< 30`; after the clock `+0x170` reaches `0.64 s`, clock=0, phase=2. (`0x82530c10` picks the next ground point, `0x8252fd18` registers it.)
@@ -64,16 +75,13 @@ All floats below CONFIRMED (read from the PE at the named `DAT_` address):
 - [x] 5. **State machine (CONFIRMED):** 4 phases, constants above. Field laid both ways, re-fed every 0.15 s in (0.6, 3.5 s), killed at 5 s. Outlives the 1.0 s lock.
 - [x] 6. **Boxes (CONFIRMED source):** OWN region `0x8252f2d0` registers the two providers (`0x8252f328`) = the swept flame band along the ground (`SetAttackCollisionFromTwoPoints`). re-hit o18/59.94 = 0.500 s, key 0x20.
 - [x] 7. power d = o0e 40 (TU); flags **`0x80200102`** (FIRE); knock |o08| 200.
-- [~] 8. Draw (read `0x8252f1e8`/`0x8252f238` = DrawFlame per provider; the 3D flame ring + rising prominence pillars). **2D rebuild** = a ground flame band both sides + flame tongues + rising prominences (roadmap M5/14).
+- [x] 8. Draw: real p_sp07 sprites (Geometry above). Before 2026-12-25 (read `0x8252f1e8`/`0x8252f238` = DrawFlame per provider; the 3D flame ring + rising prominence pillars). **2D rebuild** = a ground flame band both sides + flame tongues + rising prominences (roadmap M5/14).
 - [x] 9. **Sounds (CONFIRMED — no SE):** ctor `0x825c0558` / `0x825c07c8` are per-object ID registration + RNG seed init (`re/xe_decompiled.c:567191,567316`), NOT an SE handle; no SE play call exists in the parent or prominence routines, so "no SE" is settled structure (no SE played, faithful).
 - [x] 10. Edge cases: both providers `+0x62`/`+0x65` freed with the owner (base dtor `0x8252e528` -> `0x8252e580`). Built: frees with owner.
 - [x] 11/12. Docs + FACTS; render/test done.
 
-## Godot (M5/14) — BUILT
-`characters/common/union/union_phlegethon.gd` (`UnionPhlegethon`), pushed by `dual_crush.gd` index 7.
-- Body-centre spawn (`target_point()`), direction by param (0 -> +x, 1 -> -x), field laid on **both** sides.
-- Own clock: BUILD 0.64 + HOLD 3.5 + FADE 1.5 = **5.64 s** (exe `0.64 + 5.0`), re-hit 0.500 s, FIRE flags, key 0x20. Region = a ground flame band spanning `[-reach, +reach]` round the point, growing over BUILD, full during HOLD, shrinking over FADE.
-- 2D approximation (roadmap M5/14): the exe's 3D-projected flame field + the per-flame swept collision + the rising `Shot_PhlegethonProminence` pillars collapse to one ground flame band (the hit region) drawn as flame tongues with occasional rising prominences. Exact field geometry / slope-follow and the prominence's own hit are the OPD/3D data, approximated. No SE (settled: ctor pair is ID + RNG seed init, no SE play call).
+## Godot (M5/14) — BUILT (rebuilt on the real geometry 2026-12-25)
+`characters/common/union/union_phlegethon.gd` (`UnionPhlegethon`), pushed by `dual_crush.gd` index 7: everything of "Geometry" above. Flames and links are parts of one object with one re-hit list (they share the hit key). Before: one 200 px band and drawn tongues.
 
 ## Shots (rule 9)
 - Breakable: **no.** flags `0x80200102` carry no bit 3 / 8; the object registers attack collisions (hit boxes) only, no hurt box. The `Shot_PhlegethonProminence` has `OnHitObject` (it striking enemies), not a hurt box.

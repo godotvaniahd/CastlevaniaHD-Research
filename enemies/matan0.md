@@ -90,3 +90,5 @@ This table supersedes earlier INFERRED labels for the items marked STALE or SETT
 
 ### Fix list
 - [x] **PS3-matan0-1**. Built 2026-12-13 in Godot `1f1f087`. `_walkable` uses the shared mode-3 ray at y - 25. For the 15 px ray, the start and endpoint are the only cell samples. Preserve the separate 5 px floor check ahead. Share the mode-3 ray with Grasha (listing in [cyupa](cyupa.md), PS3-cyupa-1).
+
+**Stand after the rise (read and built 2026-12-25)**: anims 1..9 are all started looped and every test is `+0x4a` == 0 (`0x8232f154` for the stand): anim 5 goes on while nobody is near, and he walks at the end of a pass. Godot had held its last frame. Test `enemies/anim_pass_test`.

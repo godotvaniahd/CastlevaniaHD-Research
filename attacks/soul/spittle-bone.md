@@ -7,7 +7,7 @@ Shared soul-system facts (hits of soul shots, re-hit, B cast in the DLL, Guardia
 ## Table rows (from the character doc)
 | soul | exe routines | Godot | status |
 |---|---|---|---|
-| Spittle Bone (0xb) | skull `0x82546448`, flame `0x82546bc8` | `SomaSoulSpittle` | F; left-facing point mirror to check |
+| Spittle Bone (0xb) | skull `0x82546448`, flame `0x82546bc8` | `SomaSoulSpittle` | F; pictures corrected 2026-12-25 (skull = p_es00 frame 0 turned with the swing, flames animated and additive); left-facing point mirror to check |
 
 ## Tick-box notes (source copy)
 - Skeleton, Axe Knight, Merman, Sniper, Fleaman, Spittle Bone, Une: [x] 1 routines [x] 2 costs / gates [x] 3 cast state [x] 4 spawn [x] 5 object state machine [x] 6 boxes (breakable by the player: no, they are the player's shots; enemy shots that hit them: bone / axe / flea / flames / water pass through, the arrow is knocked away, SOULS.md "Hits of soul shots") [x] 7 damage (`0x82533878`) [x] 8 effects / draw (Fleaman burn, Merman water look, Une puff: read 2026-11-21 gap pass 2, built SO-G9; each soul's own checklist below) [x] 9 sounds (the cast pushes no SE: 0x186 belongs to the co-op combo Enter `0x830a9eb8`, the cast plays the voice vt+0x45c(3, soul) (soma.md step 9; summary line corrected 2026-11-22); per-soul cues from the objects: Spittle 0x6c, Une 0x99 / 0x38, Sniper 0x5a, Fleaman 0x9a / 0xab, Merman 0x9b) [~] 10 edge cases (above) [x] 11 docs [x] 12 test yes (`soul_fire_ch1_test`, `soul_fire_test`, `soma_souls_test`, `attack_spam_test`); render of the shot souls still open (`soma_souls_render` covers Bat / Ghost / Gergoth).
@@ -46,5 +46,5 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 | Spittle Bone (25, 0xb) | 21 | 12 | skull 0x82546448 + flames 0x82546bc8 (`soma_soul_spittle.gd`) | built |
 
 ## Facts (verbatim)
-- **Spittle Bone**: skull `0x82546448` (harmless, p_es00) at (cast.x + 25 s cos(a/2), cast.y - 14), following Soma; a += 2 pi 1.7 per second (static init `0x82852c80`), gone at a > 2 pi (0.588 s); a flame every 0.02 s (17 at 60 fps), SE 0x6c every 0.12 s. Flame `0x82546bc8` (p_com00 anim 5): angle c = a + pi facing left, -a facing right; pos skull + 30 (sin c, cos c), v = 30 (sin b, cos b) with b = c - pi/8, no gravity, life frand(1.6, 2.0) + 0.1 type, harmful for the first 80 %, box 8x8. The facing-left formula is a point mirror in the code (V check).
+- **Spittle Bone**: skull `0x82546448` (harmless, p_es00) at (cast.x + 25 s sin(a/2), cast.y - 14), following Soma; a += 2 pi 1.7 per second (static init `0x82852c80`), gone at a > 2 pi (0.588 s); a flame every 0.02 s (17 at 60 fps), SE 0x6c every 0.12 s. Flame `0x82546bc8` (p_com00 anim 5): angle c = a + pi facing left, -a facing right; pos skull + 30 (cos c, sin c), v = 30 (cos b, sin b) (sine and cosine were swapped until 2026-12-25) with b = c - pi/8, no gravity, life frand(1.6, 2.0) + 0.1 type, harmful for the first 80 %, box 8x8. The facing-left formula is a point mirror in the code (V check).
 

@@ -284,3 +284,6 @@ This table supersedes earlier INFERRED labels for the items marked STALE or SETT
 | neck pieces, head | 25851.97, 25917.50, 25983.04 |
 
 (Layers as read in D3 / D4.) The relative order built in Godot (`FRONT`, + 1, + 6..8) is the same, no fix.
+
+## Looped animations (read and built 2026-12-25)
+`0x8225cec0(start, part, anim, loop, force, mode)`; the part's advance (`0x8225c688`): `+0x4a` = 0 only in the frame an anim ends or wraps, `+0x49` = 0 from the first end on. **Every body anim of Brauner is started with loop = 1** (`0x8226b498`, `0x8226e130`, `0x8226e780` / `0x8226f028` / `0x8226f8c0`, `0x82270168`); only part 1's 0x24 / 0x25 of the dead path are one-shots. So anims 2, 9, 11 and 15 / 17 / 19 (two or three frames) tremble for as long as the state waits, the next step comes at a wrap (after the 1.0 s of ink he finishes the pass of anim 9; on the floor after the flight he finishes the pass of 0x23, `+0x4a` test in sub 5), and the remains (0x29, 112 ticks) keep moving. Godot had started them once and held the last frame. Dead sub 14 waits for the first pass (`+0x49`) before he lands as the man. Test `enemies/anim_pass_test`.
