@@ -38,3 +38,6 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 
 ## Sonnet fix list
 1. [x] **LV-B1** (built 2026-11-16; the pi/4 condition built as down held; read 2026-11-27: crouch + down + left / right, AL-I-4) new `AlucardLaevatain` (main + flame children) as above; hook to beam row 0x19 in `AlucardAttack`.
+
+## Draw values (corrected 2026-12-25, CONFIRMED; `alucard_cast_look_test`)
+The flame (`0x82585708`, art twin `0x8256ca88`) is **additive** (vt+0xb8(1)), layer 5, scale 0.5. **Palette:** row shift **0x9d** (vt+0x6c, listing `0x82585848`) on the part's own row 111 (part byte +14, SPRITES.md) = row 12, orange fire (settled 2026-12-25; the baker used the wrong row before, which made it look like a green marker row).

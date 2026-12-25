@@ -23,7 +23,7 @@ Tags: **CONFIRMED** = read from exe or DLL code, or from the data record. **INFE
 | Gate | `0x8245b100` start | Target player must have DLL `vt+0x9c == 0` (not dead) and `vt+0xa8 == 0` (not skeleton). Both flags are CONFIRMED in `COOP.md`, so skeletons cannot use items. |
 | Remote apply / revive | `0x824626f0` (4612 B) | Applies item effects received from another console and handles the Water of Life revive (`COOP.md` CONFIRMED). Not traced in full. |
 | Menu preview | `0x823e4ab0` (932 B) | Reads o10 and o12 to show the HP / MP amount (type 0/2 = HP, 1/2 = MP, 3 and 4 show nothing). |
-| Quick-use visual and HUD | `0x824490c8` (372 B) | For local index 0 (High Potion), 1 (Potion) and 0x22 (Super Potion) it spawns the heal popup `0x82509b08`. It sets the player use state `+0xaa8 = 4`, item id `+0xab4 = id` and amount `+0xaf4`. Only when `+0x930 == 1` (local) and game mode is not 2. |
+| Quick-use visual and HUD | `0x824490c8` (372 B) | For local index 0 (High Potion), 1 (Potion) and 0x22 (Super Potion) it spawns the **heal circle** `0x82509b08` ("What a used item shows"). It sets the player use state `+0xaa8 = 4`, item id `+0xab4 = id` and amount `+0xaf4`. Only when `+0x930 == 1` (local) and game mode is not 2. |
 
 ## Godot (M3/05)
 `items/use_item.gd` handles immediate and timed recovery, consumption and ailments. See [Godot status](#godot-status) and M1/73.
@@ -49,7 +49,7 @@ The DLC item is global 2383 (kind 13, local 62, package 03). Its special path pr
    - type 3 (cure): if the player has ailment i (DLL `vt+0x148(i)`), `0x8244dca0(0, player, i, 0)` clears it (`vt+0x140(i, 0)`).
    - other types: if the player does not have ailment i, `0x8244dca0(0, player, i, 1)` applies it. Immunity: GetStat `0x26 + i` must be 0. Applies only if not already set.
 7. **Consumption** (only `param3 = 1` and an effect applied): inv `+0x4c` count minus 1, and at 0 `0x8245a7d0(…, 0xe)`; then `0x82459188(player inventory, id, 1)` removes one from the inventory.
-8. Message `0xb7` if amount >= 0 (`0x82453918`); DLL `vt+0x460` then `0x82453960` (animation / sound; not traced); kind 13 calls `0x824490c8`.
+8. **Sound** SE `0xb7` at the player if amount >= 0 (`0x82453918` = the sound push `0x82250ad8`; was read as a "message"); use voice DLL `vt+0x460` -> `0x82453960`; kind 13 calls `0x824490c8` (potions).
 
 ## DLL side (Soma, patched TU; CONFIRMED by disassembly unless marked)
 | Slot | Address | Role |
@@ -179,8 +179,16 @@ Per-item rule: type 3 items apply their ailment cure only (no HP / MP). Type 4 (
 2. Water of Life revive and MP: `0x824626f0` (not traced in full); see `COOP.md`.
 3. o0e (values 1, 3, 5, 9), o08, o0c, o2e (price-like), o36, o38: not read by the use path. The purpose of o34 is unknown. Character eligibility is covered above.
 4. Player ailment timers and state fields (`player+0x9e8`, `+0x9ec`): traced 2026-11-02, [PLAYER_AILMENTS.md](PLAYER_AILMENTS.md).
-5. Animation / sound from DLL `vt+0x460` and `0x82453960`: not traced.
+5. DLL `vt+0x460` + `0x82453960` = the use voice (Soma only, FACTS); there is no use animation.
 6. The timed update comparison covers nine Xbox DLLs. The Stone cost trace covers both eligible characters.
 
 ## Godot status
-Built 2026-12-24 (`tests/items/timed_and_weapon_stats_test.gd`): Blessed Ankh scales types 0 and 2 only; a timed entry ends before its last tick, ticks at most once per update and is cleared at HP below 1; the five signed stat values apply for the duration and stack. Philosopher's Stone: `UseItem._philosophers_stone` (`tests/items/philosophers_stone_test.gd`). Still missing: the stat popups.
+Built 2026-12-24 (`tests/items/timed_and_weapon_stats_test.gd`): Blessed Ankh scales types 0 and 2 only; a timed entry ends before its last tick, ticks at most once per update and is cleared at HP below 1; the five signed stat values apply for the duration and stack. Philosopher's Stone: `UseItem._philosophers_stone` (`tests/items/philosophers_stone_test.gd`). What an item shows: built 2026-12-25 (next section).
+
+## What a used item shows (read and built 2026-12-25, CONFIRMED; `items/potion_effect.gd`, `UseItem._show`, `PlayerStatusLook.healed`, test `items/use_item_look_test`)
+Before that the Godot game showed and played nothing at all.
+- **Number**: HP `0x8244e268` -> `0x82454000(player, 0, -amount)` = green number (row 0xff), also at full HP and with the full amount; a loss (Rotten Meat) is red. MP `0x8244e3c8(player, amount, flag 1, 0)` -> `0x82454000(player, 1, -amount)` = the digits' own blue. The item is the only caller with flag 1 (hearts, curse, MP-on-hit pass 0: no number).
+- **Glow** `0x824530c0(player, kind)`: the look object `0x8222c8f8` (PLAYER_AILMENTS.md 6) for 1.5 s with type 0 = **00 ff 00** (HP) or 3 = **00 00 ff** (MP) of the table `0x821de410`; a further heal while it runs restarts its fade-in from the present strength (`+0x48`) with the new colour (`+0x74`). Gate `0x82453440` (alive, no skeleton, no Cape of Invisibility). Every positive `0x8244e268` does this, so Charlotte's Heal, the Succubus and the Persephone soul glow too.
+- **Stat texts** `0x82454070(player, k)`: the text object of GUARD (`0x8222d7b8`) with type 5..9; frames (first language) `0x231` STR, **`0x243` INT, `0x23d` CON, `0x237` MND**, `0x249` LCK, type 10 `0x24f` "300"; at the body point, 8 px lower per popup of this update (`+0xb88`, shared with the numbers).
+- **Potion effect** (local 0 High Potion, 1 Potion, 0x22 Super Potion): `0x82509b08` (0.8 s, no picture of its own) makes `0x822383e8` at the point where the player stood: `data/opd/common/potion_effect00.dds` (128 px spiral) and `potion_effect01.dds` (256 px ring), 1 s, blend `0x10706` (normal alpha), layer 5. Spiral alpha 1275 t to 0.2 s, then 318.75 (0.8 - (t - 0.2)); ring 850 t to 0.3 s, then 510 (0.5 - (t - 0.3)). Per update: scales - 0.005 from 1; ring 0.02 rad, spiral 0.1 rad + 0.0004 more each time, clockwise (update `0x82238780`, draw `0x822389f0`).
+- **The circle heals other players**: box slot `0x82509e58` = a circle of radius **80** px at the user, flags `0x40000000` (meets players), power = **minus the item's amount**, re-hit 0.9 s (so once), 0.8 s. Not built (online play: BUILD_QUEUE group 6).

@@ -27,7 +27,7 @@ Routines (vtable `0x821e5968`, slot by slot) against `godot/stage/stage_balance.
 | +0x0c | unload `0x8237d9b8` | - | n/a |
 | +0x10 | colliders `0x8237da18` (two pan boxes, kind word **0x20000001 = the one-way kind**, as moveFloor p2 / gear0) | pan boxes | FAITHFUL (kind 1 = one-way flat in the player surface snap `0x82457d98`, STAGES.md) |
 | +0x14 | move `0x8237dae0` (40 px/s, 0.4 s delay, probes) | `step` | FAITHFUL (fixes 7-9 built 2026-12-05: direction code / delay, probe on return, tile-hit probe point) |
-| +0x1c | update `0x8237e058` (SE 0xf1 every 1 s while moving) | `se` signal only | NOT BUILT (SE, fix 3) |
+| +0x1c | update `0x8237e058` (SE 0xf1 every 1 s while moving) | `SePlayer.play` at the scale | BUILT 2026-11-14 (table corrected 2026-12-25) |
 | +0x24 | draw `0x8237e1b8` (beam, chains, pans; layer 3 per STAGES.md) | - | NOT BUILT (fix 3) |
 | +0x40 | message `0x8237ea78`: 0x204 queues {sender, contact point x / y, **weight word `+0x1c`**} | players weigh 1 | CONFIRMED 2026-11-15 (player 0x204 weight `+0x1c` = 1, STAGES.md "Room-object contact 0x204") |
 | +0x48 | init `0x8237d8b0` | `add_to` | FAITHFUL |

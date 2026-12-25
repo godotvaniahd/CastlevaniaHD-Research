@@ -57,3 +57,6 @@ DLL object 0x44ec bytes; vtable `0x88d01e20` (`tools/dll_vt.mjs _scratch/dllpe2/
 
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
 1. Removal, HP getters, palette / depth, part flag bit 0x80, box registration: (Closed 2026-11-08, DLC_ENEMIES.md "Wrapper Load / draw / boxes / drop / removal" and FACTS "DLL attack power".)
+
+## Thrown spear, frame pivot (corrected 2026-12-25, CONFIRMED; `fx_pivot_test`)
+The shot's frames (p_beriga 37 / 38, anim 0xf) carry the pivot (83, 79): art (-12, -7) 24 x 16 and box (-7, -4) 15 x 8 about the shot's point (mirrored for a throw to the right). Godot ignored it: the spear flew and hurt about 80 px away from its point.

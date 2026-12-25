@@ -53,3 +53,6 @@ The soul's arrow is the enemy arrow class (`0x82497a20`, load `0x82497c10` sets 
 
 ## Gap pass 2 (2026-11-21, Opus; CONFIRMED from the arrow update `0x82497f68` and dtor `0x82497b90`)
 - The arrow class (`0x82497a20`, vtable `0x821ea258`) makes, when `+0x19c` = 0 (the p_ub00 sprite branch = the soul's arrow; the enemy sniper's arrows have `+0x19c` = 1 and no trail), a **frame afterimage** in its state 0: class `0x821e1a5c` (ctor `0x822509c0`, depth `0x821bd4a8`), frame `+0x70` = 0, **colour `+0x68` = 0x0000ff80** (RGBA: blue, alpha 0x80), flip byte 2 when `+0x174` > 0 else 0, trail start `0x82233d28(0.5, 1.0, 0.1)`, handle `+0x1a4`. Flight (state 2, `+0x190` = 0): the trail is moved to the arrow point every update. The first hit (`+0x190` set): hit off, the trail is stopped and **deleted at once** (`0x822329c8`); knock-away state: sampling stopped; the dtor deletes it too. Not built (SO-G9).
+
+## Pictures (corrected 2026-12-25, CONFIRMED; `fx_pivot_test`)
+p_ub00 has no pivot, its art offsets count: archer frame 1 = -32..48 x **-64..0** about his point (he stands on it; the arrow leaves at the bow, (30 s, -32)), arrow frame 0 = **-35..5** x -4..4 (the art lies behind the point; the box is the point + 15 px ahead, +-5, `0x824988c8`, `0x821f8a10` = 5). Godot centred both.

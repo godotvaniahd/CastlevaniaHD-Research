@@ -44,3 +44,6 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 ## Sonnet fix list
 1. [x] **RF-B1** (built 2026-11-16) new `AlucardRahabsFrost` for beam row 0x20 (main + crystal children, same frame as `AlucardLaevatain` LV-B1): main follows the owner, queues a crystal every 0.025 s while life < 0.2 s, removed at 0.4 s; crystal at main position + (240 cos a x t f, 240 sin a x t + rand(-10, 10)), p_sp06 anim from {2, 4, 6, 8, 10}, next update anim + 1 looping, scale 0.6, layer 5, vy -8, spin rand(-pi/2, pi/2) rad/s, SE 0xbf, 8 x 8 box for 0.18 s, then 0.3 s alpha fade and free. p_sp06.opd must be extracted / converted if Godot does not have it yet.
 2. [x] **RF-H1** (built 2026-11-16, `CharacterAttack.knock_override`) knock vector (0, -1) for every crystal hit (the enemy fling / knock direction is straight up), not the crystal's velocity.
+
+## Draw values (corrected 2026-12-25, CONFIRMED; `alucard_cast_look_test`)
+The crystal (`0x8258b8c0`, art twin `0x82570370`) is **additive** (vt+0xb8(1)), layer 5, scale 0.6, turned about its own point (Godot drew it opaque from its top left corner).

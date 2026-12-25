@@ -48,3 +48,5 @@ The interval, the five offsets, the colour table and the three running sums are 
 1. **WA-18** `MasamuneArt`: 60 x 60 box 0.05..0.5 s on the owner point, slash sprites as above; Soma 0x25 row 0x12 (anim 0x9d + 0xa1) and Alucard 0x27 row 0x12 (anim 0x79 + 0x7d).
 
 **BUILT 2026-11-18 (Sonnet, WA-18):** MasamuneArt (`masamune_art.gd`, shared by Soma and Alucard): 60 x 60 box 0.05..0.5 s, a p_com00 0x1f5 slash sprite every 0.02 s at the table offsets (palette bytes and the three angle sums not applied: draw class unread, INFERRED small turn; read 2026-11-22 pass 3 and built as AL-P3-5, step 8).
+
+**On-load slot of the slash copy (read and built 2026-12-25, CONFIRMED)**: class `0x821f2400` vt+0x40 `0x82571ef0`, called once by `0x82233740` when its sprite is ready: sprite `+0x8c` = 1 (**additive**), scale vt+0x28(**0.95**, `0x821ca2b4`) and **SE 0x1d `SE_PL_ATK_SWORD` at every copy**. The katana wave uses the same class. Godot `MasamuneArt.Slash`, test `characters/alucard_cast_test` (before: normal blend, full size, silent). A scan of the vt+0x40 slot of all p_com00 effect classes finds no other one with a sound.

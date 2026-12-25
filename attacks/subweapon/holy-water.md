@@ -136,3 +136,6 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
     Nothing open to settle; no INFERRED item.
 
 **Build status (Sonnet, 2026-11-10):** fix 1 (M-H1, vy = 10 in the burning slide) and G-F1 built. **Open (2026-11-15):** HW-N1, HW-P1 (pass-2 values), HW-T1, shared fix 2 remainder, render + free test.
+
+## Flame look (read 2026-12-25, CONFIRMED; `jonathan_subweapons_all_test`)
+Start `0x8252ab08`: **additive** (vt+0xb8(1)), colour `0xffffff80` (alpha 128), mirrored for a left throw. Update `0x8252acf0`: y scale **1 + 3 t** (part vt+0x58) about the flame's foot, anim rate dt x 59.94. The ctor sets `+0x15a` = 1 (`0x8252a99c`, "box follows the sprite scale"), so the hit box grows the same way: 8 px high at the start, 19 px at the last hurting frame. Built in `BelmontFlame`.
