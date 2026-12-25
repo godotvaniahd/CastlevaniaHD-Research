@@ -446,7 +446,7 @@ From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe fafni` (vtable `
 | `0x82297470` | jump back + slide | `_slide_step`, `_aim_back`, `_slide_stop_due` | FAITHFUL (aim, speed 240, stop rule read 2026-11-05) |
 | `0x82298e38`, `0x82299608`, `0x8229cb18`, `0x8229ce08` | AI, chooser, target pick, fight start | `_ai`, `_decide`, `_move`, `_walk_cut_due`, `_set_state`, `choose_attack` | FAITHFUL (read from the listing 2026-11-13; other-room test fixed; 0x8229ce08 = fight start, not a turn) |
 | `0x82299d10`, `0x82299ec8` | crack / stomp floor | `_crack_below`, `_stomp_floor` | FAITHFUL |
-| `0x8229a038`, `0x8229c2b0`, `0x8229ad58` | dust, rumble, sleep bubbles | `_dust`, `_rumble`, `_sleep_bubbles` | FAITHFUL timing; counts INFERRED; rumble values and distance falloff CONFIRMED and built 2026-12-04 (menus/controller-settings.md "Gameplay callers"; walk / back foot steps stay the INFERRED contact steps) |
+| `0x8229a038`, `0x8229c2b0`, `0x8229ad58` | dust, rumble, sleep bubbles | `_dust3`, `_rumble`, `_sleep_bubbles` | FAITHFUL (three puffs per call, `GergothDust`); rumble values and distance falloff CONFIRMED and built 2026-12-04 (menus/controller-settings.md "Gameplay callers"; walk / back foot steps stay the INFERRED contact steps) |
 | `0x8229a6a8`, `0x8229a9f8`, `0x8229c1e0` | leggings off, feet frames 0x3d / 0x3e, 8 pieces each, fade | `_leggings_off`, `GergothLegDebris` | FAITHFUL frames, count, launch and fade. Sound positions in PS3-gergoth-5. |
 | `0x8229b018`, `0x8229b418`, `0x8229b640` | fall-landing rock list (32 entries) | `GergothRocks` | FAITHFUL since 2026-11-03 |
 | `0x8229a268` | organ drips (4) | `GergothDrips` | FAITHFUL. Splash timer controls y scale only. |

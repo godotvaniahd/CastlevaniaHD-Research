@@ -126,3 +126,6 @@ Child objects (vtables constructed or referenced by the private code):
 
 ## Roadmap questions read 2026-12-24
 **Suction point shape (CONFIRMED, no fix).** `0x823c5780` builds a shape of kind 2 (class `0x821e1934`) from the list record: centre (x, y), all four radius lanes 16 (`0x821bdd38`). `0x823c5920` tests the point against the bounding square first (`0x825ffa78`, edges inclusive), then `0x825ff980`: dx^2 + dy^2 <= r^2. It is a **circle of radius 16, edge included**, the same test as Death's slam circle (death.md). Godot `SuctionPoints.hit` (`distance_to <= 16`) is equal.
+
+## Fix 2026-12-25: on foot she waited in the floor
+With set.dat param 0 (no cleaner) the wait anim is 0, one still picture. The sprite starts on anim 0, so nothing changed and nothing placed it: she was drawn 12 px right and 44 px low until her first action. `EnemyBase` now places the first picture itself (setup and Init). Test `formats/frame_offset_test`.

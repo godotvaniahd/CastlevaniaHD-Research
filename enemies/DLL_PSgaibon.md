@@ -19,7 +19,7 @@ DLC enemy class (`DLL_*`), built 2026-11-06 from the DLL `Lord_of_Flies/dll/enem
 - [x] 14. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
   - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
     - Enrage palette (variant ramp int(t x 6) -> 6, INFERRED): shipped `set_palette_row` ramp, 6 at 1.0 s (`_enrage`, `enemy_dll_psgaibon.gd`)
-    - Enraged shot hit box scales with the part scale (INFERRED): shipped scaled (`DllShotPsGaibon.box_local`)
+    - Shot hit box and size (settled 2026-12-25): the enraged fire has scale 0.2 growing and a box scaled with it, never turned (`vt+0x178`); the **normal fireball has part scale 1** (Init `0x84d91b78` sets 0.2 only in the enraged branch) and the plain 16 x 8 box. Godot had drawn both at 0.2 with turned boxes. Test `enemies/dll_effect_record_test`
     - Death / puff effect record anim (was INFERRED "6 + rand(0..3)"): SETTLED 2026-12-13 to fixed anims (shot puff p_com00 anim 7, death puffs anim 5); shipped random is wrong -> fix items PS3-DLL_PSgaibon-1/2
     - Shot tile contact (was INFERRED "burst at the first solid sample"): SETTLED 2026-12-13 to a final-position point test (shipped `dll_shot_ps_gaibon.gd:175` is correct); `0x82482d38` no-ops for this enemy-owned shot
     - `+0x20a` byte (`vt+0x1b0`) = `+0x15b` set for the normal shot: SETTLED 2026-12-13 (the physical-tile-spark gate; no-op here, `+0xb0 = 1`)
