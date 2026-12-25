@@ -58,6 +58,10 @@ Character base record: `data/player/player_default.def` (not weaponset; the copi
 | Shanoa | 300 | 100 | 5 | 6 | 5 | 6 | 3 |
 | Charlotte | 300 | 100 | 4 | 7 | 3 | 6 | 5 |
 | AxeArmor | 300 | 100 | 0 | 0 | 0 | 0 | 0 |
+
+**In the running game (corrected 2026-12-25, M8/06 WEP-0):** the stat block (`0x8245d9a0` -> `0x8245c6e8(char)` -> `0x8245ce90`) starts from the character's own row. `GrimoireStats` had 5 for everybody and `DebugInventory._sync_equip` writes that block over the live player at every stage start, so all eleven characters fought with Soma's 5 / 5 / 5 / 5 / 5 (weapons, spells, DEF, drop luck, and the numbers on every page). Now `GrimoireStats.base_of(char_id)` = the `CharacterDef`. DLC rows (STR INT CON MND LCK): Julius 7 7 4 4 5, Richter 8 5 5 5 4, Maria 5 6 2 6 8, Yoko 4 8 4 6 5, Simon 7 7 5 4 4, Fuma 7 7 4 5 4. Test `items/character_stats_test.gd` (live values through `main.tscn`, 16 of 48 checks fail on the old code).
+
+**Weapon ATK growth, one path (`items/weapon_growth.gd`, 2026-12-25, WEP-2 / 3 / 4):** `0x8245d178(char, row)` = min + (max - min) x sum(level) / (9 n) over the character's skill list (`0x8245d320`), row 0x13 Badelaire by whole hours of play time x 0.010101 instead. Used by the swing (`CharacterAttack.power` / `hand_power`, so also Yoko's staff 1 -> 60 and Maria's doves 1 -> 38, which never grew) and by the pages (which showed the minimum).
 DLL mover `P = obj+0x58`: vt+0x24 `SetBase(7 floats)` writes HP/MP to `P+4..0x18` and STR..LCK to `P+0x4c..0x5c`; getters vt+0x2c4/2c8/2cc/2d0/2d4 = `P+0x4c..0x5c`; vt+0x30c.. = bonuses from `P+0x60..` plus a 5-float array at `P+0xe8`. vt+0x294/0x298 cur HP/MP, vt+0x2b8 max HP.
 Equipment (stat builder for menus `0x8245d9a0`, `0x8245df78`): weaponset.dat record (0x96 B, table `0x8291d970`): `0x0e..0x16` s16 STR, INT, CON, MND, LCK, `0x18` HP, `0x1a` MP, `0x1c/0x1e` ATK min/max, `0x20` DEF, `0x2a` weapon class+1. Armor (0x4e-B records, table `0x8291d984`): `0x2e..` same stat order, `0x3c` DEF. Menu block: `[0]` cur HP, `[1]` cur MP, `[2]` max HP, `[3]` max MP, `[4]/[5]` ATK hand 1/2, `[6]` DEF (= equip DEF + CON/2, x(1+0.01*buff)), `[7..11]` STR, INT, CON, MND, LCK, `[0xc..0x17]` eight element and four ailment bonuses (applied via vt+0x108..0x124 and +0x12c..0x138).
 
@@ -79,7 +83,7 @@ Equipment (stat builder for menus `0x8245d9a0`, `0x8245df78`): weaponset.dat rec
 | 0x14, 0x15 | Skull Ring (-10): curses wearer | non-zero -> auto ailment state 0/1 (`0x8244df80`) | CONFIRMED |
 | 0x17 | Tough Ring (30): shorter stun after a hit | DLL reads it with 0.01 scale (earlier reading "speed %" doubtful) | item CONFIRMED |
 | 0x18, 0x19 | Sunstone / Moonstone (2): stats by day / night | +2 STR, INT, CON, MND and LCK at rebuild. Sunstone covers 06:00–17:59, Moonstone covers 18:00–05:59 (`0x8245ece8`) | CONFIRMED |
-| 0x1a | Staurolite (10): Cross subweapon power | Cross shot damage x (1 + 0.01 s) (`0x82533878`) | CONFIRMED |
+| 0x1a | Staurolite (10): Cross subweapon power | Cross and R. Boomerang (rows 3 and 0xd) shot damage x (1 + 0.01 s) (`0x82533878`) | CONFIRMED |
 | 0x1b | Feather Gear (-20): longer knockback (item text) | damage taken `x(1+s%)` when negative (host) | code CONFIRMED, text disagrees: open |
 | 0x1c | Impervious Mail (80): can block some attacks | When `int(10 × s)` is nonzero, block an eligible hit if RNG % 10000 < `10 × int(LCK) + int(10 × s)` (`0x8244c13c..0x8244c1cc`) | CONFIRMED |
 | 0x1d | Ancient Armor (20): any hit costs 20% of max HP | `0x82452010` (% of max HP; earlier reading "restored" to recheck) | item CONFIRMED |

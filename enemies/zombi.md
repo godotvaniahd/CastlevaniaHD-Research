@@ -46,7 +46,7 @@ Result: **12/13 (2026-11-15)**; was 11 ticked + 1 partial (step 7). Open line: E
 - Godot: `_think`, `_init_state`, `_on_death`, `_reset` (the S_* constants). Test `zombi_exe_test`.
 
 ## Draw and boxes (steps 4, 5)
-- Base draw (single body sprite). Boxes `0x823700f0`: states 2 / 3 -> the base `0x82245af8` rule (one box = hurt AND contact); every other state -> the current frame's box registered as one `0x40000008` region (`0x821e10c0`). The walk frames have one box (~11 x 40 at x -7, y -40): hurt + contact, power = ATK (8).
+- Base draw (single body sprite). Boxes `0x823700f0`: states 2 / 3 -> the base `0x82245af8` rule (one box = hurt AND contact); every other state -> the current frame's box registered as one `0x40000008` region (`0x821e10c0`). The walk frames have one box (~11 x 40 at x -7, y -40): hurt + contact, power = ATK (8). Built 2026-12-25 (BOX-1): a rising Zombie can be hit and does no harm (before, touching him hurt from his first frame).
 
 ## Shots (step 6, rule 9)
 - **No child objects / shots**: the zombie damages only on contact (the OPD attack box). Rule 9: nothing to break. (The class's only child-object row in the routines table is the shared `0x821e10c0` box region.)

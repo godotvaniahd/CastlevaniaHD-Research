@@ -131,7 +131,7 @@ All three logs started 1.0 .. 2.6 s into the objects' lives (scan lag), so the f
 | 4 | Hymn (143) | 10 | 8 | 64 | 1 | 50 | 20 | 66 | 5 | 2215 |
 - **Damage (CONFIRMED, `0x82533878` categories 6 / 7 + `0x82533608`)**: `d = o1c + (o1e - o1c) x 0.125 x type` (`0x821dc450`), **no weapon-mastery factor** (that applies to categories 0, 2, 8 only),
   then `d + (d / 64 + 0.25) x INT` (`0x821df710` = 1/64, `0x82103a2c` = 0.25; `INT` = `Function_824526D0`, Maria's 6). `type` = level byte 0..8; the level comes from the
-  host (INFERRED: copies held, as the dark magic / learning spells, charlotte.md 3; the ctor's last argument is that byte). Re-hit = record `o28` (`0x82533c60`, category 7 reads `+0x28`), in frames
+  host (CONFIRMED 2026-12-25: the use counter, kind 11, yoko.md "Level source"; the ctor's last argument is that byte - 1). Re-hit = record `o28` (`0x82533c60`, category 7 reads `+0x28`), in frames
   / 59.94 (INFERRED unit as charlotte.md). The meaning of o08 / o0a / o0c / o26 is open (o0c looks like an element mask: 17 = bits 0 + 4, 9 = 0 + 3, 33 = 0 + 5, 66 = 1 + 6).
 - **Zhu Que's damage is the Axe's** (category 1, id 1 in both of its cto... moved verbatim to [attacks/spell/zhu-que.md](../attacks/spell/zhu-que.md).
 - Item model: kind 11 ids 2211..2220; Maria's id list (record +0x8c) is 2211, 2212, 2213, 2215 (Hymn) - **no Xuan Wu in the list** though her RB slot holds it (DLC_CHARACTERS.md); start: slots 8..11 = Hymn, Zhu Que,
@@ -146,7 +146,7 @@ Corrected 2026-11-01 (checklist step 9): the DLL has two sound paths (AUDIO.md):
 (Closed 2026-11-15, attack docs: Doves re-hit 20 f and anchor = body-rect bottom (feet - 1); Bai Hu ground probe / slopes / walls read and it has no ribbon; Hymn has no cull; Xuan Wu = 0.5 s invulnerability + half-damage guard holds; Zhu Que trail = afterimages on the flag-1 bird; element / knock fields of every row read. Still open: the DLL type -> factory case map, the beast level source.) Old text: 1. Doves: the re-hit second byte (0xff) and the exact anchor point `0x82448998` (feet vs body centre; Godot uses feet + (0, -24)); the DLL type 1 -> host class map (the object was found through the weapon-id preload, not the queue path). Zhu Que
    path (MEASURED, 3c; the state 1 -> 2 distance is the code's 20), Bai Hu ground probe `0x823c2d80` semantics (slope / step height / wall vanish not captured), the Hymn off-screen cull and enemy hit (neither seen in `maria_hymn3`), the Bai Hu ribbon object.
 2. Zhu Que damage source (Axe record vs `beast4set` row 1): the code says Axe; confirm in play.
-3. Xuan Wu effect (section 4). 4. Level source of a beast (copies held) and where the host writes `obj+0x2fc` for RB. 5. DLL type 8 -> factory case 7 map. 6. Foot offset of the OPD.
+3. Xuan Wu effect (section 4). 4. (settled: use counter.) Where the host writes `obj+0x2fc` for RB. 5. DLL type 8 -> factory case 7 map. 6. Foot offset of the OPD.
 
 ## 8. Build plan (roadmap M2/17)
 1. `characters/maria/`: `CharacterDef` from `player_maria.def`; `MariaKit` = `CharacterAttack` (Doves cast: anims 0x49 / 0x4a / 0x4b, push at frame 0, no recovery) + `CharacterSpells` (B slots; beast
@@ -160,7 +160,7 @@ Corrected 2026-11-01 (checklist step 9): the DLL has two sound paths (AUDIO.md):
 - **Shots (2026-10-29, real objects of sections 3 / 3b)**: `MariaShot` is now the base (BelmontShot); `MariaDoves`, `MariaQingLong`, `MariaZhuQue` (two birds per cast), `MariaBaiHu`, `MariaHymn` + `MariaHymnNote` implement the traced paths, lifetimes, boxes (OPD frame
   boxes), pierce / vanish rules, sounds 0x1eb / 0x1ea and the sprites (wpa5 / mws00 / es00). Zhu Que uses the Axe record for damage and re-hit; the Hymn cast state lasts 4.727 s and a jump press cancels it.
 - **Gaps of the first pass (the shot ones closed, see M2/17 and section 7):** Doves damage ignores the weapon-skill growth; a crouch cast of a beast
-  does not rewrite into the stand state; Xuan Wu's 0.5 s window is treated as protection (the DLL only sets a flag), the stand state plays its 44 t anim to the end, crouch / air hold until RB is released; beast levels = copies held (as Yoko); the SING anim loops for the 4.7 s (built 2026-12-24, `maria_hymn_pose_test`);
+  does not rewrite into the stand state; Xuan Wu's 0.5 s window is treated as protection (the DLL only sets a flag), the stand state plays its 44 t anim to the end, crouch / air hold until RB is released; beast levels = use counter (as Yoko, built 2026-12-25); the SING anim loops for the 4.7 s (built 2026-12-24, `maria_hymn_pose_test`);
   cast sounds SE 0x20 `SE_PL_MARIA_RECALL` (beasts) / voice 0x1e `VX_MAR_WAZA11` (Hymn) are not played (section 6; attack checklist, roadmap M2/22).
 - Hymn notes: V-OBSERVED in Xenia (2026-10-29): the notes disappear on hitting a wall; **MEASURED in `maria_hymn3` (3c)**: stop in the tick the probe enters the wall tile, then a 0.5 s fade (alpha -2 / s, scale +0.5 / s).
 - Bai Hu: V-OBSERVED in Xenia (2026-10-29): it disappears when it hits a wall (3 casts on a slope, 1 into a wall); `maria_bai3` only caught 2 tigers (the end of their run, by the timeout), the wall hit is still unmeasured (roadmap Questions for V).
@@ -222,7 +222,7 @@ Class vtable `0x83482ca8`, the slots that differ from Yoko's `0x833f2cb0` (every
 
 ## Stats and growth (checklist step 2, 2026-11-01)
 - Base record `player_maria.def` (one `player_default.def` record behind `u32 count = 1`, DLC_CHARACTERS.md; CONFIRMED by layout): char id 9, **+0x10 = -22** (the origin height above the feet; her DLL vt+0x25c writes -21, routines table), +0x14..0x1a = 0, 38, **123** (portrait frame), 1, HP 300, MP 100, STR 5, INT 6, CON 2, MND 6, LCK 8, slot bits **0x4ffc**, start gear Doves 128 (slot 0), Casual Clothes 747 (3), beasts Hymn 2215 / Zhu Que 2212 / Qing Long 2211 / Bai Hu 2213 (slots 8..11), **RB Xuan Wu 2214 (slot 12)**; name `Maria`, model `maria/p_2p_0`, kind 2, 4 skill ids 2211 / 2212 / 2213 / 2215 (no Xuan Wu). Godot: `maria.tres`, `ItemCatalog.START_EQUIPMENT["Maria"]`; checked by `maria_test` and `maria_char_test`.
-- No EXP / level (GAME_REFERENCE.md "Loot and leveling"); the DLL writes no stat (getters vt+0x2e4..0x308 = the shared code, data addresses only). Growth = beast levels (copies held, INFERRED as yoko.md 3c: same host level read for categories 6..8), Doves weapon mastery (misc-doves.md) and equipment.
+- No EXP / level (GAME_REFERENCE.md "Loot and leveling"); the DLL writes no stat (getters vt+0x2e4..0x308 = the shared code, data addresses only). Growth = beast levels (use counter, yoko.md 3c), Doves ATK 1 -> 38 with them (`WeaponGrowth`, built 2026-12-25; misc-doves.md) and equipment.
 - Difficulty and N players: no DLL read; enemy-side scaling only (COMBAT.md `0x82240538`). CONFIRMED (code absence in the DLL).
 
 ## Movement (checklist steps 3 and 4, 2026-11-01)

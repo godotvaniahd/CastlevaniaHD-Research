@@ -20,7 +20,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
   - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
     - Holy Flames / Holy Lightning / Blue Splash host objects: link by count and category (INFERRED, as maria.md 3): shipped.
-    - Level byte `type` = copies held - 1 (INFERRED): shipped; sets the object count.
+    - Level byte `type` = use-counter level - 1 (section 3c): sets the object count.
     - Caster cast point = body centre `0x82448730`; vertical offsets (INFERRED from a garbled decompile): shipped.
     - Re-hit = `o28` frames / 59.94 (unit INFERRED): shipped.
     - Per-object re-hit keys (each blade / bolt a separate source, INFERRED): shipped as built.
@@ -91,7 +91,7 @@ DLL layout, same host queue; read it for the shared parts).
 
 ## 3a. The three spirit objects (traced 2026-10-29: ctors, vtable slots, state machines; tags per line)
 Common (CONFIRMED): base update `0x824822b8` calls vt+0x64 (owner tracking) and `0x824823a0` calls vt+0x68 (the state function) and integrates the velocity `obj+0x44`. Damage regions are built every tick: Holy Flames
-by `0x82542b80` and Holy Lightning by `0x824844b8` from the **frame boxes of the child sprites** (OPD boxes, current frame), Blue Splash by its own `0x82541648`. The level byte (`type` = copies held - 1, INFERRED link) is the
+by `0x82542b80` and Holy Lightning by `0x824844b8` from the **frame boxes of the child sprites** (OPD boxes, current frame), Blue Splash by its own `0x82541648`. The level byte (`type` = use-counter level - 1) is the
 ctor argument and sets the object count. The caster's body centre is `0x82448730` (the cast point; the lane arithmetic of the owner offsets is garbled in the decompile, the vertical offsets below are INFERRED from it).
 - **Holy Flames** (one object; update `0x82542878`, boxes `0x82542b80`, ... moved verbatim to [attacks/spell/holy-flames.md](../attacks/spell/holy-flames.md).
 - **Blue Splash** (**n = 4 / 5 / 6 / 7 blades** for type < 2 / < 4 / < 6... moved verbatim to [attacks/spell/blue-splash.md](../attacks/spell/blue-splash.md).
@@ -113,8 +113,8 @@ facing flag **+0x17c = 0 facing right, 1 facing left** (corrected 2026-10-29 wit
 - **Homing unit (CONFIRMED)**: state 3 calls `0x82534650(k, out, bolt po... moved verbatim to [attacks/spell/holy-lightning.md](../attacks/spell/holy-lightning.md).
 - **Blue Splash facing (left and right cast)**: the angle of blade i doe... moved verbatim to [attacks/spell/blue-splash.md](../attacks/spell/blue-splash.md).
 - **Blue Splash first hit / wall (CONFIRMED)**: after-hit `0x82541ab0` a... moved verbatim to [attacks/spell/blue-splash.md](../attacks/spell/blue-splash.md).
-- **Level source (CONFIRMED for the rule)**: `0x823ca6d8(char, category, id)` (called by the host cast request `0x8244ce88`, CHARACTERS.md) returns the **high nibble of the item's save byte = copies held, capped 9** for categories 6, 7 and 8 alike (the other categories use the experience table);
-  the factory gets `max(level - 1, 0)`. Spirits go through category 6 (ctor `0x82534a18` argument), so level = copies held is the rule. Not re-checked: that the cast request passes category 6 (not 7) for Yoko's queue type 7; both read the same nibble, so the level is the same.
+- **Level source (CONFIRMED, corrected 2026-12-25, SPL-1)**: the cast request `0x8244ce88` maps queue type 7 to global kind **10** (type 8 to 11) before it calls `0x823ca6d8(char, kind, row)`; kinds 5, 9, 10 and 11 use the **use counter** (thresholds 16, 64, 256, 1024, 4096, 16384, 32768, 99999), only 6, 7, 8 the copies held. Every enemy hit of a spirit object adds max(1, int(F0 x int(1 + Master Rings))) (`0x82534b38` -> `0x8245d008`, category 6 -> kind 10, 7 -> 11). The older text mixed host category 6 with global kind 6. Godot: `SaveData.skill_level` / `add_use_points`, `YokoSpells.level_of`; before, a spirit stayed at level 1 for the whole game.
+  the factory gets `max(level - 1, 0)`.
 - **Staff wind-up box**: the host box pass `0x8244a450` is generic. The ... moved verbatim to [attacks/weapon-type/staff.md](../attacks/weapon-type/staff.md).
 - **Casting in the air**: nothing to read: the Enter `0x83401518` (air) pushes the same request with no floor test and the objects test no floor (blades / bolts / flames, 3a / 3b); logged air casts of Holy Flames ran to the end (3b). CONFIRMED.
 
@@ -128,7 +128,7 @@ facing flag **+0x17c = 0 facing right, 1 facing left** (corrected 2026-10-29 wit
 | 2 | Holy Lightning (113) | 15 | 8 | 64 | 14 | 100 | 1 | 96 | 3 | 2163 |
 Texts: Holy Flames "Blast enemies with fire.", Blue Splash "Generate blades of ice.", Holy Lightning has a text too (`assets/json/spiritset_named.json`). The element-mask reading of o0c (72 = bits 3 + 6, 20 = 2 + 4, 96 = 5 + 6) is not confirmed.
 - **Damage (CONFIRMED, `0x82533878` category 6 + `0x82533608`)**: `d = o1c + (o1e - o1c) x 0.125 x type`, no weapon-mastery factor, then `d + (d / 64 + 0.25) x INT` (Yoko's INT is **8**, the highest of the
-  roster); `type` = level byte 0..8 (copies held, INFERRED as maria.md 5). Re-hit = `o28` frames / 59.94 (`0x82533c60` category 6 reads `+0x28`, unit INFERRED). Cost = `o24` at the press (host).
+  roster); `type` = level byte 0..8 (use-counter level - 1). Re-hit = `o28` frames / 59.94 (`0x82533c60` category 6 reads `+0x28`, unit INFERRED). Cost = `o24` at the press (host).
 - Item model: kind 10 ids 2161..2170; her id list (record +0x8c) = 2161..2163; start slots 8..11 = Holy Flames, Holy Lightning, Holy Flames, Blue Splash; weapon Belnades Staff; Casual Clothes; no RB item. HP 300, MP 100,
   STR 4, INT 8, CON 4, MND 6, LCK 5.
   status fields `playerFIRE / playerICE / playerTHUN`); there is **no spirit object, no staff and no cast logic**. Nothing to compare (the elements exist as resist stats only). Nothing taken.
@@ -138,11 +138,11 @@ Cue numbers are indices into Yoko's banks (`VX_YOKO` / `VXJ_YOKO`, subtitles `VX
 
 ## 6. Open / INFERRED
 1. Section 3a gaps: closed (blade boxes BS-B1, particles HF-S1 / TR-3 / HL-C1 / HL-S1, target pick HL-T1 2026-12-24). The left-cast anchor and rank are MEASURED (`yoko_blue2`). 2. The wind-up box is settled by the shared host path (3c); V to see it in play.
-3. DLL entry type 7 -> factory case 6 map (never found; by id count and category numbering). 4. (settled, 3c: level = copies held.) 5. (settled, 3c: air casts need no floor.) 6. Per-object re-hit keys (each blade / bolt is a separate damage source here, INFERRED).
+3. DLL entry type 7 -> factory case 6 map (never found; by id count and category numbering). 4. (settled, 3c: level = use counter.) 5. (settled, 3c: air casts need no floor.) 6. Per-object re-hit keys (each blade / bolt is a separate damage source here, INFERRED).
 
 ## 7. Build status (2026-10-29, `godot/characters/yoko/`, test `tests/characters/yoko_test.gd`, not seen in play)
 Built: `yoko.tres` (stats HP 300 / MP 100 / STR 4 / INT 8 / CON 4 / MND 6 / LCK 5, Soma's body rect, slot mask 0x4ffc), `YokoKit`, `YokoAttack` (staff on X only, anims 0x49 / 0x4a / 0x4b + recovery 0x4d / 0x4e, weapon row 113 = global id 164,
-no weapon sprite; **hit box = OPD box 1 of every swing frame that has one, wind-up included**, section 2), `YokoSpells` (rows 0..2 of `spiritset`, anim 0xef / 0xde / 0xdf, cost o24, damage formula of section 4 with level = copies held, re-hit o28, air
+no weapon sprite; **hit box = OPD box 1 of every swing frame that has one, wind-up included**, section 2), `YokoSpells` (rows 0..2 of `spiritset`, anim 0xef / 0xde / 0xdf, cost o24, damage formula of section 4 with level = use counter, re-hit o28, air
 allowed, pushed at the Enter; **n shots per cast: 1 flame, 4..7 blades, 2..5 bolts**), `YokoShot` (**the traced objects of section 3a**: Holy Flames ub11 anim 0 following the caster with the frame boxes, Blue Splash ring + launch + three-square blades,
 Holy Lightning homing bolts), registry line (id 8), `START_EQUIPMENT["Yoko"]` (164, Casual Clothes 747, slots 8..11 = 2161 / 2163 / 2161 / 2162), solo-lobby row (placeholder: last row, always enabled), HUD face via `Player.face_id` (g_face07).
 `spiritset_named.json` is copied to `godot/assets/json` by rebuild step 2c. No RB skill, no commands. Not built: the cosmetic particles (section 3a gaps).
@@ -197,7 +197,7 @@ Class vtable `0x833f2cb0`, the slots that differ from Maria's `0x83482ca8` (ever
 
 ## Stats and growth (checklist step 2, 2026-11-01)
 - Base record `player_yoko.def` (one `player_default.def` record behind `u32 count = 1`, DLC_CHARACTERS.md; CONFIRMED by layout): char id 8, +0x10 = 1, +0x14..0x1a = 0, 22, **156** (portrait frame), 1, HP 300, MP 100, STR 4, INT 8, CON 4, MND 6, LCK 5, slot bits **0x4ffc**, start gear Belnades Staff 164 (slot 0), Casual Clothes 747 (3), spirits 2161 / 2163 / 2161 / 2162 (slots 8..11), no RB item; name `Yoko`, model `yoko/p_yoko`, kind 2, 3 ids 2161..2163. Godot: `yoko.tres`, `ItemCatalog.START_EQUIPMENT["Yoko"]`; checked by `yoko_char_test`.
-- No EXP / level (GAME_REFERENCE.md "Loot and leveling"); the DLL writes no stat (getters = the shared code). Growth = spirit levels (copies held, section 3c), staff mastery (shared host code, staff.md) and equipment.
+- No EXP / level (GAME_REFERENCE.md "Loot and leveling"); the DLL writes no stat (getters = the shared code). Growth = spirit levels (use counter, section 3c), staff growth with them (1 -> 60, `WeaponGrowth`, built 2026-12-25) and equipment.
 - Difficulty and N players: no DLL read; enemy-side scaling only (COMBAT.md `0x82240538`). CONFIRMED (code absence in the DLL).
 
 ## Movement (checklist steps 3 and 4, 2026-11-01)

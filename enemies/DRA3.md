@@ -26,7 +26,7 @@
     4. Thor bolt band: shipped +-15 w px while w >= 0.25 — **CONFIRMED (M8/05 C.2, region `0x8254cb40`): band half-width = w x 15, gate w >= 0.25, a single quad start->wall; not the "15..30 px" guess** (see the C.2 triage).
     5. Thor's Hammer texture slot order (A / B = sp05_00, C = sp05_01) — **CONFIRMED (M8/05 C.2, Load `0x8254ca20`): +0x204=sp05_00, +0x208=sp05_01, +0x20c=sp05_06** (strings `0x821f0664`/`066c`/`0674`); the hammer object has no OPD part and draws nothing (RE pass 6), CONFIRMED.
     6. Megiddo: shipped three circles 144 sin u, power p' = 276 at ATK 64 (p = 130, record 146); ring table (sin / cos), colour front (1.0 -> 0.6), UV tiling and texture choice INFERRED.
-    7. Hit skip (`+0x221` set: VX_DRA_NO_DAMAGE path): INFERRED from the voice name.
+    7. Hit skip (`+0x221` set, `0x82285038`): no damage, GUARD text, guard spark and SE 0x31 at the contact point (`0x82246df0` -> `0x82228d38` mode 2, built 2026-12-25, SND-2), then the voice.
     8. Subs 2 / 3 of the death: `0x82470828` screen-effect calls shipped, their effect INFERRED.
     9. Claws: side-claw rotation sign (only the two side claws swap) INFERRED; S3 points (0, 60) / (0, -45) follow it.
     10. Death cell grid: +y = up INFERRED (grid builder sister of snip0); fields `+0x2c` / `+0x30` written, not drawn.

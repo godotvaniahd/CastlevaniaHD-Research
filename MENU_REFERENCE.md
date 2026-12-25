@@ -96,7 +96,7 @@ Code: `godot/ui/widgets/menu_frame.gd` (book pages + hint bar + button hints + m
 - Gaps (open): player card contents (the skull scrollbar is built, M3, 2026-10-27); mlscv looks wider and lighter than Xenia's (Grimoire body text is mlscv scaled to 26; no exe scale found); which elements use font style 1 / 2.
 
 ## Godot title flow (M3/02, 2026-10-24)
-Code: `main/scene_flow.gd` (root switcher, main scene `main/flow.tscn`), `ui/screens/logo_scene.gd`, `ui/screens/title_screen.gd`, `ui/screens/main_menu.gd`, `ui/screens/solo_lobby.gd` (real lobby since M3/03), `ui/screens/loading_page.gd`. Test `tests/ui/title_flow_test.gd`.
+Code: `main/scene_flow.gd` (root switcher `main/flow.tscn`, inside the main scene `main/game_view.tscn`, CAMERA.md "Screen size"), `ui/screens/logo_scene.gd`, `ui/screens/title_screen.gd`, `ui/screens/main_menu.gd`, `ui/screens/solo_lobby.gd` (real lobby since M3/03), `ui/screens/loading_page.gd`. Test `tests/ui/title_flow_test.gd`.
 - Boot: logos -> title -> main menu -> lobby -> Loading page -> stage (`main/main.tscn`). `--stage <id>` / `--selftest` boot straight into the stage (dev). Pause Exit Game will call `SceneFlow.to_title()` (M3/04).
 - Logos: built as first 4.0 s, 0.5 s fade, second 3.0 s; **wrong** per the 2026-11-22 RE (menus/title-flow.md: ESRB first and only in North America, logo1080 3.0 s, fades in and out); fix list MN-title-flow-1.
 - PRESS START: Start or A on any pad (keys Enter / Space / Z are ours); `SaveData.boot()` runs on the press (file, or a new save written at once); the OPD flash (anim 1) plays about 1 s, then the main menu (the exe's wait before state 3 and the layout are INFERRED).

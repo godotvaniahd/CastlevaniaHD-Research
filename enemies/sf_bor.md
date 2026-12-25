@@ -16,7 +16,7 @@ Base speed `s` = **20** (`0x820f8cdc`), Hard (`+0xfc4` of `0x82223348`) **30** (
 - **4 death** (OnDeath sets 4, sub 0, counter 0): SE **0x38** at part 0, `+0x120` = 0, velocity 0, effects (below), state 5. **5**: hidden (`+0x15` = 0), vt+0x44(0); the zone respawns it (Reset `0x82354920`: shown, state 0, counter 0, opaque flag 0, anim reset).
 
 ## Boxes (`0x82354198`, CONFIRMED)
-Handle `+0x1c4` = -1; while the sprite alpha byte (`vt+0x90`) < **127.5** (`0x821ec750`): a +-5 px box around part 0 (`0x821f8a10 / 18 / 1c` = 5), flags **0x40000008** (bit 0 clear: touches the player, cannot be hit), re-hit `+0x208`; from alpha 128 on the shared `0x82245af8` (OPD frame box, 0x40000009, power ATK).
+Handle `+0x1c4` = -1; while the sprite alpha byte (`vt+0x90`) < **127.5** (`0x821ec750`): a +-5 px box around part 0 (`0x821f8a10 / 18 / 1c` = 5), flags **0x40000008** (bit 3 = can be hit by players, bit 0 clear = does no harm; corrected and built 2026-12-25, BOX-2, it was read the wrong way round), re-hit `+0x208`; from alpha 128 on the shared `0x82245af8` (OPD frame box, 0x40000009, power ATK).
 
 ## Shots and effects (steps 6, 7; Think state 4 listing, CONFIRMED)
 - **No shot or child object** (rule 9: nothing to break). The vtable `0x821e10c0` the routines table lists is the box object registered by `0x82354198`.

@@ -58,7 +58,7 @@ Helpers: open `0x823a9c20`, group pool `0x823a9cd0`, pair check `0x823aa600`, ro
 - Not breakable: no hit region, no hit reaction slot, no room object (rule 9: breakable **no**).
 
 ### Effects
-- **Glint** (state 5, timer `+0xf8`) starts when the timer reaches the wait `+0x158` of **0.5 s** in Full Screen mode or **3.0 s** otherwise. The palette switches to the glint palette and toggles every **0.05 s**. After **0.2 s** it returns to the first palette and the wait restarts.
+- **Glint** (state 5, timer `+0xf8`) starts when the timer reaches the wait `+0x158` of **0.5 s** in Full Screen mode or **3.0 s** otherwise. The palette switches to the glint palette; from **0.05 s** on the two palettes swap on **every update** (`0x823a942c..0x823a9488`: counter `+0x150` against `+0x154`, 0 at first and then 1; the timer is not reset in between). At **0.2 s** the first palette is back and the wait restarts: 3 updates glint, then on / off each update until update 12 (corrected 2026-12-24, it was read as a swap every 0.05 s; built 2026-12-25, GIM-9).
 - **Boss chest appear** (state 2): two objects of class `0x82229310` (vtable `0x821e090c`, 0x94 B) at the chest, spin +5.655 / -5.655 rad/s (`0x821dfcd4` / `0x821dfcd8`, = +-1.8 pi), depth 65.536 + `[0x829236ec]`, `+0x80` = 1/30, `+0x84` = 50, colours 0xff9900ff / 0xff330080 (ctor), layer call vt+0x38(5); plus a burst emitter `0x82228780` (factory `0x8222a788`: an effect `0x8222a608` with palette word 6) at (x, y - 16) for trunc((fall time + 2) x 20) objects (read 2026-11-16, "Appear emitter" below; built). Their draw: read 2026-11-16 (batch 5).
 - Display pickup after the roll (state 6, above).
 
@@ -84,7 +84,7 @@ Anim `+0x13c` (0 / 4 closed, +1 open, +3 open_end) of the first OPD at the posit
 3. Prompt / RT range: the local player's **body box overlapping** the area (x - 26 .. x + 26, floor - 32 .. floor), player able to act and not dead; not the feet point.
 4. Open: SE 0x24 on every open (not only the Mimic); wait for the open anim to end before the roll / delivery; pool built at stage start (character check of the local player); ring / LCK of the local player at the open.
 5. Delivery (opener's console): score n by type (`SCORE`, hook to the score counter), item SE by the chest table (cat 1 0x124, cat 3-4 0x27, cat 5-12 0x29, else 0x26: not `Pickup.collect_sound`), display pickup rising from (x, y - 16) (2.5 s, flicker, fade) besides the name notice; then open_end anim; 3.0 s later idle.
-6. Glint: palette pair per type, 3.0 s wait, 0.2 s of 0.05 s toggles.
+6. Glint: palette pair per type, 3.0 s wait, 0.2 s glint, swapping on every update from 0.05 s on.
 7. Online: a remote open opens the chest for the local player (each console rolls its own loot); type 3 only for the opener (Water of Life when online: the flag is the online mode `0x8243f6d0`, not the player count); check `net_open` against this.
 8. Tests: type 4 hidden / fade / fall timing (fall time = sqrt(d / 100)), body-box prompt, roll after the open anim, SE ids, glint timing, remote open rolls for the local player. Render (`tests/tools/chest_render.gd`): every type closed / open / open_end, glint frame, boss chest fading.
 
@@ -147,7 +147,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
   - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
     - No open INFERRED value remains in the rows: the old INFERRED items were read and rebuilt (Appear burst count trunc((fall time + 2) x 20), Appear burst objects anim 0x1f / 0x1b / 0x23 / 0x24 palette 6, ring trail colour byte-lerp truncation, prompt lapse rule 2026-12-05).
-    - `GimmickChest.glint_wait()` reads the camera fit flag for the 0.5 s / 3.0 s wait. The palette toggles every 0.05 s and resets after 0.2 s.
+    - `GimmickChest.glint_wait()` reads the camera fit flag for the 0.5 s / 3.0 s wait. The palette swaps on every update from 0.05 s on and resets after 0.2 s.
     - Online roll: pool built at load from the local player's character, ring / LCK cache (Thief Ring, Soul Eater Ring, LCK 0..300); drop roll `0x823aa6d8` per STAGES.md, 0x104 message relayed to the opener; shipped as the exe's rule with Godot's RNG draws.
     - Frame cost note (`frame_cost.gd` 45 us per call) is a tool artifact, not behaviour.
   - [x] b. Shipped behaviour cross-checked against the PS3 class (vtable map: methods, overrides, states, child / effect objects; Ghidra structure or compiled data where needed): agrees, or each mismatch listed as a fix:

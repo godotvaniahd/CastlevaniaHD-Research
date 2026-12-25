@@ -69,7 +69,7 @@ Rules in `0x8245e2b0` (CONFIRMED from decompile):
 | 0x17 (23) | GetStat 23 | Tough Ring (30) | +v | **flinch time** (section 4) | CONFIRMED |
 | 0x18 (24) | Direct stat bonus | Sunstone (2) | +2 to all five attributes | 06:00 inclusive to 18:00 exclusive | CONFIRMED |
 | 0x19 (25) | Direct stat bonus | Moonstone (2) | +2 to all five attributes | 18:00 inclusive to 06:00 exclusive | CONFIRMED |
-| 0x1a (26) | GetStat 26 | Staurolite (10) | +v | Cross (subweapon id 3) shot damage x (1 + 0.01 v) (`0x82533878`) | CONFIRMED |
+| 0x1a (26) | GetStat 26 | Staurolite (10) | +v | Cross and R. Boomerang (subweapon rows 3 and 0xd) shot damage x (1 + 0.01 v) (`0x82533878`) | CONFIRMED |
 | 0x1b (27) | GetStat 27 | Feather Gear (-20) | only v < 0 counts; any v != 0 sets S | **damage taken x(1 + v/100)** when v < 0 (`0x82452198`) and **strong knockback** S = 1 (`0x8244c6f8`) | CONFIRMED (code); sign vs item text OPEN (section 6) |
 | 0x1c (28) | GetStat 28 | Impervious Mail (80) | +v | **block chance** per hit (section 4) | CONFIRMED; built |
 | 0x1d (29) | GetStat 29 | Ancient Armor (20) | +v | **every hit deals max HP x v x 0.01** instead of the computed damage (section 4) | CONFIRMED; built |

@@ -72,7 +72,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 9. Sounds (RE done: none)
 - [x] 10. Save / persistence (host relay 0x216 built 2026-12-03: the host relays its integer position on every change, guests follow and re-probe the floor, `gimmick_relay_test`; the exe's 16-byte float payload `{accum_vx, accum_vy, x, y}` is CONFIRMED from Xenon `0x82377978`, Godot sends packed int x/y without velocity per M4/09 + M5/30)
 - [x] 11. Docs (this doc + FACTS line; open item on the roadmap)
-- [~] 12. Render + test (open: gimmick_relay_test PushBox FAIL, see roadmap M4/09) (built 2026-11-14: test green, render looked at; not seen in play)
+- [x] 12. Render + test (open: gimmick_relay_test PushBox FAIL, see roadmap M4/09) (built 2026-11-14: test green, render looked at; not seen in play) **Closed 2026-12-25 (M8/06):** `net/gimmick_relay_test` passes with its PushBox part (27 of 27), `push_box_test` 25 of 25.
 - [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
   - [x] a. INFERRED / INFERRED items here listed, each with what we shipped:
     - Online `0x216` packet layout (was INFERRED in step 10 / `gimmick_push_box.gd:10,189`; **now CONFIRMED from Xenon**, see d): shipped a 32-bit packed integer position `(x + 0x8000) | (y + 0x8000) << 16` relayed on integer-position change, without the exe's accumulated velocity; guests snap to it, zero velocity, re-probe the floor and carry riders/pushers (`gimmick_push_box.gd:179-199`).

@@ -7,7 +7,7 @@ Class vtable `0x84681d70` (slots read from the image 2026-11-17; `0x84699e58` = 
 | Slot | Address | Role | Status | Godot |
 |---|---|---|---|---|
 | init (+0x10) | `0x84691ad8` | anim 2 `axe` of UY0a; velocity (60 c, -330), extras (100 c, -310) / (140 c, -290) at Lv byte 4 / 8; spawn at the cast point | FAITHFUL | `BelmontRetroAxe` |
-| update (+0x24) | `0x84691e08` | gravity 640 px/s^2, no cap; **10 s** life; end flag -> stop, end anim, removal (same state ladder as the dagger) | FAITHFUL | same |
+| update (+0x24) | `0x84691e08` | gravity 640 px/s^2, no cap in the DLL, 600 px/s by the host shell (DLC-CAP); **10 s** life; end flag -> stop, end anim, removal (same state ladder as the dagger) | FAITHFUL | same |
 | tile (+0x38) | `0x84691f68` | **end** (stop + hit off): the axe stops at the first solid tile its point enters (non-water, non-half cell, the shell tile test) | built (RA-T1) | same |
 | guard (+0x40) | `0x84691f68` | end | built (RA-T1) | same |
 | contact (+0x44) | stub | **none: pierces enemies and breakable shots** (breaks them, flies on) | FAITHFUL | same |

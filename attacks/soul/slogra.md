@@ -23,7 +23,7 @@ Registry `0x82486ab0(0, 0x38)` = `dllshotPSberrigansoul` (base `0x84c00000`, dec
 - [x] 2. Costs and gates: MP 10; bullet slots; shared soul cast gates; level 1..9 (DLC package 3).
 - [x] 3. Cast state: shared bullet-soul cast; no cast voice.
 - [x] 4. Spawn: cast point - (0, 8), v (700 dir, -200).
-- [x] 5. Object state machine: gravity 1280, rotation along v, sticks on a tile for 0.5 s (still hurting), 0.5 s fade; guard stops it; 30 s cap.
+- [x] 5. Object state machine: gravity 1280, speed limited to 600 px/s by the host shell from the first update on (DLC-CAP, 2026-12-25; launch 728), rotation along v, sticks on a tile for 0.5 s (still hurting), 0.5 s fade; guard stops it; 30 s cap.
 - [x] 6. Boxes: p_ub05 anim 0x1d frame boxes (quad mode, vt+0x17c(1) `0x84c11bac`: turned with the part; DLC_ENEMIES.md "Frame-box mode"), flags 0x80020082, knock 200; pierces; tile test at the tip (30 px ahead).
 - [x] 7. Damage: soul formula on package 3 row 1 (11 .. 66), re-hit 20 f.
 - [x] 8. Effects and draw: rotation atan2(-vy, vx), vertical flip facing left, depth 5000 layer 5, alpha fade.

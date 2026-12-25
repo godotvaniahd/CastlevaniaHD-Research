@@ -137,7 +137,7 @@ So for Godot: one dispatcher keyed by (object kind -> category, row) and one pow
 Each frame of the controller: DLL `vt+0x1e0(&kind, &mode)` (shared core: returns and clears `obj+0x284` / `obj+0x288`; kind 6 = none) may set the host request kind `+0x9ac`; on swing phase (`vt+0x3cc`) 1 / 2 the pooled weapon object of the hand (`+0x9c8[slot + 0x14]`) gets:
 - position = player `+0x8d4/+0x8d8` + DLL `vt+0x3d4` offset; facing `vt+0x288` (shared core: `obj+0x250` in all 11 DLLs); posture `vt+0x28c`.
 - **mode** (`obj+0x288`): 0 = normal weapon: flags from `rec+8`, re-hit `rec+0x28[vt+0x200]`, power `0x824519c8`, `+0x18` = `rec+0x0c`; **2 = weapon art** (state 0x25 in dllSoma / dllAlucard): power `0x824516b8`, re-hit weapon-skill `+0x26` / 59.94, `+0x18` = weapon-skill `+8`; **1** = power 0 and part byte `+0x168` = 1: the weapon is drawn but registers no hit region (section 10d).
-- `+0x178/+0x17c` = DLL `vt+0x1f8` / `vt+0x1fc`; hit key `+0x68` = request kind `+0x9ac` (X 0, Y 1, souls 2..5); `vt+0x384` true -> `0x8244a068` (co-op sync).
+- `+0x178/+0x17c` = DLL `vt+0x1f8` / `vt+0x1fc`; hit key `+0x68` = request kind `+0x9ac` (X 0, Y 1, souls 2..5); `vt+0x384` true (only Alucard's swings) -> `0x8244a068`: the record's o44..o4e are added to the ticks of body steps 0..2 (corrected 2026-12-25; it was read as co-op sync; attacks/art/weapon-art-alucard.md is a different path).
 - **Sound**: `vt+0x41c(row)` true and `rec+0x2e` != 0 -> `0x82453918` = sound `rec+0x2e` at the player.
 - Then `+0x9ac = 6`.
 

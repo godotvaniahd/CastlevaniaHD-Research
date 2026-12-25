@@ -49,3 +49,6 @@ Solo death -> result -2, time up -> -1, boss chest -> 1 (COOP.md codes). Death/t
 - The splash art is the texture `data/opd/surface/gameover/gameover_<lang>.dds` (five rows: Success, Failed, You Win, You Lose, Draw; menus/game-over.md), not a font.
 
 Open work (splash timings/art, loot speech bubble): roadmap M1/31.
+
+## Item Score of items that do not come from a chest (CONFIRMED and built 2026-12-25, REW-1 / 2)
+Every gained item arrives as message 0x104 (`0x82460f40`): byte `+0x18` = 0 -> `0x82459050` -> Item Score `0x82224060` (+100; category 13 nothing, 14 +5000); touched hearts, food and treasures (byte 1) -> `0x8245b100` (treasure +5000, food nothing outside Survival, hearts nothing). So dropped equipment, absorbed souls, spells learned with Bound Spells and glyphs from the maze spell each add 100, a hidden treasure 5000. Money only adds to the Gold Score. In Survival only while the stage timer runs. Godot: `StageSession._item_gained` from `_on_pickup` and `_on_soul_absorbed`; before, only chests counted, and a chest with money or a heart gave 100 too many. Test `stage/session_test.gd`.
