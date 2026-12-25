@@ -243,7 +243,7 @@ host fire 0x8246f5c0 -> attack object 0x8246fb18 -> 0x824881c8 (type 1 -> catego
 - hit registration 0x8258f8c0 (while state 0 and t < 0.09 s, 0x821dfc2c): two boxes, sy = scale * (-1 odd stage, else 1): box 1 x +38..+72 dir (0x821c21ac, 0x821cbad0),
   y +-25 sy (0x821bd494); box 2 x +8..+38 dir, y -38 sy .. -18 sy (0x821c0970, 0x821dfa64). Power int(+0x110) = weapon ATK (0x82533878 category 10 -> 0x824519c8),
   re-hit +0x114 = rec+0x28 byte 0 / 59.94 s, key +0x9f = request kind (0 = X).
-INFERRED: sprite frame 0 (the crescent, JK_0_00) for anim 5 (the OPD has no anim table) placed so its own box centre sits on box 1; no sound traced.
+Start `0x8258f3f0` (read 2026-12-25): velocity x = 640 dir (`0x821df6f0`), layer 5, x scale 1 (vt+0x54), height scale s0 (vt+0x58), additive (vt+0xb8(1)), draw offset (0, 0), palette row 0, first colour alpha 200, SE 0x1d. Load `0x8258de40` = `0x82483918(P_ARSW01, 0)`: static frame 0 (the crescent) on its own pivot (32, 31) = top left (11, -39) from the slash point; the drawn crescent fills the two hit boxes. Test `weapon_slash_test`.
 
 ### WeaponThrown (`characters/common/weapons/weapon_thrown.gd`, was `SomaWeaponThrown`)
 Cast object of the no-swing weapon rows 0x43 (Throwing Sickle, class 0x8258bf80) and 0x45 (Chakram, class 0x82580938): one straight-flying projectile.

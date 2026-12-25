@@ -36,6 +36,22 @@ Same constants as the integer `256` scale: `0x821d9a34` = 256, `0x821df720` = 1/
 - **Boss flag `enemy+0xec` (CONFIRMED writers).** Base enemy ctor `0x8223fbb0` clears it (`0x8223fcfc`). Built-in classes (55 `{factory, name}` pairs ending at `0x821dde..`, looked up by set.dat name in `0x8224c478`) set it to 1 in their ctors: `DRA3` (0x82281af8), `death` (0x822ba07c), `asyu` (0x8225f950), `x1dr00` (0x8225d230), `x1dr01` (0x82279e38), `brau` (0x82268958), `last` (0x8229d914), `fafni` (0x8228eba4), `puppet` (0x822aca1c), plus two spawned sub-classes through base `0x82271fa8` (0x82272390). (Names corrected 2026-10-30 with `tools/enemyclasses.mjs`: each write lies inside the named class's ctor; the earlier list read the table as {factory, name} and gave every address the name of the next entry.) DLL enemies (`DLL_` names, `<mount>:\dll\enemy\<name>.dll`, DLC) return it from their vt+0x30 (`0x82250e70`). Other uses: sprite path `data/opd/boss/` instead of `data/opd/enemy/` (`0x82242170`), boss-kill reward to all players (`0x82247990`, with `+0xf3a0`), hit handling `0x82248ca0`. Not set by `frank`, `medusa`, `final`, `amala`, `sf_une`, `YA_SK7`, `buer` and the other classes (normal-enemy HP scale and `floats[0..2]`).
   - Compare V's player claim (+40% boss, +10% normal, +15% hard): the code gives HP +40%/player with B, +15% without; the +10% matches `s2` per player for normal enemies.
 
+### Branches of one player hit (hit handler `0x82246df0`, read line by line 2026-12-25, CONFIRMED)
+| Branch | Original | Ours |
+|---|---|---|
+| Level, mastery, ATK / INT | in the power, before the hit: weapon `0x8245d178` + `0x824519c8`, shots `0x82533088` / `0x8244ce88` | `WeaponGrowth`, `GrimoireStats`, the snap of each attack; `items/character_stats_test`, `player-contacts.csv` |
+| Critical hit | none: no random factor and no critical branch in `0x82227b70`, `0x82246df0`, `0x8245f3c8`, `0x8245f478`; the only x 2 is a petrified enemy | same |
+| Percent attack (0x10000) | power x max HP x 0.01, no DEF, no element | `CvDamage.player_hits_enemy` |
+| Defence | DEF x Dragon Helm of the attacker, then the core formula; Berserker factor after it | same; `resist_rule_test` |
+| Heal (power < 0) | unchanged through the core, green number, look 0 for 1.5 s | core corrected 2026-12-25 (returned 1; nothing used it) |
+| Hit timer per target | key `+0x28` + side, time < 0 or exactly 2 s -> 0.25, > 2 s -> 2 s, no list = always hits (`0x8224e4e8`) | `TargetRehit.clamp_time`, `CharacterAttack._mark` |
+| Protected enemy (`+0x221`) | tested after the hit timer: guard text, spark 0x3e, SE 0x31, no damage | `_armor_feedback` |
+| Guard region (victim flag 0x10) | class slot vt+0x8c instead of damage | `on_guarded` |
+| Status rolls | per bit that lands and is not running, also on the killing hit; OnDeath `0x82247990` clears them in the same call | skipped on the killing hit: same picture |
+| Sound, spark, blood, number | only when the whole-number damage is not 0; see "Hit spark" below | `hit_feedback_test` |
+| Destroyed | HP <= 0: Kill Score, drops, OnDeath | `EnemyBase.kill` |
+| Bits 0x100000, 0x200000, 0x400000 | read only by `0x82248ca0`: achievements "Slick Kick", Dual Crush boss kill, and number 3 | not built (DECISIONS: no achievements) |
+
 ## Enemy -> player (CONFIRMED, `0x82452198`, host player object, DLL object at `+0x924`)
 - `resist[i] = vt+0x320+4i() + vt+0x2d8+4i()` for elements 0..7 (base + bonus); ailment resists `vt+0x344/0x348/0x34c + vt+0x2fc/0x300/0x304` minus 100. Element flags with resist > 0 are reported back (`0x20 << i`).
 - Player DEF (`0x82451aa8`): `DEF = (equipDEF(0x8245aa88, skipped while vt+0xa8() is true) + 0.5*(CON_base vt+0x2cc + CON_bonus vt+0x314)) * (1 + stat[0x22]*0.01 if timer +0xb68 > 0)`; then x`(1 - attacker stat[0x29]%)` as above.
@@ -46,7 +62,7 @@ Same constants as the integer `256` scale: `0x821d9a34` = 256, `0x821df720` = 1/
 ## Player attack power (CONFIRMED, `0x824519c8`)
 `ATK = w + (w/64 + 0.25) * STR + bonus` with `w` = weapon ATK (`0x8245d178`), `STR = vt+0x30c + vt+0x2c4` (`0x82452658`), `bonus = (u32)block[24] * min(gold * 1e-6, 10)` (`0x8245f188`, CONFIRMED Miser Ring, [equipment effects](EQUIPMENT_EFFECTS.md)). Remote players use the synced `+0xa54/+0xa58`. Attack info for id 0x49 uses it (`0x8244ee18`: `{power, 0, 0.5, facing, 0, 0x32}`).
 - Weapon ATK `0x8245d178`: `min = rec.0x1c`, `max = rec.0x1e` (weaponset.dat). Normal weapons: `ATK = min + (max-min) * sum(mastery) / (9*n)` over the character's `n` skill ids (`char+0x316` count, list `+0x31c`; mastery = high nibble of save byte `0x1400+id`, capped 9, for skill kind `char+0x314` = 0 / 1; for kind 2 (Jonathan, Shanoa) mastery = the use-counter level `0x823ca6d8`, characters/jonathan.md 4; sum `0x8245d320`). Weapon id 0x13: `ATK = min + (max-min) * hours * 0.0101` (hours = save play-seconds / 3600), so max at 99 h. Result capped at `max`.
-- Soma DLL attack info (`0x830a6280`, launch-DLL address from `re/`): `power = (1 + 0.01*(stat[3] + stat[4]*obj+0x258)) * (1 + 0.25*f1)`, `{.., 2, 0.1/0.5, facing, .., 0x32}`; multiplier for soul/special attacks (INFERRED).
+- Soma DLL attack info (`0x830a6280`, launch-DLL address from `re/`): `power = (1 + 0.01*(stat[3] + stat[4]*obj+0x258)) * (1 + 0.25*f1)`, `{.., 2, 0.1/0.5, facing, .., 0x32}`; this is the hit of a body pose (dive kick, slide, PLAYER_PHYSICS.md "Hitboxes"), not of souls (corrected 2026-12-25).
 
 ## Player stats
 Character base record: `data/player/player_default.def` (not weaponset; the copier `0x8245d4a8` reads one variable-length record per character (header u32 count at file 0; Soma at 0x04, Alucard at 0x158; skill-id list at the end) into a 0x328 runtime object, table at `0x8291d968`). CONFIRMED offsets: `0x1c` u16 max HP -> `+0x2ac`, `0x1e` u16 max MP -> `+0x2b0`, `0x22..0x26` u8 STR, INT, CON, MND, LCK -> `+0x2b4..0x2c4` (getter `0x8245ce90` returns these 7 floats). Order: CON is the one halved into DEF (CONFIRMED by code); patched Soma base getters read P+0x4c through +0x5c in the same order as PS3 `GetBaseSTR/INT/CON/MIND/LUCK` (PS3 vt+0x2cc..0x2dc). See [the paired equipment setters](EQUIPMENT_EFFECTS.md).

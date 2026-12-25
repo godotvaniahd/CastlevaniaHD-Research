@@ -62,5 +62,5 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 
 ## Sonnet fix list (Zhu Que)
 1. [x] **ZQ-T1** `AfterimageTrail.start(0.3, 1.0, 0.03)` on the flag-1 bird (the one that flies left first), fed every frame, mirrored with the bird; none for the flag-0 bird (exe clears its spawn flags).
-2. [x] **ZQ-S1** in state 2 rotate the sprite by dir x 2 rad/s; flip the sprite at the top of the turn and switch to anim 4 at the angle clamp (state 1).
+2. [x] **ZQ-S1** in state 2 rotate the sprite by dir x 2 rad/s (exe angle += side x 2 dt, counter-clockwise: the rising bird lifts its head; Godot had it the other way until 2026-12-25); flip the sprite at the top of the turn and switch to anim 4 at the angle clamp (state 1).
 3. [x] M-F1 flags 0x80020022.
