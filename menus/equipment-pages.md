@@ -1,4 +1,6 @@
 # Offensive Gear, Defensive Gear, equipment list
+
+> **2026-12-26 (`0x823eb2e0`, `0x823e8500`, `0x823ebcc8`; test `list_sort_test`):** ties in every sort keep the records' order field (not the id); top = row - 5 on the equipped item, row - 1 on a chosen type; margins top + 7 / top + 3; A and Y only draw the rows again, cursor and window stay; X plays kind 4 and needs a non-empty list; B in the chooser plays kind 0 alone; the type rows read "Type: ...". All built.
 Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVENTORY.md](PAGE_INVENTORY.md). Ticks are HONEST: [x] only if the Godot UI reproduces the step from exe data (step 1 / 11: read and written); [~] = read from the exe but not (fully) built, or partly built (what is missing is written in the line); [ ] = not read. **Opus RE pass 1: 2026-11-27** (exe 0.0.2.4; values CONFIRMED unless tagged). 1080p values are the exe's; 720p = x 2/3. The widget tables, stat / grid preview, EXP bar, green row, quantity rule and sort keys were read before (M3/13) and stay in MENU_REFERENCE "Equipment pages by data" (corrected there 2026-11-27 where this pass found errors); this file adds the classes, input, transitions, sounds, glyphs, icons, info box kinds and variants. Shared draw rules (OPD origin, f1 not a scale, fonts, tracking): [grimoire-top.md](grimoire-top.md).
 
 | Field | Value |

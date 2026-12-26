@@ -17,7 +17,7 @@ Invulnerability: turned on at the Enter, never turned off inside state 0x25; **e
 - [x] 3. Cast state: above (hop 0.6 s, spin from 0.3 s, fade-out / fade-in of the body).
 - [x] 4. Spawn: none; the weapon hit object from 0.3 s.
 - [x] 5. Object state machine: the axe's weapon swing object (plain axe swing anim, 59 t) from 0.3 s at speed 1.5, after 0.6 s at 1.0 to its end (pass 4, 2026-12-02; was "looping").
-- [x] 6. Boxes: the axe OPD frame boxes (not looped: raised behind ticks 9-20, overhead 21-26, arc box (32, -50, 24 x 48) ticks 26-30, floor slam (43..60, -14..+5) ticks 30-53); flags 0x80000002 | o0c 4 (0x80) | 0x20000 (o08 -250); knock 250; re-hit o26 30 f.
+- [x] 6. Boxes: the axe OPD frame boxes (not looped: raised behind ticks 9-20, overhead 21-26, arc box (32, -50, 24 x 48) ticks 26-30, floor slam (43..60, -14..+5) ticks 30-53); flags 0x80000002 | o0c 4 (0x80) | 0x20000 (o08 -250); knock speed 0 (mode 2: a negative blow has no speed, README "Power"); re-hit o26 30 f.
 - [x] 7. Damage: weapon power x **160 %**.
 - [x] 8. Effects and draw: body alpha ramp (above); anims 0x1c, 0x93, 0x91 (0x91 keeps 0x93's clock: the lunge shows at once on landing).
 - [x] 9. Sounds: SE 0x100 at 0.6 s (from the DLL list) + the weapon SE at the hit-object spawn.

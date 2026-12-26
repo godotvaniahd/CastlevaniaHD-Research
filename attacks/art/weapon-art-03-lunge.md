@@ -17,7 +17,7 @@ The weapon hit object uses the weapon's own OPD swing anim and boxes (shared/wea
 - [x] 3. Cast state: Soma 0x25, greatsword anim 0x85 / lance anim 0x8b at speed 2.0, 100 px/s lunge braked at 300 px/s^2, invulnerable for 0.2 s, anim end -> idle.
 - [x] 4. Spawn: no art object; the hand's weapon hit object (phase 1 / 2).
 - [x] 5. Object state machine: the weapon swing object (shared).
-- [x] 6. Boxes: the weapon OPD frame boxes; flags 0x80000002 | o0c 1 (0x20) | 0x20000 (o08 -200); knock 200; re-hit o26 30 f (0.5 s).
+- [x] 6. Boxes: the weapon OPD frame boxes; flags 0x80000002 | o0c 1 (0x20) | 0x20000 (o08 -200); knock speed 0 (mode 2: a negative blow has no speed, README "Power"); re-hit o26 30 f (0.5 s).
 - [x] 7. Damage: weapon power x **160 %**.
 - [x] 8. Effects and draw: dust event 0xc once; body + weapon anims at double speed.
 - [x] 9. Sounds: the weapon's SE at the hit-object spawn (vt+0x41c, shared); no art SE.

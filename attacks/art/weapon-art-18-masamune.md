@@ -27,7 +27,7 @@ The interval, the five offsets, the colour table and the three running sums are 
 - [x] 3. Cast state: Soma 0x25 anim 0x9d + 0xa1; Alucard 0x27 anim 0x79 + 0x7d; katana shown without damage.
 - [x] 4. Spawn: one object at the Enter on the owner point; follows the owner.
 - [x] 5. Object state machine: 0.5 s burst of slash sprites, then removed.
-- [x] 6. Boxes: 60 x 60 centred, 0.05..0.5 s; flags 0x80000002 | o0c 5 (bits 0, 2 -> 0x20 | 0x80); o08 +100 -> no 0x20000, knock 100; re-hit o26 **20 f** (0.334 s: up to 2 hits).
+- [x] 6. Boxes: 60 x 60 centred, 0.05..0.5 s; flags 0x80000002 | o0c 1 (bit 0 -> 0x20); o08 +150 -> no 0x20000, knock 150; re-hit o26 **10 f** (0.167 s: up to 3 hits; corrected 2026-12-26: this line gave the numbers of row 19, Heaven's Sword; the game always used row 18's).
 - [x] 7. Damage: weapon power x **60 %** per hit.
 - [x] 8. Effects and draw (built 2026-11-22, AL-P3-5, `alucard_fix_p3_test`: `MasamuneArt.Slash`, `euler_basis`): **read 2026-11-22 pass 3 (CONFIRMED)**: slash class `0x821f2400` = static p_com00 frame 0x1f5, palette rows 148..155, yaw / pitch / roll sums (3D Euler, XNA order), spin 5 pi rad/s (sign by the flip), alpha 255 -> 0 and removal in 0.2 s, normal blend, layer 5; load slot `0x82573130` = timer reset only. 
 - [x] 9. Sounds: none in the object (no `0x82250ad8` call); **the shown katana's weapon SE plays once at the hit-object spawn** when the hand row passes vt+0x41c (corrected pass 8 2026-11-23, `0x82450fa8` has no mode test; weapon-art-05-iai.md step 9; fix SO-P8-5).

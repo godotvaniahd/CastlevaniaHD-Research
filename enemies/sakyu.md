@@ -116,7 +116,7 @@ Class-private functions reached from the slots (43; each to check):
 | 0x823493a0 | 0x3c8 | +0x10 | 0x8234b7d0 0x82348b10 | doc / enemy_succubus._retreat | FAITHFUL (anim speed 3, kind 5, pause 0.48, leave outside [0.48, 0.53)) - `_retreat` |
 | 0x82349768 | 0x90 | +0x80 |  | - / - | NOT BUILT (online) - online sync |
 | 0x823497f8 | 0xc0 | +0x10 |  | - / - | NOT BUILT (online) - online latch packet (only called with the online flag) |
-| 0x823498b8 | 0x4ec | +0x10 | 0x8234b588 0x8234a9f8 0x8234adc8 0x823497f8 0x8234b7d0 0x82348b10 ... | doc / enemy_succubus._lunge | FAITHFUL (kind 4, +0xf3bc, pause 0.43, window [0.43, 0.51)); the same-frame fall-through after a touch is not replicated - `_lunge(true)` |
+| 0x823498b8 | 0x4ec | +0x10 | 0x8234b588 0x8234a9f8 0x8234adc8 0x823497f8 0x8234b7d0 0x82348b10 ... | doc / enemy_succubus._lunge | FAITHFUL (kind 4, +0xf3bc, pause 0.43, window [0.43, 0.51)); latches only on a player who is not dead, not protected after a hit (`0x82451df8`) and on the ground (posture 0 / 1), built 2026-12-26; the same-frame fall-through after a touch is not replicated - `_lunge(true)` |
 | 0x82349da8 | 0x878 | +0x6c | 0x8234b7d0 0x8234a8d0 0x8234b588 0x82348b10 | doc / enemy_succubus._kiss | FAITHFUL (ghost + blood + paused anim 1 + floor snap) - `_kiss` |
 | 0x8234a620 | 0x2ac | +0x58 | 0x8234bb38 | doc / enemy_succubus enemy_succubus._death | FAITHFUL (petal motion INFERRED, see `SuccubusPetal`) - `_death` |
 | 0x8234a8d0 | 0x124 | +0x6c |  | - / - | FAITHFUL (2026-11-09: sprite effect `0x82233840` of her set at depth 10000 - 1, playing the body part's current anim (vt+0x08) from its start at the old point, `0x822338e0(0.5, mode 1)` = alpha 1 -> 0 over 0.5 s) - `_ghost` |
