@@ -1,4 +1,6 @@
 # Select Character (+ biography)
+
+> 2026-12-26: B on the biography left the list switched off, so the lobby answered nothing any more (found by `tests/tools/menu_fuzz.gd`; `select_character_test`). Fixed.
 Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVENTORY.md](PAGE_INVENTORY.md). Ticks are HONEST: [x] only if the Godot UI reproduces the step from exe data; [~] = identified or partly built (what is missing is written in the line); [ ] = not read or not built. **Opus RE pass 1: 2026-11-22** (exe 0.0.2.4; values CONFIRMED unless tagged).
 
 | Field | Value |

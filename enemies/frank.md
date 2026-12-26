@@ -102,7 +102,7 @@ Steps from METHOD.md "Enemy checklist" (CLAUDE.md rule 11): each step reverse en
 ## Effects (checklist 7, 2026-11-02)
 All added to the effect list `0x822328e8` (outlive the enemy, free themselves), layer 5 (`vt+0x38(5)`). Built with `FxBurst` / `FxSprite` + `CreatureChunk`.
 - **Impact burst `0x8231b5a8`** (at the scatter `0x8231a520`): two burst emitters `0x8222b568`, each **radius 15** (`0x821c4528`), **0.05 s** (`0x821bfa40`), **6** objects. Sparks `0x8231bae0` = p_com00 `0x8222d5f8` (anim 7 by type), random angle, speed rand(0, **80**) (`0x821d64d0`), scale **2** (`0x821d8f38`); smoke `0x8231bc30` = p_com00 `0x8222dd18`, random angle, speed rand(**30**, **90**) (`0x821bfa84` / `0x821dab1c`), scale 2, life 0.2 s. Built in `_impact_burst`.
-- **Chunk effect `0x8224f498`** (at the chunk entry `0x8231a298`): a rect burst `0x8222b9b8`, **0.8 s** (`0x821c497c`), **30** objects; the factory `0x8231b9c8` makes a P_FRANK anim **0xb** (FRANK0B, frames 38..45) sprite, layer 5, fading over **0.05 s** (`0x821bfa40`). Built in `_chunk_flames` (`CreatureChunk`); the frame-part offset position is INFERRED (placed at the chunk sprite centre; facing right it was mirrored wrongly, 134 px off, fixed 2026-11-09).
+- **Chunk effect `0x8224f498`** (at the chunk entry `0x8231a298`): a rect burst `0x8222b9b8`, **0.8 s** (`0x821c497c`), **30** objects; the factory `0x8231b9c8` makes a P_FRANK anim **0xb** (FRANK0B, frames 38..45) sprite, layer 5, fading over **0.05 s** (`0x821bfa40`). Built in `_chunk_flames` (`CreatureChunk`); the rect is x -10 F .. +30 F, y -20 .. +50 about the body point; `0x8224f498` starts the emitter at its bottom centre, half width 20, velocity (0, -1.25 x height) = -87.5 px / s: a 40 px line that sweeps up over the fallen body once (CONFIRMED and built 2026-12-26, was a still 60 px line at the sprite centre; test `creature_body_flames_test`).
 - **Cannonball contact `0x824ccf18`** (in `0x824cce18`): three bursts at the ball, each layer 5: a spark `0x8222d5f8` (anim 6..8), a smoke `0x8222dd18`, a flame `0x82233840` (com00 anim 0x3b). Built in `EnemyCreatureBall._contact_bursts`.
 - **Leap afterimage trail `0x82250a78`** (air state `0x823198e8`, read 2026-12-04): part 0's anim afterimage, life 0.2 s, scale0 1.0, interval 0.04 s, colour RGBA 0xff808080, layer 3, just behind the body, follows part 0's point, deleted at the landing / death entry; full values in "Leap mover and terrain". **Built** 2026-12-04 (BT-2f, `EnemyCreature._make_trail`).
 
@@ -143,7 +143,7 @@ Verdicts for the open tags in this doc. Older INFERRED wording above (and in the
 | grab path lanes `0x8231ab28` | settled, built 2026-12-24 |
 | hold pin offsets, held-player state | built 2026-12-24 (FRANK-HOLD); the packets have no power |
 | push-out axis | CONFIRMED and built 2026-12-26: `0x822486b0`, ENEMY_AI.md "Part integrator" |
-| chunk frame-part position | left INFERRED (shared roadmap line) |
+| chunk frame-part position | CONFIRMED and built 2026-12-26 ("Effects") |
 
 Fix list (both BUILT 2026-12-13, godot 1de22b1; tests in `creature_exe_test.gd`):
 - **PS3-frank-1**: `enemy_creature.gd` `_notice()`: in the `< NOTICE` branch also require a clear BG line, `hit == null or not hit.ray_hit(<own aim point>, <target body point>, 3)`; keep the same-room branch. Test: player 200 px away in another room behind a solid wall stays unnoticed; with a gap he is noticed.

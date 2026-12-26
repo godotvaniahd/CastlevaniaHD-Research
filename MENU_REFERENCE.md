@@ -1,5 +1,7 @@
 # Menu reference (from V's screenshots of the original)
 
+> The look and places "by eye" or INFERRED in this file were later read from the exe, screen by screen: `docs/menus/*.md` is right where the two differ.
+
 Source: V's own captures of the Xbox 360 game (not committed; kept outside the repo). Layout facts only; trace exact positions/flow in the exe later (TODO "Menus").
 
 ## Shared frame (all screens)

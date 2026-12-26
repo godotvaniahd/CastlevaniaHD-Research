@@ -7,12 +7,12 @@ Kind: art (weapon art). Used by: [Soma](../../characters/soma.md) with Death Scy
 |---|---|---|---|---|
 | Soma 0x25 Enter (row 2) | `0x830a33f0` | anim **0x91** (OPD 54, 18 t), rooted; phase slot 0 and mode **1**: the hand's weapon hit object is shown with no damage (`+0x168` = 1 part byte); push (2, 9, 0, 0) at the Enter | BUILT (see the BUILT / DONE note in this doc; table status was stale) | - |
 | ctor | `0x825607e8` (468 B) | base(category 4, row 2); f; position = cast point + (0, **-24**) (`0x821f8ee0`); **vx `+0x44` = 32 x 6.667 x f = 213.3 f px/s**, ax `+0x178` = vx x **-3.333** (stops after 0.3 s); angular accel `+0x180` = (0 - -pi/4) x **200** = 157.08 rad/s^2; does not follow the owner | BUILT (see the BUILT / DONE note in this doc; table status was stale) | - |
-| +0x08 load | `0x82560aa0` | `wp/p_wp67.opd` anims **0** and **1** (two blades); failure -> removed | BUILT (see the BUILT / DONE note in this doc; table status was stale) | - |
+| +0x08 load | `0x82560aa0` | `wp/p_wp67.opd` static **frames 0** and **1** (`0x82483918(path, n)` = the static-frame loader into list `+0xc8`; corrected 2026-12-26, was read as "anims"): the upper and the lower half of a **giant skull**, 64 x 40 and 47 x 37; failure -> removed | BUILT (see the BUILT / DONE note in this doc; table status was stale) | - |
 | +0x60 start | `0x82560b10` | both parts layer 5, flip 2 when f < 0; rotation part 0 = **f pi/4**, part 1 = **-f pi/4** (open scissors); per part an afterimage trail (`0x82233d28(0.2, 1.0, 0.05)`, tint 0x9999ffff, frame offsets 0 / 1 from `0x821c094c`); **SE 0x144** (`SE_BS_GEGOS_BITE`) | BUILT (see the BUILT / DONE note in this doc; table status was stale) | - |
 | +0x68 update | `0x82560eb8` | phase 0: alpha t x 10 x 255 below 0.1 s, then 255; from **t >= 0.2**: angular velocity += 157.08 dt, part 0 rotation -= f angvel dt, part 1 += f angvel dt, both clamped at 0 (blades close); x += vx dt, vx += ax dt (clamped at 0); **t >= 0.3**: vx 0, rotations 0, phase 1, t 0. Phase 1: trails released, **t >= 0.2** removed | BUILT (see the BUILT / DONE note in this doc; table status was stale) | - |
 | +0x78 boxes | `0x82561430` | phase 0: k = clamp(rot0 x f / (pi/4), 0, 1) (1 open, 0 closed), j = 1 - k; room checked; **box A** x [x - 26 f, x + (48 j + 40 k) f], y [y - 38 k - 32 j, y]; **box B** x [x - 26 f, x + (22 k + 32 j) f], y [y, y + 44 k + 32 j] (constants `0x821c0990` -26, `0x821c0324` 48, `0x821d8f34` 40, `0x821c0970` -38, `0x821bf808` 32, `0x821c20a0` 22, `0x821c0978` 44) | BUILT (see the BUILT / DONE note in this doc; table status was stale) | - |
 
-So the open blades glide forward 32 px in 0.3 s (decelerating from 213 px/s), snap shut between 0.2 and ~0.3 s, the boxes shrink from two 38 / 44 px tall wedges to a 32 px square pair, then everything fades in 0.2 s.
+So the open blades glide forward 32 px in 0.3 s (decelerating from 213 px/s), snap shut between 0.2 and ~0.3 s, the boxes shrink from two 38 / 44 px tall wedges to a 32 px square pair, then the skull vanishes in 0.2 s.
 
 ## Player attack checklist
 - [x] 1. Routines table: above.
@@ -22,7 +22,7 @@ So the open blades glide forward 32 px in 0.3 s (decelerating from 213 px/s), sn
 - [x] 5. Object state machine: 0.3 s glide + close, 0.2 s fade; no wall test.
 - [x] 6. Boxes: A / B above for 0.3 s; flags 0x80000002 | o0c 641 (bits 0, 7, 9 -> 0x20 | 0x1000 | 0x2000 curse) | 0x20000 (o08 -300); knock 300; re-hit o26 30 f (0.5 s, once per cast).
 - [x] 7. Damage: weapon power x **200 %**.
-- [x] 8. Effects and draw: two p_wp67 blades turning, trails tinted 0x9999ffff, fade in 0.1 s / out 0.2 s.
+- [x] 8. Effects and draw (corrected and built 2026-12-26; until then the art showed the scythe's own swing anim and no second part): the two skull halves turn about the art point like jaws and bite shut (SE `GEGOS_BITE`), trails tinted 0x9999ffff, fade in 0.1 s. **End phase, draw `0x82561820`** (`+0x1d0` != 0): each half is a 1 x 2 vertex grid (vt+0x14) with k = clamp(5 t): x narrows by k x width / 2 on both sides; upper half: top edge moves up by k x height, seam at top + k x height, both with v = k, bottom kept (v 1); lower half the same downwards (v = 1 - k); seam alpha 1 - k, all other vertices white. So the picture is eaten away into a vertical streak that ends as a line. Godot `DeathScytheArt.vanish_mesh` / `Vanish`, test `death_scythe_art_look_test`; rendered and looked at (`weapon_arts_render.gd`).
 - [x] 9. Sounds: SE 0x144 at the start.
 - [x] 10. Edge cases: the object keeps flying if Soma is hit.
 - [x] 11. Docs: FACTS row 2026-11-18.

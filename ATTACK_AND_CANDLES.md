@@ -1,5 +1,7 @@
 # Soma basic attack and candles
 
+> Written in October 2026 as the first reading of the attack system; the build notes in it are a log. Each weapon type, art, spell and soul has its own doc under `docs/attacks/` since: where they differ, that doc and FACTS.md are right, and the open INFERRED tags are the ones there.
+
 Tags: CONFIRMED = read from code/data, INFERRED = deduced, GAP = not found. Exe addresses = patched 0.0.2.4 `default.xex`; dllSoma addresses = launch DLL unless marked patched (see PLAYER_PHYSICS.md map). Sources: `re/dllSoma_decompiled.c`, Ghidra decompiles, `ppcd.py`.
 
 ## 1. Soma weapon attack (dllSoma)

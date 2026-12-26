@@ -43,7 +43,7 @@ Class counts: same as normal except `axe_am` 2 (normal 5), `oferia` 3 (4), plus 
 
 # Stages 00_02 .. 00_11: audit (2026-10-28)
 
-Same method for every stage; the tables are the output of `node tools/enemy_audit.mjs <stage id>` (normal / Hard counts, row, sprite set, status). Status: `baked` = OPD set with anims; `baked (set INFERRED)` = DLC class whose DLL sprite folder was matched by name only (the class ctor in the exe picks the real OPD, not traced); `blocked-jnt2` = skeleton-animated, no renderer (JNT2.md); `blocked-no-set` = no sprite directory found. Zone rows are spawner zones (`pool` enemies at a time). Stages in chapter order 3, 4, 5, 6 then the DLC stages; enemies first seen in an earlier stage are marked in the master table ("first stage").
+Same method for every stage; the tables are the output of `node tools/enemy_audit.mjs <stage id>` (normal / Hard counts, row, sprite set, status). Status: `baked` = OPD set with anims; `blocked-jnt2` = skeleton-animated, no renderer (JNT2.md); `blocked-no-set` = no sprite directory found. Zone rows are spawner zones (`pool` enemies at a time). Stages in chapter order 3, 4, 5, 6 then the DLC stages; enemies first seen in an earlier stage are marked in the master table ("first stage").
 
 ## Re-check commands
 - Which classes of a stage lack a baked set (exit 1 if any): `tools_ext/node-v22.11.0-win-x64/node.exe tools/enemy_audit.mjs 00_05`
@@ -217,7 +217,7 @@ Same method for every stage; the tables are the output of `node tools/enemy_audi
 | DLL_FCbat | 9 / 9 | - | no row | - | 02/dll_fcbat/fcbat | 4 / 2 | c_FCbat.col | baked |
 | DLL_FCbigbat | 6 / 6 | - | no row | - | 02/dll_fcbigbat/fcbigbat | 4 / 3 | c_FCbigbat.col | baked |
 | DLL_FClance | 6 / 6 | - | no row | - | - | - | - | blocked-no-set |
-| DLL_FcGuillotine | 3 / 3 | - | no row | - | 02/dll_fcgilo/fcgilo | 8 / 6 | c_FCgilo.col | baked (set INFERRED) |
+| DLL_FcGuillotine | 3 / 3 | - | no row | - | 02/dll_fcgilo/fcgilo | 8 / 6 | c_FCgilo.col | baked |
 | DLL_FCmedusa | 1 / 1 | - | no row | - | 02/dll_fcmedusa/fcmedusa | 5 / 3 | c_FCmedusa.col | baked |
 | DLL_FCnomi | 25 / 25 | - | no row | - | 02/dll_fcnomi/fcnomi | 4 / 4 | c_FCnomi.col | baked |
 | DLL_FCcrow | 12 / 12 | - | no row | - | 02/dll_fccrow/fccrow | 4 / 2 | c_FCcrow.col | baked |
@@ -225,28 +225,28 @@ Same method for every stage; the tables are the output of `node tools/enemy_audi
 | DLL_FCaltair | 14 / 14 | - | no row | - | - | - | - | blocked-no-set |
 | DLL_FCwhitedra | 3 / 3 | - | no row | - | 02/dll_fcwhitedra/fcwhitedra | 4 / 5 | c_FCwhitedra.col | baked |
 | DLL_FCfranc | 1 / 1 | - | no row | - | 02/dll_fcfranc/fcfranc | 4 / 3 | c_FCfranc.col | baked |
-| DLL_FCaxe | 9 / 9 | - | no row | - | 02/dll_fcarmor/fcarmor | 7 / 4 | c_FCarmor.col | baked (set INFERRED) |
+| DLL_FCaxe | 9 / 9 | - | no row | - | 02/dll_fcarmor/fcarmor | 7 / 4 | c_FCarmor.col | baked |
 | DLL_FCdeath | 1 / 1 | - | no row | - | 02/dll_fcdeath/fcdeath | 2 / 2 | c_FCdeath.col | baked |
 | DLL_FCzombi | 2 zones | - | no row | - | 02/dll_fczombi/fczombi | 2 / 1 | c_FCzonbi.col | baked |
 | DLL_FCghost | 4 zones | - | no row | - | 02/dll_fcghost/fcghost | 2 / 1 | c_FCghost.col | baked |
 | DLL_FCmeduhead | 8 zones | - | no row | - | 02/dll_fcmeduhead/fcmeduhead | 2 / 1 | c_FCmeduhead.col | baked |
 | DLL_FCfishman | 6 zones | - | no row | - | 02/dll_fcfishman/fcfishman | 5 / 5 | c_FCfishman.col | baked |
-| DLL_FCredskl | 20 zones | - | no row | - | 02/dll_fcskl/fcskl | 8 / 8 | c_FCskl.col | baked (set INFERRED) |
+| DLL_FCredskl | 20 zones | - | no row | - | 02/dll_fcskl/fcskl | 8 / 8 | c_FCskl.col | baked |
 
 ## Stage 00_11 (DLC, package 07 (Legend of Fuma))
 
 |---|---|---|---|---|---|---|---|---|
 | DLL_Ryukotsu | 1 / 1 | - | no row | - | 03/dll_ryukotsu/ryukotsu | 91 / 15 | c_ryukotsu.col | baked |
-| DLL_FuDokugan | 1 / 1 | - | no row | - | 03/dll_dokugan/dokugan | 6 / 4 | c_dokugan.col | baked (set INFERRED) |
-| DLL_FuKyokotsu | 1 / 1 | - | no row | - | 03/dll_kyokotsu/kyokotsu | 11 / 3 | c_kyokotsu.col | baked (set INFERRED) |
-| DLL_FuRyukibi | 1 / 1 | - | no row | - | 03/dll_ryukibi/ryukibi | 11 / 6 | c_ryukibi.col | baked (set INFERRED) |
-| DLL_FuFugubara | 18 / 18 | - | no row | - | 03/dll_fuguba/fuguba | 5 / 2 | c_fuguba.col | baked (set INFERRED) |
-| DLL_FuHannya | 16 / 16 | - | no row | - | 03/dll_hannya/hannya | 4 / 2 | c_hannya.col | baked (set INFERRED) |
-| DLL_FuKetsugan | 6 / 6 | - | no row | - | 03/dll_ketsugan/ketsugan | 12 / 5 | c_ketsugan.col | baked (set INFERRED) |
-| DLL_FuSimon | 12 / 12 | - | no row | - | 03/dll_sklsimon/sklsimon | 5 / 2 | c_sklsimon.col | baked (set INFERRED) |
-| DLL_FuHisyouka | 11 / 11 | - | no row | - | 03/dll_hisyouka/hisyouka | 2 / 2 | c_hisyouka.col | baked (set INFERRED) |
-| DLL_FuHiguruma | 4 / 4 | - | no row | - | 03/dll_higuru/higuru | 2 / 1 | c_higuru.col | baked (set INFERRED) |
-| DLL_FuHbsr | 11 / 11 | - | no row | - | 03/dll_hibashira/hibashira | 17 / 3 | c_hibashira.col | baked (set INFERRED) |
+| DLL_FuDokugan | 1 / 1 | - | no row | - | 03/dll_dokugan/dokugan | 6 / 4 | c_dokugan.col | baked |
+| DLL_FuKyokotsu | 1 / 1 | - | no row | - | 03/dll_kyokotsu/kyokotsu | 11 / 3 | c_kyokotsu.col | baked |
+| DLL_FuRyukibi | 1 / 1 | - | no row | - | 03/dll_ryukibi/ryukibi | 11 / 6 | c_ryukibi.col | baked |
+| DLL_FuFugubara | 18 / 18 | - | no row | - | 03/dll_fuguba/fuguba | 5 / 2 | c_fuguba.col | baked |
+| DLL_FuHannya | 16 / 16 | - | no row | - | 03/dll_hannya/hannya | 4 / 2 | c_hannya.col | baked |
+| DLL_FuKetsugan | 6 / 6 | - | no row | - | 03/dll_ketsugan/ketsugan | 12 / 5 | c_ketsugan.col | baked |
+| DLL_FuSimon | 12 / 12 | - | no row | - | 03/dll_sklsimon/sklsimon | 5 / 2 | c_sklsimon.col | baked |
+| DLL_FuHisyouka | 11 / 11 | - | no row | - | 03/dll_hisyouka/hisyouka | 2 / 2 | c_hisyouka.col | baked |
+| DLL_FuHiguruma | 4 / 4 | - | no row | - | 03/dll_higuru/higuru | 2 / 1 | c_higuru.col | baked |
+| DLL_FuHbsr | 11 / 11 | - | no row | - | 03/dll_hibashira/hibashira | 17 / 3 | c_hibashira.col | baked |
 
 ## Findings for stages 00_02 .. 00_11
 - **Chapters 3-6 (00_02, 00_05, 00_07, 00_08): every sprite set is baked.** Only `troop` (Gurkha Master, 00_05 / 00_07 / 00_08) and `final` (Final Guard, 00_08) are jnt2 (skeleton, no OPD anims); `troop` is drawn by JntPlayer since 2026-10-30 (enemies/troop.md; the audit tool still prints blocked-jnt2), `final` not built. Enemies not in chapter 2: last (Menace boss, 00_02), minoHD, cyupa, eye, nirus, frdm, and the other new classes listed in the master table.
@@ -262,7 +262,7 @@ Re-check any row: `tools_ext/node-v22.11.0-win-x64/node.exe tools/enemy_audit.mj
 | class | row | name | sprite set | frames / anims | first stage | status |
 |---|---|---|---|---|---|---|
 | DLL_FCaltair | - | no row | - | - | 00_10 | blocked-no-set |
-| DLL_FCaxe | - | no row | 02/dll_fcarmor/fcarmor | 7 / 4 | 00_10 | baked (set INFERRED) |
+| DLL_FCaxe | - | no row | 02/dll_fcarmor/fcarmor | 7 / 4 | 00_10 | baked |
 | DLL_FCbat | - | no row | 02/dll_fcbat/fcbat | 4 / 2 | 00_10 | baked |
 | DLL_FCbigbat | - | no row | 02/dll_fcbigbat/fcbigbat | 4 / 3 | 00_10 | baked |
 | DLL_FCbonep | - | no row | 02/dll_fcbonep/fcbonep | 3 / 3 | 00_10 | baked |
@@ -277,23 +277,23 @@ Re-check any row: `tools_ext/node-v22.11.0-win-x64/node.exe tools/enemy_audit.mj
 | DLL_FCmummy | - | no row | 02/dll_fcmummy/fcmummy | 8 / 4 | 00_10 | baked |
 | DLL_FCnomi | - | no row | 02/dll_fcnomi/fcnomi | 4 / 4 | 00_10 | baked |
 | DLL_FCpanther | - | no row | 02/dll_fcpanther/fcpanther | 4 / 3 | 00_10 | baked |
-| DLL_FCredskl | - | no row | 02/dll_fcskl/fcskl | 8 / 8 | 00_10 | baked (set INFERRED) |
+| DLL_FCredskl | - | no row | 02/dll_fcskl/fcskl | 8 / 8 | 00_10 | baked |
 | DLL_FCskl | - | no row | 02/dll_fcskl/fcskl | 8 / 8 | 00_10 | baked |
 | DLL_FCwhitedra | - | no row | 02/dll_fcwhitedra/fcwhitedra | 4 / 5 | 00_10 | baked |
 | DLL_FCzombi | - | no row | 02/dll_fczombi/fczombi | 2 / 1 | 00_10 | baked |
 | DLL_FcDraPet | - | no row | - | - | 00_10 | blocked-no-set |
 | DLL_FcDracula | - | no row | 02/dll_fcdracula/fcdracula | 14 / 12 | 00_10 | baked |
-| DLL_FcGuillotine | - | no row | 02/dll_fcgilo/fcgilo | 8 / 6 | 00_10 | baked (set INFERRED) |
-| DLL_FuDokugan | - | no row | 03/dll_dokugan/dokugan | 6 / 4 | 00_11 | baked (set INFERRED) |
-| DLL_FuFugubara | - | no row | 03/dll_fuguba/fuguba | 5 / 2 | 00_11 | baked (set INFERRED) |
-| DLL_FuHannya | - | no row | 03/dll_hannya/hannya | 4 / 2 | 00_11 | baked (set INFERRED) |
-| DLL_FuHbsr | - | no row | 03/dll_hibashira/hibashira | 17 / 3 | 00_11 | baked (set INFERRED) |
-| DLL_FuHiguruma | - | no row | 03/dll_higuru/higuru | 2 / 1 | 00_11 | baked (set INFERRED) |
-| DLL_FuHisyouka | - | no row | 03/dll_hisyouka/hisyouka | 2 / 2 | 00_11 | baked (set INFERRED) |
-| DLL_FuKetsugan | - | no row | 03/dll_ketsugan/ketsugan | 12 / 5 | 00_11 | baked (set INFERRED) |
-| DLL_FuKyokotsu | - | no row | 03/dll_kyokotsu/kyokotsu | 11 / 3 | 00_11 | baked (set INFERRED) |
-| DLL_FuRyukibi | - | no row | 03/dll_ryukibi/ryukibi | 11 / 6 | 00_11 | baked (set INFERRED) |
-| DLL_FuSimon | - | no row | 03/dll_sklsimon/sklsimon | 5 / 2 | 00_11 | baked (set INFERRED) |
+| DLL_FcGuillotine | - | no row | 02/dll_fcgilo/fcgilo | 8 / 6 | 00_10 | baked |
+| DLL_FuDokugan | - | no row | 03/dll_dokugan/dokugan | 6 / 4 | 00_11 | baked |
+| DLL_FuFugubara | - | no row | 03/dll_fuguba/fuguba | 5 / 2 | 00_11 | baked |
+| DLL_FuHannya | - | no row | 03/dll_hannya/hannya | 4 / 2 | 00_11 | baked |
+| DLL_FuHbsr | - | no row | 03/dll_hibashira/hibashira | 17 / 3 | 00_11 | baked |
+| DLL_FuHiguruma | - | no row | 03/dll_higuru/higuru | 2 / 1 | 00_11 | baked |
+| DLL_FuHisyouka | - | no row | 03/dll_hisyouka/hisyouka | 2 / 2 | 00_11 | baked |
+| DLL_FuKetsugan | - | no row | 03/dll_ketsugan/ketsugan | 12 / 5 | 00_11 | baked |
+| DLL_FuKyokotsu | - | no row | 03/dll_kyokotsu/kyokotsu | 11 / 3 | 00_11 | baked |
+| DLL_FuRyukibi | - | no row | 03/dll_ryukibi/ryukibi | 11 / 6 | 00_11 | baked |
+| DLL_FuSimon | - | no row | 03/dll_sklsimon/sklsimon | 5 / 2 | 00_11 | baked |
 | DLL_PSanfauglir | - | no row | 01/dll_psanfauglir/fenrai | 63 / 12 | 00_09 | baked |
 | DLL_PSberrigan | - | no row | 01/dll_psberrigan/beriga | 49 / 17 | 00_09 | baked |
 | DLL_PSfishh | - | no row | 04/dll_psfishh/fmhb | 33 / 6 | 00_03 | baked |
