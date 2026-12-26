@@ -123,3 +123,5 @@ Child objects (vtables stored = constructed here, or referenced) and their own s
 Shared helpers called (not walked; most-used first):
 
 0x822400e0(8) 0x8243f6d0(6) 0x82441b00(5) 0x82441f48(5) 0x8224f358(5) 0x82232ba0(4) 0x82440f20(4) 0x82441518(3) 0x82440ec0(3) 0x82440e68(2) 0x82441b70(2) 0x8245cd58(2) 0x8245cce8(2) 0x82872dfc(2) 0x82872dec(2) 0x825fc6d0(1) 0x82241df0(1) 0x825fc588(1) 0x82240b88(1) 0x82242c88(1) 0x825c08c8(1) 0x82240cb0(1) 0x82243b08(1) 0x8250c098(1) 0x8225cec0(1) 0x823c3150(1) 0x82247f68(1) 0x82247990(1) 0x82599310(1) 0x825c0958(1) 0x82454930(1) 0x8222ada8(1) 0x82247d00(1) 0x825c09a8(1) 0x82230150(1) 0x822328e8(1) 0x82448730(1)
+
+Read against the original side by side 2026-12-26 (M8/06): Think `0x822ea9c0` (raw code) and helpers: same as ours.

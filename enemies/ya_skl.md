@@ -113,3 +113,5 @@ Child objects: the bone (above), the p_com00 burst `0x8222d4d0` (FxSprite), box 
 
 ## Open
 - Draw depth `id x 0.001` (not replicated, as every enemy); the Survival re-break of a player-side bone (Survival not built). Not seen in play by V.
+
+Read against the original side by side 2026-12-26 (M8/06): main routine `0x8236d278` and walk helper `0x8236e140`: same as ours.

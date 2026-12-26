@@ -161,3 +161,5 @@ This table supersedes earlier INFERRED labels for the items marked STALE or SETT
 
 ### Fix list (M8/05 C.2)
 - [x] **PS3-frdm-1**: every player counts, not only the target (godot `feda3f1`, 2026-12-14). Corrected 2026-12-24: attack and guard regions count too (`EnemyBase.touch_switch`).
+
+Read against the original side by side 2026-12-26 (M8/06): `0x8231d970` to the kick `0x8231ee50` (raw code): same as ours; approach, aim and shoot not read again.

@@ -90,3 +90,5 @@ Child object `0x821e10c0` = the box region class (host, built as `Rect2`). Share
 
 ## Open
 - Draw depth offset (`0x8291fbb0 + id x 0.001`), the caller of box test slot `0x822c8eb0` (host), base reward code (shared). Not seen in play by V.
+
+Read against the original side by side 2026-12-26 (M8/06): Think `0x822c85c0`: same as ours.

@@ -100,3 +100,5 @@ Child objects: none constructed by the class (the death effects use host effect 
 
 ## Roadmap questions read 2026-12-24
 **Per-instance draw depth (CONFIRMED value; no build item).** Init `0x8233e1e8` gives every part of both lists depth `0x82920e2c` + (u16 `+6`) x 0.001. The global is **10000** (static initialiser `0x827e0d98`), layer 3 (sprite default), so Fleamen sit in the normal enemy band behind the players. `+6` is the low half of the object handle = the slot number (FACTS "Object handles"): slots are handed out in rising order and reused first in, first out after 4095 objects. Of two overlapping Fleamen the later-created one is therefore in front, except after the slot numbers wrap. Godot draws later siblings on top at equal z, the same rule. INFERRED: that both create the enemies of a stage in the same order (set.dat order).
+
+Read against the original side by side 2026-12-26 (M8/06): `0x8233e558`: same as ours.

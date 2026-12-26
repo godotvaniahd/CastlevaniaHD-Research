@@ -126,3 +126,5 @@ This table supersedes earlier INFERRED labels for the items marked STALE or SETT
 **CONFIRMED.** PS3 `Grasha::PostInitLoading` passes 27 at `0xf3dd4` and `0xf3f80`. Xbox `0x823205a0` passes the same frame to `0x82243b08`. Frame 27 box 0 bottom is 0. `0x82243b90` writes bottom - 1 to all three floor probes. `0x82240cb0` selects the middle probe (P = -1) and casts 100 px down from the original point in mode 3.
 
 For a hit at integer y = h on an ordinary flat tile, `0x823c2d80` returns `-1 - (h & 15)` on the top cell. The slope branch also subtracts 1 from the solid boundary. The object y is `h - P + correction`, exactly the first solid row in these cases. There is no extra pixel to add on a normal hit. On a miss the separate branch writes `original_y + 100 - P`, or **+101**. `BodyProbe.exe_drop` with `EXE_DROP["grasha"] = 0` matches normal hits. StageObjects supplies the extra pixel only on a miss, covered by `glasya_labolas_test`.
+
+Read against the original side by side 2026-12-26 (M8/06): the parts the decompiled text shows of `0x82320d70`: same as ours.

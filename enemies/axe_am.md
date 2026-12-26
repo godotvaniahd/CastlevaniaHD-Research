@@ -146,3 +146,5 @@ This table supersedes earlier INFERRED labels for the items marked STALE or SETT
   - **3 = quad**: P = the nearest point from the 4 corners (`+8..+0x24`); w = distance `|P - (elem+8, elem+0xc)|`.
   - there is **no 4th "segment" shape** — the default case returns P unchanged (shapes are circle/rect/quad only).
   The shield is a rect, so its weight is the stored leaf `+0x10`; that scalar is written by the collision-tree insert (`region+0xc = (*shape+8)(shape)` in `0x823c4c40`), which was not read here. Because the effect is cosmetic, pinning the exact rect scalar (the collision-tree leaf insert, or a live-Xenia contact-point capture -> **M4/11**) is optional, not required. If ever built: carry the overlapping attack region through to `0x822f5ea0` and interpolate between the shield box reference and the attack box reference with those weights.
+
+Read against the original side by side 2026-12-26 (M8/06): Think `0x822f32d8`, states 0 to 5 in the raw code: same as ours; death only skimmed.

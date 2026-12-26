@@ -87,3 +87,5 @@ Child objects (vtables constructed or referenced by the private code):
 **Floor row of the generic first-frame drop (CONFIRMED; holds for every class that uses `0x82240cb0`).** Listing `0x82240e1c..0x82241124`: the ray `0x823c37d0` gives the hit row, `0x823c2d80` at that row returns -1 - (rows into the solid), and y = hit row + that - P, with P the foot probe `+0x194`. With S = the first solid row this is **y = S - 1 - P: the foot probe rests on the last air row.** The base collision agrees: it tests the floor at probe + 1 (`0x82243ea8`), finds -1, and leaves the body where it is.
 
 For a rect registered through `0x82243b90` P = bottom - 1, so y = S - bottom: the box bottom edge lies on the first solid row, which is Godot's convention. Une: Init `0x82354b68` shrinks the bud box by 1, P = 1, y = **S - 2** = `EXE_DROP` 2.0. **Godot matches, no fix.** Not checked: the "no floor within 100 px" branch (exe y + 100 - P) against each `EXE_DROP` class; it only matters for a spawn with no floor under it.
+
+Read against the original side by side 2026-12-26 (M8/06): `0x82354e58`: same as ours.

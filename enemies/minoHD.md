@@ -124,3 +124,5 @@ Child objects: rock `0x821ecca0` (above, breakable), spray emitter `0x8249a4c8` 
 **CONFIRMED.** Load `0x824ee398` calls `0x82483918`, which builds the frame part through `0x8225c068`. Sprite ctor `0x823d21b0` sets palette shift +0x54 to zero. The rock sets no override. Decoded `fx/skill/mg/mg06/object.json` names `c_mg06.col`. Frames 003..006 have G = B = 0 and R indices 0..31, so they use the unshifted palette including its second block of 16 colours.
 
 **CONFIRMED for this emitter.** `0x8249a530/56c` already sets +0x190 to 2. `0x823376ec` repeats that value before enabling the spray. The serial and parallel routines `0x8249a690` and `0x8249a9f8` use +0x194 for kind and +0x198 for cadence. Neither reads +0x190. PS3 `ShotBless::UpdateSerial` / `UpdateParallel` (`0x6dfab0` / `0x5fe89c`) put kind at +0x190 and cadence at +0x194, both four bytes earlier. The particle's own +0x190 is a separate float. No special Minotaur spray setting follows from the repeated store.
+
+Read against the original side by side 2026-12-26 (M8/06): Think `0x82337a00`, all states: same as ours.

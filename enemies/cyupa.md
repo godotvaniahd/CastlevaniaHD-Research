@@ -90,3 +90,5 @@ From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe cyupa` (vtable `
 
 ### Shared line test correction (M8/05 C.2)
 - [x] **PS3-cyupa-1**. Built 2026-12-13 in Godot `1f1f087`. PS3 `ENEMY::UTILITY::CheckWall` (`0x2eda94`), Xenon `0x8224eaf8` checks the start floor and passes mode 3 to `0x823c37d0` for these calls. At `0x823c3814..0x823c3848` r16 and r21 hold the signs of dx and dy. Either zero delta branches at `0x823c3b2c` / `0x823c3b34` to `0x823c3bf8..0x823c3c04`, where two `rlwinm ...,4,0,27` instructions shift the signed steps left four before adding them to x and y. Horizontal and vertical rays both advance 16 px. Overshoot clamps x or y to the endpoint (`0x823c3c08..0x823c3c58`) for a final check. The cell test uses `0x823c31d8` masked by mode, alongside the separate `0x823c3d40` segment test. Share the axis walk with Grasha and Moldy Corpse. Test both signs and a partial last step.
+
+Read against the original side by side 2026-12-26 (M8/06): `0x822fe178`: same as ours.

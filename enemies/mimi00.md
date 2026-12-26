@@ -82,3 +82,5 @@ Child objects (vtables stored = constructed here, or referenced) and their own s
 Shared helpers called (not walked; most-used first):
 
 0x822400e0(5) 0x8225cec0(3) 0x82599310(2) 0x82241df0(1) 0x825fc588(1) 0x82243b08(1) 0x823d4098(1) 0x82240348(1) 0x82247990(1) 0x823d3460(1) 0x8224eaf8(1) 0x8224e7c0(1)
+
+Read against the original side by side 2026-12-26 (M8/06): the parts the decompiled text shows of `0x82335ab0`: same as ours.

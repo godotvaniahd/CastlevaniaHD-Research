@@ -115,3 +115,5 @@ Child objects (vtables constructed or referenced by the private code):
 | vtable | how | ctor(s) | own slots | from | cited vtable; ctor (doc / godot) | status |
 |---|---|---|---|---|---|---|
 | 0x821e10c0 | ref | 0x82382ed8 0x823c6648 0x8244b4a8 | +4 0x823c6610, +8 0x823c6648, +c 0x823c66d8, +10 0x823c67e8 | 0x822d24c0 | - / -; - / - | n/a - the box record handed to the hit resolver `0x823c4c40` (not an object) |
+
+Read against the original side by side 2026-12-26 (M8/06): wander part and lunge start of `0x822cff10`: same as ours.
