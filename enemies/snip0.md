@@ -130,3 +130,5 @@ Godot `_fly` now separates release, integration and the pending snap. Covered by
 - So he clings at the last free point **beside** the wall, not in it, and without the 15 px lift. Exception by the same arithmetic: if the wall's top is 15 px or less above the foot probe he is lifted onto the top instead.
 - Death from states 4 / 5: the state entry `0x822e40b0` sets gravity on. The base fall runs from that free point, and sub 4 waits for `0x82240348` = the collision's in-air byte `+0x126`. There is no separate floor search beside the wall.
 - Godot runs the same step (`EnemyTerrain.resolve`, probes (0, -51) and (0, -1)). `lerajie_test` covers it ("wall death: falls to the floor, fades, removed"; not re-run in this pass).
+
+Read against the original side by side 2026-12-26 (M8/06): state routines `0x822e40b0..0x822e5fb8`: same as ours; death only skimmed.

@@ -13,7 +13,7 @@ It has the same pieces (vacuum, cleaner, being sucked in) but different triggers
 0 wait, 1 wellcome, 2 to walk, 3 walk, 4 ojigi (bow), 5 wark2, 6 attack (66; box 1 on frames 24..28 = ticks 32..54+), 7 attack effect, 8 hirumi, 9 iya-n, 10 die, 11 s wait, 12 s walk, 13 s sukomi (vacuuming), 14 soujiki die (cleaner), 15 attack2 tame, 16 attack2 start, 17 attack2 hit, 18 attack2 modori, 19 effect2, 20 mokumoku. Anim call `0x8225cec0(start, part, anim, loop, ?, ?)`: arg 4 = loop (die 0, dust 1, cleaner 0). "Anim end" = body `+0x4a` clear (end of a one-shot anim, or the wrap of a looping one).
 
 ## Helpers (CONFIRMED)
-- **Box `0x82346420(left, right, up, down)`**: target in [x - left, x + right] x [y - up, y + down]; every call passes down = 0. Used: (300, 300, 100) see, (120, 120, 150) bow, (180, 180, 150) near, (60, 60, 150) attack, (80, 80, 150) cloaked close.
+- **Box `0x82346420(left, right, up, down)`**: the player's body centre (`0x8224f358`) in [x - left, x + right] x [y - up, y + down] about her origin (the feet). Down = 0, but **100 in the two see boxes** (states 1 and 2, `fmr f4,f3` at `0x82343bec`; read in the raw code 2026-12-26). Until then Godot compared the player's feet with down = 0, so she ignored everyone standing lower than herself; built with a test. Used: (300, 300, 100) see, (120, 120, 150) bow, (180, 180, 150) near, (60, 60, 150) attack, (80, 80, 150) cloaked close.
 - **Face `0x82346618`**: turns toward the target (or when `+0x12808` forces it), flips parts 0..4 except the cleaner, and on a turn writes the side byte `+0x6c` of the afterimage object (corrected 2026-12-24), tests `my x < target x`: yes -> side 2 (right), dir +1, offset `0x821c123c` = **-10**; no (equal x too) -> side 0 (left), dir -1, offset `0x82103b00` = **+10**; on a turn the **dust part 4** gets the local offset (offset, 0) (`0x82281500` -> `0x82240070`, part index 4 read from the listing); returns whether it turned. CONFIRMED 2026-10-30 (lanes of the new decompile + `ppcd.py`). A turn re-sets vel.x = dir x speed in the states that check it.
 - **Attack pick `0x82346870(|dx|)`**: f = clamp(|dx| / 60, 0.5, 1.5); v = rand(0, 100) x f; v <= 35 -> **k 0** swing; v <= 70 -> **k 2** short charge; else rand(0, 100) <= 50 and hold clear -> **k 1** quick swing, else **k 3** long charge.
 
@@ -129,3 +129,5 @@ Child objects (vtables constructed or referenced by the private code):
 
 ## Fix 2026-12-25: on foot she waited in the floor
 With set.dat param 0 (no cleaner) the wait anim is 0, one still picture. The sprite starts on anim 0, so nothing changed and nothing placed it: she was drawn 12 px right and 44 px low until her first action. `EnemyBase` now places the first picture itself (setup and Init). Test `formats/frame_offset_test`.
+
+Read against the original side by side 2026-12-26 (M8/06): `0x82343830` (raw code), all states: same as ours after the box fix above.

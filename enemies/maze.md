@@ -116,3 +116,5 @@ From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe maze` (vtable `0
 Child objects: melee orb `0x821eca30` (above), spell object `0x821e0c60` + triangle `0x821e0ca8` + streaks + ring (above), Shanoa's glyph objects Ignis `0x824dd590`, Grando `0x824d3e10` (breakable), Fulgur `0x824fe520` via `enemy_glyph_shot.gd` (characters/shanoa.md, FAITHFUL as Shanoa's).
 
 **Fulgur's target (corrected 2026-12-24):** the search `0x82533fa0` with an enemy owner tests the players' body regions; Godot's search read enemy fields and never found a real player (`EnemyGlyphShot._search_boxes`).
+
+Read against the original side by side 2026-12-26 (M8/06): `0x82332338` (raw code), all states: same as ours.
