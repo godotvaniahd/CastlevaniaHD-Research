@@ -68,7 +68,7 @@ Taken from the candle's first OPD (its frame of start anim b2: `0x823d4098`; b2 
 
 ### Draw (`0x82381c10`, while vt+0x4c and vt+0x54)
 - Unbroken only: the sprite **b2 >= 0 -> anim b2** played by `0x823d31c8` (mirror b4 bit 1, play flag = vt+0x50 result == 0), **b2 < 0 -> still frame -b2 - 1** (`0x823d2648`, mirror b4 bit 1); table rows with b2 0xff / 0xfd (group 2) are still frames 0 / 2.
-- Glow quads (b5 of them): `candle_light.dds`, y extent shift +- b6 (shift `0x821d62a8` = -9 px for quads 1 and 2, else 0), colour 0xffb440 + alpha byte (alpha x 255), half-texel UV inset, **depth = the sprite's depth - 65.536 x 0.1** (in front of the candle sprite), layer `+0x128`, additive blend (`+0x198 |= 4`, `+0x170` = `0x82931b60`, `|= 0x1c0`).
+- Glow quads (b5 of them): `candle_light.dds`, **centred on the drop point `+0x144 / +0x148`** (the draw translates by (x, -y) of it, the middle of the hit rect; corrected 2026-12-26, Godot had the foot of the candle, up to 40 px too low), y extent shift +- b6 (shift `0x821d62a8` = -9 px in y-up space = 9 px **down** on the screen for quads 1 and 2, else 0; test `gimmicks/candle_glow_place_test`), colour 0xffb440 + alpha byte (alpha x 255), half-texel UV inset, **depth = the sprite's depth - 65.536 x 0.1** (in front of the candle sprite), layer `+0x128`, additive blend (`+0x198 |= 4`, `+0x170` = `0x82931b60`, `|= 0x1c0`).
 - Pieces `0x82379828` every frame (also after the break).
 
 ### Sounds
