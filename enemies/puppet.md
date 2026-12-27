@@ -444,3 +444,5 @@ Read against the original side by side 2026-12-27 (M8/06): Think `0x822adee8`, c
 Read against the original side by side 2026-12-27 (M8/06): entrance `0x822aff70` and death `0x822b48a0` in text and raw code. Fixed: the entrance is over 8.5 s after its start (running time `+0xf3d4`; we counted from sub 6, 14.7 s in all); the limbs go on flailing in anim 13; the head bursts at the end of a pass of anim 14. Rest same.
 
 Read against the original side by side 2026-12-27 (M8/06): death timing (end of a pass of anim 14) now covered by `puppet_death_pass_test`.
+
+Doll `0x824ba138` read again 2026-12-27 (31st order): it has no region (`+0xc0` = 0) and is not mirrored while it pops out; the flight aims from the point it is drawn at (path + bob, `+0x2c`), not from the path; the picture (`+0x174`) turns only when the flight starts and with every new speed (1.0 s after the 0.4 s ramp). Built, `enemies/shot_step_order_test`.

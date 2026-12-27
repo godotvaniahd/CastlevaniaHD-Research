@@ -8,7 +8,7 @@ Class vtable `0x84581d88` (slots read from the image 2026-11-17; `0x84599e28` = 
 |---|---|---|---|---|
 | init (+0x10) | `0x84591ad8` | anim 0 `cros` of UY0a; spawn cast + (0, -8); no level effect | FAITHFUL | `BelmontRetroBoomerang` |
 | update (+0x24) | `0x84591c70` | state 0: vx = 120 c for 0.8 s; state 1 (0.6 s): vx -= 400 c dt, part 0 anim speed 1 -> 0 -> -1; state 2: vx = -120 c, anim speed -1, until within (6, 16) of the host position `+0x48 / +0x4c` -> removed (catch); 5 s cap | motion FAITHFUL (catch target = owner point, FACTS "DLL shot owner point"); anim speed ramp built (AT-P2-1, `retro_subweapons_test`) | same |
-| tile (+0x38) | `0x84591f38` | **end** (stop + hit off) on a solid tile | built (RB-T1) | same |
+| tile (+0x38) | `0x84591f38` | **end** (stop + hit off) on a solid tile | built (RB-T1) | same | **Test point = position + v dt** (`0x84591f14`; built 2026-12-27).
 | guard (+0x40) | `0x84591f38` | end | built (RB-T1) | same |
 | contact (+0x44) | stub | none: pierces enemies and breakable shots | FAITHFUL | same |
 | hit by an attack (+0x48) | stub | none; never called for a player owner anyway (the region has no hurt bit 8, see "Hurt region", 2026-11-22) | FAITHFUL | - |

@@ -27,6 +27,8 @@ Migrated 2026-11-01 from `docs/CHARLOTTE.md`: facts copied verbatim, tags kept.
 - **Vanish** (scythe update `0x824f0360`, after the 5 s flight or a break): `0x8225cec0(0.0, part, anim 3, one-shot, restart, **mode 2**)` (enemy variants >= 2 use anim 0x1e). Mode 2 = reverse: the anim change runs `0x823d1f10`, which starts the clock at the anim's end (L = (ticks - 1) / 59.94) and the clock `0x823d3330` counts down; the one-shot ends at 0. So the vanish is **anim 3 played backwards** (29 ticks -> 0.467 s), then the object is removed. CONFIRMED (was INFERRED).
 - **Spin side** (spawner `0x824f1008`): `+0x1a4` = (the spawner's own random stream `0x825c09a8(handle)` vt+0x10) & 1, passed to the scythe ctor `0x824efe18` as its spin-side byte: a **coin flip per scythe**. CONFIRMED (was INFERRED). Heading angle a = frand(-pi/4, pi/4) (`0x821df73c` / `0x821d536c`), x by the facing.
 
+- **Drift** (2026-12-27): the time-out writes no speed, so a scythe that ends by time drifts on at its flight speed (96 px/s, about 45 px) while it vanishes; only the tile slot `0x824f09b8` (player-owned) zeroes `+0x44`. Built for Charlotte, the Death soul and Death's own scythes (`enemies/shot_step_order_test`).
+
 No new fix item (both match the build); retag CONFIRMED in `godot/characters/charlotte/attacks/charlotte_deathscythe.gd` comments (DS-V1).
 
 ## Tick-box notes (source copy)

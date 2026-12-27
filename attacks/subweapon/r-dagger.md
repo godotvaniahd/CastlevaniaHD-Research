@@ -8,7 +8,7 @@ Class vtable `0x84701d78` (slots read from the image 2026-11-17; `0x84719e28` = 
 |---|---|---|---|---|
 | init (+0x10) | `0x84711ad8` | anim 3 `knife` of UY0a (`vt+0x2cc(3, 1, 0)`), part bytes `+0x29` (box on) / `+0x2a` / `+0x2b` = 1; velocity c x **300** (c = +1 right / -1 left by `+0x87`); thrown dagger at cast + (c x 8, -8); level byte >= 4 one extra, byte 8 two (cast + (-4 c, 0), (-12 c, +4)); copies only for the thrown one (`vt+0x57c`) | FAITHFUL | `BelmontRetroDagger` |
 | update (+0x24) | `0x84711e20` | life += dt; past **5 s** (`0x84701d28`) or with the end flag `+0x328` -> state 1: velocity 0, box off (part `+0x29` = 0), end anim (part `+0xad`); state 2 waits for the part anim end flag (`+0xac`); state 3 -> removed (`vt+0x158`) | FAITHFUL except the end anim wait (Godot removes at once) | same |
-| tile (+0x38) | `0x84711f40` | end: `+0x328` = `+0x329` = 1, velocity 0, hit off (`vt+0x19c(0)`); the update then plays the end anim and removes it | FAITHFUL (`_on_tile` removes) | same |
+| tile (+0x38) | `0x84711f40` | end: `+0x328` = `+0x329` = 1, velocity 0, hit off (`vt+0x19c(0)`); the update then plays the end anim and removes it | FAITHFUL (`_on_tile` removes) | same | Test point = the position itself (no tile offset in this DLL; ours had 8 px ahead until 2026-12-27).
 | guard (+0x40) | `0x84711f40` | end (as tile) | FAITHFUL (`_on_solid`) | same |
 | contact (+0x44) | `0x84711f40` | end: **the dagger stops at the first enemy or breakable shot it touches** | FAITHFUL (`_on_enemy`) | same |
 | hit by an attack (+0x48) | `0x84711f40` | end (dead code for a player shot: **Never called for a player owner** (the shot's region has no hurt bit 8: RETRO_SUBWEAPONS.md "Hurt region of a player shot", 2026-11-22)) | FAITHFUL | - |
