@@ -10,6 +10,7 @@ Class vtable `0x84a81d58` (slots read from the image 2026-11-17; `0x84a99f28` = 
 | +0x14 | `0x84a91be0` | pre-step (not read further: Godot needs nothing from it) | - | - |
 | update (+0x24) | `0x84a91c00` | state 0: gravity 640, sprite turned to the velocity (`0x84A91E88`, atan2); 30 s cap; state 1 (stuck): 0.5 s, then state 2 fades alpha 255 -> 0 in 0.5 s, removed | FAITHFUL | same |
 | tile (+0x38) | `0x84a91e58` | first time only: state 1 (stick), timer `+0x31c` = 0, velocity 0 | FAITHFUL (`_on_tile` sticks) | same |
+| orient | `0x84a91e88` | init and every flight update: tile probe `+0x6c / +0x70` = normalize(v) x **35** (`[0x84a81d08]`, read 2026-12-27; ours had 38), part angle atan2 | FAITHFUL | `_turn` |
 | guard (+0x40) | `0x84a91e18` | **end** (`+0x328`, velocity 0, hit off) | built (RJ-G1) | same |
 | contact (+0x44) / hit (+0x48) | stub | none: **pierces enemies and breakable shots** (CONFIRMED; the old "+0x2a" reading was a guess, dropped); +0x48 is anyway **Never called for a player owner** (the shot's region has no hurt bit 8: RETRO_SUBWEAPONS.md "Hurt region of a player shot", 2026-11-22) | FAITHFUL | same |
 | +0x3c / +0x4c | stub | none | - | - |

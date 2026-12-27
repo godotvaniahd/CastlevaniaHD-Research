@@ -42,7 +42,7 @@ Class vtable `0x821f2838` (ctor `0x825764a0`); held item type 1.
 Host: `BelmontSubweapons` (`godot/characters/belmont/attacks/belmont_subweapons.gd`: `_request` MP + slot, `_begin` / `_push` spawn by record row, `damage_of`, `flags_of`, `level_of`, `_configure` re-hit, `add_points`) on `CharacterSpells` (`godot/characters/common/character_spells.gd`: cast state, hit walk, target re-hit list); object base `BelmontShot` (`godot/characters/belmont/attacks/belmont_shot.gd`); object class **`BelmontWreckingBall`** (`godot/characters/belmont/attacks/belmont_wrecking_ball.gd`). Held cast: `BelmontSubweapons` `cast_hold` / `HOLD_MIN` / `b_held`; air refusal in `_request`. Tests: `godot/tests/characters/jonathan_subweapons_all_test.gd` (all twelve), `jonathan_subweapon_test.gd`. No render tool.
 
 ### Mismatches found (Godot against the documented exe values)
-- First SE 0x19 plays after 0.7 s in Godot (`sound_t` starts at 0); whether the exe also plays it at the start is not documented (update unread).
+- First SE 0x19: with the **first update** (the timer `+0x174` starts at 1.0, ctor `0x82576528`; CONFIRMED raw and built 2026-12-27).
 - Doc address label: "base vt+0x5c ... 0x825769b8" is the slot +0x14 (vtable dump); wording fixed here.
 - (closed 2026-11-15) Links: ball + i (pivot - ball) / 24 (WB-L1 built); box not scaled (`+0x15a` clear, CONFIRMED).
 - C2 applies (strike element: it could break shots). C1 does not (no solid response).
@@ -57,7 +57,7 @@ Doc evidence (SHOT_FLAGS.md, FACTS "Enemy shots"): a player attack box that touc
 ### Opus RE briefs (one per open step)
 - **Step 1.** Read `0x82576910`, the VMX body of `0x82576ac8` and `0x825769b8`. Expected: slot list, ball and link position formulas.
 - **Step 3.** Shared brief S1 (throw cast state, Jonathan 0x17/0x18/0x19: Enter `0x83131aa8` / `0x83131c08` / `0x83131c68` / `0x83131cd0`): movement during the cast (is vx kept or zeroed, can the player turn / walk), the crouch throw (Godot keeps the crouch pose; the exe state 0x18 Enter with kind 2..5 is read for the anim only), air throw length (anim 0xf0 OPD 18, 18 t) and which inputs cancel the pose (jump, back-dash, B again), push timing (Godot pushes at Enter, `_push` in `_begin`).
-- **Step 5.** (done 2026-11-15, pass 2) Ball path, link spacing, scale, unscaled box, first SE 0x19 at 0.7 s.
+- **Step 5.** (done 2026-11-15, pass 2) Ball path, link spacing, scale, unscaled box; first SE 0x19 corrected 2026-12-27: at once.
 - **Step 6.** Boxes closed from data; scale of the box open. Shared brief S2/S3: (a) flags bit values and `o08` magnitude: `flags_of` writes 0x20000 for any non-zero `o08`, the sign / size (Axe -300, Boomerang -200, Wrecking Ball -400, Grenade -400, others +50..+200) is "kept for the hit record" (jonathan.md) and never used: read what the victim does with it (enemy knock / flinch on a player hit, `0x823c4c40` record +0x1c, resolver `0x8244c6f8`); (b) subweapon boxes vs breakable enemy shots (C2) and the shot-side reaction; (c) region flag 0x10 objects (C1): which stage objects register it.
 - **Step 8.** Link positions / count (24), additive or palette effects, draw order of chain vs ball. Shared brief S4 (draw): the exe draw depth of a subweapon object (the weapon object is player depth + 0.1, `0x8246fc70`; shots not read), additive / palette effects, layer. Godot uses `DrawOrder.WEAPON` for all.
 - **Step 9.** Done by scan: only SE 0x19 (update). Open: the first-play timing.

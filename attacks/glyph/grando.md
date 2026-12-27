@@ -6,7 +6,7 @@ Migrated 2026-11-01 from `docs/SHANOA.md`: facts copied verbatim, tags kept.
 ## Facts (verbatim)
 - **Grando** (CONFIRMED): one object. State 0: SE 0x45; state 1: the growth anim (`ram02` anim 0 "O", frames 18..32, **34 t**) plays at the cast point with **no damage** (box gate `state == 2`); at the end of
   the anim and after 0.5 s (`0x82103838`) the lance launches (SE 0x50): sprite frame 0 (56 x 24, **box (0, -9, 53 x 16)** from the object origin, mirrored for a left cast) plus the tip glow (frame 17) (**pass 4 2026-11-20**: six chunks of frame 17 that spray from the launch point, not a sprite on the lance), 20 ice
-  trail crystals (`0x824d5e30`, built GR-C1). Velocity `(dir x speed, 0)`, **speed 60 px/s + 5 per update (no dt) up to 400** (1.13 s at 60 fps), life **10 s**. **First hit or a wall (kinds 8 / 1 excepted) ->
+  trail crystals (`0x824d5e30`, built GR-C1). Velocity `(dir x speed, 0)`, **speed 60 px/s + 5 per update (no dt; after the velocity is stored, `0x824d470c`) up to 400** (1.13 s at 60 fps), life **10 s**. **First hit or a wall (kinds 8 / 1 excepted) ->
   state 3**: hit off, SE 0x43, six shards fall (`0x821be748` = 3 s), then gone. The tile test of the Godot port uses the tip and the front.
 
 ## Routines table (checklist step 1, Opus 2026-11-15)

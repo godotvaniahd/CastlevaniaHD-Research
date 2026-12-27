@@ -5,7 +5,7 @@ Migrated 2026-11-01 from `docs/SHANOA.md`: facts copied verbatim, tags kept.
 
 ## Facts (verbatim)
 - **Ignis** (CONFIRMED arithmetic): three fireballs, headings `(cos a x dir, sin a)` for a = -45 / 0 / +45 deg (the first goes up, the last down). Timeline per fireball: state 1 holds **0.2 s** at the cast point
-  (only the muzzle puff, `ram00` anim 1, is shown, the sound plays on index 1), state 2: velocity = heading x speed, speed 400 px/s **falling 900 px/s^2** to 0 (so about **89 px** of travel in 0.44 s);
+  (only the muzzle puff, `ram00` anim 1, is shown, the sound plays on index 1), state 2: velocity = heading x speed, speed 400 px/s **falling 900 px/s^2** to 0 (so **92 px** of travel in 0.45 s: each update stores the velocity first and brakes after, `0x824ddbe8..0x824ddcbc`);
   the three fireball sprites (`ram00` anim 0, frames 0..3, box **(-9, -6, 15 x 12)** on every frame) appear after 0.03 s; after 0.2 s in state 2 the fade counter runs at **500 /s** (sprite alpha 255 - counter, the
   two trailing sprites 153 - counter), **boxes exist only while the counter <= 127.5** (so 0.455 s after launch); **first hit or a wall -> state 3**: hit off, counter runs at 1000 /s, gone. Two trailing sprites sit
   `c` and `2c` px behind the head with `c` growing 24 /s up to 7 (behind the head: sign CONFIRMED, child state row `0x824dd928`). Sprite rotated by the heading. Spark particles every 3rd tick (`0x824de400`): built (IG-S1). Kind-8 / kind-1 tile contacts

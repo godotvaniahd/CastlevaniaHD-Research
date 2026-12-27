@@ -17,7 +17,7 @@ Migrated 2026-11-01 from `docs/JONATHAN.md`: facts copied verbatim, tags kept.
   **1 s** (`+0x178`; -1 = at once if spawned in a floor); gravity 588 to 300, spins with the fuse. Tile contact (`0x82527a98`)
   bounces: wall vx x -0.7, vy x 0.8; floor / ceiling vx x 0.7, vy x -0.8 (wall vs floor by the contact normal `0x82483d08`; slopes: vy x -0.8, vx x 0.9, reversed when it runs into the slope; then a 4 px push-out along the new velocity; CONFIRMED 2026-11-15, pass 2). At 0 the grenade
   stops and **explodes**: hit flag on, an explosion effect (`p_com01`, `0x82527898`) every 0.05 s, **1 + (b + 6) explosions** (0.35 s at L1,
-  0.75 s at L9), **sound 0x1a `SE_SW_GRENADE`**, plus an extra hit box (`0x825274b0`, state 1): x +-(10 + 0.75 b), from y up
+  0.75 s at L9), **sound 0x1a `SE_SW_GRENADE`** 0.05 s after the blast starts (`+0x180`, `0x82527734..0x82527770`; built 2026-12-27), plus an extra hit box (`0x825274b0`, state 1): x +-(10 + 0.75 b), from y up
   16 + 6 x n (n = explosions so far) (box edges CONFIRMED 2026-11-15, pass 2).
 
 ## Audit and Opus brief (Sonnet preparation, 2026-11-10)

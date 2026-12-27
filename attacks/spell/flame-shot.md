@@ -29,6 +29,8 @@ Fly `0x824cb050` runs two timers (`+0x188`, `+0x18c`), each firing every **0.07 
 
 Fix item **FS-T1** (`godot/characters/charlotte/attacks/charlotte_flame_shot.gd`): every 0.07 s while flying one grey p_com00 `ani_smoke02` puff (palette row 161, 0.3 s, scale b -> 1.2 b, b = 0.8..1.2) and one additive `ani_fire00..02` spark (palette row 171, alpha 128), both within +-15 x scale px of the flame, turned to the heading.
 
+**Depth of the trail (2026-12-27, CONFIRMED raw)**: the smoke sits at the flame's depth - 0.001 (`0x824cb960`: behind the flame), the sparks at + 0.001 (`0x824cbc50`: in front); both on layer 5. Built (`attack_layer_test`).
+
 ## Tick-box notes (source copy)
 
 ## Hit flags (Opus 2026-11-17)

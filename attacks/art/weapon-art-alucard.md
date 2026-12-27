@@ -305,3 +305,21 @@ Every Alucard weapon-art shot is a `Shot_Wp*` class in EBOOT (grep `game/ps3demo
     2. **`Shot_WpDayBreakerDarkInfernoFake` = our witch fire** (vtable `0x821f1760`) — CONFIRMED [PS3]. The witch unit `Shot_WpDayBreakerKind5::Update` (PS3 `0x69c1bc`) constructs `DarkInfernoFake` (ctor `0x69bfc4`). The Xenon witch-fire ctor `0x8255fec8` builds the animated Dracula dark-inferno part (anim 9, path `0x821e2390`, flags 0x1108) — the "fake Dark Inferno" (p_x1dr00).
     3. **Classes 2 and 3 share one arrow — NO SPLIT** — CONFIRMED [PS3]. Both archer units `Shot_WpDayBreakerKind2::Update` (PS3 `0x69d35c`) and `Kind3::Update` (`0x69d55c`) construct the **same single** `Shot_WpDayBreakerArrow` class (ctor `0x69d164`); the roster has exactly one Arrow class. The only archer difference is the bow anim (SS05_BOW0 / BOW1) and the y-28 spawn, not the projectile class. So our shared Godot arrow vtable `0x821f1468` for Daybreak unit classes 2 and 3 is **faithful**, and `DaybreakShot` (ARROW / SPELL / FIRE) = `Arrow` / `HomingArrow` / `DarkInfernoFake` maps 1:1. (The stale NEEDS-RE box above is cleared by this.)
     4. Rows 11 / 12 / 13 / 17 **do have named PS3 twins** (correcting the names-pass "NO-TWIN" note): row 11 `Shot_WpRush` + weapon `Wp_BlueKnuckle`, row 12 `Shot_WpKikoudan`, row 13 `Shot_WpScried` + `Shot_WpScriedChild`, row 17 `CShot_DarkMetamorphose` (all present in `all_symbols.tsv`; tabled above). They name Xenon classes already fully read, so values are unaffected and stay **INFERRED (PS3 demo symbol)** until a per-class Xenon structural pass (not needed for correctness). **FACTS.md unchanged**: the Daybreak behaviour facts there are already CONFIRMED from Xenon; this pass settles the PS3 class *identities* (names/structure), which live in this doc, not in a FACTS value line.
+
+## Spawn clocks of the arts and cast objects (2026-12-27, CONFIRMED from the raw code)
+Every one of these objects counts `clock += dt` and makes one child per full period while `clock > period` (strict), as long as its age **before** the step is below the limit; the age `+0x170` is raised after that. All clocks start at **0**, so the first child comes after one period, not on the first update (ours did: one early, some one too many). Children placed by age use the age before the step.
+
+| Object | Clock, start | Loop | Period / until | First child, count at 59.94 Hz |
+|---|---|---|---|---|
+| Great Sword wave (row 13) | `+0x180` = 0, `0x82572ec0` | `0x82573198` | 0.05 / 0.35 s | update 3, 7 |
+| Katana wave | `+0x18c` = 0, `0x82584264` | `0x825847dc` | 0.02 / 0.25 s | 2, 12 |
+| Laevatain pillars (row 24) | `+0x180` = 0, `0x8256b7ac` | `0x8256bc7c` | 0.1 / 1.0 s, 4 rounds | 6, 4 x 6 |
+| Laevatain charge | `+0x180` = 0, `0x8256c21c` | `0x8256c4b0` | 0.02 / 0.1 s | 2, 5 |
+| Rahab ring (row 22) | `+0x178` = 0, `0x8256ef2c` | `0x8256f380` | 1/120 / 0.5 s | 1, 60 |
+| Rahab charge | `+0x178` = 0, `0x8256fa24` | `0x8256fcb8` | 0.0125 / 0.1 s | 1, 8 |
+| Agni charge | `+0x178` = 0, `0x82555194` | `0x82555428` | 0.01 / 0.1 s | 1, 10 |
+| Laevatain / Rahab's Frost stream (casts) | `+0x180` = 0, `0x82584cf8` / `0x8258ad60` | `0x82585614` / `0x8258b5d4` queue, `0x825851b0` / `0x8258b228` make | 0.025 / 0.2 s | 3 (queued in 2, all with that age), 8 |
+
+Godot: `AlucardCastObject.spawns_due`; test `characters/art_spawn_clock_test`.
+
+**Moon Rod palette row (2026-12-27, raw `0x8256dff4`, `0x8256dd58`, `0x8256d8ec`):** `if +0x17c < 0.05: += dt, else row + 1 and +0x17c = 0`: one row every **4** updates (ours 3).

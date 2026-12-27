@@ -74,3 +74,10 @@ Not pages (separate classes): title logo `0x8247ddb8`, PRESS START `0x824802f8`,
 
 ## Unread page ids to settle next
 Settled 2026-12-03 batch 7: 0x2d..0x2f (replays.md). Settled 2026-12-03: 0xa / 0xb (join / create, batch 6), 0x24 / 0x25 (chapter page, stage-end upload, batch 6), 0x10 (leave page), 0x29 / 0x2b (riffles), 0x3e / 0x3f (staff roll).
+
+## Drawing, timing and sounds compared page by page (2026-12-27)
+Raw code of all 772 routines `0x823d8000..0x8242a000` (and `0x8242a000..0x82470000`, `0x82592000..0x825b0000`):
+- **Drawing**: every routine that draws is named in our code or in a page doc, except helpers of built widgets (`0x823dec10` / `0x823def00` number picker, `0x823fed60` lobby icons), the unreachable page 0x21 (`0x824169e0`) and the trial version's sales screen (`0x825aeee0`, `livesell1.dds`). Offline pages: read. Online ones (leaderboards `0x8242b360` / `0x8242b600`, lobby grid `0x823ffbf0`) are M5.
+- **Positions and times**: every float constant of these routines is in our page file (at 2/3 scale) or in the page doc; nothing left over.
+- **Sounds**: the 69 routines that call the shared sound function `0x823dc270(kind)` play the same kinds as ours, page by page. Table (`0x823dc294`): 0 = 0xd8, 1 = 0x202, 2 = 0xd9, 3 = 0xdc, 4 = 0xde (and kind 1), 5 = 0xdd, 6 = 0xdf, 7 = 0xe0, 8 = 0xde, 9 = 0xdb. Item compendium: kind 2 when the tab changed, else 1 (`0x823fb934`).
+No change in play. Not covered by this: pictures as they come out on the screen (Xenia captures, V) and other languages.
