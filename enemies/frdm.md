@@ -165,3 +165,5 @@ This table supersedes earlier INFERRED labels for the items marked STALE or SETT
 Read against the original side by side 2026-12-26 (M8/06): `0x8231d970` to the kick `0x8231ee50` (raw code): same as ours; approach, aim and shoot not read again.
 
 Read against the original side by side 2026-12-26 (M8/06): also approach, aim, hold, shoot, recover, death `0x8231ee40..0x8231fa70`: same as ours.
+
+Read against the original side by side 2026-12-27 (M8/06): render layer: joint model `+0x38` = 5 and wings vt+0xb0(5) = in front of the players (ours was behind them, fixed; STAGES.md "Draw order").

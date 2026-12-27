@@ -99,3 +99,5 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
     - Helpers match the doc: `setValue(unsigned)` (52 B) / `isChangeStatus` (48 B) = value 1 / 2 and the idle gate `+0xf4`; `lockActionObject` / `unlockActionObject` = 0x20b / 0x20c to the switch; `stopLoopSE` = the 0xfc loop stop. No child or effect class (sounds only).
   - [x] c. More the demo can give for this file: names only. `setQuad` (`0x0038bf54`) is a named cross-check of the quad corner order `0x823b0f48` (already CONFIRMED); `initOpdSetting` of the part list. No shader or compiled data.
   - [x] d. Settled here: no INFERRED exe value remains. The player-view prose and the per-peer animation are descriptions, not values; the demo cannot add to them (PS3 has no net override either, agreeing with Xenon having no online slot). Nothing to promote in FACTS.md.
+
+Read against the original side by side 2026-12-27 (M8/06): update `0x823b0188` (all eight states, sounds 0xfc / 0xfb at the hinge), draw `0x823b0530`, region slot `0x823b0048` in raw code: same as ours.

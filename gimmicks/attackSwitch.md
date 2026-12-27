@@ -48,3 +48,5 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
     - One cosmetic difference: PS3 overrides Terminate (36 B) where the Xenon doc lists +0x0c as the shared base unload `0x82392698` (n/a); an unload / clear, no behaviour a player can see.
   - [x] c. More the demo can give for this file: a Ghidra read of `AttackSwitch::PostUpdate` + `notifyAction` (`0x0032b208`) gives the named hit-record fields (the `+0x18` / `+0x1c` meaning) and confirms the 0x209 goes to the parent on PS3; no value is blocked on it.
   - [x] d. Settled here: nothing new. Left open (with reasons): the exact PS3 names of hit-record fields `+0x18` / `+0x1c` (the Xenon routine is read and the shipped cool-down is playable; only a Ghidra pass would name them, optional).
+
+Read against the original side by side 2026-12-27 (M8/06): update `0x823b8e88` in raw code: same as ours (cooldown = the hit re-hit time, 0.5 s when it has none).

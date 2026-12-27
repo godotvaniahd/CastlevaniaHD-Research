@@ -76,3 +76,5 @@ PS3 `Shot_Dll_FumaRyukotsushot::Initialize` and `UpdateParallel` match Xenon `0x
 Read against the original side by side 2026-12-27 (M8/06): all state routines `0x8bf13060..0x8bf15210`, burst, regions and the phase switch in text and raw code. Fixed: the form 1 jump plays anim 1 (was the walk). Rest same.
 
 Read against the original side by side 2026-12-27 (M8/06): shot object `dllshotFumaRyukotsushot` 2026-12-27: fixed: the companion ball takes the flags of the first (breakable). Rest same.
+
+Read against the original side by side 2026-12-27 (M8/06): the leap pose (`0x8bf13730`: vt+0x31c(0, 1)) and the companion ball (flags from its own getter vt+0x1c4) reread in raw code: right.

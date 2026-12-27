@@ -89,3 +89,5 @@ Shared helpers called (not walked; most-used first):
 - own (`+0xf378` = 1): `0x8233bf50` writes P + (0, -21) (`0x821f9780`) (CONFIRMED); built AIM-2 (`enemy_aim_box_test`). Rule: M2/22 "EnemyAimPoint", FACTS "Enemy aim point".
 
 Read against the original side by side 2026-12-26 (M8/06): main `0x8233cca0` and attack `0x8233cfc0`: same as ours.
+
+Read against the original side by side 2026-12-27 (M8/06): the ribbon `0x824ecdd8` is on layer 3, depth 10000: behind the players (fixed).

@@ -75,3 +75,5 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 
 - **CONFIRMED, seconds.** PS3 `Gimic::OpdObject::PostUpdate(float)` (`0x00340c74`) matches Xenon `0x8239f970` by slot. Xenon copies max(p5, 0) to part `+0x6c`. `0x823d31c8` starts a changed animation through `0x823d1f10`, which consumes a positive offset into clock `+0x68` and computes tick `+0x14` by truncating clock × 59.9399948 (f32 `0x821df7f4`).
 - **CONFIRMED, radians.** The same setup copies p8 to `+0x38` unchanged. PS3 `Gimic::OpdObject::Draw()` (`0x003320ec`) matches Xenon `0x8239fa70`. Its `0x823d31c8` → `0x823d2648` → `0x823d69e0` path passes `+0x38` as argument 7 to `0x823d6bc8`, then directly as roll to `0x8228e288`. [Minotaur flame](../enemies/minoHD.md) writes atan2 output to this same sprite field (`0x8233b870`). No unit conversion is needed. All p8 values are zero, so these props cannot test the Godot sign visually.
+
+Read against the original side by side 2026-12-27 (M8/06): update `0x8239f970`, draw `0x8239fa70` in raw code: same as ours.

@@ -83,3 +83,5 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
     - Names only: `isFootPlayer()` suggests the contact test is a player-only check on the queued senders (consistent with 'players only, weight 1', STAGES.md). A Ghidra read of `FootSwitch::isFootPlayer` / `PreUpdate` would name the queue fields; nothing numeric left unread.
   - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason:
     - Left open (demo cannot settle): remote players pressing it online (M5): PS3 `FootSwitch` has no net override either, so it depends on whether the remote player copy sends 0x204 (player-side, M5/34). The 2 px / 16 px contact approximation is a Godot collider choice (exe contact comes from the room-object solid box), not an unread exe value.
+
+Read against the original side by side 2026-12-27 (M8/06): region slot `0x823926a0`, update `0x82392850` (four states, lock), draw `0x82392b08` in raw code: same as ours.

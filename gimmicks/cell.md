@@ -175,3 +175,5 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 ## Shader check (2026-12-20)
 
 Cell types 3–5 now multiply the lit base sample by the original vertex tint. The previous shader multiplied by a second texture sample, darkening colour and alpha. See [PS3 shader evidence and GPU tests](../re/rsx_fragment_programs.md#godot-pixel-checks-2026-12-20).
+
+Read against the original side by side 2026-12-27 (M8/06): update `0x82383f60`, region slot `0x82383e90`, draw `0x82384310`, pieces `0x82385ce0`, dents `0x82386ef8` in raw code: same as ours.

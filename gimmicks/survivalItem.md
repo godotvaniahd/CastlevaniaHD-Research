@@ -63,3 +63,5 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
     - none: no further names or data. The class has no shader, model or effect object (invisible spawner); the PS3 method names `setItem` / `notifyBroken` only label routines already read (INFERRED names).
   - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason:
     - no INFERRED value open, nothing to settle; the `notifyBroken` name stays INFERRED (a label only, the Xenon routine `0x823a7948` already read and CONFIRMED by the 2026-12-06 listing).
+
+Read against the original side by side 2026-12-27 (M8/06): spawn step `0x823a76c8`, update `0x823a7750` in raw code: same as ours.

@@ -122,3 +122,5 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 
 ### Godot fix 9 (Sonnet, 2026-11-16; BUILT 2026-11-16: `GimmickWarpFrame.player_point` = `Player.target_point()`, warp_frame_test + stage_start_warp_test 13 of 13 frames usable from the floor): range test position
 9. `GimmickWarpFrame.in_range`: replace `p.position` (feet origin) by the player's body-box centre in all three places (room id at the player, |dx|, `floor - 64 <= y <= floor`): centre = position + ((x1 + x2) / 2, (y1 + y2) / 2) of the player rect (the same rect the tile probes use). Room id = high byte of the tile word at (int(x) >> 4, int(y) >> 4) (check `StageHit.room_px` truncates the same way; negative coordinates floor-divide with the extra rule of `0x823c3150`). Test: `stage_start_warp_test -- 00_05` first light: both frames usable from the floor; add a case just above the floor (feet y 1968, centre y ~1943 -> room 71).
+
+Read against the original side by side 2026-12-27 (M8/06): prompt slot `0x823aba00`, range `0x823ad9f0`, sequence `0x823abbd0..0x823ac958` (states 1 to 10, every time and rate), draw `0x823ac9f8` in raw code: same as ours.

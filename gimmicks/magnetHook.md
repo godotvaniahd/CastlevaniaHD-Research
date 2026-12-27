@@ -66,3 +66,5 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
     - PS3 twin: **`Gimic::MagnetHook`** (8 rows incl. 2 dtors): Initialize (3) -> Xenon +0x08 Load; Terminate (4) -> +0x0c Unload (frees the point list); PreUpdate (5) -> +0x10 region slot (registers one 0x40000000 shape per point); PostUpdate (8) -> +0x1c Update (state 0 layer / depth set); Draw (10) -> +0x24 (anim 0x2f per point); SetParameter (19) -> +0x48 Init ((x, y) pairs). No ReceiveMessage / NetReceiveMessage override = Xenon none (no messages, no online slot). Godot `GimmickMagnetHook` (`build`, `points_in_room`, `nearest`, draw) lines up. Child classes: none.
   - [x] c. More the demo can give for this file: none: the doc is complete and CONFIRMED from the Xenon routines; the PS3 class has the same 5 own slots.
   - [x] d. Settled here: nothing new. Left open (with reasons): nothing INFERRED to settle.
+
+Read against the original side by side 2026-12-27 (M8/06): update `0x82398d20`, draw `0x82398e00`, region slot `0x82398cd8` in raw code: same as ours (anim 0x2f at every point, still before the stage start, layer 2, depth 20524.3).

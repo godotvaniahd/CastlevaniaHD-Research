@@ -130,3 +130,5 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
     - Names only: `Hammer::updateAttackParam` (`0x003ae5ec`) and `Draw` (`0x00367794`) could be read in PS3 Ghidra as a second source for the strike / spike quads and the 8 draw items; but the PS3 layer-sort is a runtime list too, so the draw-order item cannot be settled from the demo.
   - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason:
     - Left open (demo cannot settle): the equal-depth draw order of the 8 hammer items (a): the order depends on the runtime layer-2 list and the engine's sort (Xenon `0x8261bc20` / `0x8261b8f0`), not on a value in the class; the PS3 build also submits to a runtime layer list (not read). Known live-Xenia-read open item (roadmap M4/09), not a NEEDS-RE for the demo.
+
+Read against the original side by side 2026-12-27 (M8/06): hit slot `0x823b9498`, update `0x823b9668` (all nine states, sounds, the gear handle), draw `0x823b9ce0` (layer 2) in raw code: same as ours.

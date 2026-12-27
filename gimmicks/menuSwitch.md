@@ -84,3 +84,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 ### Godot fix list (C.5)
 
 1. **PS3-menuSwitch-1 built in Godot `5e4e6a4`.** Both glyph rings must arrive before `a004` plays once. The next update after animation completion restores the `a001` loop and idle state. `fountain_search_test` caught five failures with the old countdown and passes with this sequence.
+
+Read against the original side by side 2026-12-27 (M8/06): update `0x82399608`, draw `0x82399b10` in raw code: same as ours in states and times; the letter rings and sparks (`0x8239b650`, `0x8239a828`) were compared by their doc only.
+
+Read against the original side by side 2026-12-27 (M8/06): letter rings `0x8239b650` / `0x8239b760` and sparks `0x8239a828` in raw code: same as ours.

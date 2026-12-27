@@ -191,3 +191,5 @@ Question: can anything call the bolt's terrain contact slot vt+0x6c `0x824fe388`
 - So the bolt passes through terrain and ends only on a player contact or its own timing. Godot agrees; no fix.
 
 Read against the original side by side 2026-12-27 (M8/06): all state functions `0x82360638..0x82362420`, pick `0x823625e0`, awareness `0x823629e8` in the raw code: same as ours.
+
+Read against the original side by side 2026-12-27 (M8/06): render layer: joint model `+0x38` = 5 and wings vt+0xb0(5) = in front of the players (ours was behind them, fixed; STAGES.md "Draw order").

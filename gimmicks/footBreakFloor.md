@@ -73,3 +73,5 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
   - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason:
     - Left open (demo cannot settle): the `0x20f` / kind-6 packet layout (M5/30): the PS3 `Gimic::Packet` struct sits behind `NetReceiveMessage` (`0x003220f0`); a PS3 Ghidra read of it would name the fields but it is a netcode detail, not a gameplay value. Remote players' 0x204 (M5/34): same code path on PS3 (a player move step); needs the online player model, not the gimmick.
     - Doc fix (stale): the 'Placements' bullet says p0 >= 3 'Godot falls back to sprite 0', but fix 1 (done 2026-11-15) makes p0 >= 3 no sprite and no collider.
+
+Read against the original side by side 2026-12-27 (M8/06): region slot `0x82391af0`, update `0x82391d58`, draw `0x82392080` in raw code: same as ours.

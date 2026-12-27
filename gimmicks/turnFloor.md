@@ -76,3 +76,5 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
     - none: the class is small and fully read on Xenon; the PS3 names `clearFootQue` / `isRidePlayer` only label the contact queue and its read (INFERRED names). No shader or extra data.
   - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason:
     - no INFERRED value open; nothing to settle.
+
+Read against the original side by side 2026-12-27 (M8/06): region slot `0x823aafb0`, update `0x823ab2a0`, draw `0x823ab400`, message `0x823ab500` in raw code: same as ours; draw depth now 5065.536 on layer 3.

@@ -69,3 +69,5 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
     - none beyond names: the demo gives no rotation convention. The lever angle is a float passed to the sprite draw; the sign depends on the engine's screen convention, which only the Xenon draw routine (`0x823a8048` -> OPD +0x38) and a render comparison can settle.
   - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason:
     - open item: the lever rotation sign stays INFERRED. The PS3 Draw() body is PowerPC code using the same engine call (names only), so it adds no value; settling it needs V's Xenia look or a Xenon sprite-rotation read (CAMERA / sprite renderer doc), not the demo.
+
+Read against the original side by side 2026-12-27 (M8/06): update `0x823a7e18` in raw code: same as ours (throw 0.2 s, settle 0.1 s, sound 0xe6).

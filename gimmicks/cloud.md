@@ -92,3 +92,5 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 
 ### Godot fix list 5 (Sonnet, from the 2026-11-16 vertex read; `gimmick_cloud.gd` line 58)
 5. **(built 2026-11-16, INFERRED divisor z, cloud_test)** Replace `rec.f4 / 100.0` by the exe's corner scale f4 (texture px x f4) and choose the divisor so a cloud at spawn (z = s, f4 ~ 200, 256 px texture) is about 2 x 128 x 200 / z = 512 px wide (divisor z, the w lane of the vertex); keep the visibility test as is. Was marked INFERRED; settled 2026-11-17 by the draw matrix read ("Confidence" line above).
+
+Read against the original side by side 2026-12-27 (M8/06): record `0x8238bd50`, tick `0x8238ba28` (fade in 2 / s, alive until out of view, fade out 5 / s), draw `0x8238b8d8` (layer 1) in raw code: same as ours.

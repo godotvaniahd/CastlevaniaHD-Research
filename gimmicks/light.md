@@ -84,3 +84,5 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
     - Names only: the 8-argument `DrawTexture` (2308 B) names the quad-helper arguments (angle, colour / flags, depth, shader), a named cross-check of the cone additive blend if a PS3 Ghidra read is wanted; both blend and offsets are already CONFIRMED from Xenon image words.
   - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason:
     - Nothing INFERRED left for the demo to settle. Left open: only the unread call site of the beam points (Xenon Load vs a PS3 `notifyPos` call from state 0 / `Initialize`); it has no gameplay effect (the points are sent before the first frame either way).
+
+Read against the original side by side 2026-12-27 (M8/06): update `0x82395968`, draw `0x82395c38` in raw code: same as ours.

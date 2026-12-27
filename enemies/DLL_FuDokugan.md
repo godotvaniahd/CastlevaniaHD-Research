@@ -68,3 +68,5 @@ Shot DLL read 2026-11-08 (base `0x85200000`, decompile `re/dllshotSoulFumaDokuga
 Read against the original side by side 2026-12-27 (M8/06): all state routines `0x89191d20..0x89193070`, shots and souls `0x89193c10` in text. Fixed: the open head keeps the stored look `+0x44d4` on every update (a turn at the bound does not show); the arrival flashes stand at (352, 1584) / (352, 1616). Rest same (state 3 is not entered offline).
 
 Read against the original side by side 2026-12-27 (M8/06): shot object `dllshotSoulFumaDokugan` 2026-12-27: all modes side by side. Fixed: fragments and pillar start on the surface (probe push along the normal), not inside the tile. Rest same.
+
+Read against the original side by side 2026-12-27 (M8/06): look flip (`0x89192378`: `+0x44d4` -> part 0 on every open update) and arrival flash (`0x89193c10`: table entry of the raised count) reread in raw code: right.

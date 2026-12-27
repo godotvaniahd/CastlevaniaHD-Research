@@ -115,3 +115,5 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 ### Godot fix list 3 (Sonnet, Opus batch 4 2026-11-16)
 10. `DOOR_FLAGS` type 1 = `[0, 1, 1, 0]` (top-right + bottom-left; exe bytes `0x821d51f1..f4`, Init `0x823b17ac`); test: type 1 builds doors (end 0, side 1) and (end 1, side 0) only.
 11. Door draw: keep the top edge fixed and show the **lower** h px of the 96 px door picture: `region_rect = Rect2(0, 96 - h, 16, h)` with the sprite's top at end y - 96 (today `Rect2(0, 0, 16, h)` shows the upper part); h = frac x 96 (the exe uses the float s = (1 - frac) x 96, no truncation). Test: at frac 0.5 the region starts at v 48.
+
+Read against the original side by side 2026-12-27 (M8/06): update `0x823b2098` (eight states, motor sound handle), move `0x823b1de0` in raw code: same as ours.

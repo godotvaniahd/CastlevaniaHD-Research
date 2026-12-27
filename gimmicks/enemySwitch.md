@@ -74,3 +74,5 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
     - Helpers match: `notifyChild()` (1172 B) = send-to-children `0x8238f3c0` (0x209 / 0x20a by mode); `notifyNetworkSync()` (148 B) = the once-only relay (`+0x105`); the ctor (380 B) holds the first-look delay. No child or effect class.
   - [x] c. More the demo can give for this file: names the two packet routines: `notifyNetworkSync` (`0x00345004`) + `NetReceiveMessage` (PS3 vtable slot 30) are the PS3 sender / receiver of the kind-1 packet; a Ghidra read gives the field order with names (cross-check only).
   - [x] d. Settled here: the packet layout stays INFERRED: the demo can name the routines but the layout must come from the Xenon sender / receiver (`0x8238f398` and its send site), the same method that settled PushBox `0x216` (16-byte payload via `0x82377978`); a small Opus read, not demo-dependent. Everything else here is CONFIRMED from Xenon.
+
+Read against the original side by side 2026-12-27 (M8/06): watch step `0x8238f0a8`, update `0x8238f288` in raw code: same as ours.

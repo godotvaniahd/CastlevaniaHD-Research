@@ -103,3 +103,5 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 ## Shader check (2026-12-20)
 
 The base and normal samples use the same scrolling UV. The final tint comes from the vertex, removing the stationary texture that was multiplied into the moving surface. See [PS3 shader evidence and GPU tests](../re/rsx_fragment_programs.md#godot-pixel-checks-2026-12-20).
+
+Read against the original side by side 2026-12-27 (M8/06): update `0x823bd540`, draw `0x823bd910` in raw code. Fixed: the disc stands still until the stage start (vt+0x50, `0x823bd584`). Rest same.

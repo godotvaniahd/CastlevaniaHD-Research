@@ -94,3 +94,5 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
     - Names only: `updateHitRect()` (PS3 `0x003b5378`) is the named region routine; a PS3 Ghidra read of it and of `Draw` (`0x0036d75c`) would be a second source for the box constants (+-5 / +-10 around L + 32 / 36) and the two quad corners, already CONFIRMED from Xenon listings.
   - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason:
     - Left open (demo cannot settle): the per-index depth step (a): the PS3 depth is also derived from the runtime object handle, which is not stored in the file; an exact match would need the handle numbering of the stage, so Godot's set index stands in (only affects equal-depth order between overlapping blades; no gameplay effect).
+
+Read against the original side by side 2026-12-27 (M8/06): hit slot `0x823a0c20`, update `0x823a0d68`, draw `0x823a0f50` in raw code: same as ours.

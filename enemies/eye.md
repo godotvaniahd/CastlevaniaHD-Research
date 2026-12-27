@@ -97,3 +97,5 @@ Child objects: box region `0x821e10c0` (host), p_com00 `0x8222d4d0`, burst emitt
 Read 2026-11-07: tail kinematics, the box (body only), wander steering, blink, burst points, param 1 wake test. Still: state 4 / dizzy have no writer in the class (built, unreachable); per-instance draw depth (orders eyes only). Roadmap lines in ENEMY_ROUTINES.md. Not seen in play by V.
 
 Read against the original side by side 2026-12-26 (M8/06): `0x822cc4a8` (raw code): same as ours after the pupil fix above.
+
+Read against the original side by side 2026-12-27 (M8/06): asleep (state 1 sub 1) every part is on layer 3, depth 10000 = behind the players; it comes to layer 5 when it wakes (built).

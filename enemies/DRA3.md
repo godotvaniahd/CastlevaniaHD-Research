@@ -420,3 +420,5 @@ The first Megiddo dome pass uses the original vertex green, RGB and alpha. Textu
 Read against the original side by side 2026-12-27 (M8/06): picker `0x82285360`, decision `0x8228c1d8`, states `0x82285820..0x82287f10` in the raw code. Fixed today: the claw anims start late instead of running faster, the claws stay in front until they are home, S6..S10 wait for the hands (S9 also for the claws), S6 closes 2.0 s after the release (Godot 1.0 s). The death state `0x82288018`, the hit test and the draw code were not compared again.
 
 Read against the original side by side 2026-12-27 (M8/06): death `0x82288018` (subs 0..7) in the raw code: same as ours.
+
+**Thor hammer sound (2026-12-27, CONFIRMED `0x8254b7f0`)**: `SE_WAZA_THUMMER1` is kept as a handle (+0x1bc) and stopped when the four bolts start (`0x82591ab8`, if it still plays); the cue has a loop point. Ours played it once and let it ring over the bolts; now a handle, stopped by the bolts or when the object is removed (`coop/thor_ball_test`).

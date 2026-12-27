@@ -95,3 +95,5 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
    - Line 6's lane-order note can say "strong INFERRED: XNA RollPitchYaw quaternion read; the last VMX step library-matched".
    - No behaviour change. Test: none (comments).
 6. **BUILT 2026-12-03** (`GimmickCellController.event_word` / `word_impulse` / `relay_hit` / `net_recv`; `gimmick_relay_test`; one word per world event, not the exe's batches of up to 60; layout INFERRED, M5/30) (M5 online, with the cell relay) Quantize a hit sent to a peer like the exe: direction normalize(impulse), per axis sign + `(int(|d| x 100) & 0xff) >> 5` (0..3), strength flag = impulse length > 205; the receiver rebuilds normalize((+-m.x, +-m.y)) x 200 (flag 0) or x 600 (flag 1) and delivers 0x205 to the cell. At most 60 events per message.
+
+Read against the original side by side 2026-12-27 (M8/06): update `0x82388720` in raw code: same as ours.

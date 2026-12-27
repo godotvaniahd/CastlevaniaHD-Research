@@ -69,3 +69,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
     - **Doc label slip fixed**: Xenon doc wrote the break as vt+0x78; the PS3 override pattern (onBroken 32 = Xenon +0x7c, base table candle.md +0x7c "break hook") puts `0x82383838` at +0x7c (+0x78 is the base death). Text only, no behaviour change. `Candle::rebirth()` (`0x00326f58`, 124 B) is the base-class helper this class uses.
   - [x] c. More the demo can give for this file: a Ghidra read of `CandleRebirth::PreUpdate` / `itemDrop` and `Candle::rebirth` would name the grenade-spawn call (the class 0xb factory row) and the re-arm; the Grenade row is already read from Xenon. Never placed, so nothing remains blocking.
   - [x] d. Settled here: the +0x7c vs +0x78 break slot label (PS3 slot map + Xenon base table). Left open (with reasons): grenade re-hit time and enemy path of the blast (Xenon-read, never placed, a Godot modelling gap not an unknown); every value is CONFIRMED from Xenon so nothing the demo needs to settle.
+
+Read against the original side by side 2026-12-27 (M8/06): drop slot `0x82383600` in raw code: same as ours. The state routine `0x82383788` was compared by its doc only.
+
+Read against the original side by side 2026-12-27 (M8/06): re-arm `0x82383788` (10 s, then standing again) in raw code: same as ours.

@@ -117,3 +117,5 @@ Class-private functions:
 Child object vtables: `0x821e0f78` spark ribbon particle (`BuerSpark` on `RibbonSpark`: FAITHFUL); the p_com00 effect object `0x821e08c8` (`FxSprite`, anim 5): FAITHFUL.
 
 Read against the original side by side 2026-12-27 (M8/06): think `0x822c9c58` (all states), death `0x822cb5f8`, hits `0x822cb278` in the raw code: same as ours.
+
+Read against the original side by side 2026-12-27 (M8/06): draw `0x822cb098`: ball, spark flare, wreck, then the five flames on top (equal depth): the flames burn on over the wreck in the death. Ours had the wreck over them; fixed (`buer_exe_test`).

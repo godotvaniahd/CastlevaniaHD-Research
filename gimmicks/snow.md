@@ -87,3 +87,5 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 
 ### PS3 audit RE (2026-12-12, Opus): flake colour, texture, exit test
 PS3 `Gimic::Snow` disassembled from `game/ps3demo/elf/USRDIR/EBOOT.BIN` (PPC64 BE, capstone); values stay Xenon-sourced, the PS3 side cross-checks structure. Routines read: `SetVertex` `0x0034474c`, `loadTexture` `0x0032ddcc`, `IsInsideScreen` `0x0033fcb0`, `resetSnow` `0x00339ec4`, `updateSnow` `0x003766e4`. See sub-steps b / c / d for the findings. Summary: colour white (corroborated), the PS3 texture is a port-only addition (Xenon is untextured `dchd_constant_color`, shipped faithfully), mode-1 exit test confirmed. CLEAN, no `PS3-snow-n` items.
+
+Read against the original side by side 2026-12-27 (M8/06): update `0x823a64a0`, record tick `0x823a6df8`, draw `0x823a6568` in raw code: same as ours.

@@ -68,3 +68,5 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
     - Helpers: `getFootInfo` / `clearFootQue` (`0x0033baac` / `0x0033bb2c`) = the contact queue `+0x100` and its first-entry read; no child / effect classes (Xenon: none).
   - [x] c. More the demo can give for this file: a Ghidra read of `Bell::PostUpdate` (`0x0033c010`) and `clearFootQue` would give a named cross-check of the strict `contact x > bell x` compare and the 1.25 dt swing; none further (no data or shader).
   - [x] d. Settled here: the co-op "local per peer" row is now backed by the PS3 class having no net slot (structure only, INFERRED PS3 naming; Xenon stub CONFIRMED). Left open (with reasons): none that the demo can settle (the swing sign and curve are already CONFIRMED from Xenon, the compare direction is a CPU listing read the demo can only re-confirm).
+
+Read against the original side by side 2026-12-27 (M8/06): Update `0x8237fcc8` and draw `0x8237fee8` in raw code: start only on a new contact, 0.8 s swing of +-5 degrees, sound 0x104 at the bell, no second ring while somebody stays on it: same as ours; layer 3, depth 20000.
