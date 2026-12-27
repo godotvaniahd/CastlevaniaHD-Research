@@ -60,3 +60,5 @@ DLL object 0x44ec bytes; vtable `0x88d01e20` (`tools/dll_vt.mjs _scratch/dllpe2/
 
 ## Thrown spear, frame pivot (corrected 2026-12-25, CONFIRMED; `fx_pivot_test`)
 The shot's frames (p_beriga 37 / 38, anim 0xf) carry the pivot (83, 79): art (-12, -7) 24 x 16 and box (-7, -4) 15 x 8 about the shot's point (mirrored for a throw to the right). Godot ignored it: the spear flew and hurt about 80 px away from its point.
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x88d119f0..0x88d12b30` in the raw code: same as ours.

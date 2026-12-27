@@ -129,3 +129,5 @@ From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe syoku` (vtable `
 
 ## Aim point (homing target `+0xf37c`, Opus 2026-11-22)
 - own (`+0xf378` = 1): `0x8235a6a0` writes the head part point + (10 x dir, 0) every update (the Demonseed point; CONFIRMED); the old head-box `aim_box()` was wrong, replaced by `aim_point()` (built AIM-3, `enemy_aim_box_test`). Rule: M2/22 "EnemyAimPoint", FACTS "Enemy aim point".
+
+Read against the original side by side 2026-12-27 (M8/06): state functions `0x8235c380..0x8235ca58`, sight `0x8235d820` in the raw code: same as ours.

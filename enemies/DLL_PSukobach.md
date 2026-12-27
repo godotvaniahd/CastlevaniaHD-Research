@@ -54,3 +54,5 @@ DLL object 0x44f4 bytes; vtable `0x88781d98` (`tools/dll_vt.mjs _scratch/dllpe2/
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
 1. The preload record `vt+0x4`; the shot's tile-contact response and hit-box scaling (INFERRED, see "Shots").
 2. Removal of the dead spirit (no `vt+0x29c`, INFERRED). (The glow blend mode (additive, CONFIRMED 2026-11-09), draw depths and box registration are closed: steps 4 / 5.)
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x88791a28..0x88791f60` in the raw code: same as ours.

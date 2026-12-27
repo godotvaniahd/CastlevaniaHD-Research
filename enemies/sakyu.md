@@ -168,3 +168,5 @@ Xenon `0x8245e5c4..0x8245e5f0` adds signed guard o14 into S+0x30. `0x8245ae68` p
 **Grounded argument (CONFIRMED).** `0x82240348(this, 1, 0)`: while the probe lists are registered (`+0x125`) both arguments are ignored and it returns the in-air byte `+0x126` of the last base collision. Only without probes does it test the floor at (x, y + 1). Her Init and the kiss release register the rect (`0x82243b90`), so in every state that calls `0x8234b7d0` it is `+0x126`. **While she is in the air the whole test returns 0: no ledge, no wall.**
 
 **RQ-sakyu-1 (built 2026-12-24, `succubus_exe_test`).** `enemy_succubus.gd` `_wall_ahead`: (a) return false while `exe_terrain.in_air`; now she sees a "ledge" over any gap deeper than 18 px and turns or brakes in mid-air; (b) use mode 2 for the ray at y - 32. Test (`succubus_exe_test`): in the air over a gap `_wall_ahead` is false; a one-way ledge cell at y - 32 ahead does not block; a wall cell there does.
+
+Read against the original side by side 2026-12-27 (M8/06): all state functions `0x82348600..0x8234a620`, pick `0x8234b6a0` / `0x8234ba28` in the raw code: same as ours.

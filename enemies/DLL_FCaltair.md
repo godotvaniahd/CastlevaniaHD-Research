@@ -58,3 +58,5 @@ vtable `0x88981d60` (`node tools/dll_vt.mjs _scratch/dllpe/DLL_FCaltair.pe 88980
 
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
 1. Palette row (`+0x5c`) / draw depth (`+0x14`): shared wrapper read ("Wrapper reads", as every DLL enemy).
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x889917a8..0x88991b80` in the raw code: same as ours.

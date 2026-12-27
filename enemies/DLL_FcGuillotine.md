@@ -47,3 +47,5 @@ vtable `0x88c81d30` (`node tools/dll_vt.mjs _scratch/dllpe/DLL_FcGuillotine.pe 8
 
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
 1. (Closed 2026-11-08: `vt+0x230` sets the host ATK `+0xa8`: percent attack 25 / 50 vs the row ATK 100.) part draw depth and palette (wrapper reads); host removal on death (unreachable at HP 9999 / resist 100).
+
+Read against the original side by side 2026-12-27 (M8/06): param, Load `0x88c915c0`, Init and Update against the listing notes: same as ours.

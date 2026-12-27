@@ -54,3 +54,5 @@ DLL object 0x44f0 bytes; vtable `0x88681d88` (`tools/dll_vt.mjs _scratch/dllpe2/
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
 1. The preload record `vt+0x4` (record only). The muzzle effect record is read and built (own OPD anim 5, step 14 b, fix `PS3-dll-psfishh-1`, godot `97886ab`). The shot's type 5 effect anim and tile-contact response (INFERRED, see "Shots").
 2. (Closed: host snap list `0x82243b08` = box 0 of frame 0, built as `register_snap_frame(0)`, DLC_ENEMIES.md "Gravity default and the snap list".) removal of the dead fish (no `vt+0x29c`, INFERRED); part draw depths / box registration (shared wrapper reads).
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x88691a30..0x886925f8` in the raw code: same as ours.

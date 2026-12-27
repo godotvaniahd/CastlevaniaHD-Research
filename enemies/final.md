@@ -198,3 +198,5 @@ Shared helpers called (not walked; most-used first):
 
 ## Aim point (homing target `+0xf37c`, Opus 2026-11-22)
 - = P (the jnt point): Load `0x8230e730` makes only the skeleton, no sprite parts in `+0x108` / `+0xf8`, so the rect stays 0 (CONFIRMED); built AIM-4 (`enemy_aim_box_test`); **but** Godot's `aim_point()` returns `position + jp.position` = the anchor ground contact, while P is the skeleton origin `position + jp.anchor_off` (found 2026-12-04, section Terrain; fix BT-6f item 5). Rule: M2/22 "EnemyAimPoint", FACTS "Enemy aim point".
+
+Read against the original side by side 2026-12-27 (M8/06): all state functions `0x82310ae0..0x82312fe8` and the pick `0x823133b0` in the raw code: same as ours.

@@ -94,3 +94,7 @@ Sources: `ppcd.py` of `DLL_FCmedusa.pe` (snake spawn loop `0x88b12ba8..0x88b12c0
 
 ## Godot fix list (pass 4) - BUILT 2026-11-14 (Opus, small build)
 `dll_shot_soul_fcmedusa.gd`: walls through `StageHit.edge_r` / `edge_l` at `(int)(x +- 4), (int)(y - 8)` (point tests only without a StageHit, unit tests); pop request -> state 4 on the next update -> 5 -> 6 -> removed; the shot moves by its velocity after each update (the landing update keeps vx). `enemy_dll_fcmedusa.gd`: `SNAKE_V` holds the table as is (+60, +120, +60) and the flag-1 push negates x (`fneg 0x88b12bbc`). Tests `dll_fcmedusa_test.gd` (0 fails: the pop waits one update, the landing update keeps vx, crawl vx 90) and `dll_boss_spawn_test.gd` (0 fails); render `dll_fcmedusa_render.gd` looked at (snakes both ways, one pops at a wall, death flame, nothing left 5 s after).
+
+Read against the original side by side 2026-12-27 (M8/06): states `0x88b11be0..0x88b11da0`, decision `0x88b12088`, aim `0x88b128a0` in the raw code: same as ours, but a target at exactly the same x counts as right (ours: left); fixed.
+
+Read against the original side by side 2026-12-27 (M8/06): shot object `dllshotSoulFCmedusa` 2026-12-27: Init `0x84311ad0` and Update `0x84311d28` side by side: same.

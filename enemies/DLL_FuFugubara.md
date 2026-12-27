@@ -60,3 +60,5 @@ DLL object 0x44d8 bytes (approx.); vtable `0x88e81d88` (own overrides read with 
 ### Shot probe correction (2026-12-14, CONFIRMED)
 
 PS3 `Shot_Dll_SoulFumaFugubara::UpdateParallel` matches Xenon `0x84f11c30` by slot and state layout. The [shell](../DLC_ENEMIES.md) supplies a signed floor offset at DLL `+0x234`. State 1 waits for nonnegative vy and a nonzero result, then sets y to `y + probe_y + result - 4`, stops, changes the floor probe from +4 to +12, clears both wall results and disables both wall probes. State 2 uses the same formula, returning to fall with probe +4 on zero. A nonzero right result `+0x240` for dir >= 0 or left result `+0x23c` otherwise triggers the burst. State 2 rearms the wall probes at x ±2 after the first disabled check. Constants at `0x84f01d0c/30/04/34`. With StageHit, Godot uses the signed correction and directional wall queries.
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x88e91880..0x88e91b78` in the raw code: same as ours.

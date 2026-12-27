@@ -54,3 +54,5 @@ DLL object 0x44e8 bytes; vtable `0x89001d78` (own overrides read with `tools/dll
 1. Removal of the dead, hidden head (no `vt+0x29c` call in the DLL; built as removed on the death update, INFERRED).
 2. First-frame floor drop consumer of host `+0x11d`, draw depth, palette row (shared wrapper reads).
 3. Part record flags `+0x2a` / `+0x66` set by Load.
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x890116e0..0x89011df0` in the raw code: same as ours.

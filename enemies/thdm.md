@@ -189,3 +189,5 @@ Question: can anything call the bolt's terrain contact slot vt+0x6c `0x824fe388`
 - `0x82484eb0` (body mover) does call the shot's vt+0x6c, but its only caller, the base tick `0x824823a0`, runs it only when `+0xb4` != 0. The base ctor clears `+0xb4` (`0x82481e84`) and no store in the bolt class (`0x824fd480..0x824fe470`) or its spawner `0x8235f470` sets it.
 - The remaining path, the tile test `0x82482ac0`, returns at once while `+0x15e` is 0 (`0x82482acc..0x82482ae0`), as already read.
 - So the bolt passes through terrain and ends only on a player contact or its own timing. Godot agrees; no fix.
+
+Read against the original side by side 2026-12-27 (M8/06): all state functions `0x82360638..0x82362420`, pick `0x823625e0`, awareness `0x823629e8` in the raw code: same as ours.

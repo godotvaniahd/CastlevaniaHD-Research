@@ -164,3 +164,5 @@ Build in this order; every value is in the sections above (cite them in the code
 - `+0x117` activation of a spawned enemy (base / zone): built as always active (INFERRED; harmless, the bomb is invisible and boxless until launched).
 - Smoke puff palette row 2: built in `EnemyLastBomb._smoke_puff` (`palette_offset` 2 on the duplicated material, checked 2026-12-11); `MoldPart.smoke_puff` itself still ignores the row (Moldy Corpse, other doc).
 - Online (M9): the co-op roll message, the target gather.
+
+Read against the original side by side 2026-12-27 (M8/06): think `0x822d7050` (all states) in the raw code: same as ours.

@@ -53,3 +53,5 @@ DLL object 0x44ec bytes; vtable `0x88081db0` (`node tools/dll_vt.mjs _scratch/dl
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
 1. Palette row / draw depth (shared wrapper read).
 2. (Owner point closed 2026-11-13: the owner's position, every frame.) Which events the three hit slots belong to; tile response (host `0x82482ac0`, `0x82490cf0`).
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x88091a10..0x88092018` in the raw code: same as ours.

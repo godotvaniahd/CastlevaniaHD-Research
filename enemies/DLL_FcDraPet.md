@@ -43,3 +43,5 @@ vtable `0x88c01d00` (`node tools/dll_vt.mjs _scratch/dllpe/DLL_FcDraPet.pe 88c00
 
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
 1. ~~Whether anything sets the host boss flag `+0xec` for a DLL enemy~~ Answered 2026-11-15: the wrapper ctor copies the DLL `+0x3d` flag to host `+0xec` (`0x82250e70`); **FcDraPet sets `+0x3d` = 1 itself** (ctor `0x88c113f0`), so it is a host boss (`+0xec`): its `+0x3e` (player in its room) starts the stage boss cue through `0x82252a68`, it takes the boss statScale row, and as spawn 1 of 00_10 (after FcDracula) it is not the stage-record boss (stages/00_10.md step 7).
+
+Read against the original side by side 2026-12-27 (M8/06): pre-think `0x88c11558` (the only own state code): same as ours.

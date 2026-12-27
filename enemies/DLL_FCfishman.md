@@ -75,3 +75,5 @@ DLL object 0x44ec bytes; vtable `0x88901df8` (`node tools/dll_vt.mjs _scratch/dl
 2. Zone placement drop to the floor for this class (generic zone rule) and the effect palette of the drops (INFERRED).
 3. Shared wrapper reads: palette row `+0x5c`, draw depth `+0x43fe`, part byte `+0x66`, the class byte `+0x4448` (set in states 0 / 6 / ctor, cleared in state 1; no reader found in the exe or the DLL), host hit / death sounds.
 4. Fireball host responses (tile contact, player hit) INFERRED as for all (8, 0x17) users.
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x88911828..0x88912b08` in the raw code: same as ours.

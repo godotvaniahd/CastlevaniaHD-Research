@@ -170,3 +170,5 @@ Child objects: ground blade `0x821ebb88` (ctor `0x824c7ab8`, load `0x824c7b10`, 
 
 ## Aim point (homing target `+0xf37c`, Opus 2026-11-22)
 - own (`+0xf378` = 1, Load `0x823014c0`): aux `0x82301d60` writes the head point `+0xf45c / +0xf460` while the skeleton exists (CONFIRMED); built AIM-2 (`enemy_aim_box_test`). Rule: M2/22 "EnemyAimPoint", FACTS "Enemy aim point".
+
+Read against the original side by side 2026-12-27 (M8/06): decisions `0x82302b70`, notice `0x823087d8` (x only, +-200), pick `0x82307620`, body states 1..13 in the raw code: same as ours; head machine `0x82305a40` compared by its state changes only.

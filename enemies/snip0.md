@@ -132,3 +132,5 @@ Godot `_fly` now separates release, integration and the pending snap. Covered by
 - Godot runs the same step (`EnemyTerrain.resolve`, probes (0, -51) and (0, -1)). `lerajie_test` covers it ("wall death: falls to the floor, fades, removed"; not re-run in this pass).
 
 Read against the original side by side 2026-12-26 (M8/06): state routines `0x822e40b0..0x822e5fb8`: same as ours; death only skimmed.
+
+Read against the original side by side 2026-12-27 (M8/06): death `0x822e5148` in the raw code: same as ours.

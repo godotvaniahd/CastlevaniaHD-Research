@@ -128,3 +128,5 @@ Child objects: none spawned besides the pieces; effects: hit effect `0x82228d38`
 
 ## Aim point (homing target `+0xf37c`, Opus 2026-11-22)
 - own (`+0xf378` = 1): the self point P + (0, -40) (vt+0x6c `0x82364338`, CONFIRMED); built AIM-2 (`enemy_aim_box_test`) (Godot `self_point` as `aim_point`). Rule: M2/22 "EnemyAimPoint", FACTS "Enemy aim point".
+
+Read against the original side by side 2026-12-27 (M8/06): decider `0x82364808`, idle, walks, slash `0x82364ff8`, both throws `0x823651a8` / `0x82365880` and the dead hand `0x823661e0` in the raw code: same as ours.

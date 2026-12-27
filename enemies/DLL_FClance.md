@@ -54,3 +54,5 @@ DLL object 0x44dc bytes (alloc `0x882113f8`); vtable `0x88201d90` (`node tools/d
 
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
 1. Spawn quirk above: confirm in play that placed lances start against their set.dat facing.
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x88211930..0x88211c70` in the raw code: same as ours.

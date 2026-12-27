@@ -70,3 +70,5 @@ DLL object 0x44ec+ bytes (alloc `0x88b913f8`); vtable `0x88b81dd8` (`node tools/
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
 1. (closed 2026-11-09: palette row / depth read, re-hit floor 0.33 s built).
 2. Online state 7 interpolation (M5).
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x88b91ba8..0x88b92ab0` in the raw code: same as ours.

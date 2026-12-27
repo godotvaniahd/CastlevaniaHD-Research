@@ -58,3 +58,5 @@ DLL object 0x44ec bytes; vtable `0x88301d90` (the base-class accessors are DLL-l
 3. (Closed 2026-11-08: palette row = sprite `+0x54` shift of the variant, layer 5, depth 25000; DLC_ENEMIES.md "Wrapper Load / draw / boxes / drop / removal".)
 4. (Closed 2026-11-08: the box getter `0x823d34e0` adds the sprite draw offset, so the variant 0 bob moves the host box; DLC_ENEMIES.md "Wrapper Load / draw / boxes / drop / removal".)
 5. In-game name / bestiary text of the DLC enemies (picture 93): the DLC text package is not decoded for it.
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x883117e8..0x883121c0` in the raw code: same as ours.

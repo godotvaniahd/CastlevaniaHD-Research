@@ -71,3 +71,5 @@ This class uses the **shared FC enemy net state-sync model** also used by FCdeat
 2. (closed: `min_rehit` = 0.33 for variant 1, built 2026-11-09)
 3. Palette row (`+0x5c` = host `+0x11a`), draw depth `+0x43fe`, as the bat.
 4. Online copy (state 6 interpolation, network messages) for M5.
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x88a91ab0..0x88a92c70` in the raw code: same as ours (offline branches).

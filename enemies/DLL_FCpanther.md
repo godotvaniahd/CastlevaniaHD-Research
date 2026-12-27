@@ -58,3 +58,5 @@ DLL object 0x44dc bytes; vtable `0x88281da8` (`node tools/dll_vt.mjs _scratch/dl
 
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
 1. Flush-wall behaviour (see above): check in play that the panther really does not turn at a wall tile.
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x88291960..0x88291ea8` in the raw code: same as ours.

@@ -51,3 +51,5 @@ DLL object 0x44e8 bytes; vtable `0x88f81d88` (own overrides read with `tools/dll
 
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
 1. Removal of the dead hidden object (INFERRED removed); draw depth / palette row; host box registration (shared wrapper reads).
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x88f919e8..0x88f91df8` in the raw code: same as ours.

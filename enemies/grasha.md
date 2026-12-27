@@ -128,3 +128,5 @@ This table supersedes earlier INFERRED labels for the items marked STALE or SETT
 For a hit at integer y = h on an ordinary flat tile, `0x823c2d80` returns `-1 - (h & 15)` on the top cell. The slope branch also subtracts 1 from the solid boundary. The object y is `h - P + correction`, exactly the first solid row in these cases. There is no extra pixel to add on a normal hit. On a miss the separate branch writes `original_y + 100 - P`, or **+101**. `BodyProbe.exe_drop` with `EXE_DROP["grasha"] = 0` matches normal hits. StageObjects supplies the extra pixel only on a miss, covered by `glasya_labolas_test`.
 
 Read against the original side by side 2026-12-26 (M8/06): the parts the decompiled text shows of `0x82320d70`: same as ours.
+
+Read against the original side by side 2026-12-27 (M8/06): the whole Think `0x82320d70` in the raw code, side tests included (`0x82321050..0x823212ac`): same as ours.

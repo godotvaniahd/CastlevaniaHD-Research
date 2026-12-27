@@ -126,3 +126,5 @@ From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe sedm` (class `se
 
 ## Aim point (homing target `+0xf37c`, Opus 2026-11-22)
 - own (`+0xf378` = 1): `0x8234d9f0` writes M = P + (0, -40) (`0x829210f8`), no bob (CONFIRMED); built AIM-2 (`enemy_aim_box_test`). Rule: M2/22 "EnemyAimPoint", FACTS "Enemy aim point".
+
+Read against the original side by side 2026-12-27 (M8/06): all state functions `0x8234efc0..0x82350ec0`, pick `0x82351028`, awareness `0x82351400` in the raw code: same as ours, but the room test `0x82351328` takes the body point (P + (0, -40)), ours took P; fixed.

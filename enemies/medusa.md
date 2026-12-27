@@ -115,3 +115,5 @@ PS3 `Medusa::PostInitLoading` (`0x116e28`) reads u16 +6 and sets layer 5. Xbox `
 Consequence for the open V question on 00_07 / 00_08: the pooled heads at the map origin make this sound once when stage sounds switch on, and once per later appearance, not a permanent drone.
 
 **RQ-medusa-1 (built 2026-12-24).** `enemy_medusa_head.gd` `_se_start` used to set `s.loop = true`. Play it once and keep the handle "busy" until the fade-out or death, so that it does not restart. Test (`medusa_exe_test`): the stream does not loop; no second start within one appearance; a new appearance starts it again.
+
+Read against the original side by side 2026-12-27 (M8/06): think `0x822d9000` (all states), reset `0x822da368`, boxes `0x822da478` in the raw code: same as ours.

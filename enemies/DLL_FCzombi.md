@@ -36,3 +36,5 @@ Built 2026-11-06 on `EnemyDllBase` (walker), source `DLL_FCzombi.dll` (decompile
 | +0x144 | Reset (zone respawn) | `0x88411ff8` | `_reset` | FAITHFUL |
 | +0x148 | zone rect | `0x88410390` | `has_zone` / `zone_rect` | FAITHFUL |
 | host | wrapper `0x821e1960`, probes, zone class `0x821e15b0` | exe | `EnemyDllBase` | read ([DLC_ENEMIES.md](../DLC_ENEMIES.md)) |
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x88411a00..0x88411db0` in the raw code: same as ours.

@@ -50,3 +50,5 @@ Vtable `0x88481da0` (accessor thunks = shared DLL base, DLC_ENEMIES.md).
 The Load instruction at `0x88491640` writes `0x4002` to **byte offset +0x44a0**. Ghidra shows `p[0x1128]` because the pointer indexes four-byte words. The event mask getter `vt+0x4b8` (`0x88493bd8`, event 4 branch `0x88493c24`) returns whether the requested category intersects that mask. The wrapper `0x822527b0` runs sync-in `0x82254f80` (2 includes position and velocity), DLL PreUpdate, then sync-out `0x822555b8` (0x4000 copies those fields back).
 
 The constructor clears `+0x44d4` at `0x88491488`. PS3 `DLL_FCcrow::PreUpdate` matches Xenon `0x88491790` by slot and one-shot role. On the first call it sets that byte and subtracts **6 px** (`0x88481d34`) from `+0xa8`. First entry into state 0 clears the mask at `0x88491938`. The perch shift is separate from the base terrain drop, which has no registered feet here.
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x884917c0..0x88492000` in the raw code, the 64 px clamp of the swoop (per axis) included: same as ours.

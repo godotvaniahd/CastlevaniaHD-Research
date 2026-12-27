@@ -49,3 +49,5 @@ DLL object 0x44ec bytes; vtable `0x88701d70` (own overrides read with `tools/dll
 1. Removal of the dead, hidden fish (no `vt+0x29c` call in the DLL; built as removed when the fade ends, INFERRED).
 2. Draw depth, palette row, box registration (shared wrapper reads).
 3. No hit reaction exists in the DLL (flag `+0x44e4` is never read).
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x88711848..0x88711cc0` in the raw code: same as ours.

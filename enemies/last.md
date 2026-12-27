@@ -56,8 +56,8 @@ All from the patched exe decompile (`re/xe_decompiled.c`, 0x8229d490..0x822abbb0
 | 0xc | `0x822a29f0` | **asleep**: anim 7 loop; wakes when HP < max HP or `+0xf75b` (set by vt+0x84) -> 0xd |
 | 0xd | `0x822a2ab0` | **wake**: anim 8 once (step 5: SE 0x15e, shake, rumble, `+0xf75c` = 1), anim 9 once (step 1: SE `0x213` roar), then state 0 and `+0xf764` = 1 (awake) |
 | 0xe | `0x822a4ac0` | **swipe**: anim 10 (start step 1 when the anchored foot is 0x1f, 0 when 0x23), once; window `+0xf78c` = 0xd step 4 (SE 0x15f at joint 0xd) .. closed at step 5; picker at the end |
-| 0xf | `0x822a4cd8` | **kick**: anim 0xb (start step 2 / 1 by foot) once; window 0x23 step 3 (SE 0x15f at joint 0x23) .. step 4 |
-| 0x10 | `0x822a4f48` | **kick 2**: anim 0xc (start step 3), window 0x23 step 4 (SE 0x15a) .. 5 |
+| 0xf | `0x822a4cd8` | **kick**: anim 0xb (start step 1 with foot 0x1f, else 0; 2026-12-27) once; window 0x23 step 3 (SE 0x15f at joint 0x23) .. step 4 |
+| 0x10 | `0x822a4f48` | **kick 2**: anim 0xc (start step 1 with foot 0x1f, else 0; the start 2 / 3 after anim 0x1c needs `+0xf4f7`, which only the ctor writes), window 0x23 step 4 (SE 0x15a) .. 5 |
 | 0x11 | `0x822a51b8` | **slam**: anim 0x1d; window 0x1f step 2 .. 3, step 3: 15 debris + SE 0x15b |
 | 0x12 / 0x13 | `0x822a53d8` / `0x822a5af8` | **knocked back** by the hammer (head / body): anim 0xf (0x17), v = (-150 x `+0xf4c4`, -500) / (-500 x `+0xf4c4`, 0), gravity 625; x > 2650 slows vx x 0.9; a ray from the root down finds the ground: anim 0x11, SE `0x15e`, shake, vx x 0.985; at the anim end state 0x14 |
 | 0x14 | `0x822a6188` | **down**: anim 0x12 loop, 20 s (`0x820f8cdc`), then state 0x15 |
@@ -254,3 +254,7 @@ This table supersedes earlier INFERRED labels for the items marked STALE or SETT
 
 ### C.2 fix list
 - [x] **PS3-last-2**. Built 2026-12-13 in Godot `28f21ca`. In `0x822a81b8`, base power is integer ATK (+0xa8), zero when +0x1d2 is set. The loop loads 1.5 (`0x821c67c8`). `EnemyMenace.contact_damage` uses `int(base * 1.5)` for window 0xd record 2, window 0x1f records 0xd and 0xb, window 0x23 records 0xe and 10 (decimal). Other registered records retain base power. `menace_exe_test` isolates all 16 records in all four windows, standing and lowered. When records overlap, Godot retains the first match in registration order (previously `EnemyBase.contact_damage` → `HitCheck.any` → `HitCheck.first`, tested with records 1 and 2). Native overlap precedence remains INFERRED because the registration loop does not establish query order. The power change preserves the existing `PlayerDamage` fallback flag `0x40000009`. Menace has no `contact_flags` override for the native strong flag `0x40020009` in step 5.
+
+Read against the original side by side 2026-12-27 (M8/06): sleep, wake, ready, both combos and both jumps `0x822a29f0..0x822a46c0` in the raw code: same as ours; kicks, slam, step back, getting up and death not read again (the chooser was compared branch by branch on 2026-12-25).
+
+Read against the original side by side 2026-12-27 (M8/06): remaining states in text and raw code: combos `0x822a2f00` / `0x822a32c0`, swipe `0x822a4ac0`, kicks, slam `0x822a51b8`, knock-backs, lying, get-up, wake, death `0x822a6320` / `0x822a2878`. Fixed: both kicks start at step 1 / 0 (were 2 / 1 and 3 / 2); killed in state 10, 0x12, 0x13 or 0x15 he ends that move first (`+0xf3ac`). Rest same.

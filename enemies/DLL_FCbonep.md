@@ -58,3 +58,5 @@ DLL object 0x44e4 bytes; vtable `0x88101d98` (`node tools/dll_vt.mjs _scratch/dl
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
 1. (closed 2026-12-11) Fireball tile contact / player hit pop: CONFIRMED (Xenon `0x83a12018`), built 37c7405.
 2. Palette row (`+0x5c` = host `+0x11a`, here 0) and draw depth `+0x43fe` (shared wrapper read).
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x881119c8..0x88111f50` in the raw code: same as ours.

@@ -50,3 +50,5 @@ DLL object 0x44e0 bytes; vtable `0x88f01d98` (own overrides read with `tools/dll
 
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
 1. (Closed 2026-11-08: whip power `vt+0x260` = host ATK `+0xa8`; the float `vt+0x254` = host `+0x208` re-hit time; removal, draw depth / palette row and the host box registration closed too, DLC_ENEMIES.md "Wrapper Load / draw / boxes / drop / removal".)
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x88f118b0..0x88f11ed0` in the raw code: same as ours.

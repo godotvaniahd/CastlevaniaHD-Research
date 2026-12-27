@@ -57,3 +57,5 @@ DLL object 0x44ec bytes; vtable `0x88e01d98` (`tools/dll_vt.mjs _scratch/dllpe2/
 1. Removal of the dead, hidden hound: the DLL never requests removal and the host never removes a set.dat DLL enemy (DLC_ENEMIES.md "Removal"); the hidden, faded hound idles with no box, so Godot's `removed` is the same on screen.
 2. Draw depth, palette variant 5, part flag bit `0x80`, box registration (shared wrapper reads).
 3. (Closed 2026-11-15) the death voice cue `VX_EN_ANFAUGLIR` is decoded from the DLC bank `VX_ENEMY_ANFAUGLIR` and plays.
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x88e11790..0x88e122a8` in the raw code: same as ours.

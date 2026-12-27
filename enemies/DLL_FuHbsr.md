@@ -48,3 +48,5 @@ DLL object 0x44dc bytes; vtable `0x89301d68` (own overrides read with `tools/dll
 ## Open (also in roadmap/M4/ENEMY_ROUTINES.md)
 1. (Closed 2026-11-08: `vt+0x230` / `vt+0x260` = set / get of DLL `+0x1f0` = host ATK `+0xa8`, synced both ways; `+0x208` is the re-hit time; the host body box is never turned.)
 2. Removal of the dead hidden pillar; draw depth / palette row; registered-rect airborne flag; wrapper `vt+0x12c(1)`.
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x893115b0..0x893119a0` in the raw code: same as ours.

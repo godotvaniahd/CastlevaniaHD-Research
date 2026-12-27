@@ -102,3 +102,5 @@ None: the class pushes no shot spec and owns no child object (its own OPD anim 2
 
 ## Godot fix list (pass 2, for a Sonnet build session) - BUILT 2026-11-13 (item 1; `enemy_dll_fcfranc.gd`, test `dll_fcfranc_test.gd` 0 fails)
 1. Part 0 depth 10327.68 (layer 3) instead of the INFERRED 10000; part 1 (death flame) layer 5, depth 25000.
+
+Read against the original side by side 2026-12-27 (M8/06): states `0x88a11d10..0x88a11fd0`, decision `0x88a12350`, target `0x88a128c8` in the raw code: same as ours.

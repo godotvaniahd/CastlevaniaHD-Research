@@ -104,3 +104,5 @@ Class-private functions (all read): `0x822e2c30` shoot, `0x822e2e30` reload, `0x
 Child objects: flash vtable `0x821ece00` (ctor `0x824ef958`, slots +8 `0x824efa40`, +0x60 `0x824efa88`, +0x68 `0x824efb38`) and bullet vtable `0x821ece98` (ctor `0x824efb68`, +0x30 `0x8249c280`, +0x6c `0x824ef830`, +0x78 `0x824efcb0`): built as `EnemyGunmanBullet` (the flash is drawn inside it). Values FAITHFUL; the tile-contact end and the flash launch timing are CONFIRMED (2026-11-15 / 2026-12-11).
 
 Shared helpers called (not walked): `0x82241df0`, `0x825fc588`, `0x8224c478` (enemy spawn), `0x8225cec0` (play anim, read), `0x822400e0` (part point), `0x82243ac0` (floor probe), `0x82247990` (base OnDeath), `0x82534a18` (shot base), `0x8222d4d0` (p_com00).
+
+Read against the original side by side 2026-12-27 (M8/06): modes `0x822e2c30` / `0x822e2e30` / `0x822e3018`, entries `0x822e3210..0x822e34f0`, sight `0x822e37b8` in the raw code: same as ours.

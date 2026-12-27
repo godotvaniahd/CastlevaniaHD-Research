@@ -115,3 +115,5 @@ Class-private functions:
 | 0x822cba88 spark emitter | `_spark` + `BuerSpark` | **DIFFERS**: layer of the strips (PS3-buer-2); ribbon class read, single burst CONFIRMED |
 
 Child object vtables: `0x821e0f78` spark ribbon particle (`BuerSpark` on `RibbonSpark`: FAITHFUL); the p_com00 effect object `0x821e08c8` (`FxSprite`, anim 5): FAITHFUL.
+
+Read against the original side by side 2026-12-27 (M8/06): think `0x822c9c58` (all states), death `0x822cb5f8`, hits `0x822cb278` in the raw code: same as ours.

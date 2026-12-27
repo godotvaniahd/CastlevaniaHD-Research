@@ -69,3 +69,5 @@ DLL object 0x457c bytes; vtable `0x88881e20` (`node tools/dll_vt.mjs _scratch/dl
 2. ~~Riders need DLL_FCaltair~~: built 2026-11-06 ([DLL_FCaltair](DLL_FCaltair.md), placed on 00_10); the riders now find the eagle by class name and hang 26 px below it.
 3. Host entity region test of `0x8225aba0` (`0x823c5098` region list): Godot uses the enemy's boxes (or its position) (INFERRED).
 4. Palette row / draw depth (shared wrapper read).
+
+Read against the original side by side 2026-12-27 (M8/06): normal states `0x88891f08..0x888929b0` and the pre-think in the raw code: same as ours; franc mode not read again.

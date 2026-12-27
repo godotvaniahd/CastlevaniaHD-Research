@@ -275,3 +275,5 @@ PS3 class `Asyu` (EBOOT; overrides Initialize, Terminate, PreUpdate, PostUpdate,
 | (1) swing B 3 / 4 cape drawn per cell in the exe, flattened in Godot | accepted ~99% render gap (C9a), no value question; the PS3 `ShotTornadoChild::Draw` is a 4-byte stub. |
 | (8) co-op charm input controller `0x8225e028`, online branches | MOVED to M5 / M9 (co-op / online). |
 | | none used; nothing to settle. |
+
+Read against the original side by side 2026-12-27 (M8/06): all states `0x822624b8..0x82265d68`, picker `0x82261f98`, chase `0x82263b30` in the raw code: same as ours.
