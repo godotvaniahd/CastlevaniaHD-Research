@@ -62,14 +62,14 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 5. Object state machine: MEASURED + CONFIRMED timeline, bounce rule; built.
 - [x] 6. Boxes: centres (15 i - 10) px toward the tip, unscaled, half 7 / 6 / 5 x scale (CONFIRMED 2026-11-17 from the listing); flags 0x80020282; first hit (enemy or breakable shot) bounces it; built 2026-11-17 (BS-B1).
 - [x] 7. Damage: formula, re-hit 1 f; built.
-- [x] 8. Effects and draw: ice puff spawner read 2026-11-15, its start / update (`0x82541e70` / `0x82542190`) read 2026-11-27 ("Ice puff (exe read 2026-11-27)"), built (TR-3, `39792686`, `yoko_fix_test`); the blade turns / grows about P - (10, 0) ("Draw (exe read 2026-11-27)": TR-1, built). Open V question: row 249 of `c_com00.col` is black, so the puffs draw nothing visible.
+- [x] 8. Effects and draw: ice puff spawner read 2026-11-15, its start / update (`0x82541e70` / `0x82542190`) read 2026-11-27 ("Ice puff (exe read 2026-11-27)"), built (TR-3, `39792686`, `yoko_fix_test`); the blade turns / grows about P - (10, 0) ("Draw (exe read 2026-11-27)": TR-1, built). **Corrected 2026-12-28: they are visible.** The frames sit on palette row 109, the shift is added: 109 + 0xf9 = row 102 (modulo 256), blue (32, 32, 170) .. (250, 250, 250). No question open.
 - [x] 9. Sounds: SE 0x45 at the appearance, 0x3e by blade 0 at the launch; built.
 - [x] 10. Edge cases: per-blade objects; co-op per owner.
 - [x] 11. Docs: FACTS line 2026-11-15.
 - [x] 12. Render + test (Sonnet 2026-11-19): `godot/tests/tools/maria_yoko_attacks_render.gd -- yoko` (staff swing, Holy Flames, Blue Splash, Holy Lightning: level 5, both facings, hit dummy, snapshots 0.1 s .. 3 s, leftover nodes after 8 s = 0, looked at; the dummy was hit by every attack) + `maria_yoko_attacks_free_test.gd -- yoko` (level 1 / 9 / air, caster removed mid-flight: nothing left).
 - [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included
   - [x] a. INFERRED / INFERRED items here listed, each with what we shipped
-    - ice puff colour: shipped TR-3 puffs from p_com00 static frames 5..10 in palette row 0xf9, which is all black in c_com00.col, so by code they are invisible. Open: Question for V (do you see specks trailing the blades?)
+    - ice puff colour: shipped TR-3 puffs from p_com00 static frames 5..10 in palette row 0xf9, which means row 102 (109 + 0xf9), blue: visible (corrected 2026-12-28; the old "black, invisible" took the shift for the row itself). No question open.
     - anchor +7 px (constant multiplied by a lane the decompile loses): shipped +7 x for both facings, MEASURED yoko_blue2; partly read
     - blade turn / grow about P - (10, 0): shipped TR-1 (built 2026-11-27)
     - ice puff motion (droop, spin, 40..80 px/s, life 0.51..1.275 s): shipped as read 2026-11-27 (CONFIRMED), built TR-3

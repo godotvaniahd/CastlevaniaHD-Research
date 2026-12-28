@@ -59,7 +59,7 @@ Steps from METHOD.md "Gimmick / level object checklist" (V 2026-11-01, roadmap M
 - [x] 7. Effects (rings / sparkles built; sparkle budget 12..19)
 - [x] 8. Draw (blend read 2026-11-08, ring depth read 2026-11-16; the roadmap items were stale, checked 2026-12-06) (built; ring / sparkle depth read 2026-11-16: rings 5065.536, kira 5032.768 (batch 5 correction, fix 5), book + pedestal 5000, sparkles 0; Godot fix 4)
 - [x] 9. Sounds (SE 0xdd when RT opens the book, played at the player)
-- [x] 10. Save / persistence (nothing saved; local menu, no online slot)
+- [x] 10. Save / persistence (nothing saved; local menu, no online slot; since 2026-12-28 our gimmick comparison leaves it out as well: `NET_VARS := []`, before that a guest could be given the host's open book)
 - [x] 11. Docs (this doc + FACTS lines 785-787)
 - [x] 12. Render + test (`fountain_search_test` incl. SE 0xdd and the budget range; `fountain_render.gd` idle + opening)
 - [x] 13. **PS3 demo audit** (CLAUDE.md rule 3, roadmap M8/04): this item checked against its PS3 twin, shipped parts included

@@ -56,7 +56,7 @@ CONFIRMED from `re/xe_decompiled.c` and `ppcd.py` / `vmx128.mjs` listings (exe 0
 
 **Effects**: the step objects are owned by the list and freed when done or with the object (`0x82396a50` dtor frees the list).
 
-**Save / persistence**: nothing saved: a stage restart rebuilds the object (active, clouds in place, intro pattern again). Online: no sync; each console runs its own random strikes; the searchSwitch's 0x209 fires on each console from the player in its box (co-op p3 = 1 also relays to the parent, searchSwitch.md).
+**Save / persistence**: nothing saved: a stage restart rebuilds the object (active, clouds in place, intro pattern again). Online: no sync; each console runs its own random strikes (ours compares and resyncs its random values, M5/35 ADDR-2, waits for V); the searchSwitch's 0x209 fires on each console from the player in its box (co-op p3 = 1 also relays to the parent, searchSwitch.md).
 
 ### Godot build list (Sonnet; new `godot/gimmicks/gimmick_lightning_weather.gd`)
 1. `StageObjects`: `lightningWeather` -> the node (position unused); link it as the child of its parent searchSwitch so the switch's `triggered` (0x209) calls `stop()` (active = false, once).

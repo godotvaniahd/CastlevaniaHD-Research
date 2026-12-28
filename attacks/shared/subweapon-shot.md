@@ -128,3 +128,20 @@ Every exe shot class on the base ctor `0x82481d60` has `+0x15b` = 1 and `+0x15c`
 - **On but the class ignores walls** (vt+0x6c = blr, 61 vtables; settled 2026-12-25): all of them run the tile test on their own point (`+0xb4` = 0 in every class but the Fleaman soul), so one with an element bit shows the effect once when that point enters a wall. In play that is: the flame and frost particles of the sprays (Raging Fire, Spittle Bone, White Dragon, Frozen Shade; they are pushed back 10 px before a wall, so seldom), the Spittle Bone soul's flames, Alucard's spirits, Death's ground scythes. The others stand still (beams, circles, pillars, holders) or carry no element. `ShotTileHit.through`.
 - **The test itself** (`StageHit.shot_type`, one function for all): FACTS "Tile contact of every shot", probe points in the line below it. Before 2026-12-25 about 25 of our shots asked `StageHit.point` (solid pixels only: they flew through jump-through floors and the empty half of slope cells) at their centre instead of the probe point, and `BelmontShot.contact_type` counted only the top 8 rows of a jump-through cell. `ShotTileHit.touch(is_solid, point)` answers with the tile byte; tests `stage/shot_tile_type_test` (13 fails on the old code).
 - Godot: `ShotTileHit.once(shot, point)`, called at each class's tile contact (`BelmontShot.wall_fx` for the subweapons); tests `stage/shot_wall_effect_test`, `stage/shot_tile_hit_test`.
+
+## Paths compared by running the original (2026-12-28, CONFIRMED)
+The exe's own constructor, load slot (`+0x08`) and per-frame slots (`+0x10`, `+0x14`, `+0x1c`) run in an emulator (`tools/ghidra/xemu.py`; the 19,634 static initialisers run first, `tools/ghidra/xinit.py`) at 1 / 59.94 s, without a stage. Pictures, sounds and the random generator are replaced by stubs. Compared with the Godot objects frame by frame:
+| Shot | Levels | Frames | Result |
+|---|---|---|---|
+| Knife, Holy Water, Ricochet Rock, Grenade, Paper Airplane, Shuriken (first star) | 1 (all but Knife / Shuriken also 5, 9) | up to 200 | same position and speed to 0.003 px |
+| Cross | 1, 5, 9 | 156 (whole life) | **fixed**: it turned and faded one frame early (the 120 px tests read `+0x190`, the position before the move) and flew back at 300 instead of the turn's last speed |
+| Boomerang | 1, 5, 9 | 200 | **fixed**: first speed (200, 98.97), not (170.8, 99): the angle is a double (`0x821dfdf0` = 2 pi / 3) once read as a float |
+| Kunai | 1, 5, 9 | - | speeds the same; **fixed**: start points (12 px along each blade's own direction) |
+| Bai Hu, Qing Long (Maria), Throwing Sickle, Chakram, Tomahawk | 1 | 72..120 | same (the last three: straight 300 px/s, by the doc's values) |
+| Axe (Axe Knight and subweapon, all three types), RPG rocket, Une seed, Sickle Moon (order only) | 1 | 120 | **fixed**: ours accelerated before the move |
+| Bible, Wrecking Ball (owner standing still) | 1 | 200 | same (all twelve base subweapons are covered now) |
+| Heaven's Sword | - | 42 (out and turn) | **fixed**: same order, and the turn brakes with 400 px/s^2, not 22.5 |
+
+**Order inside one frame (CONFIRMED):** slot `+0x14` (base `0x824822b8`: the optional gravity `+0x106`) -> slot `+0x1c` `0x824823a0`: position += velocity x dt, **then** the class update `+0x68` with its accelerations, then the tile contact. So a class that accelerates in its update moves with the speed of the last frame. The Axe needs one extra update that only launches it. Also turned round on 2026-12-28, by the method tables (own update `+0x68`, nothing in `+0x64`): Delta Spark, Demonseed, Flame Shot, Poison Spores, Merman shot, Sniper arrow (knocked / fading), shell cases. The small effect class `0x824f5618` (Holy Water splash, Specter shards) is the other way round: it accelerates before the move, as built.
+
+Not covered: contacts with tiles and enemies, and anything drawn. Test `subweapon_path_test`.

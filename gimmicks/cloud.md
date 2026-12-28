@@ -1,5 +1,7 @@
 # cloud (background cloud layer)
 
+> **Corrected 2026-12-28 (CONFIRMED, found beside `docs/ref/stages/stages_intro_*`): the three floats of `+0x30` are the cloud's three angles.** `0x8238c2c8` takes sine and cosine of all three lanes (`vspltw128` 0 / 1 / 2 at `0x8238c404..0x8238c494`), builds Rx(f5), Ry(f6), Rz(f7) and multiplies Rx x Ry x Rz (`0x8238c1c8` = A x B, twice); `0x8238bee0` puts S = diag(f4, f4, 1) in front. **f5 = frand(-1.35, -1.15) rad = a tilt of 66 to 77 degrees: a cloud lies almost flat and turns in its own plane**, so on screen it is a wide, thin streak in the upper part. Everything below that calls f5 / f6 "unused" or "drift" is wrong. Until now ours drew upright squares, a grey veil over the whole sky with visible edges. Built in `GimmickCloud._place`, test `cloud_test`. Left out: the depth of the tilted corners (at most 90 px against a camera distance of one screen height).
+
 Class index 22, create `0x8238b070`, vtable `0x821e5fb8` (exe 0.0.2.4). Init `0x8238b258`, load `0x8238b288` (shader/sound group `0x821e0b98`), unload `0x8238b2d8`, update `0x8238b380`, draw `0x8238b480` -> `0x8238b8d8`, texture load `0x8238b4e8`, spawn `0x8238b750`, per-cloud tick `0x8238ba28`, respawn `0x8238b5e0`. CONFIRMED unless tagged.
 
 ## set.dat

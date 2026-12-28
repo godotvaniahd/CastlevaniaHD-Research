@@ -127,3 +127,5 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
     Names: `CShot_Cross`, `CEffect_CrossAfterimage`, `CEffect_CrossStar`.
   - [x] d. INFERRED items the demo settles marked CONFIRMED here and in FACTS.md once the Xenon routine agrees (CONFIRMED [PS3] only for directly-read compiled data); the rest left open with a reason
     Nothing open to settle; no INFERRED item.
+
+**Path corrected 2026-12-28** by running the original ([shared/subweapon-shot.md](../shared/subweapon-shot.md) "Paths compared"): the 120 px tests of states 0 and 1 use the position before the move (`+0x190`, stored by the pre-step `0x8251c370`), the way back keeps the turn's last speed, a catch removes the Cross on the following update.

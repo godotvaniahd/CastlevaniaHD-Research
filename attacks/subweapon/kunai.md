@@ -13,7 +13,7 @@ Migrated 2026-11-01 from `docs/JONATHAN.md`: facts copied verbatim, tags kept.
 | Kunai | 5 | 30 | 1 f | 4 | 100 |
 
 ## Facts (verbatim)
-- **Kunai** (row 8): spawn at the cast point + 0; the first spawns **2 / 3 / 4 more** (b < 4 / 4..7 / 8); base angle **-pi/30**
+- **Kunai** (row 8): the first starts 12 px (`0x821bf80c`) along its own direction from the cast point, every extra 12 px along its own direction from the first (corrected 2026-12-28, ctor `0x8252bdf0`; "+ 0" was wrong); the first spawns **2 / 3 / 4 more** (b < 4 / 4..7 / 8); base angle **-pi/30**
   (6 degrees up), spread d = **pi/10**: 3 kunai at -24, -6, +12 degrees; 4 at -33, -18.6, +6.6, +21; 5 at -42, -24, -6, +12, +30
   (negative = up); **450 px/s**; probe = direction x 4 (10 at L9); sound 0xb4 each; removed at once if spawned in a ceiling tile.
   **Enemy (+0x94 `0x8252c950`): gone at once.** Tile contact (`0x8252c838`): vx 60 backwards, vy -80, sound 0x32; solid object
