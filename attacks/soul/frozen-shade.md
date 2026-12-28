@@ -17,7 +17,7 @@ Steps from METHOD.md; ticked only when read from the exe and replicated, the res
 - [x] 5. Object state machine: ice-needle.md (4 needles, ring, back-off, flight 800 px/s, tile end, 10 s fade).
 - [x] 6. Boxes: needle frame boxes (ice-needle.md step 6), flags 0x80000282 knock 200; breakable enemy shots: the needle contact reacts to them as to enemies (CH-R9 rule, ice-needle.md); the needles are player shots.
 - [x] 7. Damage: soul row 55, type 0: 6 + INT term per needle; re-hit 1 f (the slot key `+0x9f` is shared by the 4 needles: a needle that hits a target blocks its siblings only for 1 frame).
-- [x] 8. Effects and draw: ice-needle.md (ring look, frost crystals that stay for the stage).
+- [x] 8. Effects and draw: ice-needle.md (ring look, frost crystals that fade within 0.28 to 0.64 s, IN-T3).
 - [x] 9. Sounds: SE 0x1f3 / 0x1f4 / 0x17c (ice-needle.md); voice cue 0x25.
 - [x] 10. Edge cases: the ring follows the owner's body centre (`0x824d01c8`); if Soma dies the needles keep their last centre (no owner removal path); cut before the push loses the cast (MP paid).
 - [x] 11. Docs: FACTS "Soul classes shared with Charlotte's spells" (2026-11-21); build item SO-S2.

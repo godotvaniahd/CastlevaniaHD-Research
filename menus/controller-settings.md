@@ -25,7 +25,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 | widgets | `0x823e77c0` | 27 widgets from the data table; tracking -100 x 36 for all; all black, red copies 14..25 red | `MenuWidgetTable`, `_draw_pages` | CONFIRMED layout with Q17 overrides |
 | pen + hint | `0x823e7b28(row)` | pen at the black row (`0x821d3e3c`) - (20, 13); hint widget 0: rows 0..9 **12/45 "Change your button settings."**, Defaults **12/181 "Restore the default settings."**, Done **12/180 "Accept these settings and exit."** | `build_rows`, `MenuFrame`, `MenuList._place_pen` | CONFIRMED hints, see PS3-controller-settings-1 |
 | vibration text | `0x823e7980` | widget 26 = 12/182 "Off" / 12/183 "On" by save `+0x1021` | `_draw_pages` | FAITHFUL |
-| markers | `0x823e79f8` | `0x823db980(0)` pair around widget 26: left (976 - 96 - 32, 840 - 31) = (848, 809), right (976 + 96, 809) = (1072, 809); shown only while the cursor is on Vibration; pulse 0.5 s on a toggle | `MenuMarker.make`, `_on_moved`, `toggle_vibration` | FAITHFUL |
+| markers | `0x823e79f8` | `0x823db980(0)` pair around widget 26: left (976 - 96 - 32, 840 - 31) = (848, 809), right (976 + 96, 809) = (1072, 809); shown on every row (corrected 2026-12-28); pulse 0.5 s on a toggle | `MenuMarker.make`, `_on_moved`, `toggle_vibration` | FAITHFUL |
 
 ## Input (CONFIRMED; SE kinds: 0 cancel, 1 move, 2 cursor, 4 OK, 6 page)
 | Row | Input | Effect |
@@ -134,3 +134,6 @@ Values as (amplitude, duration s, motor 0 left / 1 right, shape).
 
 ## Questions (answered)
 - **Q17** Place of our Keyboard Settings row (the exe has no slot): answered 2026-12-04 (V: "you decide"): Defaults 912, Keyboard Settings 960, Done 1008 (pitch 48); cursor order Defaults, Keyboard Settings, Done. Built.
+
+## Compared with the captures at rest, 2026-12-28 (order 37)
+- The Vibration arrows stand still (animated flag 0) and show on every row (`0x823e75a8` draws them without a test; capture with the cursor on Done).

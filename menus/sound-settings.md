@@ -183,3 +183,6 @@ Rows (+0xfc, 7): 0 Music, 1 SFX, 2 Voices, 3 Play All SFX, 4 Music Settings, 5 D
 | `0x823f2c08` | changed check |
 | `0x82599a20` | music list builder (sound manager `[0x8291d9d0]` +0xc vector of 0x5c-byte entries: +0 package, +4 hash, +8 display string, +0x24 cue string, +0x40 bank string; +0x18 map hash -> index, looked up by `0x82599228`) |
 | `0x82593438` | stage start: the save slots override the stage record cues |
+
+## Compared with the captures at rest, 2026-12-28 (order 37)
+- Both scroll bars are drawn only while the jukebox is usable (`+0x123`, `0x823f12d0`).

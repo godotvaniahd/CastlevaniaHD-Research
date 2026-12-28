@@ -33,7 +33,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 ## Checklist
 - [x] 1. Page and class: both classes, every routine and the state switch read (table above).
 - [x] 2. Layout: pause panel / corners / rows / pen / legend and the wheel panel / corners / cards / ornament / pointer built at the exe values (MN-pause-1, -4). Read 2026-12-04: the ornament **and** the pointer are drawn only while the wheel is fully open (task vt+0x10 `0x825ada20` = clock >= 0.5 s); Godot draws both always (MN-pause-6); the selected card text is (255, 0, 0, 255) as built. **Closed 2026-12-24 (M8/06):** the gate is built (MN-pause-6, `pause_phrases_test`).
-- [x] 3. Texts and fonts: rows mlscv 20.27 px white + red copy (-0.67, -0.67) on the cursor row only, wheel texts mlscv 30.4 px black in the exe slot order (MN-pause-1, -4). Legend: garricob at scale 0.8 of its **native 26 px** cell = 13.87 px at 720p; Godot draws it at 20.27 px (38-based, read 2026-12-04: MN-pause-7). **Closed 2026-12-24 (M8/06):** built (MN-pause-7, `pause_menu_test`).
+- [x] 3. Texts and fonts: rows mlscv **30.4 px** (corrected 2026-12-28: text scale counts in the 720-line space) white + red copy (-0.67, -0.67) on the cursor row only, wheel texts mlscv 30.4 px black in the exe slot order (MN-pause-1, -4). Legend: garricob at scale 0.8 of its **native 26 px** cell = **20.8 px at 720p** (corrected 2026-12-28). **Closed 2026-12-24 (M8/06):** built (MN-pause-7, `pause_menu_test`).
 - [x] 4. Cursor and input: wrap + move SE, pen anim 4 / 5 / 6, Start or B closes, input only when fully open, closes itself when the stage result is set; wheel index = held direction (MN-pause-2, -4). Keyboard: Enter is both Start and menu OK, so on the keyboard the list takes it first (pad Start closes).
 - [x] 5. Transitions and timings: pause slide p at 12 / s (5 frames at 60 fps), wheel 0.5 s ease-out and the 15-tick corner flicker built; the Help & Options slide (24 / s) to the in-stage book and back is built (2026-11-28); Leaderboards has no page (signed out). **Closed 2026-12-24 (M8/06):** nothing left; Leaderboards and Download Content are cut by decision.
 - [x] 6. Sounds: open kind 7, move kind 1, close kind 0 (Resume / B / Start), Achievements kind 3, Leaderboards none, Download Content kind 3, wheel none but the open SE (MN-pause-2..4). Help & Options kind 4 (2026-11-28). **Closed 2026-12-24 (M8/06):** nothing left; Leaderboards and Download Content are cut by decision.
@@ -60,11 +60,11 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 | panel | rect (576, 540 + 224 p) - (1344, 540 - 224 p), colour 0x000000c0 (black, alpha 192), depth 2000, layer 7 (`0x8223cfe8`) | (384, 210.67) - (896, 509.33), 512 x 298.67 |
 | top-left corner | `p_ui_menu0` anim 0 "left_up_0" at (576, 540 - 224 p), alpha `+0x2c` = p, depth 2100 | (384, 210.67) |
 | bottom-right corner | `p_ui_menu0` anim 2 "right_down_0" at (1344, 540 + 224 p) | (896, 509.33) |
-| rows r = 0..5 (white) | x 640, y = (3 r - 8) x 16 x p + 540 (= 412 + 48 r), style 0 mlscv, scale 0.8, colour (255, 255, 255, 255) | x 426.67, y 274.67 + 32 r (38 x 0.8 = 30.4 px at 1080p -> 20.27 px) |
+| rows r = 0..5 (white) | x 640, y = (3 r - 8) x 16 x p + 540 (= 412 + 48 r), style 0 mlscv, scale 0.8, colour (255, 255, 255, 255) | x 426.67, y 274.67 + 32 r (38 x 0.8 = 30.4 px, no x 2/3: capture menus_pause_01) |
 | red copy | (x - 1, y - 1), colour (255, 0, 0, 255) on the cursor row, alpha 0 on the others | (-0.67, -0.67) |
 | pen | `p_ui_menu0` anim `+0x84` at x 640, y = (3 r - 9) x 16 x p + 540 (= 396 + 48 r), only while 224 p > 32 | x 426.67, y 264 + 32 r (frame origin is its right end: ox -112, oy -63) |
 | glyph A / B | `ranktex_0.dds` quads 48 x (48 p): centre x 760 / 1016, y 704 ± 24 p (y centre = 164 p + 540); UV A (0, 32) - (48, 80), B (48, 32) - (96, 80) of 256 x 384 | centres (506.67, 469.33) / (677.33, 469.33), 32 x 32 |
-| "OK" / "Back" | x 784 / 1040, y = 176 p + 540, style 2 garricob, scale 0.8, white; glyph size = garricob's native 26 px cell x 0.8 = 20.8 px (2026-12-04, see Select a Chapter / FACTS "garricob") | (522.67, 477.33) / (693.33, 477.33), 13.87 px |
+| "OK" / "Back" | x 784 / 1040, y = 176 p + 540, style 2 garricob, scale 0.8, white; glyph size = garricob's native 26 px cell x 0.8 = 20.8 px (2026-12-04, see Select a Chapter / FACTS "garricob") | (522.67, 477.33) / (693.33, 477.33), 20.8 px |
 Online-list values (dead code, for reference): rows y = (3 r - 2) x 28 p + 540, x + 48.
 
 ### Cursor and pen (`0x825aca38`)

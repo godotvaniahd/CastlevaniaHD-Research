@@ -211,3 +211,8 @@ Music was played at 0 dB while SFX/voices used only the cue volume. Both now use
 
 ## Sound Settings volumes (2026-11-29)
 - `SoundVolume` (godot/godot/audio/sound_volume.gd): Music (every BGM cue), SFX and Voices (se.json cues; `voice: true` when the cue's XGS category chain reaches "Voice", written by tools/se2godot.mjs; the DLC banks are all voices) get 20 log10(v / 100) dB from the save bytes B+0x1c..0x1e, -80 dB at 0. The exe sets XACT category volumes (v x 0.01 x 2.0, `0x823df8a0`); at the default 100 our levels stay the authored ones (docs/menus/sound-settings.md).
+
+## Are all sounds heard? (2026-12-28, order 37 item 4)
+- Method: 28 random runs over all stages (`chaos_run.gd` with `ZCUE=1`) and 25 groups in which every enemy class is fought alone (bosses 150 s through their HP phases), then the cues named in every class that was in the tree against the cues started. 496 cues heard; no class has a sound that its code cannot reach.
+- Never heard and right so: the demons' appearance cues (0xd3, 0xd5, 0xd7) need a hidden placement, and no stage places one; Aliorumnas's charge cue 0x3c needs all three spells taken by Charlotte. Landing on chandeliers, bell and piano keys: `gimmicks/gimmick_sounds_play_test` (real player, real stage).
+- **OPEN (question for V):** Dracula form 3, refused hit: the exe asks for `VX_DRA_NO_DAMAGE` (`0x82285038`, string `0x821e23f8`), but the English bank `VX_DRA.xsb` holds only `VX_DRA_NODAMAGE`; the Japanese bank does hold `VXJ_DRA_NO_DAMAGE`. So the English original is probably silent there (INFERRED: the lookup of an unknown name was not read); ours plays the line. `VX_BRN_KIZU` is in no bank either (ours: not played).

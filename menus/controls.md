@@ -77,3 +77,6 @@ PS3 `OptionMenu_Control::onDrawPaper` at `0x0042448c` calls `BookMenu::DrawCance
 | +0x10 | `0x82426818` | Copies the open flag to +0x4c. The front flag +0x4d also checks leaving and page progress at 0.2 and 0.8. |
 | +0x14 | `0x824268b0` | Paper pass sets widget visibility and draws Back at (820 − 54, 985 − 37), matching PS3 `0x42448c`. |
 | +0x18 | `0x824269a0` | Front pass uses the texture at +0x48 when +0x4d is set. |
+
+## Label height (2026-12-28, order 37)
+- Image matching of 15 labels against `docs/ref/menus/menus_help_controls_01.jpg`, with the pad drawing as zero: all labels 11 px (720p) lower than the label points, the title 12 px. Built: 16 px (1080p) + 1 font px (`TEXT_DROP`). **INFERRED (measured):** the code gives only the 1 font px (line top = y - (0x10 + 0x11 byte = 30) x scale); where the 16 px come from is open. "Back" stands level with its button this way.

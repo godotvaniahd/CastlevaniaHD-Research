@@ -191,3 +191,5 @@ Question: what do the depth swap and the `part +0x4c` writes of the hold `0x8231
 - PS3 twin: not needed for this read (all values and the consumer come from the Xenon exe); names are in PS3-frank-1.
 
 **PS3-frank-5 (built 2026-12-24, `creature_exe_test`)** `enemy_creature.gd` `_hold`: (a) draw him in front of the players from the entry until 1.1 s, then restore; also restore on death, stone or any other exit; (b) at `HOLD_T[2]` (0.3 s) freeze the body on anim 2 step index 2 (frame 64) until 1.1 s. Today Godot plays on and rests on frame 65 (a difference of a few px). Test (`creature_exe_test.gd`): in a hold at 0.25 / 0.5 / 1.0 s the body frame is 64 and he sorts in front of the held player; after 1.1 s he sorts behind.
+
+**Missed grab corrected 2026-12-28 (`0x823180e8` at 1.05 s):** `0x8225cec0(f1, part, anim 1, once, restart, mode 2)` with f1 never set in this branch: it still holds the dt argument, so the clock starts one tick above 0, runs down and ends: he stands in frame 0 of anim 1 until 2.1 s. Ours let the grab clip run on. `enemies/anim_backwards_test`.

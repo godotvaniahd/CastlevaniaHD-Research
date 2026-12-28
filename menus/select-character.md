@@ -140,3 +140,7 @@ The popup record positions the sprite pivot. Subtract the OPD pivot once and omi
 **CONFIRMED 2026-12-20.** PS3 `BookMenu::PlayCharaSelSe` (`0x1bef4c`) bounds the unsigned character ID minus one to 0..8, doubles it and adds `SoundManager::GetLanguage()`. Its function descriptor at file offset `0xde5468` gives r2 = `0xe32e60`. Loading [r2 − 0x2e28] gives `0xc0f0b0`. Adding 0x84 locates the 18 words at VA `0xc0f134` (file offset `0xbff134`). Every pair matches Xbox `0x823dc320`. PS3 passes the selected word to `SoundManager::Play` at `0x1bef98`.
 
 Xbox `0x82591790` accepts unsigned IDs below `0x1683`. It shifts the ID left seven bits and copies the name from `0x821091c0 + 128 × id`. This is the table used by `tools/se2godot.mjs`. All 3,136 entries present in the local `se.json` ids map matched their Xbox names, including all nine VX / VXJ selection pairs.
+
+## Compared with the captures at rest, 2026-12-28 (order 37)
+- **Biography page was broken:** the list page's texts stayed under it and scroll, corners and character art were missing. Name (520, 146.67) and text (353.33, 393.33) are **centred vertically** on their points (`0x82413c68`: `+0x7c` = 1), letter spacing -100, no hint line (widget 0 = 0xf0000). `select_character_test`.
+- Colour picker: frame and arrows at 2/3 of their own size like all menu OPD art; its texts have no letter spacing.

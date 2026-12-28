@@ -52,7 +52,7 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 | # | Text | style / scale / align / tracking | 1080p x, y | 720p |
 |---|---|---|---|---|
 | 0 | hint "Item Compendium" 0x100007 | shared | (960, 87) | (640, 58) |
-| 1 | title (item name in large) | 0 / 1.8 x 2.0 / centre / -100 | (816, 352) | (544, 234.67) |
+| 1 | title, always "Item Compendium" 0x100007 (corrected 2026-12-28; not the item name) | 0 / 1.8 x 2.0 / centre / -100 | (816, 352) | (544, 234.67) |
 | 2..8 | ATK 0x100008, DEF 0x10000a, STR 0x100012, CON 0x100009, INT 0x10000d, MND 0x10000f, LCK 0x10000e | 1 / 1.5 / left / -50 | x 576 / 832 alternating, y 461 / 501 / 541 / 581 | x 384 / 554.67, bottoms 307.33 / 334 / 360.67 / 387.33 |
 | 9..15 | values `%d` clamped -999..999 (9 ATK, 10 DEF, 11 STR, 12 CON, 13 INT, 14 MND, 15 LCK) | right / -50 | x 768 / 1024, same y | 512 / 682.67 |
 | 16..26 | resist grid `%+d` | right / -50 | x 620 / 764 / 908 / 1052, y 650 / 698 / 746 | 413.33 / 509.33 / 605.33 / 701.33, 433.33 / 465.33 / 497.33 |
@@ -91,7 +91,8 @@ Menu checklist copy (METHOD.md "Menu checklist"). Exe page inventory: [PAGE_INVE
 | 12 martial art | - | - | - |
 | 13 use item | - | - | `+0x1e` / `+0x22` / `+0x20` / `+0x24` / `+0x26` |
 
-- Resist grid (guards only): w16 `+0x16` hammer, w17 `+0x1a` fire, w18 `+0x28` stone, w19 `+0x24` curse, w20 `+0x14` sword, w21 `+0x1c` ice, w22 `+0x20` light, w23 `+0x26` poison, w24 `+0x18` spear, w25 `+0x1e` thunder, w26 `+0x22` dark. Souls of type 6: stat id - 0x2f -> grid index {0 -> 4, 1 -> 0, 2 -> 8, 3 -> 1, 4 -> 5, 5 -> 9, 6 -> 6, 7 -> 10, 8 -> 7, 9 -> 3, 10 -> 2}, value `0x8246eb20`.
+- **All 7 stats and 11 resistances are always printed**, 0 / +0 where the item has none and on an empty list (draw-prep `0x823fbaa0`, loops `< 0x1c` and `< 0x2c` without a kind test; seen in `docs/ref/menus/menus_items_01.jpg`). Built 2026-12-28 (`ItemCompendium.left_texts`, `ui/compendium_test`); before, the item name stood in the title and weapons had no numbers beside the icons.
+- Resist grid values (guards only, else 0): w16 `+0x16` hammer, w17 `+0x1a` fire, w18 `+0x28` stone, w19 `+0x24` curse, w20 `+0x14` sword, w21 `+0x1c` ice, w22 `+0x20` light, w23 `+0x26` poison, w24 `+0x18` spear, w25 `+0x1e` thunder, w26 `+0x22` dark. Souls of type 6: stat id - 0x2f -> grid index {0 -> 4, 1 -> 0, 2 -> 8, 3 -> 1, 4 -> 5, 5 -> 9, 6 -> 6, 7 -> 10, 8 -> 7, 9 -> 3, 10 -> 2}, value `0x8246eb20`.
 
 ### Input (`0x823fb310`)
 - A: nothing.

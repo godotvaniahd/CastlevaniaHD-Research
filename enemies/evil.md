@@ -128,3 +128,5 @@ Shared helpers called (not walked; most-used first):
 0x822400e0(9) 0x8225cec0(5) 0x82232ab0(3) 0x82232ba0(2) 0x82599310(2) 0x822328e8(2) 0x825c0958(2) 0x82454930(2) 0x825c08c8(2) 0x823d4098(2) 0x822329c8(1) 0x824f6238(1) 0x825fc588(1) 0x82241df0(1) 0x823d4ef8(1) 0x82239170(1) 0x82241ba0(1) 0x82243ac0(1) 0x824c85c0(1) 0x82247990(1) 0x8222d4d0(1) 0x82240348(1) 0x82250ad8(1) 0x8223fa60(1) 0x82226b70(1) 0x822269f0(1) 0x82227110(1) 0x82227048(1) 0x82371af8(1) 0x823c2468(1) 0x823c2720(1) 0x823c31d8(1)
 
 Read against the original side by side 2026-12-27 (M8/06): all states and `0x822de6d0`: same as ours, except the sight test, which ours lacked (it acted through walls and from any distance); fixed.
+
+**Cast animations corrected 2026-12-28 (`0x822dddb0`, `0x8225cec0` arguments; `enemies/anim_backwards_test`):** anim 3 is started with loop = 1 (his hands keep moving for the 2.5 s of the spell; ours stood on the second frame) and the release starts anim 2 with **mode 2 = backwards** from its end (he lowers the arm; ours raised it again).
