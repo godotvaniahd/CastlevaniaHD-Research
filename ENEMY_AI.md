@@ -439,3 +439,24 @@ Axe shot struck (2026-10-24): superseded 2026-11-01 by the exe hit callback (vt+
 
 Peeping Eye pupil (2026-10-24, V "his eye is missing"): ring (frame 0..) was drawn hollow. Added eye ball (frame 15, under the ring) and pupil (frame 16 at 2*(cos,sin) of pupil_angle, vt+0xb0). Frame choice INFERRED from the sheet.
 - **Shield falls off (V 2026-10-26, Xenia)**: built from the exe 2026-11-01 (vt+0xb4 `0x822f53f8`, enemies/axe_am.md "Shield fall"); the INFERRED Debris piece is gone.
+
+## Bosses that choose their own player (2+ players; read and built 2026-12-28, CONFIRMED unless tagged)
+The host's nearest-player pick arrives through vt+0x48. Of the 60 enemy vtables 53 store it (`0x8223fb70`); the Harpy and the Sniper take it only in some states; five bosses ask `0x8243f6d0` (2+ players) first. Alone nothing changes.
+| Boss | vt+0x48 with 2+ players | own choice |
+|---|---|---|
+| Gergoth | `0x822ae6c0` never | `0x8229cb18` in phase 0 (idle) whenever `+0x101c4` runs out, new time frand(5, 10) s: players of his room; of several the ones not dead / skeleton / possessed if there are any, at random; nobody in the room: anyone |
+| Puppet Master | `0x822ae6c0` never | `0x822b5810` on every chooser update: living players without skeletons; 1 in 2 the one with the least HP (state object vt+0x294; equal: the later one), else any |
+| Menace | `0x822abbb0` only while he has none | [last.md](enemies/last.md) "Co-op aim" |
+| Brauner | `0x82270b78` only while he has none or waits (state 0) | `0x82270be0` stands behind step `+0xf4a0` > 2, which nothing sets: he keeps the first one |
+| Dracula form 2 | `0x8227a4b0` keeps `+0xf3f8` | on the host nothing found that writes `+0xf3f8` (only the message handler `0x822804a0`): **open**, ours keeps the nearest-player pick (INFERRED) |
+
+Every room question uses the player's whole-pixel point 16 px up. Godot: `EnemyBase.in_coop / pick_player / player_room_point`, `accepts_target` per class. Test `boss_coop_target_test.gd` (real stages, three players).
+
+**Other co-op branches in enemy code (read and built 2026-12-28, CONFIRMED):**
+- **Glyph absorber** (Aliorumnas `0x82334a50`, Nova Skeleton `0x822ec240`): alone the local player within 400 px; with 2+ players whoever has the glyph already while he holds Up, else the nearest Shanoa holding Up at **any** distance. `EnemyBase.glyph_absorber`.
+- **Dracula form 1 pillars** (`0x822752c8`): the raw points of all players of his room instead of the target's body middle, and at least 1.0 s between the start and the pillars (`+0xf3dc`).
+- **Death** (`0x822c4938`): any player in his area keeps the fight going, not only his target.
+- **How far they see with 2+ players:** Nova Skeleton (`0x822ea628`) and Persephone (`0x82343490`) take the nearest player only within **500 px** (`0x822ec0d0`), Aliorumnas (`0x82331a98`, `0x82334d38`) notices him within +-250 x +-200 px and keeps him within +-500 x +-200; otherwise they have no target. Alone there is no such limit.
+- **Puppet Master:** the pause between two attacks is frand(1, 2) s (Hard 0.5), **+1 s only alone** (`0x822af728`); his doll's lock takes 3 hits (Hard 5) **per player** (`0x822b3218`, `+0xf6bc`).
+
+**Base collision `0x82243ea8` run in the emulator (2026-12-28, CONFIRMED):** 2,400 random bodies (1 or 3 foot, 0 / 2 to 6 wall, 0 / 1 head probes, all speeds up to the cap, gravity on / off, one-way skip) on the real maps of 00_00, 00_01, 00_03 and 00_05: `EnemyTerrain.resolve` gives the same point, velocity, air time and flags `+0x114 / +0x115 / +0x124 / +0x126 / +0x128` in every case. Test `enemy_terrain_exe_test.gd`.

@@ -264,3 +264,10 @@ Signature (point, flags, resisted elements, mode, blood index, direction).
 - **Mode 0, blood -1** (no enemy, but something with HP): the shared shot base `0x82484918` when max HP `+0x50` > 0 (Beelzebub's fly), Brauner's stone `0x824aa358`, Yorick's skull `0x824f97a8`, Puppet's weak doll `0x822aeea8`, the **attack switch** `0x823b8e88` (hammer lever). First unresisted element -> its spark and sound; slash, spear or none -> row 0xd5 + SE 0x2a. The shots also show the damage number. All at the contact point `0x823c70a8`. Built: `HitSpark.on_object`, `HitCheck.mark_object_contact`, `combat/object_hit_effect_test` (before: stone and skull without sound, fly and switch without anything).
 - **Mode 0** on enemies (`0x82246df0`, Gergoth `0x8229ceb8`, Death `0x822bb528`) and on a hit player `0x8244bf10`: no element = row 0xd5 too (the player's was plain until 2026-12-28).
 - **Open, online code (queue group 6):** the Survival hit report `0x824626f0` (`stage/pvp.gd`) and `net_session.gd` still use the plain spark and pass no blood index (the original passes 0 = blood for a slash).
+
+## Hit test run in the emulator (2026-12-28, CONFIRMED)
+`0x823c5528` with its shape routines ran on 2,000 random pairs and 132 pairs that only touch; `HitCheck.overlap` gives the same for all of them (`hit_pair_test.gd`).
+- Box / box, box / circle, circle / circle, circle / quad: edges included.
+- Box / quad (`0x823c5aa8`): a corner of the quad on the edge of the box counts, a corner of the box on the edge of the quad does not.
+- Quad / quad (`0x823c5d00`): quads that only touch do not hit. Godot had used the bounding box of one quad for quad / quad and circle / quad until this day (22 of 392 random pairs hit too early).
+- **Effect point** `0x823c70a8`: centres weighted by sizes. For a quad the exe's centre is its **third corner** and the size its whole diagonal (a mistake in `0x823c7228`: the numerator of the diagonal crossing repeats the denominator). The spark on a turned region therefore sits toward that corner. Kept. The corner order is (x0, y0), (x1, y0), (x1, y1), (x0, y1), turned.

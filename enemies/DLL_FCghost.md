@@ -34,3 +34,5 @@ None: the DLL never pushes a shot spec and has no child objects (grep of the own
   - [x] d. none: no INFERRED items (step a), nothing to settle
 
 Read against the original side by side 2026-12-27 (M8/06): all states `0x88191798..0x88191cb8` in the raw code: same as ours.
+
+**Target lock (read and built 2026-12-28, CONFIRMED).** The wake-up (state 0 in `0x88191798`) stores the host target in `+0x44d8` and requests the player list; blink and flight follow this player, the host target replaces him only when he left the list. Of the 49 DLC enemy files FCbigbat, FCcrow, FCdeath, FCfranc, FCghost, FCmedusa, FCmummy, FuKetsugan and PSgaibon store a player; all nine do so in Godot now. Test `dll_fcghost_test`.

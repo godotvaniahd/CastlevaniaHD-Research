@@ -140,8 +140,14 @@ The exe's own constructor, load slot (`+0x08`) and per-frame slots (`+0x10`, `+0
 | Bai Hu, Qing Long (Maria), Throwing Sickle, Chakram, Tomahawk | 1 | 72..120 | same (the last three: straight 300 px/s, by the doc's values) |
 | Axe (Axe Knight and subweapon, all three types), RPG rocket, Une seed, Sickle Moon (order only) | 1 | 120 | **fixed**: ours accelerated before the move |
 | Bible, Wrecking Ball (owner standing still) | 1 | 200 | same (all twelve base subweapons are covered now) |
-| Heaven's Sword | - | 42 (out and turn) | **fixed**: same order, and the turn brakes with 400 px/s^2, not 22.5 |
+| Heaven's Sword | - | 80 (whole life) | **fixed**: same order, the turn brakes with 400 px/s^2, not 22.5; the homing moves with the speed of the last update |
+| Shotel, Nightmare | - / 1 | whole life (75 / 191) | **fixed**: order; the update that ends Shotel's first phase leaves the speed alone |
+| Death Scythe, Tulkas' fireball, Agni, Claimh Solais, Holy Sword, Great Sword wave, Laevatain, Rahab, Indra's light, streams, Vorpal Blade (weapon arts / casts), Zhu Que, Spittle Bone soul, Merman shot | 1 | whole life or 150 | same path; the lives agree to one or two frames |
 
-**Order inside one frame (CONFIRMED):** slot `+0x14` (base `0x824822b8`: the optional gravity `+0x106`) -> slot `+0x1c` `0x824823a0`: position += velocity x dt, **then** the class update `+0x68` with its accelerations, then the tile contact. So a class that accelerates in its update moves with the speed of the last frame. The Axe needs one extra update that only launches it. Also turned round on 2026-12-28, by the method tables (own update `+0x68`, nothing in `+0x64`): Delta Spark, Demonseed, Flame Shot, Poison Spores, Merman shot, Sniper arrow (knocked / fading), shell cases. The small effect class `0x824f5618` (Holy Water splash, Specter shards) is the other way round: it accelerates before the move, as built.
+**Order inside one frame (CONFIRMED):** slot `+0x14` (base `0x824822b8`: the optional gravity `+0x106`) -> slot `+0x1c` `0x824823a0`: position += velocity x dt, **then** the class update `+0x68` with its accelerations, then the tile contact. So a class that accelerates in its update moves with the speed of the last frame. The Axe needs one extra update that only launches it. **The method table alone does not decide it** (two classes turned round by it on 2026-12-28 had to be turned back after they were run): what counts is whether the launching update already changes the speed.
+- Launch, then move with the untouched speed, then accelerate: Flame Shot, Poison Spores, Merman shot, shell cases, Moon Rod's moons, Sickle Moon, Nightmare, Shotel, Ignis, Brauner's ink and venom drop, Sniper arrow (knocked), the Harpy's bounced knife.
+- The launching update accelerates or brakes already, so the first move uses the changed speed: **Delta Spark, Demonseed, Dracula's green rays**.
+- The small effect class `0x824f5618` (Holy Water splash, Specter shards) accelerates before its own move.
+Children made inside a parent (moons, spores, seeds) are followed with `_scratch/tools/x_child.py`.
 
 Not covered: contacts with tiles and enemies, and anything drawn. Test `subweapon_path_test`.

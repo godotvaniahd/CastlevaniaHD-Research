@@ -52,3 +52,5 @@ DLL object 0x44f8 bytes; vtable `0x89081da0` (own overrides read with `tools/dll
 1. (Closed 2026-11-08: tail power `vt+0x260` = host ATK `+0xa8`; the float `vt+0x254` = host `+0x208` re-hit time; removal, draw depth / palette row and the box offset closed too, DLC_ENEMIES.md "Wrapper Load / draw / boxes / drop / removal".) Open: multi-player target selection (default id `+0x44bc`).
 
 Read against the original side by side 2026-12-27 (M8/06): all states `0x89091750..0x89092a10` in the raw code: same as ours, but the chase ended at once when the player left the room; the original waits 2 s (`0x89081cf0`); fixed.
+
+**Target lock (read and built 2026-12-28, CONFIRMED; replaces "single nearest player").** `+0x44d8` = -1 at the start: the host's nearest player (`+0x44bc`) counts. At the sighting (idle `0x89091890` and flight home `0x890922d8`) `+0x44d8` = that player and the player list is requested (`+0x4484`); chase and attack follow this one whoever is nearer. When he is no longer in the list the host target replaces him (Update `0x89091750`); the flight home starts with -1. Test `dll_fuketsugan_test`.

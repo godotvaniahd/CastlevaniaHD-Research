@@ -62,3 +62,10 @@ Placement = `objects[].name` of `assets/json/stage/stage*_set*.json` and `surviv
 | SearchLight | 0x823bf7a0 | N: 00_07; H: 00_07; S: - | 2 / 2 / 0 | [SearchLight.md](SearchLight.md) | built | 13/13 |
 | lightningWeather | 0x82396888 | N: 00_08; H: 00_08; S: - | 1 / 1 / 0 | [lightningWeather.md](lightningWeather.md) | built | 13/13 |
 | Rock | 0x823a3570 | N: 00_04; H: 00_04; S: - | 5 / 5 / 0 | [Rock.md](Rock.md) | built | 13/13 |
+
+## Movement compared by running the original (2026-12-28, CONFIRMED)
+The exe's own create, Init and per-frame slots of the stage objects run in the emulator (`tools/ghidra/xemu.py`, `_scratch/tools/x_gim.py`) with the shipped set data, beside a recording of the running Godot stages (`gimrec.gd`, `x_gcmp.py`), 18 to 20 s each:
+- **moveFloor**: all 70 platforms with a path (chapters 1 to 6 and the DLC stages): same place within 0.1 px, corners and turning points included.
+- **furiko** (9), **rotateNeedle** (10), **guillotine** (19): same angle within 0.01 rad, same bob position within 0.002 px.
+- **ceilingPocky** (3), **ceilingGuillotine** (4 of 6): same fall curve, hold 93 frames (guillotine 92 / 93), rise 1.33 px per frame, pause at the top within 3 frames. The drop height was not compared (needs the picture height).
+- Not compared: everything that waits for a trigger (turnFloor, hammer, elevator, shutters, balance, chandelier) and the gears.

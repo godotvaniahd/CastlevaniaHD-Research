@@ -93,7 +93,7 @@ From `node tools/enemy_routines.mjs _scratch/rebuild/default.pe maze` (vtable `0
 | +0x00 `0x82331198` -> `0x823311f0` | destructor (frees the spell object, glyph assets) | node free | n/a |
 | +0x08 `0x823313e0` | load: anim parts (body hidden, attack part, anim 6 aura additive alpha 102), frame parts 0 2 3 4 / 0 2 3 4 / 5 / 40, Shanoa's glyph assets | `setup` (aura, echo) | FAITHFUL (parts 2026-11-09) |
 | +0x10 `0x82331a98` | driver: base driver; petrified -> spell object removed; solo target = `+0x2c` | `_physics_process` | FAITHFUL since 2026-10-31 (petrified removal added) |
-| `0x82334d38`, `0x82334df8` | online target pick (keep within ±250 x ±200, else ±500) | - | NOT BUILT (online only) |
+| `0x82334d38`, `0x82334df8` | online target pick (keep within ±250 x ±200, else ±500) | `_notice` | FAITHFUL (built 2026-12-28, ENEMY_AI.md) |
 | +0x4c `0x82331350` | set.dat param: spell flags by nibble | `apply_param` | FAITHFUL since 2026-10-31 (was ignored: every Aliorumnas had all three spells) |
 | +0x68 `0x82331670` | Init (home, phase, flags untouched) | `_init_state` | FAITHFUL |
 | +0x6c `0x82331be8` | aux: requests 1 orb, 2 Ignis x 3, 3 Grando, 4 Fulgur | `_orb`, `_glyph` | FAITHFUL |
